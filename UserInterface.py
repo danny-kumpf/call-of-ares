@@ -5,7 +5,7 @@ from Blessing import Blessing
 from Reward import Reward
 from DiceRequest import DiceRequest
 
-class PlayerManager:
+class UserInterface:
     def __init__(self, master):
         self.master = master
 
@@ -22,8 +22,8 @@ class PlayerManager:
         elif rules.source == 'drawn':
             dice = [die for die in self.master.active_player.drawn]
         elif rules.source == 'STORE':
-            dice = [die for die in self.available_dice
-                    if self.available_dice[die] > 0]
+            dice = [die for die in self.master.available_dice
+                    if self.master.available_dice[die] > 0]
 
         # will this be needed? maybe?
         if rules.color is not None:
@@ -35,7 +35,7 @@ class PlayerManager:
         selected = input('Select a die (no selection ends turn): ')
         try:
             return dice[int(selected)]
-        except ValueError or IndexError:
+        except (ValueError, IndexError):
             return None
 
         # print('Your Dice:')
@@ -56,7 +56,8 @@ class PlayerManager:
         print('    0: Use Die Normally')
         print('    1: Activate Consumable')
         print('    2: Use as move Die')
-        self.validate_response()
+        selected = int(input('Select a Die Action: '))
+        return selected
 
     def prompt_hero(self):
         """
@@ -77,14 +78,17 @@ class PlayerManager:
         :return:
         """
 
-        targets = self.board.get_valid_targets(targeting_rules)
+        targets = self.master.board.get_valid_targets(targeting_rules)
         if len(targets) > 0:
             print('Available Targets:')
             for idx, target in enumerate(targets):
-                entity = self.board.entities[target]
+                entity = self.master.board.entities[target]
                 print('    %i: Entity: %s | Position: %s' % (idx, entity, target))
-            target_square = targets[
-                int(input('Select a target square (by number): '))]
+            try:
+                target_square = targets[
+                    int(input('Select a target square (by number): '))]
+            except (ValueError, IndexError):
+                target_square = None
         else:
             target_square = None
 
@@ -97,7 +101,7 @@ class PlayerManager:
         """
         print('Choose reward:')
         print('    0: Minor Reward')
-        for bdx, blessing in enumerate(self.available_blessings):
+        for bdx, blessing in enumerate(self.master.available_blessings):
             print('    %i: %s' % (bdx+1, blessing.TEXT))
         selected = input('Select a reward: ')
         try:
@@ -105,10 +109,10 @@ class PlayerManager:
             if selected == 0:
                 reward = Reward('MINOR')
             else:
-                reward = self.available_blessings.pop(selected)
-                self.available_blessings.append(Blessing())
+                reward = self.master.available_blessings.pop(selected)
+                self.master.available_blessings.append(Blessing())
 
-        except ValueError or IndexError:
+        except (ValueError, IndexError):
             reward = Reward('MINOR')
 
         return reward
@@ -119,82 +123,77 @@ class PlayerManager:
         money = self.master.active_player.calculate_money()
         print('-- Purchasing Phase --')
         print('Available Dice (price):')
-        for idx, die in enumerate(self.available_dice):
+        for idx, die in enumerate(self.master.available_dice):
             print('    %i: %s ($%i, %i remaining)'
-                  % (idx, die, self.prices[die], self.available_dice[die]))
+                  % (idx, die, self.master.prices[die], self.master.available_dice[die]))
         purchase = input('Select a die to buy: ')
 
     def prompt_player_action(self):
         print('Choose a Player Action:')
-        print('    0: Use a die')
-        print('    1: Use a consumable')
-        print('    2: Purchase dice (ends turn)')
+        consumables = [c for c in self.master.active_player.consumables
+                       if c.PHASE == 'PLAYER_ACTION']
+        for idx, c in enumerate(consumables):
+            print('    %i: %s' % (idx, c.text))
+        print('    %i: Purchase dice (ends turn)' % len(consumables))
         selected = input('Select a Player Action: ')
-    
+        try:
+            return consumables[int(selected)]
+        except (ValueError, IndexError):
+            return None
+
+    def prompt_consumable_selection(self):
+        # if len(self.master.active_player.artifacts) == 0:
+        #     return None
+
+        print('Your consumables:')
+        idx = 0
+        for artifact in self.master.active_player.artifacts:
+            print('    %i: %s' % (idx, artifact.TEXT))
+            idx += 1
+        selected = input('Select a Consumable: ')
+        try:
+            consumable = self.master.active_player.artifacts[int(selected)]
+        except (ValueError, IndexError):
+            consumable = None
+        return consumable
+
+    def prompt_set_die(self, die):
+        return int(input('Set %s die to any value: ' % die.NAME))
+
     def validate_response(self, user_input):
         pass
 
-    def take_action(self, die, hero):
+    def display_turn_start(self):
+        print('--- CURRENT PLAYER: %s ---' % self.master.active_player.NAME)
 
-        # TODO: Figure out how to not hardcode this so much
+    def display_move(self, hero, origin, destination):
+        print('Moved %s from %s to %s' % (hero.NAME, origin, destination))
 
-        print('Using %s die on %s' % (die, hero.NAME))
-        if die == 'WHITE':
-            targeting_rules = hero.activate_move()
-            origin = hero.position
-            destination = self.prompt_target(targeting_rules)
-            hero.move_to(destination)
-            print('Moved %s from %s to %s'
-                  % (hero.NAME, origin, destination))
-            self.board.update(origin, None)
-            self.board.update(destination, hero)
-        if die == 'RED':
-            targeting_rules = hero.activate_attack()
-            target = self.prompt_target(targeting_rules)
-            if target is not None:
-                already_hit = self.master.active_player.hit_this_turn
-                target_hero = self.board.entities[target]
-                result = hero.attack(target_hero)
-                self.master.active_player.hit_this_turn = already_hit or result
-                print('Attack %s' % ('SUCCESS' if result else 'FAIL'))
-                print('Hero %s hp remaining: %i'
-                      % (target_hero.NAME, target_hero.health))
-                if result:
-                    # Give the player a reward for the hit
-                    if self.master.active_player.hit_this_turn and not already_hit:
-                        reward = self.prompt_reward()
-                    else:
-                        reward = Reward('MINOR')
-                    if isinstance(reward, Reward):
-                        self.master.active_player.add_minor_reward(reward)
-                        print('%s received a Minor Reward'
-                              % self.master.active_player.NAME)
-                    else:
-                        self.master.active_player.add_blessing(reward)
-                        print('%s received blessing: %s'
-                              % (self.master.active_player.NAME, reward.TEXT))
-            else:
-                self.master.active_player.drawn.append(die)
-                print('Could not use %s die: No targets.' % die)
-        if die == 'BLUE':
-            targeting_rules = hero.activate_search()
-            target = self.prompt_target(targeting_rules)
-            if target is not None:
-                result = hero.search()
-                if result:
-                    artifact = self.board.entities[target]
-                    print('Search SUCCESS')
-                    print('Artifact picked up: %s' % artifact.TEXT)
-                    self.master.active_player.add_artifact(artifact)
-                    self.board.update(target, None)
-                else:
-                    print('Search FAIL')
-            else:
-                self.master.active_player.drawn.append(die)
-                print('Could not use %s die: No targets.' % die)
+    def display_attack(self, roll, success, enemy):
+        print('Attack roll: %i (%s)' % (roll, 'SUCCESS' if success else 'FAIL'))
+        if success:
+            print('Hero %s hp: %i -> %i %s'
+                  % (enemy.NAME, enemy.health, enemy.health - 1,
+                     '' if enemy.health > 1 else '(DEAD)'))
 
-    def check_end(self):
-        self.end = False
+    def display_search(self,  roll, success, item):
+        print('Search roll: %i (%s)' % (roll, 'SUCCESS' if success else 'FAIL'))
+        if success:
+            print('Artifact picked up: %s' % item.text)
+
+    def display_attack_reward(self, reward):
+        if isinstance(reward, Reward):
+            print('Added %s Reward. Points: %i' % (reward.type, reward.points))
+        elif isinstance(reward, Blessing):
+            print('Added Blessing: %s' % reward.TEXT)
+
+    def display_no_targets(self, action):
+        print('Could not %s: No valid targets' % action)
+
+    def display_dice_draw(self, player, dice_list):
+        print('%s drew the following dice:' % player.NAME)
+        for die in dice_list:
+            print('    %s' % die.NAME)
 
 
 

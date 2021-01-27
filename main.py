@@ -1,0 +1,14 @@
+from GameMaster import GameMaster
+from heros.Aztec import Aztec
+
+# TODO: Use UI for this stuff to let the user set up unique games
+game = GameMaster()
+game.add_player('Alice')
+game.add_player('Bob')
+game.add_hero('Alice', Aztec(game, game.ui, game.players['Alice'], (0, 0, 0)))
+game.add_hero('Bob', Aztec(game, game.ui, game.players['Bob'], (0, 3, -3)))
+
+while not game.end:
+    game.execute_one_turn()
+
+print('Game Over')

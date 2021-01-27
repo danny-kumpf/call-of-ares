@@ -7,13 +7,11 @@ class Board:
     https://www.redblobgames.com/grids/hexagons/#distances
     """
 
-    def __init__(self, size):
+    def __init__(self, master, size):
+        self.master = master
         self.coords = self.construct_board(size)
         self.walls = []
         self.entities = dict(zip(self.coords, [None for item in self.coords]))
-
-        # Create artifacts
-        self.entities[(-1, 1, 0)] = Artifact()
 
     def has_los(self, a, b):
         """
@@ -66,21 +64,16 @@ class Board:
                 valid_targets.append(target)
         return valid_targets
 
-    def get_entity_type(self, position):
-        """
-        Return what type of entity is at this position
-        :param position:
-        :return:
-            'EMPTY', 'ENEMY_HERO', 'ALLY_HERO', 'ARTIFACT', 'STATUE', 'SHRINE'
-        """
-        return type(self.entities[position])
-
     def update(self, square, entity):
         """
         Update the self.entities dict whenever something moves
         :return:
         """
         self.entities[square] = entity
+
+    def add_all_artifacts(self):
+        # Create artifacts and other entities
+        self.entities[(-1, 1, 0)] = self.master.create_artifact()
 
     @staticmethod
     def construct_board(size):
@@ -91,7 +84,7 @@ class Board:
                 z = -(x + y)
             else:
                 z = -size
-                y = -(x+z)
+                y = -(x + z)
             while max(abs(x), abs(y), abs(z)) <= size:
                 coords.append((x, y, z))
                 y -= 1
@@ -108,10 +101,9 @@ class Board:
 if __name__=='__main__':
     b = Board(6)
 
-    options = TargetingInfo([3, 4, 5], linear=True, los=False)
-    attacker = [0, 0, 0]
+    options = TargetingInfo([0, 0, 0], [3, 4, 5], linear=True, los=False)
 
-    hittable = b.get_valid_targets(attacker, options)
+    hittable = b.get_valid_targets(options)
 
     for c in hittable:
         print(c)
