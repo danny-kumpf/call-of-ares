@@ -3,6 +3,11 @@ from TargetingInfo import TargetingInfo
 import random
 from Reward import Reward
 from Artifact import Artifact
+from actions.Attack import Attack
+from actions.Move import Move
+from actions.Search import Search
+from actions.MinorPower import MinorPower
+from actions.MajorPower import MajorPower
 
 class AbstractHero:
     """
@@ -27,9 +32,26 @@ class AbstractHero:
         self.position = position
         self.is_alive = None
 
-    def move(self, die):
-        roll = die.set_to if die.set_to is not None else random.randint(1, 6)
-        move_range = range(0, self.MOVES[roll-1] + 1)
+        self.actions = [
+            Attack(self.player, self),
+            Move(self.player, self),
+            Search(self.player, self),
+            MinorPower(self.player, self),
+            MajorPower(self.player, self)
+        ]
+
+    def move(self, die=None, max_move=None):
+        """
+
+        :param die: Die to use for movement. None if max_move is supplied
+        :param max_move: Number of squares to move. None if die is supplied
+        :return:
+        """
+        if die is not None:
+            roll = die.get_value()
+            max_move = self.MOVES[roll]
+
+        move_range = range(0, max_move + 1)
         target_info = TargetingInfo(self.position, move_range, linear=False,
                                    los=False, target_type=type(None), wrap=True)
         destination = self.ui.prompt_target(target_info)
@@ -53,7 +75,7 @@ class AbstractHero:
             self.ui.display_no_targets('SEARCH')
             return False
 
-        roll = die.set_to if die.set_to is not None else random.randint(1, 6)
+        roll = die.get_value()
         success = roll >= self.BLUE
         artifact = self.master.board.entities[target]
         self.ui.display_search(roll, success, artifact)
@@ -89,7 +111,7 @@ class AbstractHero:
         enemy = self.master.board.entities[target]
 
         # Perform the roll
-        roll = die.set_to if die.set_to is not None else random.randint(1, 6)
+        roll = die.get_value()
         success = roll >= required_roll
 
         self.ui.display_attack(roll, success, enemy)
@@ -117,7 +139,7 @@ class AbstractHero:
         """
         pass
 
-    def major_power(self):
+    def major_power(self, die):
         """
         Subclasses must implement this method
         """

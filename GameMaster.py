@@ -4,6 +4,10 @@ from DiceRequest import  DiceRequest
 from Player import Player
 from Board import Board
 from artifacts.DrawAndSet import DrawAndSet
+from blessings.TransmuteWhite import TransmuteWhite
+from blessings.TransmuteBlue import TransmuteBlue
+from blessings.TransmuteRed import TransmuteRed
+from blessings.TransmuteYellow import TransmuteYellow
 from Consumable import Consumable
 import random
 
@@ -16,7 +20,7 @@ class GameMaster:
         self.board = Board(self, 6)
         self.end = False
         self.artifact_deck = (
-                [DrawAndSet(self, self.ui, None)] * 2
+            [DrawAndSet(None) for i in range(20)]
         )
         self.board.add_all_artifacts()
 
@@ -31,41 +35,17 @@ class GameMaster:
             'GREEN': 10,
             'PINK': 10,
         }
-        self.prices = {
-            'WHITE': 0,
-            'BLUE': 1,
-            'RED': 3,
-            'YELLOW': 5,
-            'GREEN': 7,
-            'PINK': 9,
-        }
-        self.available_blessings = [
-            Blessing(), Blessing(), Blessing(), Blessing()]
+        self.available_blessings = []
 
+        self.blessing_deck = (
+            [TransmuteWhite(None) for i in range(1)]
+            + [TransmuteBlue(None) for i in range(1)]
+            + [TransmuteRed(None) for i in range(5)]
+            + [TransmuteYellow(None) for i in range(1)]
+        )
 
-        self.possible_blessings = [
-
-        ]
-
-        self.player_actions = {
-            0: self.select_a_die,
-            1: self.select_a_consumable,
-            2: self.purchase_dice
-        }
-
-        # TODO: Maybe dropdown should just display all the "normal" useages
-        self.dice_actions = {
-            0: self.use_die_normally,
-            1: self.use_a_consumable,
-            2: self.use_as_move
-        }
         self.player_idx = 0
-
-        # Currently selected items
-        self.die = None
-        self.consumable = None
-        self.hero = None
-        self.target = None
+        self.refresh_blessings()
 
     def add_player(self, name):
         self.players[name] = Player(name=name, ui=self.ui, master=self)
@@ -88,66 +68,30 @@ class GameMaster:
         # Prompt with Player Actions - this starts a long chain of function
         # calls, depending on the action
         while self.active_player.has_actions:
-            consumable = self.ui.prompt_player_action()
-            if consumable is not None:
-                consumable.use()
+            action = self.ui.prompt_action(self.action_validity)
+            if action is not None:
+                action.use()
             else:
                 self.purchase_dice()
 
         # Increment to next player
+        self.refresh_blessings()
         self.player_idx += 1
-
-    def select_a_die(self):
-        self.die = self.ui.prompt_dice_selection(
-            DiceRequest(dice=self.active_player.drawn))
-        action = self.ui.prompt_dice_action(self.die)
-        self.dice_actions[action]()
-
-    def use_die_normally(self):
-        hero = self.ui.prompt_hero()
-        resolved = False
-        if self.die == 'WHITE':
-            resolved = hero.move()
-        elif self.die == 'BLUE':
-            # custom prompt for blue dice?
-            resolved = hero.search()
-        elif self.die == 'RED':
-            resolved = hero.attack()
-        elif self.die == 'YELLOW':
-            resolved = hero.minor_power()
-        elif self.die == 'GREEN':
-            resolved = hero.major_power()
-        elif self.die == 'PINK':
-            # custom prompt for pink dice?
-            pass
-
-        if resolved:
-            self.active_player.drawn.remove(self.die)
-
-    def use_as_move(self):
-        """
-        Use the currently selected die to Move
-        :return:
-        """
-        self.active_player.drawn.remove(self.die)
-        hero = self.ui.prompt_hero()
-        hero.move()
-
-    def select_a_consumable(self):
-        consumable = self.ui.prompt_consumable_selection()
-        if consumable is not None:
-            consumable.use()
-        else:
-            self.ui.display_no_targets('USE_CONSUMABLE')
-
-    def use_a_consumable(self):
-        print('** Not implemented')
 
     def purchase_dice(self):
         print('** Not implemented')
+        # TODO: Should probably be an Action object
 
     def create_artifact(self):
         idx = random.randrange(len(self.artifact_deck))
         artifact = self.artifact_deck.pop(idx)
         return artifact
 
+    def refresh_blessings(self):
+        while len(self.available_blessings) < 4:
+            idx = random.randrange(len(self.blessing_deck))
+            self.available_blessings.append(self.blessing_deck.pop(idx))
+        # TODO: what if we're out?
+
+    def action_validity(self, action):
+        return action.PHASE == 'PLAYER_ACTION'

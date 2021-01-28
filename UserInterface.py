@@ -102,15 +102,14 @@ class UserInterface:
         print('Choose reward:')
         print('    0: Minor Reward')
         for bdx, blessing in enumerate(self.master.available_blessings):
-            print('    %i: %s' % (bdx+1, blessing.TEXT))
+            print('    %i: %s' % (bdx+1, blessing.text))
         selected = input('Select a reward: ')
         try:
             selected = int(selected)
             if selected == 0:
                 reward = Reward('MINOR')
             else:
-                reward = self.master.available_blessings.pop(selected)
-                self.master.available_blessings.append(Blessing())
+                reward = self.master.available_blessings.pop(selected-1)
 
         except (ValueError, IndexError):
             reward = Reward('MINOR')
@@ -128,10 +127,15 @@ class UserInterface:
                   % (idx, die, self.master.prices[die], self.master.available_dice[die]))
         purchase = input('Select a die to buy: ')
 
-    def prompt_player_action(self):
-        print('Choose a Player Action:')
-        consumables = [c for c in self.master.active_player.consumables
-                       if c.PHASE == 'PLAYER_ACTION']
+    def prompt_action(self, validity_fn):
+        """
+
+        :param satisfies: Function handle. Returns bool. Called on each action.
+        :return:
+        """
+        print('Choose an Action:')
+        consumables = [c for c in self.master.active_player.actions
+                       if validity_fn(c)]
         for idx, c in enumerate(consumables):
             print('    %i: %s' % (idx, c.text))
         print('    %i: Purchase dice (ends turn)' % len(consumables))
@@ -185,7 +189,7 @@ class UserInterface:
         if isinstance(reward, Reward):
             print('Added %s Reward. Points: %i' % (reward.type, reward.points))
         elif isinstance(reward, Blessing):
-            print('Added Blessing: %s' % reward.TEXT)
+            print('Added Blessing: %s' % reward.text)
 
     def display_no_targets(self, action):
         print('Could not %s: No valid targets' % action)
@@ -194,6 +198,10 @@ class UserInterface:
         print('%s drew the following dice:' % player.NAME)
         for die in dice_list:
             print('    %s' % die.NAME)
+
+    def display_scout_tokens(self, roll, n):
+        print('Roll: %i. \n%s received %i Scout Tokens!'
+              % (roll, self.master.active_player.NAME, n))
 
 
 

@@ -4,6 +4,10 @@ from dice.WhiteDie import WhiteDie
 from dice.BlueDie import BlueDie
 from dice.RedDie import RedDie
 from dice.YellowDie import YellowDie
+from dice.GreenDie import GreenDie
+from dice.PinkDie import PinkDie
+from actions.Attack import Attack
+from actions.Move import Move
 
 class Player:
     def __init__(self, name, ui, master):
@@ -15,11 +19,13 @@ class Player:
         self.victory_points = 0
         self.bag = []
         self.drawn = []
-        self.discard = ([WhiteDie(master, ui, self) for i in range(0)]
-                        + [BlueDie(master, ui, self) for i in range(3)]
-                        + [RedDie(master, ui, self) for i in range(3)]
-                        + [YellowDie(master, ui, self) for i in range(3)])
-        self.consumables = []
+        self.discard = ([WhiteDie(self) for i in range(0)]
+                        + [BlueDie(self) for i in range(1)]
+                        + [RedDie(self) for i in range(2)]
+                        + [YellowDie(self) for i in range(1)]
+                        + [GreenDie(self) for i in range(0)]
+                        + [PinkDie(self) for i in range(0)])
+        self.actions = []
         self.artifacts = []
         self.used_artifacts = []
         self.blessings = []
@@ -33,7 +39,7 @@ class Player:
         self.re_rolls = 2
         self.hit_this_turn = False
         self.has_actions = True
-
+        self.used_wild_move = False
 
         # Players start with their dice out
         self.refresh_bag()
@@ -41,7 +47,7 @@ class Player:
 
     def add_hero(self, hero):
         self.heroes.append(hero)
-        #self.heroes[name] = hero
+        self.actions = self.actions + hero.actions
 
     def refresh_bag(self):
         """
@@ -64,7 +70,7 @@ class Player:
                 self.refresh_bag()
             die = self.bag.pop(0)
             self.drawn.append(die)
-            self.consumables.append(die)
+            self.actions.append(die)
             just_drawn.append(die)
 
         self.ui.display_dice_draw(self, just_drawn)
@@ -77,7 +83,8 @@ class Player:
         pass
 
     def add_blessing(self, blessing):
-        pass
+        blessing.set_player(self)
+        self.actions.append(blessing)
 
     def add_minor_reward(self, reward):
         self.minor_rewards.append(reward)
@@ -88,17 +95,9 @@ class Player:
         self.victory_points += reward.points
 
     def add_artifact(self, artifact):
-        artifact.player = self
+        artifact.set_player(self)
         self.artifacts.append(artifact)
-        self.consumables.append(artifact)
-
-    def activate_artifact(self, artifact):
-        artifact.use()
-        self.used_artifacts.append(artifact)
-        # TODO: remove from artifacts
-
-    def use_artifact(self, artifact):
-        pass
+        self.actions.append(artifact)
 
     def add_crown(self, crown):
         self.crowns.append(crown)
@@ -120,16 +119,26 @@ class Player:
         for hero in dead_heroes:
             self.revive_hero(hero)
 
+        # Make any used blessings available
+        self.actions = self.actions + self.used_blessings
+        self.used_blessings = []
+
         # Reset turn-based info
+        self.used_wild_move = False
         self.has_actions = True
         self.is_turn = True
         self.hit_this_turn = False
 
     def end_turn(self):
-        if self.successful_hits >= 4:
-            self.cash_in_hits()
+
+        # Cash in hits for Major Rewards, if applicable
+        self.cash_in_hits()
+
+        # Discard the remaining drawn dice (#TODO? purchasing?)
         while len(self.drawn) > 0:
             self.discard.append(self.drawn.pop(0))
+
+        # Draw a new set of dice (visible right when turn ends)
         self.draw_dice(4)
         self.is_turn = False
 
