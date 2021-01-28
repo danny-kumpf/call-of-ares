@@ -3,7 +3,6 @@ from heros.Aztec import Aztec
 from Player import Player
 from Blessing import Blessing
 from Reward import Reward
-from DiceRequest import DiceRequest
 
 class UserInterface:
     def __init__(self, master):

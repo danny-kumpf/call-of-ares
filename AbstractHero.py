@@ -1,4 +1,3 @@
-from AbstractPower import AbstractPower
 from TargetingInfo import TargetingInfo
 import random
 from Reward import Reward

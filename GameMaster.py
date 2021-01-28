@@ -1,6 +1,5 @@
 from Blessing import Blessing
 from UserInterface import UserInterface
-from DiceRequest import  DiceRequest
 from Player import Player
 from Board import Board
 from artifacts.DrawAndSet import DrawAndSet
