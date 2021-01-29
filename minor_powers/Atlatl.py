@@ -1,0 +1,26 @@
+from TargetingInfo import TargetingInfo
+from AbstractHero import AbstractHero
+
+
+class Atlatl:
+    def __init__(self, hero):
+        self.required_roll = [4, 5]
+        self.hero = hero
+        self.NAME = 'ATLATL'
+
+    def use(self, die):
+        target_info = TargetingInfo(self.hero.position, [3, 4, 5],
+                                    linear=True,
+                                    los=True,
+                                    target_type=AbstractHero)
+        resolved = 0
+        for i in range(len(self.required_roll)):
+            this_res = self.hero.attack(die, target_info, self.required_roll[i])
+            if this_res >= 0:
+                resolved = int(resolved or this_res)
+            elif i == 0:
+                # first attack was canceled
+                resolved = this_res
+                break
+
+        return resolved

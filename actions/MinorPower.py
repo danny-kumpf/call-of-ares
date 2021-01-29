@@ -8,7 +8,7 @@ class MinorPower(DiceAction):
         self.text = '%s: Use this die for MINOR POWER' % self.hero.NAME
 
     def use(self, die):
-        resolved = self.hero.minor_power(die)
+        resolved = self.hero.MINOR_POWER.use(die)
         return resolved
 
     def get_valid_dice(self):

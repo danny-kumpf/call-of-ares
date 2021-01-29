@@ -8,7 +8,7 @@ class MajorPower(DiceAction):
         self.text = '%s: Use this die for MAJOR POWER' % self.hero.NAME
 
     def use(self, die):
-        resolved = self.hero.major_power(die)
+        resolved = self.hero.MAJOR_POWER.use(die)
         return resolved
 
     def get_valid_dice(self):
