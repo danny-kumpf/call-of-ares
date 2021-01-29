@@ -7,6 +7,13 @@ from blessings.TransmuteWhite import TransmuteWhite
 from blessings.TransmuteBlue import TransmuteBlue
 from blessings.TransmuteRed import TransmuteRed
 from blessings.TransmuteYellow import TransmuteYellow
+from dice.WhiteDie import WhiteDie
+from dice.BlueDie import BlueDie
+from dice.RedDie import RedDie
+from dice.YellowDie import YellowDie
+from dice.GreenDie import GreenDie
+from dice.PinkDie import PinkDie
+
 from Consumable import Consumable
 import random
 
@@ -26,7 +33,7 @@ class GameMaster:
         self.players = {}
         self.player_list = []
         self.active_player = None
-        self.available_dice = {
+        self.num_dice_left = {
             'WHITE': 10,
             'BLUE': 10,
             'RED': 10,
@@ -34,17 +41,26 @@ class GameMaster:
             'GREEN': 10,
             'PINK': 10,
         }
+        self.dice_store = [
+            WhiteDie(None),
+            BlueDie(None),
+            RedDie(None),
+            YellowDie(None),
+            GreenDie(None),
+            PinkDie(None),
+        ]
         self.available_blessings = []
 
         self.blessing_deck = (
             [TransmuteWhite(None) for i in range(1)]
             + [TransmuteBlue(None) for i in range(1)]
-            + [TransmuteRed(None) for i in range(5)]
-            + [TransmuteYellow(None) for i in range(1)]
+            + [TransmuteRed(None) for i in range(1)]
+            + [TransmuteYellow(None) for i in range(5)]
         )
 
-        self.player_idx = 0
+        self.player_idx = -1  # increments to zero
         self.refresh_blessings()
+        self.round = 1
 
     def add_player(self, name):
         self.players[name] = Player(name=name, ui=self.ui, master=self)
@@ -54,28 +70,40 @@ class GameMaster:
         self.players[player].add_hero(hero)
         self.board.update(hero.position, hero)
 
+    def start_game(self):
+        self.next_player()
+
+    def execute_one_round(self):
+        round_num_now = self.round
+        while self.round == round_num_now:
+            self.execute_one_turn()
+        self.end = True in [player.ends_game() for player in self.player_list]
+
     def execute_one_turn(self):
         """
         Execute a single turn by a single player. This function is called in a
         loop by main() until the game ends.
         """
-        # Switch players
-        self.active_player = self.player_list[self.player_idx]
-        self.active_player.start_turn()
-        self.ui.display_turn_start()
-
         # Prompt with Player Actions - this starts a long chain of function
         # calls, depending on the action
-        while self.active_player.has_actions:
+        while self.active_player.is_turn:
             action = self.ui.prompt_action(self.action_validity)
             if action is not None:
                 action.use()
             else:
-                self.purchase_dice()
+                print('** not sure what to do yet here')
 
         # Increment to next player
-        self.refresh_blessings()
+        self.next_player()
+
+    def next_player(self):
         self.player_idx += 1
+        if self.player_idx >= len(self.players):
+            self.round += 1
+            self.player_idx = 0
+        self.active_player = self.player_list[self.player_idx]
+        self.active_player.start_turn()
+        self.ui.display_turn_start()
 
     def purchase_dice(self):
         print('** Not implemented')
@@ -90,6 +118,7 @@ class GameMaster:
         while len(self.available_blessings) < 4:
             idx = random.randrange(len(self.blessing_deck))
             self.available_blessings.append(self.blessing_deck.pop(idx))
+        # TODO: display blessings
         # TODO: what if we're out?
 
     def action_validity(self, action):

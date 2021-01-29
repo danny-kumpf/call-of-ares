@@ -13,6 +13,6 @@ class DrawAndSet(Artifact):
         for die in drawn:
             value = self.ui.prompt_set_die(die)
             die.set_value(value)
-        self.spend()
+        self.consume()
 
 

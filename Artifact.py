@@ -13,15 +13,11 @@ class Artifact(Consumable):
         # Subclasses must implement
         pass
 
-    def spend(self):
+    def consume(self):
         self.player.actions.remove(self)
         self.player.artifacts.remove(self)
         self.player.used_artifacts.append(self)
 
-    def set_player(self, player):
-        self.player = player
-        self.master = player.master
-        self.ui = player.ui
 
 if __name__=='__main__':
     a = Artifact()

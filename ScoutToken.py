@@ -12,9 +12,9 @@ class ScoutToken(Consumable):
         hero = self.ui.prompt_hero()
         resolved = hero.move(max_move=1)
         if resolved:
-            self.spend()
+            self.consume()
 
-    def spend(self):
+    def consume(self):
         self.num_left -= 1
         self.set_text()
         if self.num_left == 0:

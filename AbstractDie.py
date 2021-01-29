@@ -1,6 +1,7 @@
 from Consumable import Consumable
 import random
 
+
 class AbstractDie(Consumable):
     def __init__(self, player):
         super().__init__(player)
@@ -17,11 +18,11 @@ class AbstractDie(Consumable):
 
     def use(self):
         action = self.ui.prompt_action(self.action_validity)
-        resolved = action.use(self)
-        if resolved:
-            self.spend()
+        result = action.use(self)
+        if result >= 0:
+            self.consume(result)
 
-    def spend(self):
+    def consume(self, result):
         """
         What happens to dice right after they are used?
         :return:
@@ -29,9 +30,10 @@ class AbstractDie(Consumable):
         self.set_to = None
         self.set_text()
         self.player.actions.remove(self)
-        self.player.drawn.remove(self)
-        self.player.discard.append(self)
-        # TODO: something with money
+        if result == 1:
+            self.player.purchase_pool_success.append(self)
+        elif result == 0:
+            self.player.purchase_pool_fail.append(self)
 
     def set_value(self, value):
         self.set_to = value
@@ -43,7 +45,7 @@ class AbstractDie(Consumable):
 
     def set_text(self):
         val = '' if self.set_to is None else '(Value = %i)' % self.set_to
-        self.text = '%s Die%s' % (self.NAME, val)
+        self.text = '%s Die %s' % (self.NAME, val)
 
     def action_validity(self, action):
         """

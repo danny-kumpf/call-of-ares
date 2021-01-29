@@ -9,8 +9,9 @@ game.add_player('Charles')
 game.add_hero('Alice', Aztec(game, game.ui, game.players['Alice'], (0, 0, 0)))
 game.add_hero('Bob', Aztec(game, game.ui, game.players['Bob'], (0, 3, -3)))
 game.add_hero('Charles', Aztec(game, game.ui, game.players['Charles'], (0, 1, -1)))
+game.next_player()
 
 while not game.end:
-    game.execute_one_turn()
+    game.execute_one_round()
 
 print('Game Over')
