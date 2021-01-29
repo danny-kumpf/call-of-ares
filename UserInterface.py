@@ -3,60 +3,11 @@ from heros.Aztec import Aztec
 from Player import Player
 from Blessing import Blessing
 from Reward import Reward
+import copy
 
 class UserInterface:
     def __init__(self, master):
         self.master = master
-
-    def prompt_dice_selection(self, rules):
-        """
-        Ask the player what die they want to use
-        :return:
-        """
-        dice = []
-        if rules.dice is not None:
-            dice = rules.dice
-        elif rules.source == 'bag':
-            dice = [self.master.active_player.bag.pop(0) for idx in range(rules.n)]
-        elif rules.source == 'drawn':
-            dice = [die for die in self.master.active_player.drawn]
-        elif rules.source == 'STORE':
-            dice = [die for die in self.master.available_dice
-                    if self.master.available_dice[die] > 0]
-
-        # will this be needed? maybe?
-        if rules.color is not None:
-            dice = [die for die in dice if die == rules.color]
-
-        print('Select Die:')
-        for idx, die in enumerate(dice):
-            print('    %i: %s' % (idx, die))
-        selected = input('Select a die (no selection ends turn): ')
-        try:
-            return dice[int(selected)]
-        except (ValueError, IndexError):
-            return None
-
-        # print('Your Dice:')
-        # for idx, die in enumerate(self.master.active_player.drawn):
-        #     print('    %i: %s' % (idx, die))
-        # selected = input('Select a die (no selection ends turn): ')
-        # try:
-        #     return self.master.active_player.drawn.pop(int(selected))
-        # except ValueError or IndexError:
-        #     return None
-
-    def prompt_dice_action(self, die):
-        """
-        Use the die for: standrad usage, wild move, consumable?
-        :return:
-        """
-        print('Do what with %s Die?' % die)
-        print('    0: Use Die Normally')
-        print('    1: Activate Consumable')
-        print('    2: Use as move Die')
-        selected = int(input('Select a Die Action: '))
-        return selected
 
     def prompt_hero(self):
         """
@@ -72,7 +23,6 @@ class UserInterface:
     def prompt_target(self, targeting_rules):
         """
         Give the user a list of possible target squares for this action
-        :param hero:
         :param targeting_rules:
         :return:
         """
@@ -109,56 +59,46 @@ class UserInterface:
                 reward = Reward('MINOR')
             else:
                 reward = self.master.available_blessings.pop(selected-1)
+                self.master.refresh_blessings()
 
         except (ValueError, IndexError):
             reward = Reward('MINOR')
 
         return reward
 
-    def prompt_spend(self):
+    def prompt_spend(self, money):
         """
         """
-        money = self.master.active_player.calculate_money()
         print('-- Purchasing Phase --')
-        print('Available Dice (price):')
-        for idx, die in enumerate(self.master.available_dice):
+        print('Money available: %i' % money)
+        print('Available Dice:')
+        for idx, die in enumerate(self.master.dice_store):
             print('    %i: %s ($%i, %i remaining)'
-                  % (idx, die, self.master.prices[die], self.master.available_dice[die]))
+                  % (idx, die.NAME, die.PURCHASE_COST,
+                     self.master.num_dice_left[die.NAME]))
         purchase = input('Select a die to buy: ')
+        try:
+            die = copy.copy(self.master.dice_store[int(purchase)])
+        except (ValueError, IndexError):
+            die = None
+        return die
 
     def prompt_action(self, validity_fn):
         """
 
-        :param satisfies: Function handle. Returns bool. Called on each action.
+        :param validity_fn: Function handle. Returns bool. Called on each action.
         :return:
         """
         print('Choose an Action:')
-        consumables = [c for c in self.master.active_player.actions
-                       if validity_fn(c)]
-        for idx, c in enumerate(consumables):
+        valid_actions = [a for a in self.master.active_player.actions
+                         if validity_fn(a)]
+        for idx, c in enumerate(valid_actions):
             print('    %i: %s' % (idx, c.text))
-        print('    %i: Purchase dice (ends turn)' % len(consumables))
         selected = input('Select a Player Action: ')
         try:
-            return consumables[int(selected)]
+            return valid_actions[int(selected)]
         except (ValueError, IndexError):
             return None
-
-    def prompt_consumable_selection(self):
-        # if len(self.master.active_player.artifacts) == 0:
-        #     return None
-
-        print('Your consumables:')
-        idx = 0
-        for artifact in self.master.active_player.artifacts:
-            print('    %i: %s' % (idx, artifact.TEXT))
-            idx += 1
-        selected = input('Select a Consumable: ')
-        try:
-            consumable = self.master.active_player.artifacts[int(selected)]
-        except (ValueError, IndexError):
-            consumable = None
-        return consumable
 
     def prompt_set_die(self, die):
         return int(input('Set %s die to any value: ' % die.NAME))
@@ -188,7 +128,7 @@ class UserInterface:
         if isinstance(reward, Reward):
             print('Added %s Reward. Points: %i' % (reward.type, reward.points))
         elif isinstance(reward, Blessing):
-            print('Added Blessing: %s' % reward.text)
+            print('Added %s' % reward.text)
 
     def display_no_targets(self, action):
         print('Could not %s: No valid targets' % action)

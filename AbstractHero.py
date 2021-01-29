@@ -52,8 +52,11 @@ class AbstractHero:
 
         move_range = range(0, max_move + 1)
         target_info = TargetingInfo(self.position, move_range, linear=False,
-                                   los=False, target_type=type(None), wrap=True)
+                                    los=False, target_type=type(None), wrap=True)
         destination = self.ui.prompt_target(target_info)
+        if destination is None:
+            self.ui.display_no_targets('MOVE')
+            return 0
 
         origin = self.position
         self.position = destination
@@ -62,7 +65,7 @@ class AbstractHero:
         board.update(origin, None)
         board.update(destination, self)
         self.ui.display_move(self, origin, destination)
-        return True
+        return 1
 
     def search(self, die):
 
@@ -72,7 +75,7 @@ class AbstractHero:
         target = self.ui.prompt_target(target_info)
         if target is None:
             self.ui.display_no_targets('SEARCH')
-            return False
+            return -1
 
         roll = die.get_value()
         success = roll >= self.BLUE
@@ -81,7 +84,7 @@ class AbstractHero:
         if success:
             self.player.add_artifact(artifact)
             self.master.board.update(target, None)
-        return True
+        return int(success)
 
     def attack(self, die, target_info=None, required_roll=None):
         """
@@ -104,8 +107,9 @@ class AbstractHero:
 
         target = self.ui.prompt_target(target_info)
         if target is None:
+            # TODO: maybe user just chose to cancel
             self.ui.display_no_targets('ATTACK')
-            return False
+            return -1
 
         enemy = self.master.board.entities[target]
 
@@ -130,7 +134,7 @@ class AbstractHero:
                 self.player.add_blessing(reward)
 
             self.ui.display_attack_reward(reward)
-        return True
+        return int(success)
 
     def minor_power(self, die):
         """

@@ -1,5 +1,6 @@
 import random
 from Reward import Reward
+from AbstractDie import AbstractDie
 from dice.WhiteDie import WhiteDie
 from dice.BlueDie import BlueDie
 from dice.RedDie import RedDie
@@ -8,6 +9,7 @@ from dice.GreenDie import GreenDie
 from dice.PinkDie import PinkDie
 from actions.Attack import Attack
 from actions.Move import Move
+from PurchaseDice import PurchaseDice
 
 class Player:
     def __init__(self, name, ui, master):
@@ -18,14 +20,13 @@ class Player:
         self.heroes = []
         self.victory_points = 0
         self.bag = []
-        self.drawn = []
         self.discard = ([WhiteDie(self) for i in range(0)]
                         + [BlueDie(self) for i in range(1)]
                         + [RedDie(self) for i in range(2)]
                         + [YellowDie(self) for i in range(1)]
                         + [GreenDie(self) for i in range(0)]
                         + [PinkDie(self) for i in range(0)])
-        self.actions = []
+        self.actions = [PurchaseDice(self)]
         self.artifacts = []
         self.used_artifacts = []
         self.blessings = []
@@ -33,6 +34,8 @@ class Player:
         self.major_rewards = []
         self.minor_rewards = []
         self.crowns = []
+        self.purchase_pool_fail = []
+        self.purchase_pool_success = []
         self.death_tokens = 0
         self.successful_hits = 0
         self.is_turn = False
@@ -69,7 +72,6 @@ class Player:
             if len(self.bag) == 0:
                 self.refresh_bag()
             die = self.bag.pop(0)
-            self.drawn.append(die)
             self.actions.append(die)
             just_drawn.append(die)
 
@@ -77,10 +79,20 @@ class Player:
         return just_drawn
 
     def calculate_money(self):
-        return 0
 
-    def buy_die(self, die):
-        pass
+        # We're in the purchase phase. Fail any dice remaining.
+        dice = [item for item in self.actions if isinstance(item, AbstractDie)]
+        for die in dice:
+            die.consume(0)
+
+        money = sum([die.FAIL_MONEY for die in self.purchase_pool_fail])
+        money += sum([die.SUCCESS_MONEY for die in self.purchase_pool_success])
+        # TODO: Influence tokens
+        return money
+
+    def add_die(self, die):
+        die.set_player(self)
+        self.discard.append(die)
 
     def add_blessing(self, blessing):
         blessing.set_player(self)
@@ -134,9 +146,11 @@ class Player:
         # Cash in hits for Major Rewards, if applicable
         self.cash_in_hits()
 
-        # Discard the remaining drawn dice (#TODO? purchasing?)
-        while len(self.drawn) > 0:
-            self.discard.append(self.drawn.pop(0))
+        # Move purchase pool dice to discard
+        while len(self.purchase_pool_fail) > 0:
+            self.discard.append(self.purchase_pool_fail.pop(0))
+        while len(self.purchase_pool_success) > 0:
+            self.discard.append(self.purchase_pool_success.pop(0))
 
         # Draw a new set of dice (visible right when turn ends)
         self.draw_dice(4)

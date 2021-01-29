@@ -1,0 +1,21 @@
+from Action import Action
+
+
+class PurchaseDice(Action):
+    def __init__(self, player):
+        super().__init__(player)
+        self.PHASE = 'PLAYER_ACTION'
+        self.text = 'Purchase Dice (ends turn)'
+
+    def use(self):
+        money = self.player.calculate_money()
+        buys = 0
+        while money > 0 and buys < 2:
+            die = self.ui.prompt_spend(money)
+            if die is not None:
+                self.player.add_die(die)
+                money -= die.PURCHASE_COST
+                buys += 1
+            else:
+                break
+        self.player.end_turn()
