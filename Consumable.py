@@ -1,26 +1,25 @@
+from Action import Action
 
 
-class Consumable:
+class Consumable(Action):
     def __init__(self, player):
-        if player is not None:
-            self.master = player.master
-            self.ui = player.ui
-        else:
-            self.master = None
-            self.ui = None
-        self.player = player
+        super().__init__(player)
 
-        # Implemented by subclasses
-        self.PHASE = None
-        self.text = None
-
-    def use(self):
-        pass
-
-    def spend(self):
+    def consume(self, *args):
         """
         What happens to this consumable right after it is used?
         :return:
         
         """
         pass
+
+    def set_player(self, player):
+        """
+        Some consumables come without players attached, so we need to set the
+        player, master, and ui after instantiation
+        :param player:
+        :return:
+        """
+        self.player = player
+        self.master = player.master
+        self.ui = player.ui

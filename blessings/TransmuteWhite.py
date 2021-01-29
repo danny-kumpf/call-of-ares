@@ -13,7 +13,7 @@ class TransmuteWhite(DiceAction, Blessing):
         action = self.ui.prompt_action(self.action_validity)
         resolved = action.use(die)
         if resolved:
-            self.spend()
+            self.consume()
         return resolved
 
     def get_valid_dice(self):
