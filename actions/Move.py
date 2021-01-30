@@ -18,12 +18,15 @@ class Move(DiceAction):
         if die is not None:
             roll, success = die.perform_roll('MOVE')  # TODO: handle failing
             max_move = self.hero.MOVES[roll-1]
+            if success == 0:
+                return 0
 
         move_range = range(0, max_move + 1)
         target_info = TargetingInfo(self.hero.position, move_range, linear=False,
                                     los=False, target_type=type(None),
                                     wrap=True)
         destination = self.ui.prompt_target(target_info)
+        # TODO: Distinguish between player cancel and no targets
         if destination is None:
             self.ui.display_no_targets('MOVE')
             result = -1
