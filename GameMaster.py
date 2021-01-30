@@ -24,7 +24,7 @@ class GameMaster:
     def __init__(self):
         self.ui = UserInterface(self)
         self.board = Board(self, 6)
-        self.end = False
+        self.game_end = False
 
         # Add artifacts to the board
         self.artifact_deck = (
@@ -62,10 +62,7 @@ class GameMaster:
             PinkDie(None),
         ]
 
-
-
-        self.player_idx = -1  # increments to zero
-
+        self.player_idx = -1  # increments to zero in next_player()
         self.round = 1
 
     def add_player(self, name):
@@ -81,13 +78,13 @@ class GameMaster:
 
     def execute_one_round(self):
         """
-        Execute a single turn by a single player. This function is called in a
-        loop by main() until the game ends.
+        Execute a single round, in which every player takes a turn. This
+        function is called in a loop by main() until the game ends.
         """
         round_num_now = self.round
         while self.round == round_num_now:
             self.execute_one_turn()
-        self.end = True in [player.ends_game() for player in self.player_list]
+        self.game_end = True in [player.ends_game() for player in self.player_list]
 
     def execute_one_turn(self):
         """
