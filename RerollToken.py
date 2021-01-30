@@ -19,4 +19,3 @@ class RerollToken(Token):
     def get_valid_dice(self):
         # Any die is valid
         return None
-

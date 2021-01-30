@@ -1,5 +1,5 @@
-import random
 from Consumable import Consumable
+
 
 class Blessing(Consumable):
 
@@ -10,5 +10,5 @@ class Blessing(Consumable):
         pass
 
     def consume(self):
-        self.player.actions.remove(self)
+        self.player.blessings.remove(self)
         self.player.used_blessings.append(self)

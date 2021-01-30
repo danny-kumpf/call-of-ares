@@ -14,11 +14,6 @@ class Artifact(Consumable):
         pass
 
     def consume(self):
-        self.player.actions.remove(self)
         self.player.artifacts.remove(self)
         self.player.used_artifacts.append(self)
 
-
-if __name__=='__main__':
-    a = Artifact()
-    print(a.text)

@@ -15,48 +15,66 @@ from blessings.RedAsMinorPower import RedAsMinorPower
 class Player:
     def __init__(self, name, ui, master):
         self.NAME = name
+
+        # Game objects
         self.ui = ui
         self.master = master
 
+        # Initialize player's lists of items
         self.heroes = []
-        self.victory_points = 0
-        self.bag = []
-        self.discard = ([WhiteDie(self) for i in range(0)]
-                        + [BlueDie(self) for i in range(1)]
-                        + [RedDie(self) for i in range(2)]
-                        + [YellowDie(self) for i in range(1)]
-                        + [GreenDie(self) for i in range(1)]
-                        + [PinkDie(self) for i in range(0)])
-        self.actions = [
-            PurchaseDice(self),
-            RerollToken(self, 2),
-            ModifyMinorPowerRoll(self),
-            RedAsMinorPower(self)
-        ]
+        self.dice_bag = []
+        self.ready_pool = []
+        self.purchase_pool_fail = []
+        self.purchase_pool_success = []
+        self.spent_pool = ([WhiteDie(self) for i in range(0)]
+                           + [BlueDie(self) for i in range(0)]
+                           + [RedDie(self) for i in range(4)]
+                           + [YellowDie(self) for i in range(0)]
+                           + [GreenDie(self) for i in range(0)]
+                           + [PinkDie(self) for i in range(0)])
+        self.player_actions = [PurchaseDice(self)]
+        self.tokens = [RerollToken(self, 2)]
         self.artifacts = []
         self.used_artifacts = []
-        self.blessings = []
+        self.blessings = [ModifyMinorPowerRoll(self), RedAsMinorPower(self)]
         self.used_blessings = []
+        self.hero_actions = []
         self.major_rewards = []
         self.minor_rewards = []
         self.crowns = []
-        self.purchase_pool_fail = []
-        self.purchase_pool_success = []
+        self.altars = []
+        self.used_altars = []
+
+        # Player counters
+        self.victory_points = 0
         self.death_tokens = 0
         self.successful_hits = 0
+
+        # Player bools
         self.is_turn = False
-        self.re_rolls = 2
         self.blessing_this_turn = False
-        self.has_actions = True
         self.used_wild_move = False
 
-        # Players start with their dice out
+        # Players start the game with their dice out
         self.refresh_bag()
         self.draw_dice(4)
 
+    def get_actions(self):
+        """
+        Return a list of all possible actions this player can take
+        :return:
+        """
+        return (self.ready_pool
+                + self.hero_actions
+                + self.blessings
+                + self.artifacts
+                + self.tokens
+                + self.altars
+                + self.player_actions)
+
     def add_hero(self, hero):
         self.heroes.append(hero)
-        self.actions = self.actions + [
+        self.hero_actions = self.hero_actions + [
             hero.move,
             hero.search,
             hero.attack,
@@ -66,12 +84,12 @@ class Player:
 
     def refresh_bag(self):
         """
-        Move the dice from the discard back into the bag, and shuffle
+        Move the dice from the spent pool into the bag, and shuffle
         :return:
         """
-        self.bag = [die for die in self.discard]
-        self.discard = []
-        random.shuffle(self.bag)
+        while len(self.spent_pool) > 0:
+            self.dice_bag.append(self.spent_pool.pop(0))
+        random.shuffle(self.dice_bag)
 
     def draw_dice(self, n):
         """
@@ -81,10 +99,10 @@ class Player:
         """
         just_drawn = []
         for d in range(n):
-            if len(self.bag) == 0:
+            if len(self.dice_bag) == 0:
                 self.refresh_bag()
-            die = self.bag.pop(0)
-            self.actions.append(die)
+            die = self.dice_bag.pop(0)
+            self.ready_pool.append(die)
             just_drawn.append(die)
 
         self.ui.display_dice_draw(self, just_drawn)
@@ -93,9 +111,8 @@ class Player:
     def calculate_money(self):
 
         # We're in the purchase phase. Fail any dice remaining.
-        dice = [item for item in self.actions if isinstance(item, AbstractDie)]
-        for die in dice:
-            die.consume(0)
+        while len(self.ready_pool) > 0:
+            self.ready_pool[0].consume(0)  # removes itself from list
 
         money = sum([die.FAIL_MONEY for die in self.purchase_pool_fail])
         money += sum([die.SUCCESS_MONEY for die in self.purchase_pool_success])
@@ -104,29 +121,57 @@ class Player:
 
     def add_die(self, die):
         die.set_player(self)
-        self.discard.append(die)
+        self.spent_pool.append(die)
+        self.ui.display_add_die(self, die)
 
     def add_blessing(self, blessing):
         blessing.set_player(self)
-        self.actions.append(blessing)
+        self.blessings.append(blessing)
+        self.master.available_blessings.remove(blessing)
+        self.ui.display_add_blessing(self, blessing)
+        self.master.refresh_blessings()
 
     def add_minor_reward(self, reward):
         self.minor_rewards.append(reward)
         self.victory_points += reward.points
+        self.ui.display_add_reward(self, reward)
 
     def add_major_reward(self, reward):
         self.major_rewards.append(reward)
         self.victory_points += reward.points
+        self.ui.display_add_reward(self, reward)
 
     def add_artifact(self, artifact):
         artifact.set_player(self)
         self.artifacts.append(artifact)
-        self.actions.append(artifact)
         self.ui.display_add_artifact(self, artifact)
 
     def add_crown(self, crown):
         self.crowns.append(crown)
         self.victory_points += crown.points
+        self.ui.display_add_crown(self, crown)
+
+    def hit(self, target):
+        """
+        Perform a successful hit on the target hero.
+        :param target: (Hero)
+            Target hero that this player is hitting
+        :return:
+        """
+        self.successful_hits += 1
+        target.take_damage()
+
+        # Handle the reward for this attack
+        if not self.blessing_this_turn:
+            reward = self.ui.prompt_reward()
+        else:
+            reward = Reward('MINOR')
+
+        if isinstance(reward, Reward):
+            self.add_minor_reward(reward)
+        else:
+            self.blessing_this_turn = True
+            self.add_blessing(reward)
 
     def cash_in_hits(self):
         """
@@ -140,13 +185,13 @@ class Player:
     def start_turn(self):
 
         # Revive dead heroes if necessary
-        dead_heroes = [hero for hero in self.heroes if not hero.is_alive]
-        for hero in dead_heroes:
-            self.revive_hero(hero)
+        for hero in self.heroes:
+            if not hero.is_alive:
+                self.revive_hero(hero)
 
-        # Make any used blessings available
-        self.actions = self.actions + self.used_blessings
-        self.used_blessings = []
+        # Make any used blessings available again
+        while len(self.used_blessings) > 0:
+            self.blessings.append(self.used_blessings.pop(0))
 
         # Reset turn-based info
         self.used_wild_move = False
@@ -159,11 +204,11 @@ class Player:
         # Cash in hits for Major Rewards, if applicable
         self.cash_in_hits()
 
-        # Move purchase pool dice to discard
+        # Move purchase pool dice to spent pool
         while len(self.purchase_pool_fail) > 0:
-            self.discard.append(self.purchase_pool_fail.pop(0))
+            self.spent_pool.append(self.purchase_pool_fail.pop(0))
         while len(self.purchase_pool_success) > 0:
-            self.discard.append(self.purchase_pool_success.pop(0))
+            self.spent_pool.append(self.purchase_pool_success.pop(0))
 
         # Draw a new set of dice (visible right when turn ends)
         self.draw_dice(4)

@@ -40,25 +40,10 @@ class Attack(DiceAction):
             self.ui.display_no_targets('ATTACK')
             success = -1
         else:
-            # Perform the roll
+            # Perform the roll and hit if successful
             roll, success = die.perform_roll(roll_type, required_roll)
-
             if success:
-                self.master.board.entities[target].take_damage()
-
-                # Handle the reward for this attack
-                if not self.player.blessing_this_turn:
-                    reward = self.ui.prompt_reward()
-                else:
-                    reward = Reward('MINOR')
-
-                if isinstance(reward, Reward):
-                    self.player.add_minor_reward(reward)
-                else:
-                    self.player.blessing_this_turn = True
-                    self.player.add_blessing(reward)
-
-                self.ui.display_attack_reward(reward)
+                self.player.hit(self.master.board.entities[target])
 
         return int(success)
 
