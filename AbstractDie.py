@@ -39,19 +39,27 @@ class AbstractDie(Consumable):
     def perform_roll(self, roll_type, required_roll=0, allow_fail=False):
         """
         1. Roll this die (or just use its set value)
-        2. If success, allow the user to fail (for non-thresholded rolls)
+        2. Allow the user to fail (for non-thresholded rolls)
         3. If fail, prompt any FAILED_ROLL actions
         :return (value, bool):
             The final die value and whether the roll was successful
         """
         self.roll_type = roll_type
         self.get_value()
-        success = self.value >= required_roll  # TODO: allow_fail should influence success here
+        if required_roll > 0:
+            success = self.value >= required_roll
+        else:
+            success = self.ui.prompt_non_thresholded_roll(self.value, roll_type)
         self.ui.display_roll(self, roll_type, success)
+
         while not success:
             used_action = self.on_fail()  # modifies self.value if action used
             if used_action:
-                success = self.value >= required_roll  # TODO: same todo
+                if required_roll > 0:
+                    success = self.value >= required_roll
+                else:
+                    success = self.ui.prompt_non_thresholded_roll(self.value,
+                                                                  roll_type)
                 self.ui.display_roll(self, roll_type, success)
             else:
                 break
@@ -117,6 +125,7 @@ class AbstractDie(Consumable):
 
             valid = (
                 (valid_dice is None or self.NAME in valid_dice)
-                and (valid_roll_types is None or self.roll_type in valid_roll_types)
+                and (valid_roll_types is None
+                     or self.roll_type in valid_roll_types)
             )
         return valid

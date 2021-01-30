@@ -3,10 +3,10 @@ from UserInterface import UserInterface
 from Player import Player
 from Board import Board
 from artifacts.DrawAndSet import DrawAndSet
-from blessings.TransmuteWhite import TransmuteWhite
-from blessings.TransmuteBlue import TransmuteBlue
-from blessings.TransmuteRed import TransmuteRed
-from blessings.TransmuteYellow import TransmuteYellow
+from blessings.WhiteAsSearch import WhiteAsSearch
+from blessings.BlueAsAttack import BlueAsAttack
+from blessings.RedAsMinorPower import RedAsMinorPower
+from blessings.YellowAsMajorPower import YellowAsMajorPower
 from dice.WhiteDie import WhiteDie
 from dice.BlueDie import BlueDie
 from dice.RedDie import RedDie
@@ -52,10 +52,10 @@ class GameMaster:
         self.available_blessings = []
 
         self.blessing_deck = (
-            [TransmuteWhite(None) for i in range(1)]
-            + [TransmuteBlue(None) for i in range(1)]
-            + [TransmuteRed(None) for i in range(1)]
-            + [TransmuteYellow(None) for i in range(5)]
+            [WhiteAsSearch(None) for i in range(1)]
+            + [BlueAsAttack(None) for i in range(1)]
+            + [RedAsMinorPower(None) for i in range(5)]
+            + [YellowAsMajorPower(None) for i in range(1)]
         )
 
         self.player_idx = -1  # increments to zero

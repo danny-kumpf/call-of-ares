@@ -116,6 +116,16 @@ class UserInterface:
         except ValueError:
             return None
 
+    def prompt_non_thresholded_roll(self, roll, roll_type):
+        print('%s roll: %i. Accept?' % (roll_type, roll))
+        print('    0: Accept die')
+        print('    1: FAIL die (allows use of blessings/tokens)')
+        selected = input('Accept or FAIL roll: ')
+        if selected == '1':
+            return False
+        else:
+            return True
+
     def validate_response(self, user_input):
         pass
 
