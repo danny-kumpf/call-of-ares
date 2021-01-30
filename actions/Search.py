@@ -19,12 +19,9 @@ class Search(DiceAction):
             self.ui.display_no_targets('SEARCH')
             return -1
 
-        roll = die.get_value()
-        success = roll >= self.hero.BLUE
-        artifact = self.master.board.entities[target]
-        self.ui.display_search(roll, success, artifact)
+        roll, success = die.perform_roll('SEARCH', self.hero.BLUE)
         if success:
-            self.player.add_artifact(artifact)
+            self.player.add_artifact(self.master.board.entities[target])
             self.master.board.update(target, None)
         return int(success)
 

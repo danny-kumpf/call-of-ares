@@ -1,0 +1,22 @@
+from Token import Token
+
+
+class RerollToken(Token):
+    def __init__(self, player, n):
+        super().__init__(player, n)
+        self.PHASE = 'FAILED_ROLL'
+        self.NAME = 'REROLL_TOKEN'
+        self.set_text()
+
+    def use(self, die):
+        die.roll()  # re-roll the die
+        self.consume()
+
+    def get_valid_roll_types(self):
+        # Any roll type is valid
+        return None
+
+    def get_valid_dice(self):
+        # Any die is valid
+        return None
+

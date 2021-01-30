@@ -10,13 +10,18 @@ class Attack(DiceAction):
         self.hero = hero
         self.text = '%s: Use this die to ATTACK' % self.hero.NAME
 
-    def use(self, die, target_info=None, required_roll=None):
+    def use(self, die, target_info=None, required_roll=None, roll_type='ATTACK'):
         """
         Perform a single attack roll, given the input targeting schema and
         required die roll.
 
         :param target_info:
-        :param required_roll:
+        :param required_roll (int):
+            The roll value must be greater than or equal to this value in order
+            to successfully hit
+        :param roll_type (str):
+            What type of action we're rolling this Attack for. Could be
+            'ATTACK', 'MINOR_POWER', 'MAJOR_POWER', 'ARTIFACT' (flipper might get its own use()...)
         :return:
         """
 
@@ -33,32 +38,31 @@ class Attack(DiceAction):
         if target is None:
             # TODO: maybe user just chose to cancel
             self.ui.display_no_targets('ATTACK')
-            return -1
+            success = -1
+        else:
+            # Perform the roll
+            roll, success = die.perform_roll(roll_type, required_roll)
 
-        enemy = self.master.board.entities[target]
+            if success:
+                self.master.board.entities[target].take_damage()
 
-        # Perform the roll
-        roll = die.get_value()
-        success = roll >= required_roll
+                # Handle the reward for this attack
+                if not self.player.blessing_this_turn:
+                    reward = self.ui.prompt_reward()
+                else:
+                    reward = Reward('MINOR')
 
-        self.ui.display_attack(roll, success, enemy)
-        if success:
-            enemy.take_damage()
+                if isinstance(reward, Reward):
+                    self.player.add_minor_reward(reward)
+                else:
+                    self.player.blessing_this_turn = True
+                    self.player.add_blessing(reward)
 
-            # Handle the reward for this attack
-            if not self.player.blessing_this_turn:
-                reward = self.ui.prompt_reward()
-            else:
-                reward = Reward('MINOR')
+                self.ui.display_attack_reward(reward)
 
-            if isinstance(reward, Reward):
-                self.player.add_minor_reward(reward)
-            else:
-                self.player.blessing_this_turn = True
-                self.player.add_blessing(reward)
-
-            self.ui.display_attack_reward(reward)
         return int(success)
 
     def get_valid_dice(self):
         return {'RED', 'PINK'}
+
+

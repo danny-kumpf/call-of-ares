@@ -32,6 +32,7 @@ class AbstractHero:
 
     def take_damage(self):
         self.health -= 1
+        self.ui.display_take_damage(self)
         if self.health <= 0:
             self.pass_into_the_great_beyond()
 
@@ -40,3 +41,4 @@ class AbstractHero:
         self.master.board.update(self.position, None)
         self.player.death_tokens += 1
         self.player.victory_points -= 2
+        self.ui.display_hero_death(self)

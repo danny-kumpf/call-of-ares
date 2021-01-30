@@ -1,13 +1,13 @@
 from Blessing import Blessing
 from DiceAction import DiceAction
-from actions.MajorPower import MajorPower
+from actions.Attack import Attack
 
 
-class TransmuteYellow(DiceAction, Blessing):
+class BlueAsAttack(DiceAction, Blessing):
     def __init__(self, player):
         super().__init__(player)
         self.PHASE = 'DICE_ACTION'
-        self.text = 'Blessing: Use a YELLOW die for a MAJOR POWER'
+        self.text = 'Blessing: Use a BLUE die to ATTACK'
 
     def use(self, die):
         action = self.ui.prompt_action(self.action_validity)
@@ -17,8 +17,9 @@ class TransmuteYellow(DiceAction, Blessing):
         return result
 
     def get_valid_dice(self):
-        return {'YELLOW'}
+        return {'BLUE'}
 
     def action_validity(self, action):
-        return isinstance(action, MajorPower)
+        return isinstance(action, Attack)
+
 
