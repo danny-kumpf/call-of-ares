@@ -89,19 +89,32 @@ class UserInterface:
         :param validity_fn: Function handle. Returns bool. Called on each action.
         :return:
         """
-        print('Choose an Action:')
         valid_actions = [a for a in self.master.active_player.actions
                          if validity_fn(a)]
-        for idx, c in enumerate(valid_actions):
-            print('    %i: %s' % (idx, c.text))
-        selected = input('Select a Player Action: ')
-        try:
-            return valid_actions[int(selected)]
-        except (ValueError, IndexError):
+        if len(valid_actions) > 0:
+            print('Choose an Action:')
+            for idx, c in enumerate(valid_actions):
+                print('    %i: %s' % (idx, c.text))
+            selected = input('Select a Player Action: ')
+            try:
+                return valid_actions[int(selected)]
+            except (ValueError, IndexError):
+                return None
+        else:
             return None
 
     def prompt_set_die(self, die):
         return int(input('Set %s die to any value: ' % die.NAME))
+
+    def prompt_blessing_choice(self, choices):
+        print('Choose an Action:')
+        for idx in choices:
+            print('    %i: %s' % (idx, choices[idx]))
+        selected = input('Select a Player Action: ')
+        try:
+            return int(selected)
+        except ValueError:
+            return None
 
     def validate_response(self, user_input):
         pass
@@ -112,17 +125,26 @@ class UserInterface:
     def display_move(self, hero, origin, destination):
         print('Moved %s from %s to %s' % (hero.NAME, origin, destination))
 
-    def display_attack(self, roll, success, enemy):
-        print('Attack roll: %i (%s)' % (roll, 'SUCCESS' if success else 'FAIL'))
-        if success:
-            print('Hero %s hp: %i -> %i %s'
-                  % (enemy.NAME, enemy.health, enemy.health - 1,
-                     '' if enemy.health > 1 else '(DEAD)'))
+    def display_roll(self, die, roll_type, success):
+        if die.modifier > 0:
+            modifier_str = ' (+%i)' % die.modifier
+            value_str = '%i' % (die.value - 1)
+        else:
+            modifier_str = ''
+            value_str = '%i' % die.value
+        success_str = 'SUCCESS' if success else 'FAIL'
+        print('%s roll: %s%s (%s)'
+              % (roll_type, value_str, modifier_str, success_str))
 
-    def display_search(self,  roll, success, item):
-        print('Search roll: %i (%s)' % (roll, 'SUCCESS' if success else 'FAIL'))
-        if success:
-            print('Artifact picked up: %s' % item.text)
+    def display_take_damage(self, hero):
+        print('Hero %s was hit! Health remaining: %i -> %i'
+              % (hero.NAME, hero.health+1, hero.health))
+
+    def display_hero_death(self, hero):
+        print('Hero killed: %s' % hero.NAME)
+
+    def display_add_artifact(self, player, artifact):
+        print('%s picked up Artifact: %s' % (player.NAME, artifact.text))
 
     def display_attack_reward(self, reward):
         if isinstance(reward, Reward):

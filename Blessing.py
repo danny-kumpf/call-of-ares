@@ -6,7 +6,7 @@ class Blessing(Consumable):
     def __init__(self, player):
         super().__init__(player)
 
-    def use(self):
+    def use(self, *args):
         pass
 
     def consume(self):

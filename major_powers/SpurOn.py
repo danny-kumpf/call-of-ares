@@ -11,7 +11,7 @@ class SpurOn(MajorPower):
         self.text = '%s: Use this die for %s' % (self.hero.NAME, self.NAME)
 
     def use(self, die):
-        roll = die.get_value()
+        roll, success = die.perform_roll('MAJOR_POWER')
         n_tokens = roll + 2
         st = next((x for x in self.hero.player.actions
                    if isinstance(x, ScoutToken)), None)
@@ -21,7 +21,7 @@ class SpurOn(MajorPower):
         else:
             st.add_tokens(n_tokens)
         self.hero.player.ui.display_scout_tokens(roll, n_tokens)
-        return 1  # TODO: allow user to fail
+        return success  # TODO: allow user to fail
 
     def get_valid_dice(self):
         return {'GREEN', 'PINK'}

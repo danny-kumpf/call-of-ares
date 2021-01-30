@@ -7,9 +7,10 @@ from dice.RedDie import RedDie
 from dice.YellowDie import YellowDie
 from dice.GreenDie import GreenDie
 from dice.PinkDie import PinkDie
-from actions.Attack import Attack
-from actions.Move import Move
+from RerollToken import RerollToken
 from PurchaseDice import PurchaseDice
+from blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
+from blessings.RedAsMinorPower import RedAsMinorPower
 
 class Player:
     def __init__(self, name, ui, master):
@@ -24,9 +25,14 @@ class Player:
                         + [BlueDie(self) for i in range(1)]
                         + [RedDie(self) for i in range(2)]
                         + [YellowDie(self) for i in range(1)]
-                        + [GreenDie(self) for i in range(0)]
+                        + [GreenDie(self) for i in range(1)]
                         + [PinkDie(self) for i in range(0)])
-        self.actions = [PurchaseDice(self)]
+        self.actions = [
+            PurchaseDice(self),
+            RerollToken(self, 2),
+            ModifyMinorPowerRoll(self),
+            RedAsMinorPower(self)
+        ]
         self.artifacts = []
         self.used_artifacts = []
         self.blessings = []
@@ -116,6 +122,7 @@ class Player:
         artifact.set_player(self)
         self.artifacts.append(artifact)
         self.actions.append(artifact)
+        self.ui.display_add_artifact(self, artifact)
 
     def add_crown(self, crown):
         self.crowns.append(crown)

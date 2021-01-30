@@ -16,8 +16,8 @@ class Move(DiceAction):
         :return:
         """
         if die is not None:
-            roll = die.get_value()
-            max_move = self.hero.MOVES[roll]
+            roll, success = die.perform_roll('MOVE')  # TODO: handle failing
+            max_move = self.hero.MOVES[roll-1]
 
         move_range = range(0, max_move + 1)
         target_info = TargetingInfo(self.hero.position, move_range, linear=False,
@@ -35,7 +35,7 @@ class Move(DiceAction):
             board.update(origin, None)
             board.update(destination, self)
             self.ui.display_move(self.hero, origin, destination)
-            if die.NAME in self.wild_move:
+            if die is not None and die.NAME in self.wild_move:
                 self.player.used_wild_move = True
             result = 1
 
