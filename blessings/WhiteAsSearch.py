@@ -3,7 +3,7 @@ from DiceAction import DiceAction
 from actions.Search import Search
 
 
-class TransmuteWhite(DiceAction, Blessing):
+class WhiteAsSearch(DiceAction, Blessing):
     def __init__(self, player):
         super().__init__(player)
         self.PHASE = 'DICE_ACTION'
