@@ -34,7 +34,7 @@ class Board:
 
     def is_valid_target(self, target, rules):
         """
-        Determine if point 'square' is a valid target, given the rules
+        Determine if point 'target' is a valid target, given the rules
         """
         range_condition = self.cube_distance(rules.position, target) in rules.range
         linear_condition = (True if not rules.linear
@@ -58,11 +58,8 @@ class Board:
         :param rules:
         :return:
         """
-        valid_targets = []
-        for target in self.coords:
-            if self.is_valid_target(target, rules):
-                valid_targets.append(target)
-        return valid_targets
+        return [target for target in self.coords
+                if self.is_valid_target(target, rules)]
 
     def update(self, square, entity):
         """

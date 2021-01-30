@@ -16,7 +16,7 @@ class Token(Consumable):
         self.num_left -= 1
         self.set_text()
         if self.num_left == 0:
-            self.player.actions.remove(self)
+            self.player.tokens.remove(self)
 
     def set_text(self):
         self.text = 'Use %s (%i remaining)' % (self.NAME, self.num_left)

@@ -14,10 +14,10 @@ class SpurOn(MajorPower):
         roll, success = die.perform_roll('MAJOR_POWER')
         if success:
             n_tokens = roll + 2
-            st = next((x for x in self.hero.player.actions
+            st = next((x for x in self.hero.player.tokens
                        if isinstance(x, ScoutToken)), None)
             if st is None:
-                self.hero.player.actions.append(
+                self.hero.player.tokens.append(
                     ScoutToken(self.hero.player, n_tokens))
             else:
                 st.add_tokens(n_tokens)

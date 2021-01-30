@@ -28,15 +28,14 @@ class AbstractDie(Consumable):
         What happens to dice right after they are used?
         :return:
         """
-        self.value = None
-        self.set_text()
-        self.player.actions.remove(self)
+        self.set_value(None)
+        self.player.ready_pool.remove(self)
         if result == 1:
             self.player.purchase_pool_success.append(self)
         elif result == 0:
             self.player.purchase_pool_fail.append(self)
 
-    def perform_roll(self, roll_type, required_roll=0, allow_fail=False):
+    def perform_roll(self, roll_type, required_roll=0):
         """
         1. Roll this die (or just use its set value)
         2. Allow the user to fail (for non-thresholded rolls)

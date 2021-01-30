@@ -1,9 +1,7 @@
-from Board import Board
-from heros.Aztec import Aztec
-from Player import Player
 from Blessing import Blessing
 from Reward import Reward
 import copy
+
 
 class UserInterface:
     def __init__(self, master):
@@ -48,7 +46,7 @@ class UserInterface:
         Ask the player if they want a blessing or a Minor Reward
         :return:
         """
-        print('Choose reward:')
+        print('Available Rewards:')
         print('    0: Minor Reward')
         for bdx, blessing in enumerate(self.master.available_blessings):
             print('    %i: %s' % (bdx+1, blessing.text))
@@ -58,19 +56,17 @@ class UserInterface:
             if selected == 0:
                 reward = Reward('MINOR')
             else:
-                reward = self.master.available_blessings.pop(selected-1)
-                self.master.refresh_blessings()
-
+                reward = self.master.available_blessings[selected-1]
         except (ValueError, IndexError):
             reward = Reward('MINOR')
 
         return reward
 
-    def prompt_spend(self, money):
+    def prompt_spend(self, money, buys):
         """
         """
         print('-- Purchasing Phase --')
-        print('Money available: %i' % money)
+        print('Money available: %i (%i buys remaining)' % (money, buys))
         print('Available Dice:')
         for idx, die in enumerate(self.master.dice_store):
             print('    %i: %s ($%i, %i remaining)'
@@ -89,13 +85,13 @@ class UserInterface:
         :param validity_fn: Function handle. Returns bool. Called on each action.
         :return:
         """
-        valid_actions = [a for a in self.master.active_player.actions
+        valid_actions = [a for a in self.master.active_player.get_actions()
                          if validity_fn(a)]
         if len(valid_actions) > 0:
-            print('Choose an Action:')
+            print('Available Actions:')
             for idx, c in enumerate(valid_actions):
                 print('    %i: %s' % (idx, c.text))
-            selected = input('Select a Player Action: ')
+            selected = input('Select an Action: ')
             try:
                 return valid_actions[int(selected)]
             except (ValueError, IndexError):
@@ -129,6 +125,9 @@ class UserInterface:
     def validate_response(self, user_input):
         pass
 
+    def display_add_die(self, player, die):
+        print('%s received a %s die!' % (player.NAME, die.NAME))
+
     def display_turn_start(self):
         print('--- CURRENT PLAYER: %s ---' % self.master.active_player.NAME)
 
@@ -156,12 +155,6 @@ class UserInterface:
     def display_add_artifact(self, player, artifact):
         print('%s picked up Artifact: %s' % (player.NAME, artifact.text))
 
-    def display_attack_reward(self, reward):
-        if isinstance(reward, Reward):
-            print('Added %s Reward. Points: %i' % (reward.type, reward.points))
-        elif isinstance(reward, Blessing):
-            print('Added %s' % reward.text)
-
     def display_no_targets(self, action):
         print('Could not %s: No valid targets' % action)
 
@@ -174,5 +167,18 @@ class UserInterface:
         print('Roll: %i. \n%s received %i Scout Tokens!'
               % (roll, self.master.active_player.NAME, n))
 
+    def display_available_blessings(self):
+        print('Available Blessings:')
+        for blessing in self.master.available_blessings:
+            print('%s' % blessing.text)
 
+    def display_add_blessing(self, player, blessing):
+        print('%s received %s' % (player.NAME, blessing.text))
+
+    def display_add_reward(self, player, reward):
+        print('%s received a %s Reward! Points: %i'
+              % (player.NAME, reward.type, reward.points))
+
+    def display_add_crown(self, player, crown):
+        print('%s received a Crown! Points: %i' % (player.NAME, crown.points))
 

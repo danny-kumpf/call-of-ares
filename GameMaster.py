@@ -25,10 +25,22 @@ class GameMaster:
         self.ui = UserInterface(self)
         self.board = Board(self, 6)
         self.end = False
+
+        # Add artifacts to the board
         self.artifact_deck = (
             [DrawAndSet(None) for i in range(20)]
         )
         self.board.add_all_artifacts()
+
+        # Compile the blessing deck and display available blessings
+        self.blessing_deck = (
+                [WhiteAsSearch(None) for i in range(1)]
+                + [BlueAsAttack(None) for i in range(1)]
+                + [RedAsMinorPower(None) for i in range(5)]
+                + [YellowAsMajorPower(None) for i in range(1)]
+        )
+        self.available_blessings = []
+        self.refresh_blessings()
 
         self.players = {}
         self.player_list = []
@@ -49,17 +61,11 @@ class GameMaster:
             GreenDie(None),
             PinkDie(None),
         ]
-        self.available_blessings = []
 
-        self.blessing_deck = (
-            [WhiteAsSearch(None) for i in range(1)]
-            + [BlueAsAttack(None) for i in range(1)]
-            + [RedAsMinorPower(None) for i in range(5)]
-            + [YellowAsMajorPower(None) for i in range(1)]
-        )
+
 
         self.player_idx = -1  # increments to zero
-        self.refresh_blessings()
+
         self.round = 1
 
     def add_player(self, name):
@@ -74,6 +80,10 @@ class GameMaster:
         self.next_player()
 
     def execute_one_round(self):
+        """
+        Execute a single turn by a single player. This function is called in a
+        loop by main() until the game ends.
+        """
         round_num_now = self.round
         while self.round == round_num_now:
             self.execute_one_turn()
@@ -82,7 +92,7 @@ class GameMaster:
     def execute_one_turn(self):
         """
         Execute a single turn by a single player. This function is called in a
-        loop by main() until the game ends.
+        loop by execute_one_round() until the round ends.
         """
         # Prompt with Player Actions - this starts a long chain of function
         # calls, depending on the action
@@ -91,7 +101,7 @@ class GameMaster:
             if action is not None:
                 action.use()
             else:
-                print('** not sure what to do yet here')
+                print('** no selection made **')
 
         # Increment to next player
         self.next_player()
@@ -105,10 +115,6 @@ class GameMaster:
         self.active_player.start_turn()
         self.ui.display_turn_start()
 
-    def purchase_dice(self):
-        print('** Not implemented')
-        # TODO: Should probably be an Action object
-
     def create_artifact(self):
         idx = random.randrange(len(self.artifact_deck))
         artifact = self.artifact_deck.pop(idx)
@@ -118,7 +124,7 @@ class GameMaster:
         while len(self.available_blessings) < 4:
             idx = random.randrange(len(self.blessing_deck))
             self.available_blessings.append(self.blessing_deck.pop(idx))
-        # TODO: display blessings
+        self.ui.display_available_blessings()
         # TODO: what if we're out?
 
     def action_validity(self, action):
