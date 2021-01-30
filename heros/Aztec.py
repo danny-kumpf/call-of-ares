@@ -1,6 +1,9 @@
 from AbstractHero import AbstractHero
 from minor_powers.Atlatl import Atlatl
 from major_powers.SpurOn import SpurOn
+from actions.Attack import Attack
+from actions.Move import Move
+from actions.Search import Search
 
 
 class Aztec(AbstractHero):
@@ -13,8 +16,11 @@ class Aztec(AbstractHero):
         self.BLUE = 1
         self.YELLOW = 1
         self.GREEN = None
-        self.MINOR_POWER = Atlatl(self)
-        self.MAJOR_POWER = SpurOn(self)
+        self.move = Move(self)
+        self.search = Search(self)
+        self.attack = Attack(self)
+        self.minor_power = Atlatl(self)
+        self.major_power = SpurOn(self)
         self.health = self.BASE_HEALTH
         self.is_alive = True
 

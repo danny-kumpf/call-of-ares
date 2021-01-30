@@ -40,7 +40,7 @@ class Player:
         self.successful_hits = 0
         self.is_turn = False
         self.re_rolls = 2
-        self.hit_this_turn = False
+        self.blessing_this_turn = False
         self.has_actions = True
         self.used_wild_move = False
 
@@ -50,7 +50,13 @@ class Player:
 
     def add_hero(self, hero):
         self.heroes.append(hero)
-        self.actions = self.actions + hero.actions
+        self.actions = self.actions + [
+            hero.move,
+            hero.search,
+            hero.attack,
+            hero.minor_power,
+            hero.major_power
+        ]
 
     def refresh_bag(self):
         """
@@ -139,7 +145,7 @@ class Player:
         self.used_wild_move = False
         self.has_actions = True
         self.is_turn = True
-        self.hit_this_turn = False
+        self.blessing_this_turn = False
 
     def end_turn(self):
 

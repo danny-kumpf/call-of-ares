@@ -1,12 +1,15 @@
 from TargetingInfo import TargetingInfo
 from AbstractHero import AbstractHero
+from actions.MinorPower import MinorPower
 
 
-class Atlatl:
+class Atlatl(MinorPower):
     def __init__(self, hero):
+        super().__init__(hero)
         self.required_roll = [4, 5]
         self.hero = hero
         self.NAME = 'ATLATL'
+        self.text = '%s: Use this die for %s' % (self.hero.NAME, self.NAME)
 
     def use(self, die):
         target_info = TargetingInfo(self.hero.position, [3, 4, 5],
@@ -15,7 +18,7 @@ class Atlatl:
                                     target_type=AbstractHero)
         resolved = 0
         for i in range(len(self.required_roll)):
-            this_res = self.hero.attack(die, target_info, self.required_roll[i])
+            this_res = self.hero.attack.use(die, target_info, self.required_roll[i])
             if this_res >= 0:
                 resolved = int(resolved or this_res)
             elif i == 0:
