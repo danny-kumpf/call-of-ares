@@ -1,18 +1,45 @@
 from DiceAction import DiceAction
+from TargetingInfo import TargetingInfo
 
 
 class Move(DiceAction):
-    def __init__(self, player, hero):
-        super().__init__(player)
+    def __init__(self, hero):
+        super().__init__(hero.player)
         self.hero = hero
         self.text = '%s: Use this die to MOVE' % self.hero.NAME
         self.wild_move = {'BLUE', 'RED', 'YELLOW', 'GREEN'}
 
-    def use(self, die):
-        resolved = self.hero.move(die)
-        if resolved and die.NAME in self.wild_move:
-            self.player.used_wild_move = True
-        return resolved
+    def use(self, die=None, max_move=None):
+        """
+        :param die: Die to use for movement. None if max_move is supplied
+        :param max_move: Number of squares to move. None if die is supplied
+        :return:
+        """
+        if die is not None:
+            roll = die.get_value()
+            max_move = self.hero.MOVES[roll]
+
+        move_range = range(0, max_move + 1)
+        target_info = TargetingInfo(self.hero.position, move_range, linear=False,
+                                    los=False, target_type=type(None),
+                                    wrap=True)
+        destination = self.ui.prompt_target(target_info)
+        if destination is None:
+            self.ui.display_no_targets('MOVE')
+            result = -1
+        else:
+            origin = self.hero.position
+            self.hero.position = destination
+
+            board = self.master.board
+            board.update(origin, None)
+            board.update(destination, self)
+            self.ui.display_move(self.hero, origin, destination)
+            if die.NAME in self.wild_move:
+                self.player.used_wild_move = True
+            result = 1
+
+        return result
 
     def get_valid_dice(self):
         valid = {'WHITE', 'PINK'}

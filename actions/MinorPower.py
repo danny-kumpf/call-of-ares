@@ -2,14 +2,14 @@ from DiceAction import DiceAction
 
 
 class MinorPower(DiceAction):
-    def __init__(self, player, hero):
-        super().__init__(player)
+    def __init__(self, hero):
+        super().__init__(hero.player)
         self.hero = hero
-        self.text = '%s: Use this die for MINOR POWER' % self.hero.NAME
+        self.NAME = None
+        self.text = '%s: Use this die for %s' % (self.hero.NAME, self.NAME)
 
     def use(self, die):
-        resolved = self.hero.MINOR_POWER.use(die)
-        return resolved
+        pass
 
     def get_valid_dice(self):
         return {'YELLOW', 'PINK'}

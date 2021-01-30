@@ -1,11 +1,14 @@
 from ScoutToken import ScoutToken
+from actions.MajorPower import MajorPower
 
 
-class SpurOn:
+class SpurOn(MajorPower):
     def __init__(self, hero):
+        super().__init__(hero)
         self.required_roll = None
         self.hero = hero
         self.NAME = 'SPUR ON'
+        self.text = '%s: Use this die for %s' % (self.hero.NAME, self.NAME)
 
     def use(self, die):
         roll = die.get_value()
@@ -19,3 +22,6 @@ class SpurOn:
             st.add_tokens(n_tokens)
         self.hero.player.ui.display_scout_tokens(roll, n_tokens)
         return 1  # TODO: allow user to fail
+
+    def get_valid_dice(self):
+        return {'GREEN', 'PINK'}

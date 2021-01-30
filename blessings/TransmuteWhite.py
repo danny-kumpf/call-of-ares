@@ -11,10 +11,10 @@ class TransmuteWhite(DiceAction, Blessing):
 
     def use(self, die):
         action = self.ui.prompt_action(self.action_validity)
-        resolved = action.use(die)
-        if resolved:
+        result = action.use(die)
+        if result >= 0:
             self.consume()
-        return resolved
+        return result
 
     def get_valid_dice(self):
         return {'WHITE'}
