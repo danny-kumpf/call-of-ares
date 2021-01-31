@@ -6,7 +6,7 @@ class Move(DiceAction):
     def __init__(self, hero):
         super().__init__(hero.player)
         self.hero = hero
-        self.text = '%s: Use this die to MOVE' % self.hero.NAME
+        self.text = '%s: MOVE' % self.hero.NAME
         self.wild_move = {'BLUE', 'RED', 'YELLOW', 'GREEN'}
 
     def use(self, die=None, max_move=None):

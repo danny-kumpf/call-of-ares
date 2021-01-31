@@ -7,7 +7,7 @@ class Attack(DiceAction):
     def __init__(self, hero):
         super().__init__(hero.player)
         self.hero = hero
-        self.text = '%s: Use this die to ATTACK' % self.hero.NAME
+        self.text = '%s: ATTACK' % self.hero.NAME
 
     def use(self, die, target_info=None, required_roll=None, roll_type='ATTACK'):
         """

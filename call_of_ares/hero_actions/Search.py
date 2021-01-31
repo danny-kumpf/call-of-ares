@@ -7,7 +7,7 @@ class Search(DiceAction):
     def __init__(self, hero):
         super().__init__(hero.player)
         self.hero = hero
-        self.text = '%s: Use this die to SEARCH' % self.hero.NAME
+        self.text = '%s: SEARCH' % self.hero.NAME
 
     def use(self, die):
         # TODO: implement for crowns

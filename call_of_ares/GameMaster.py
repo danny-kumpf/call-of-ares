@@ -123,4 +123,4 @@ class GameMaster:
         # TODO: what if we're out?
 
     def action_validity(self, action):
-        return action.PHASE == 'PLAYER_ACTION'
+        return action.PHASE == 'PLAYER_ACTION' and not action.is_restricted

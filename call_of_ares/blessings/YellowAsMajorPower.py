@@ -20,5 +20,5 @@ class YellowAsMajorPower(DiceAction, Blessing):
         return {'YELLOW'}
 
     def action_validity(self, action):
-        return isinstance(action, MajorPower)
+        return isinstance(action, MajorPower) and not action.is_restricted
 

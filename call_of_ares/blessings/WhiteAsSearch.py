@@ -20,5 +20,5 @@ class WhiteAsSearch(DiceAction, Blessing):
         return {'WHITE'}
 
     def action_validity(self, action):
-        return isinstance(action, Search)
+        return isinstance(action, Search) and not action.is_restricted
 

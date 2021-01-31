@@ -20,5 +20,5 @@ class RedAsMinorPower(DiceAction, Blessing):
         return {'RED'}
 
     def action_validity(self, action):
-        return isinstance(action, MinorPower)
+        return isinstance(action, MinorPower) and not action.is_restricted
 
