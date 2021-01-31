@@ -143,6 +143,7 @@ class Player:
 
     def add_artifact(self, artifact):
         artifact.set_player(self)
+        artifact.is_restricted = True
         self.artifacts.append(artifact)
         self.ui.display_add_artifact(self, artifact)
 
@@ -193,9 +194,13 @@ class Player:
         while len(self.used_blessings) > 0:
             self.blessings.append(self.used_blessings.pop(0))
 
+        # Allow any artifacts picked up last turn to be used
+        for artifact in self.artifacts:
+            if artifact.is_restricted:
+                artifact.is_restricted = False
+
         # Reset turn-based info
         self.used_wild_move = False
-        self.has_actions = True
         self.is_turn = True
         self.blessing_this_turn = False
 
