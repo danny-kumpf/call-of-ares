@@ -20,6 +20,6 @@ class BlueAsAttack(DiceAction, Blessing):
         return {'BLUE'}
 
     def action_validity(self, action):
-        return isinstance(action, Attack)
+        return isinstance(action, Attack) and not action.is_restricted
 
 

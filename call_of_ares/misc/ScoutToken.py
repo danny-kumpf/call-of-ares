@@ -1,4 +1,5 @@
 from call_of_ares.abstract.Token import Token
+from call_of_ares.hero_actions.Move import Move
 
 
 class ScoutToken(Token):
@@ -9,7 +10,10 @@ class ScoutToken(Token):
         self.set_text()
 
     def use(self):
-        hero = self.ui.prompt_hero()
-        result = hero.move.use(max_move=1)
+        action = self.ui.prompt_action(self.action_validity)
+        result = action.use(max_move=1)
         if result >= 0:
             self.consume()
+
+    def action_validity(self, action):
+        return isinstance(action, Move) and not action.is_restricted

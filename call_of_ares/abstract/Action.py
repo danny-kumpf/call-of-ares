@@ -11,6 +11,7 @@ class Action:
         # Implemented by subclasses
         self.PHASE = None
         self.text = None
+        self.is_restricted = False
 
     def use(self, *args):
         pass

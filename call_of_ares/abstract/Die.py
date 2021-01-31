@@ -107,7 +107,8 @@ class Die(Consumable):
         :return:
         """
         return (action.PHASE == 'DICE_ACTION'
-                and self.NAME in action.get_valid_dice())
+                and self.NAME in action.get_valid_dice()
+                and not action.is_restricted)
 
     def failed_roll_action_validity(self, action):
         """
@@ -126,5 +127,6 @@ class Die(Consumable):
                 (valid_dice is None or self.NAME in valid_dice)
                 and (valid_roll_types is None
                      or self.roll_type in valid_roll_types)
+                and not action.is_restricted
             )
         return valid

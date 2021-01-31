@@ -8,7 +8,7 @@ class SpurOn(MajorPower):
         self.required_roll = None
         self.hero = hero
         self.NAME = 'SPUR ON'
-        self.text = '%s: Use this die for %s' % (self.hero.NAME, self.NAME)
+        self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
     def use(self, die):
         roll, success = die.perform_roll('MAJOR_POWER')
