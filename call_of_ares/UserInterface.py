@@ -147,6 +147,10 @@ class UserInterface:
         print('Hero %s was hit! Health remaining: %i -> %i'
               % (hero.NAME, hero.health+1, hero.health))
 
+    def display_heal(self, hero, orig_hp):
+        print('Hero %s was healed! Health remaining: %i -> %i'
+              % (hero.NAME, orig_hp, hero.health))
+
     def display_hero_death(self, hero):
         print('Hero killed: %s' % hero.NAME)
 
@@ -161,9 +165,8 @@ class UserInterface:
         for die in dice_list:
             print('    %s' % die.NAME)
 
-    def display_scout_tokens(self, roll, n):
-        print('Roll: %i. \n%s received %i Scout Tokens!'
-              % (roll, self.master.active_player.NAME, n))
+    def display_movement_tokens(self, player, n):
+        print('%s received %i Movement Tokens!' % (player.NAME, n))
 
     def display_available_blessings(self):
         print('Available Blessings:')
@@ -179,4 +182,7 @@ class UserInterface:
 
     def display_add_crown(self, player, crown):
         print('%s received a Crown! Points: %i' % (player.NAME, crown.points))
+
+    def display_add_altar(self, player, altar):
+        print('%s received %s' % (player.NAME, altar.text))
 

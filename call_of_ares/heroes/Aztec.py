@@ -3,7 +3,9 @@ from call_of_ares.hero_actions.minor_powers.Atlatl import Atlatl
 from call_of_ares.hero_actions.major_powers.SpurOn import SpurOn
 from call_of_ares.hero_actions.Attack import Attack
 from call_of_ares.hero_actions.Move import Move
-from call_of_ares.hero_actions.Search import Search
+from call_of_ares.hero_actions.SearchArtifact import SearchArtifact
+from call_of_ares.hero_actions.SearchStatue import SearchStatue
+from call_of_ares.hero_actions.SearchAltar import SearchAltar
 
 
 class Aztec(Hero):
@@ -17,7 +19,9 @@ class Aztec(Hero):
         self.YELLOW = 1
         self.GREEN = None
         self.move = Move(self)
-        self.search = Search(self)
+        self.search_artifact = SearchArtifact(self)
+        self.search_statue = SearchStatue(self)
+        self.search_altar = SearchAltar(self)
         self.attack = Attack(self)
         self.minor_power = Atlatl(self)
         self.major_power = SpurOn(self)

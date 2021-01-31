@@ -5,7 +5,7 @@ class DrawAndSet(Artifact):
     def __init__(self, player):
         super().__init__(player)
         self.NAME = 'DrawAndSet'
-        self.text = 'Draw a die and set it to any value'
+        self.text = 'Artifact: Draw a die and set it to any value'
         self.PHASE = 'PLAYER_ACTION'
 
     def use(self):

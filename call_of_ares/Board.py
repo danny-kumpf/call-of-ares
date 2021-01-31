@@ -1,5 +1,5 @@
 from call_of_ares.misc.TargetingInfo import TargetingInfo
-
+from call_of_ares.misc.Crown import Crown
 
 class Board:
     """
@@ -9,12 +9,21 @@ class Board:
 
     def __init__(self, master, size):
         self.master = master
-        self.coords = self.construct_board(size)
+        self.tiles = self.construct_board(size)
         self.walls = []
         self.ARTIFACT_COORDS = [
             (-1, 1, 0)
         ]
-        self.entities = dict(zip(self.coords, [[] for tile in self.coords]))
+        self.STATUE_COORDS = [
+            (1, 0, -1)
+        ]
+        self.MINOR_ALTAR_COORDS = [
+            (0, -1, 1)
+        ]
+        self.MAJOR_ALTAR_COORDS = [
+            (1, -1, 0)
+        ]
+        self.entities = dict(zip(self.tiles, [[] for tile in self.tiles]))
 
     def has_los(self, a, b):
         """
@@ -65,7 +74,7 @@ class Board:
         :return: (list of tuple of tile, target)
         """
         valid_targets = []
-        for tile in self.coords:
+        for tile in self.tiles:
             is_valid, target = self.is_valid_target(tile, rules)
             if is_valid:
                 valid_targets.append((tile, target))
@@ -92,6 +101,19 @@ class Board:
         # Create artifacts and other entities
         for tile in self.ARTIFACT_COORDS:
             self.add(tile, self.master.create_artifact())
+
+    def add_all_crowns(self):
+        for tile in self.STATUE_COORDS:
+            crowns = self.master.create_crowns(tile)
+            for crown in crowns:
+                self.add(tile, crown)
+
+    def add_all_altars(self):
+        for tile in self.MINOR_ALTAR_COORDS:
+            self.add(tile, self.master.create_minor_altar())
+
+        for tile in self.MAJOR_ALTAR_COORDS:
+            self.add(tile, self.master.create_major_altar())
 
     @staticmethod
     def construct_board(size):

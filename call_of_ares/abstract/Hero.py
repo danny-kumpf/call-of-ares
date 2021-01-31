@@ -20,7 +20,9 @@ class Hero:
 
         # Hero actions
         self.move = None
-        self.search = None
+        self.search_artifact = None
+        self.search_statue = None
+        self.search_altar = None
         self.attack = None
         self.minor_power = None
         self.major_power = None
@@ -35,6 +37,13 @@ class Hero:
         self.ui.display_take_damage(self)
         if self.health <= 0:
             self.pass_into_the_great_beyond()
+
+    def heal(self, n=None):
+        if n is None:
+            n = self.BASE_HEALTH - self.health
+        orig_hp = self.health
+        self.health = min(self.BASE_HEALTH, self.health + n)
+        self.ui.display_heal(self, orig_hp)
 
     def pass_into_the_great_beyond(self):
         self.is_alive = False

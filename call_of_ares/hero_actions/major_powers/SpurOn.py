@@ -1,4 +1,4 @@
-from call_of_ares.misc.ScoutToken import ScoutToken
+from call_of_ares.misc.MovementToken import MovementToken
 from call_of_ares.abstract.MajorPower import MajorPower
 
 
@@ -14,14 +14,14 @@ class SpurOn(MajorPower):
         roll, success = die.perform_roll('MAJOR_POWER')
         if success:
             n_tokens = roll + 2
-            st = next((x for x in self.hero.player.tokens
-                       if isinstance(x, ScoutToken)), None)
-            if st is None:
+            mt = next((x for x in self.player.tokens
+                       if isinstance(x, MovementToken)), None)
+            if mt is None:
                 self.hero.player.tokens.append(
-                    ScoutToken(self.hero.player, n_tokens))
+                    MovementToken(self.player, n_tokens))
             else:
-                st.add_tokens(n_tokens)
-            self.hero.player.ui.display_scout_tokens(roll, n_tokens)
+                mt.add_tokens(n_tokens)
+            self.ui.display_movement_tokens(self.player, n_tokens)
         return success
 
     def get_valid_dice(self):

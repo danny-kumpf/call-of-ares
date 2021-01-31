@@ -27,17 +27,19 @@ class Player:
         self.purchase_pool_fail = []
         self.purchase_pool_success = []
         self.spent_pool = ([WhiteDie(self) for i in range(0)]
-                           + [BlueDie(self) for i in range(0)]
+                           + [BlueDie(self) for i in range(1)]
                            + [RedDie(self) for i in range(0)]
-                           + [YellowDie(self) for i in range(0)]
+                           + [YellowDie(self) for i in range(1)]
                            + [GreenDie(self) for i in range(0)]
-                           + [PinkDie(self) for i in range(4)])
+                           + [PinkDie(self) for i in range(2)])
         self.player_actions = [PurchaseDice(self)]
         self.tokens = [RerollToken(self, 2)]
         self.artifacts = []
         self.used_artifacts = []
         self.blessings = [ModifyMinorPowerRoll(self), RedAsMinorPower(self)]
         self.used_blessings = []
+        self.altars = []
+        self.used_altars = []
         self.hero_actions = []
         self.major_rewards = []
         self.minor_rewards = []
@@ -76,7 +78,9 @@ class Player:
         self.heroes.append(hero)
         self.hero_actions = self.hero_actions + [
             hero.move,
-            hero.search,
+            hero.search_artifact,
+            hero.search_statue,
+            hero.search_altar,
             hero.attack,
             hero.minor_power,
             hero.major_power
@@ -152,6 +156,13 @@ class Player:
         self.victory_points += crown.points
         self.ui.display_add_crown(self, crown)
 
+    def add_altar(self, altar):
+        altar.set_player(self)
+        altar.is_restricted = True
+        self.altars.append(altar)
+        self.ui.display_add_altar(self, altar)
+        self.add_minor_reward(Reward('MINOR'))
+
     def hit(self, target):
         """
         Perform a successful hit on the target hero.
@@ -194,10 +205,13 @@ class Player:
         while len(self.used_blessings) > 0:
             self.blessings.append(self.used_blessings.pop(0))
 
-        # Allow any artifacts picked up last turn to be used
+        # Allow any artifacts or altars picked up last turn to be used
         for artifact in self.artifacts:
             if artifact.is_restricted:
                 artifact.is_restricted = False
+        for altar in self.altars:
+            if altar.is_restricted:
+                altar.is_restricted = False
 
         # Reset turn-based info
         self.used_wild_move = False
