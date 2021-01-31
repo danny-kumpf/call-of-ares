@@ -65,7 +65,6 @@ class Move(DiceAction):
             bool (tile has valid target)
             Hero (a hero, if such a thing exists, or None)
         """
-        print(entities)
         hero = next((item for item in entities
                      if isinstance(item, Hero)), None)
         valid = hero is None

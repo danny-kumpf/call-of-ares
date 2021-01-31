@@ -12,6 +12,9 @@ from call_of_ares.dice.RedDie import RedDie
 from call_of_ares.dice.YellowDie import YellowDie
 from call_of_ares.dice.GreenDie import GreenDie
 from call_of_ares.dice.PinkDie import PinkDie
+from call_of_ares.misc.Crown import Crown
+from call_of_ares.altars.HealAltar import HealAltar
+from call_of_ares.altars.MovementAltar import MovementAltar
 import random
 
 
@@ -39,6 +42,13 @@ class GameMaster:
         )
         self.available_blessings = []
         self.refresh_blessings()
+
+        # Add altars to the board. Dont need a minor altar deck, as there's only
+        # one type of minor altar
+        self.major_altar_deck = [
+            MovementAltar(None)
+        ]
+        self.board.add_all_altars()
 
         self.players = {}
         self.player_list = []
@@ -72,6 +82,7 @@ class GameMaster:
         self.board.add(hero.position, hero)
 
     def start_game(self):
+        self.board.add_all_crowns()  # need all players before calling
         self.next_player()
 
     def execute_one_round(self):
@@ -114,6 +125,24 @@ class GameMaster:
         idx = random.randrange(len(self.artifact_deck))
         artifact = self.artifact_deck.pop(idx)
         return artifact
+
+    def create_crowns(self, tile):
+        """
+        Create a Crown for each player at this tile. Assign points based on
+        the distance between the crown and the player's start zone.
+        :param tile:
+        :return:
+        """
+        # TODO real points
+        return [Crown(player, 5) for player in self.player_list]
+
+    def create_major_altar(self):
+        idx = random.randrange(len(self.major_altar_deck))
+        altar = self.major_altar_deck.pop(idx)
+        return altar
+
+    def create_minor_altar(self):
+        return HealAltar(None)
 
     def refresh_blessings(self):
         while len(self.available_blessings) < 4:

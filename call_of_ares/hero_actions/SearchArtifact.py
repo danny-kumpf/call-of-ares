@@ -3,14 +3,13 @@ from call_of_ares.abstract.Artifact import Artifact
 from call_of_ares.misc.TargetingInfo import TargetingInfo
 
 
-class Search(DiceAction):
+class SearchArtifact(DiceAction):
     def __init__(self, hero):
         super().__init__(hero.player)
         self.hero = hero
-        self.text = '%s: SEARCH' % self.hero.NAME
+        self.text = '%s: SEARCH ARTIFACT' % self.hero.NAME
 
     def use(self, die):
-        # TODO: implement for crowns
         targets = self.master.board.get_valid_targets(
             TargetingInfo(self.hero.position,
                           [0, 1],
@@ -22,10 +21,10 @@ class Search(DiceAction):
         tile, artifact = self.ui.prompt_target(targets)
         if artifact is None:
             # TODO
-            self.ui.display_no_targets('SEARCH')
+            self.ui.display_no_targets('SEARCH ARTIFACT')
             result = -1
         else:
-            roll, result = die.perform_roll('SEARCH', self.hero.BLUE)
+            roll, result = die.perform_roll('SEARCH ARTIFACT', self.hero.BLUE)
             if result == 1:
                 self.player.add_artifact(artifact)
                 self.master.board.remove(tile, artifact)

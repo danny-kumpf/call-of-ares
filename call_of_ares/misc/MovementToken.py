@@ -2,11 +2,11 @@ from call_of_ares.abstract.Token import Token
 from call_of_ares.hero_actions.Move import Move
 
 
-class ScoutToken(Token):
+class MovementToken(Token):
     def __init__(self, player, n):
         super().__init__(player, n)
         self.PHASE = 'PLAYER_ACTION'
-        self.NAME = 'SCOUT TOKEN'
+        self.NAME = 'MOVEMENT TOKEN'
         self.set_text()
 
     def use(self):
