@@ -28,10 +28,10 @@ class Player:
         self.purchase_pool_success = []
         self.spent_pool = ([WhiteDie(self) for i in range(0)]
                            + [BlueDie(self) for i in range(0)]
-                           + [RedDie(self) for i in range(1)]
-                           + [YellowDie(self) for i in range(1)]
-                           + [GreenDie(self) for i in range(1)]
-                           + [PinkDie(self) for i in range(1)])
+                           + [RedDie(self) for i in range(0)]
+                           + [YellowDie(self) for i in range(0)]
+                           + [GreenDie(self) for i in range(0)]
+                           + [PinkDie(self) for i in range(4)])
         self.player_actions = [PurchaseDice(self)]
         self.tokens = [RerollToken(self, 2)]
         self.artifacts = []

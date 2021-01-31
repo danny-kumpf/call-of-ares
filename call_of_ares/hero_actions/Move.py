@@ -1,5 +1,6 @@
 from call_of_ares.abstract.DiceAction import DiceAction
 from call_of_ares.misc.TargetingInfo import TargetingInfo
+from call_of_ares.abstract.Hero import Hero
 
 
 class Move(DiceAction):
@@ -22,10 +23,15 @@ class Move(DiceAction):
                 return 0
 
         move_range = range(0, max_move + 1)
-        target_info = TargetingInfo(self.hero.position, move_range, linear=False,
-                                    los=False, target_type=type(None),
-                                    wrap=True)
-        destination = self.ui.prompt_target(target_info)
+        targets = self.master.board.get_valid_targets(
+            TargetingInfo(self.hero.position,
+                          move_range,
+                          self.target_validity,
+                          linear=False,
+                          los=False,
+                          wrap=True)
+        )
+        destination, unused = self.ui.prompt_target(targets)
         # TODO: Distinguish between player cancel and no targets
         if destination is None:
             self.ui.display_no_targets('MOVE')
@@ -34,9 +40,8 @@ class Move(DiceAction):
             origin = self.hero.position
             self.hero.position = destination
 
-            board = self.master.board
-            board.update(origin, None)
-            board.update(destination, self)
+            self.master.board.remove(origin, self.hero)
+            self.master.board.add(destination, self.hero)
             self.ui.display_move(self.hero, origin, destination)
             if die is not None and die.NAME in self.wild_move:
                 self.player.used_wild_move = True
@@ -49,3 +54,19 @@ class Move(DiceAction):
         if not self.player.used_wild_move:
             valid.update(self.wild_move)
         return valid
+
+    def target_validity(self, entities):
+        """
+        This function gets called on each board tile's contents to determine
+        whether that tile is a valid target for this action.
+        :param entities:
+            board.entities[tile] for some tile
+        :return:
+            bool (tile has valid target)
+            Hero (a hero, if such a thing exists, or None)
+        """
+        print(entities)
+        hero = next((item for item in entities
+                     if isinstance(item, Hero)), None)
+        valid = hero is None
+        return valid, hero

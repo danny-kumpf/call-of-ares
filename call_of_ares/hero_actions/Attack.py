@@ -12,7 +12,7 @@ class Attack(DiceAction):
     def use(self, die, target_info=None, required_roll=None, roll_type='ATTACK'):
         """
         Perform a single attack roll, given the input targeting schema and
-        required die roll.
+        required die roll for success.
 
         :param target_info:
         :param required_roll (int):
@@ -26,27 +26,45 @@ class Attack(DiceAction):
 
         if target_info is None:
             # Default RED die attack
-            target_info = TargetingInfo(self.hero.position, [1],
+            target_info = TargetingInfo(self.hero.position,
+                                        [1],
+                                        self.target_validity,
                                         linear=False,
                                         los=True,
-                                        target_type=Hero)
+                                        wrap=False)
         if required_roll is None:
             required_roll = self.hero.RED
 
-        target = self.ui.prompt_target(target_info)
-        if target is None:
+        targets = self.master.board.get_valid_targets(target_info)
+        tile, target_hero = self.ui.prompt_target(targets)
+        if target_hero is None:
             # TODO: maybe user just chose to cancel
             self.ui.display_no_targets('ATTACK')
-            success = -1
+            result = -1
         else:
             # Perform the roll and hit if successful
-            roll, success = die.perform_roll(roll_type, required_roll)
-            if success:
-                self.player.hit(self.master.board.entities[target])
+            roll, result = die.perform_roll(roll_type, required_roll)
+            if result == 1:
+                self.player.hit(target_hero)
 
-        return int(success)
+        return int(result)
 
     def get_valid_dice(self):
         return {'RED', 'PINK'}
+
+    def target_validity(self, entities):
+        """
+        This function gets called on each board tile's contents to determine
+        whether that tile is a valid target for this action.
+        :param entities:
+            board.entities[tile] for some tile
+        :return:
+            bool (tile has valid target)
+            Hero (a hero, if such a thing exists, or None)
+        """
+        hero = next((item for item in entities
+                     if isinstance(item, Hero)), None)
+        valid = hero is not None
+        return valid, hero
 
 
