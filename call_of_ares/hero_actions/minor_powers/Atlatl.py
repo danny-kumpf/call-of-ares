@@ -1,5 +1,5 @@
 from call_of_ares.misc.TargetingInfo import TargetingInfo
-from call_of_ares.abstract.AbstractHero import AbstractHero
+from call_of_ares.abstract.Hero import Hero
 from call_of_ares.abstract.MinorPower import MinorPower
 
 
@@ -15,7 +15,7 @@ class Atlatl(MinorPower):
         target_info = TargetingInfo(self.hero.position, [3, 4, 5],
                                     linear=True,
                                     los=True,
-                                    target_type=AbstractHero)
+                                    target_type=Hero)
         resolved = 0
         for i in range(len(self.required_roll)):
             this_res = self.hero.attack.use(die,

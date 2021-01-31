@@ -1,4 +1,4 @@
-class AbstractHero:
+class Hero:
     """
     Abstract class representing a Hero
     """

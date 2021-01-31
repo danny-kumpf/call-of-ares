@@ -1,7 +1,7 @@
-from call_of_ares.abstract.AbstractDie import AbstractDie
+from call_of_ares.abstract.Die import Die
 
 
-class PinkDie(AbstractDie):
+class PinkDie(Die):
     def __init__(self, player):
         super().__init__(player)
         self.NAME = 'PINK'

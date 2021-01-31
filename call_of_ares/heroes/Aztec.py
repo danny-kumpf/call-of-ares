@@ -1,4 +1,4 @@
-from call_of_ares.abstract.AbstractHero import AbstractHero
+from call_of_ares.abstract.Hero import Hero
 from call_of_ares.hero_actions.minor_powers.Atlatl import Atlatl
 from call_of_ares.hero_actions.major_powers.SpurOn import SpurOn
 from call_of_ares.hero_actions.Attack import Attack
@@ -6,7 +6,7 @@ from call_of_ares.hero_actions.Move import Move
 from call_of_ares.hero_actions.Search import Search
 
 
-class Aztec(AbstractHero):
+class Aztec(Hero):
     def __init__(self, master, ui, player, position):
         self.NAME = 'AZTEC'  # need to call before super()
         super().__init__(master, ui, player, position)

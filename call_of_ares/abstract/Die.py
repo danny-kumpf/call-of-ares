@@ -2,7 +2,7 @@ from call_of_ares.abstract.Consumable import Consumable
 import random
 
 
-class AbstractDie(Consumable):
+class Die(Consumable):
     def __init__(self, player):
         super().__init__(player)
         self.PHASE = 'PLAYER_ACTION'
