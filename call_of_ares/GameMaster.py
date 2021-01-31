@@ -69,7 +69,7 @@ class GameMaster:
 
     def add_hero(self, player, hero):
         self.players[player].add_hero(hero)
-        self.board.update(hero.position, hero)
+        self.board.add(hero.position, hero)
 
     def start_game(self):
         self.next_player()

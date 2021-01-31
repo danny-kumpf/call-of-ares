@@ -11,7 +11,10 @@ class Board:
         self.master = master
         self.coords = self.construct_board(size)
         self.walls = []
-        self.entities = dict(zip(self.coords, [None for item in self.coords]))
+        self.ARTIFACT_COORDS = [
+            (-1, 1, 0)
+        ]
+        self.entities = dict(zip(self.coords, [[] for tile in self.coords]))
 
     def has_los(self, a, b):
         """
@@ -32,45 +35,63 @@ class Board:
         """
         return self.cube_distance(a, b)  # TODO
 
-    def is_valid_target(self, target, rules):
+    def is_valid_target(self, tile, rules):
         """
-        Determine if point 'target' is a valid target, given the rules
+        Determine if tile 'target' contains a valid target, given the rules.
+        Return the target if so.
         """
-        range_condition = self.cube_distance(rules.position, target) in rules.range
+        range_condition = self.cube_distance(rules.position, tile) in rules.range
         linear_condition = (True if not rules.linear
-                            else any([rules.position[idx] == target[idx]
+                            else any([rules.position[idx] == tile[idx]
                                       for idx in range(3)]))
         los_condition = (True if not rules.los
-                         else self.has_los(rules.position, target))
+                         else self.has_los(rules.position, tile))
         wrap_condition = (True if not rules.wrap
-                          else self.wrap_distance(rules.position, target) in rules.range)
-        target_condition = isinstance(self.entities[target], rules.target_type)
-        return (range_condition
-                and linear_condition
-                and los_condition
-                and wrap_condition
-                and target_condition)
+                          else self.wrap_distance(rules.position, tile) in rules.range)
+        occupants = self.entities[tile]
+        has_valid_target, target = rules.target_validity(occupants)
+        is_valid = (range_condition
+                    and linear_condition
+                    and los_condition
+                    and wrap_condition
+                    and has_valid_target)
+        return is_valid, target
 
     def get_valid_targets(self, rules):
         """
         Return a list of all squares that are valid targets from the start square
         with these RangeOptions
         :param rules:
-        :return:
+        :return: (list of tuple of tile, target)
         """
-        return [target for target in self.coords
-                if self.is_valid_target(target, rules)]
+        valid_targets = []
+        for tile in self.coords:
+            is_valid, target = self.is_valid_target(tile, rules)
+            if is_valid:
+                valid_targets.append((tile, target))
 
-    def update(self, square, entity):
+        return valid_targets
+
+    def add(self, tile, entity):
         """
-        Update the self.entities dict whenever something moves
+        Add an entity to a tile
         :return:
         """
-        self.entities[square] = entity
+        self.entities[tile].append(entity)
+
+    def remove(self, tile, entity):
+        """
+        Remove an entity from a tile
+        :param tile:
+        :param entity:
+        :return:
+        """
+        self.entities[tile].remove(entity)
 
     def add_all_artifacts(self):
         # Create artifacts and other entities
-        self.entities[(-1, 1, 0)] = self.master.create_artifact()
+        for tile in self.ARTIFACT_COORDS:
+            self.add(tile, self.master.create_artifact())
 
     @staticmethod
     def construct_board(size):
@@ -93,14 +114,3 @@ class Board:
     def cube_distance(a, b):
         return max(abs(a[0] - b[0]), abs(a[1] - b[1]), abs(a[2] - b[2]))
 
-
-
-if __name__=='__main__':
-    b = Board(6)
-
-    options = TargetingInfo([0, 0, 0], [3, 4, 5], linear=True, los=False)
-
-    hittable = b.get_valid_targets(options)
-
-    for c in hittable:
-        print(c)

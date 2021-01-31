@@ -12,10 +12,12 @@ class Atlatl(MinorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
     def use(self, die):
-        target_info = TargetingInfo(self.hero.position, [3, 4, 5],
-                                    linear=True,
+        target_info = TargetingInfo(self.hero.position,
+                                    [2, 3, 4, 5],
+                                    self.hero.attack.target_validity,
+                                    linear=False,
                                     los=True,
-                                    target_type=Hero)
+                                    wrap=False)
         resolved = 0
         for i in range(len(self.required_roll)):
             this_res = self.hero.attack.use(die,

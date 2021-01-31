@@ -38,7 +38,7 @@ class Hero:
 
     def pass_into_the_great_beyond(self):
         self.is_alive = False
-        self.master.board.update(self.position, None)
+        self.master.board.remove(self.position, self)
         self.player.death_tokens += 1
         self.player.victory_points -= 2
         self.ui.display_hero_death(self)

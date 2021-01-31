@@ -16,28 +16,28 @@ class UserInterface:
         return self.master.active_player.heroes[
             int(input('Select a Hero (by number): '))]
 
-    def prompt_target(self, targeting_rules):
+    def prompt_target(self, targets):
         """
         Give the user a list of possible target squares for this action
-        :param targeting_rules:
-        :return:
+        :param targets:
+        :return: (2-tuple of object or None)
+            First element is the selected target's position. Second is the target
+            object itself
         """
 
-        targets = self.master.board.get_valid_targets(targeting_rules)
         if len(targets) > 0:
             print('Available Targets:')
             for idx, target in enumerate(targets):
-                entity = self.master.board.entities[target]
-                print('    %i: Entity: %s | Position: %s' % (idx, entity, target))
+                print('    %i: Entity: %s | Position: %s' % (idx, target[1], target[0]))
+            selected = input('Select a target: ')
             try:
-                target_square = targets[
-                    int(input('Select a target square (by number): '))]
+                target = targets[int(selected)]
             except (ValueError, IndexError):
-                target_square = None
+                target = (None, None)
         else:
-            target_square = None
+            target = (None, None)
 
-        return target_square
+        return target
 
     def prompt_reward(self):
         """

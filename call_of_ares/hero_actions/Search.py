@@ -11,19 +11,41 @@ class Search(DiceAction):
 
     def use(self, die):
         # TODO: implement for crowns
-        target_info = TargetingInfo(self.hero.position, [0, 1], linear=False,
-                                    los=True,
-                                    target_type=Artifact)
-        target = self.ui.prompt_target(target_info)
-        if target is None:
+        targets = self.master.board.get_valid_targets(
+            TargetingInfo(self.hero.position,
+                          [0, 1],
+                          self.target_validity,
+                          linear=False,
+                          los=True,
+                          wrap=False)
+        )
+        tile, artifact = self.ui.prompt_target(targets)
+        if artifact is None:
+            # TODO
             self.ui.display_no_targets('SEARCH')
-            return -1
+            result = -1
+        else:
+            roll, result = die.perform_roll('SEARCH', self.hero.BLUE)
+            if result == 1:
+                self.player.add_artifact(artifact)
+                self.master.board.remove(tile, artifact)
 
-        roll, success = die.perform_roll('SEARCH', self.hero.BLUE)
-        if success:
-            self.player.add_artifact(self.master.board.entities[target])
-            self.master.board.update(target, None)
-        return int(success)
+        return int(result)
 
     def get_valid_dice(self):
         return {'BLUE', 'PINK'}
+
+    def target_validity(self, entities):
+        """
+        This function gets called on each board tile's contents to determine
+        whether that tile is a valid target for this action.
+        :param entities:
+            board.entities[tile] for some tile
+        :return:
+            bool (tile has valid target)
+            Artifact (an artifact, if such a thing exists, or None)
+        """
+        artifact = next((item for item in entities
+                        if isinstance(item, Artifact)), None)
+        valid = artifact is not None
+        return valid, artifact
