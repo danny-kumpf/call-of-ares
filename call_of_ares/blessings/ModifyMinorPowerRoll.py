@@ -1,4 +1,4 @@
-from Blessing import Blessing
+from call_of_ares.abstract.Blessing import Blessing
 
 
 class ModifyMinorPowerRoll(Blessing):

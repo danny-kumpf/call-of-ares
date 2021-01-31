@@ -1,4 +1,4 @@
-from Token import Token
+from call_of_ares.abstract.Token import Token
 
 
 class RerollToken(Token):

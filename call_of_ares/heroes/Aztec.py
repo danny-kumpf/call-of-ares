@@ -1,9 +1,9 @@
-from AbstractHero import AbstractHero
-from minor_powers.Atlatl import Atlatl
-from major_powers.SpurOn import SpurOn
-from actions.Attack import Attack
-from actions.Move import Move
-from actions.Search import Search
+from call_of_ares.abstract.AbstractHero import AbstractHero
+from call_of_ares.hero_actions.minor_powers.Atlatl import Atlatl
+from call_of_ares.hero_actions.major_powers.SpurOn import SpurOn
+from call_of_ares.hero_actions.Attack import Attack
+from call_of_ares.hero_actions.Move import Move
+from call_of_ares.hero_actions.Search import Search
 
 
 class Aztec(AbstractHero):

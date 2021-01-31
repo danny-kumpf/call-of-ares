@@ -1,21 +1,19 @@
-from Blessing import Blessing
-from UserInterface import UserInterface
-from Player import Player
-from Board import Board
-from artifacts.DrawAndSet import DrawAndSet
-from blessings.WhiteAsSearch import WhiteAsSearch
-from blessings.BlueAsAttack import BlueAsAttack
-from blessings.RedAsMinorPower import RedAsMinorPower
-from blessings.YellowAsMajorPower import YellowAsMajorPower
-from dice.WhiteDie import WhiteDie
-from dice.BlueDie import BlueDie
-from dice.RedDie import RedDie
-from dice.YellowDie import YellowDie
-from dice.GreenDie import GreenDie
-from dice.PinkDie import PinkDie
-
-from Consumable import Consumable
+from call_of_ares.UserInterface import UserInterface
+from call_of_ares.Player import Player
+from call_of_ares.Board import Board
+from call_of_ares.artifacts.DrawAndSet import DrawAndSet
+from call_of_ares.blessings.WhiteAsSearch import WhiteAsSearch
+from call_of_ares.blessings.BlueAsAttack import BlueAsAttack
+from call_of_ares.blessings.RedAsMinorPower import RedAsMinorPower
+from call_of_ares.blessings.YellowAsMajorPower import YellowAsMajorPower
+from call_of_ares.dice.WhiteDie import WhiteDie
+from call_of_ares.dice.BlueDie import BlueDie
+from call_of_ares.dice.RedDie import RedDie
+from call_of_ares.dice.YellowDie import YellowDie
+from call_of_ares.dice.GreenDie import GreenDie
+from call_of_ares.dice.PinkDie import PinkDie
 import random
+
 
 class GameMaster:
     """

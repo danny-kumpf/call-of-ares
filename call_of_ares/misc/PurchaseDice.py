@@ -1,4 +1,4 @@
-from Action import Action
+from call_of_ares.abstract.Action import Action
 
 
 class PurchaseDice(Action):

@@ -1,5 +1,5 @@
-from ScoutToken import ScoutToken
-from actions.MajorPower import MajorPower
+from call_of_ares.misc.ScoutToken import ScoutToken
+from call_of_ares.abstract.MajorPower import MajorPower
 
 
 class SpurOn(MajorPower):

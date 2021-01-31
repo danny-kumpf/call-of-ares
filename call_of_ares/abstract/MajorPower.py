@@ -1,4 +1,4 @@
-from DiceAction import DiceAction
+from call_of_ares.abstract.DiceAction import DiceAction
 
 
 class MajorPower(DiceAction):

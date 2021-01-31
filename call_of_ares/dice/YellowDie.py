@@ -1,4 +1,4 @@
-from AbstractDie import AbstractDie
+from call_of_ares.abstract.AbstractDie import AbstractDie
 
 
 class YellowDie(AbstractDie):

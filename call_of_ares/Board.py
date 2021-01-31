@@ -1,5 +1,5 @@
-from TargetingInfo import TargetingInfo
-from Artifact import Artifact
+from call_of_ares.misc.TargetingInfo import TargetingInfo
+
 
 class Board:
     """

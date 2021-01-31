@@ -1,4 +1,4 @@
-from Artifact import Artifact
+from call_of_ares.abstract.Artifact import Artifact
 
 
 class DrawAndSet(Artifact):

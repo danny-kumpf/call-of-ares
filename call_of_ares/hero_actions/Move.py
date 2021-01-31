@@ -1,5 +1,5 @@
-from DiceAction import DiceAction
-from TargetingInfo import TargetingInfo
+from call_of_ares.abstract.DiceAction import DiceAction
+from call_of_ares.misc.TargetingInfo import TargetingInfo
 
 
 class Move(DiceAction):

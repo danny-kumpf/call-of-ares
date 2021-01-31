@@ -1,6 +1,6 @@
-from DiceAction import DiceAction
-from Artifact import Artifact
-from TargetingInfo import TargetingInfo
+from call_of_ares.abstract.DiceAction import DiceAction
+from call_of_ares.abstract.Artifact import Artifact
+from call_of_ares.misc.TargetingInfo import TargetingInfo
 
 
 class Search(DiceAction):

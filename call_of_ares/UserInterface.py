@@ -1,7 +1,5 @@
-from Blessing import Blessing
-from Reward import Reward
+from call_of_ares.misc.Reward import Reward
 import copy
-
 
 class UserInterface:
     def __init__(self, master):

@@ -1,6 +1,6 @@
-from TargetingInfo import TargetingInfo
-from AbstractHero import AbstractHero
-from actions.MinorPower import MinorPower
+from call_of_ares.misc.TargetingInfo import TargetingInfo
+from call_of_ares.abstract.AbstractHero import AbstractHero
+from call_of_ares.abstract.MinorPower import MinorPower
 
 
 class Atlatl(MinorPower):

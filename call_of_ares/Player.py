@@ -1,16 +1,16 @@
 import random
-from Reward import Reward
-from AbstractDie import AbstractDie
-from dice.WhiteDie import WhiteDie
-from dice.BlueDie import BlueDie
-from dice.RedDie import RedDie
-from dice.YellowDie import YellowDie
-from dice.GreenDie import GreenDie
-from dice.PinkDie import PinkDie
-from RerollToken import RerollToken
-from PurchaseDice import PurchaseDice
-from blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
-from blessings.RedAsMinorPower import RedAsMinorPower
+from call_of_ares.misc.Reward import Reward
+from call_of_ares.dice.WhiteDie import WhiteDie
+from call_of_ares.dice.BlueDie import BlueDie
+from call_of_ares.dice.RedDie import RedDie
+from call_of_ares.dice.YellowDie import YellowDie
+from call_of_ares.dice.GreenDie import GreenDie
+from call_of_ares.dice.PinkDie import PinkDie
+from call_of_ares.misc.RerollToken import RerollToken
+from call_of_ares.misc.PurchaseDice import PurchaseDice
+from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
+from call_of_ares.blessings.RedAsMinorPower import RedAsMinorPower
+
 
 class Player:
     def __init__(self, name, ui, master):

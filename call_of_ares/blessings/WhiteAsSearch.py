@@ -1,6 +1,6 @@
-from Blessing import Blessing
-from DiceAction import DiceAction
-from actions.Search import Search
+from call_of_ares.abstract.Blessing import Blessing
+from call_of_ares.abstract.DiceAction import DiceAction
+from call_of_ares.hero_actions.Search import Search
 
 
 class WhiteAsSearch(DiceAction, Blessing):

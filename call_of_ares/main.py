@@ -1,5 +1,5 @@
-from GameMaster import GameMaster
-from heros.Aztec import Aztec
+from call_of_ares.GameMaster import GameMaster
+from call_of_ares.heroes.Aztec import Aztec
 
 # TODO: Use UI for this stuff to let the user set up unique games
 game = GameMaster()

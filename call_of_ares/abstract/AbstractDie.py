@@ -1,4 +1,4 @@
-from Consumable import Consumable
+from call_of_ares.abstract.Consumable import Consumable
 import random
 
 

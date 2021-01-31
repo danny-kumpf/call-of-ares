@@ -1,7 +1,6 @@
-from DiceAction import DiceAction
-from Reward import Reward
-from AbstractHero import AbstractHero
-from TargetingInfo import TargetingInfo
+from call_of_ares.abstract.DiceAction import DiceAction
+from call_of_ares.abstract.AbstractHero import AbstractHero
+from call_of_ares.misc.TargetingInfo import TargetingInfo
 
 
 class Attack(DiceAction):

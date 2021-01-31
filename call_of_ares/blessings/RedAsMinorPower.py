@@ -1,6 +1,6 @@
-from Blessing import Blessing
-from DiceAction import DiceAction
-from actions.MinorPower import MinorPower
+from call_of_ares.abstract.Blessing import Blessing
+from call_of_ares.abstract.DiceAction import DiceAction
+from call_of_ares.abstract.MinorPower import MinorPower
 
 
 class RedAsMinorPower(DiceAction, Blessing):

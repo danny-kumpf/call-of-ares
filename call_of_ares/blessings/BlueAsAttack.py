@@ -1,6 +1,6 @@
-from Blessing import Blessing
-from DiceAction import DiceAction
-from actions.Attack import Attack
+from call_of_ares.abstract.Blessing import Blessing
+from call_of_ares.abstract.DiceAction import DiceAction
+from call_of_ares.hero_actions.Attack import Attack
 
 
 class BlueAsAttack(DiceAction, Blessing):
