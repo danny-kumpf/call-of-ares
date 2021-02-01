@@ -16,7 +16,7 @@ class UserInterface:
         return self.master.active_player.heroes[
             int(input('Select a Hero (by number): '))]
 
-    def prompt_target(self, targets):
+    def prompt_target(self, targets, cancel_effect=None):
         """
         Give the user a list of possible target squares for this action
         :param targets:
@@ -33,8 +33,21 @@ class UserInterface:
             try:
                 target = targets[int(selected)]
             except (ValueError, IndexError):
-                target = (None, None)
+                if cancel_effect is not None:
+                    selected = self.prompt_consequential_cancel(cancel_effect)
+                    if selected == '0':
+                        # Invalid selection, cancelling has an effect, and user
+                        # wants to re-do it
+                        target = self.prompt_target(targets, cancel_effect)
+                    else:
+                        # Invalid selection, cancelling has an effect, but the
+                        # user is OK with that
+                        target = (None, None)
+                else:
+                    # Invalid selection, but no effect of cancelling
+                    target = (None, None)
         else:
+            # Prompted for targets, but there were none
             target = (None, None)
 
         return target
@@ -77,7 +90,7 @@ class UserInterface:
             die = None
         return die
 
-    def prompt_action(self, validity_fn):
+    def prompt_action(self, validity_fn, cancel_effect=None):
         """
 
         :param validity_fn: Function handle. Returns bool. Called on each action.
@@ -89,13 +102,17 @@ class UserInterface:
             print('Available Actions:')
             for idx, c in enumerate(valid_actions):
                 print('    %i: %s' % (idx, c.text))
-            selected = input('Select an Action: ')
-            try:
-                return valid_actions[int(selected)]
-            except (ValueError, IndexError):
-                return None
+            raw_input = input('Select an Action: ')
+            validated_input = self.validate_response(
+                raw_input,
+                range(len(valid_actions)),
+                cancel_effect,
+                self.prompt_action,
+                validity_fn
+            )
         else:
-            return None
+            validated_input = None
+        return validated_input
 
     def prompt_set_die(self, die):
         return int(input('Set %s die to any value: ' % die.NAME))
@@ -120,8 +137,43 @@ class UserInterface:
         else:
             return True
 
-    def validate_response(self, user_input):
-        pass
+    def prompt_consequential_cancel(self, effect):
+        print('Invalid selection. Action will be cancelled.')
+        print('Cancelling this action will cause it to %s.'
+              ' Do you want to cancel?' % effect)
+        print('    0: No, bring me back to the action selection')
+        print('    1: Yes, cancel it (any other selection defaults to "yes")')
+        return input('Cancel?:')
+
+    def validate_response(self, user_input, valid_inputs, cancel_effect=None,
+                          calling_fn=None, *args):
+        """
+        Take the raw user input and return the final input to be used by the
+        prompt function that called this.
+        :param valid_inputs:
+        :param user_input:
+        :param cancel_effect:
+        :return:
+        """
+
+        try:
+            assert(int(user_input) in valid_inputs)
+            validated_input = int(user_input)
+        except (ValueError, AssertionError):
+            if cancel_effect is not None:
+                selected = self.prompt_consequential_cancel(cancel_effect)
+                if selected == '0':
+                    # Invalid selection, cancelling has an effect, and user
+                    # wants to re-do it
+                    validated_input = calling_fn(*args)
+                else:
+                    # Invalid selection, cancelling has an effect, but the
+                    # user is OK with that
+                    validated_input = None
+            else:
+                # Invalid selection, but no effect of cancelling
+                validated_input = None
+        return validated_input
 
     def display_add_die(self, player, die):
         print('%s received a %s die!' % (player.NAME, die.NAME))
