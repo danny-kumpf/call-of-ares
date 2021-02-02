@@ -10,10 +10,15 @@ class RedAsMinorPower(DiceAction, Blessing):
         self.text = 'Blessing: Use a RED die for a MINOR POWER'
 
     def use(self, die):
-        action = self.ui.prompt_action(self.action_validity)
-        result = action.use(die)
-        if result >= 0:
-            self.consume()
+        action = self.master.get_action(self.player,
+                                        self.action_validity,
+                                        cancel_effect=None)
+        if action is None:
+            result = -1
+        else:
+            result = action.use(die)
+            if result >= 0:
+                self.consume()
         return result
 
     def get_valid_dice(self):

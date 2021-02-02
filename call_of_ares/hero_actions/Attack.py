@@ -9,7 +9,8 @@ class Attack(DiceAction):
         self.hero = hero
         self.text = '%s: ATTACK' % self.hero.NAME
 
-    def use(self, die, target_info=None, required_roll=None, roll_type='ATTACK'):
+    def use(self, die, target_info=None, required_roll=None, roll_type='ATTACK',
+            cancel_effect=None):
         """
         Perform a single attack roll, given the input targeting schema and
         required die roll for success.
@@ -35,11 +36,9 @@ class Attack(DiceAction):
         if required_roll is None:
             required_roll = self.hero.RED
 
-        targets = self.master.board.get_valid_targets(target_info)
-        tile, target_hero = self.ui.prompt_target(targets)
+        tile, target_hero = self.master.get_target(target_info, cancel_effect)
         if target_hero is None:
-            # TODO: maybe user just chose to cancel
-            self.ui.display_no_targets('ATTACK')
+            # User cancelled this particular attack
             result = -1
         else:
             # Perform the roll and hit if successful
@@ -47,7 +46,7 @@ class Attack(DiceAction):
             if result == 1:
                 self.player.hit(target_hero)
 
-        return int(result)
+        return result
 
     def get_valid_dice(self):
         return {'RED', 'PINK'}

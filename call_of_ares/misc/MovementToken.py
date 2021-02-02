@@ -10,10 +10,13 @@ class MovementToken(Token):
         self.set_text()
 
     def use(self):
-        action = self.ui.prompt_action(self.action_validity)
-        result = action.use(max_move=1)
-        if result >= 0:
-            self.consume()
+        action = self.master.get_action(self.player,
+                                        self.action_validity,
+                                        cancel_effect=None)
+        if action is not None:
+            result = action.use(max_move=1)
+            if result >= 0:
+                self.consume()
 
     def action_validity(self, action):
         return isinstance(action, Move) and not action.is_restricted

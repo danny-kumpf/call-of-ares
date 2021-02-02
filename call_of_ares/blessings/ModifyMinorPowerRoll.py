@@ -13,11 +13,12 @@ class ModifyMinorPowerRoll(Blessing):
 
     def use(self, die):
         choice = self.ui.prompt_blessing_choice(self.choices)
-        if choice == 0:
-            die.roll()
-        else:
-            die.value += 1  # Default I guess
-        self.consume()
+        if choice is not None:
+            if choice == 0:
+                die.roll()
+            else:
+                die.value += 1  # Default I guess
+            self.consume()
 
     def get_valid_roll_types(self):
         return {'MINOR_POWER'}

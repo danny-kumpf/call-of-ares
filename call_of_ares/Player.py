@@ -27,11 +27,11 @@ class Player:
         self.purchase_pool_fail = []
         self.purchase_pool_success = []
         self.spent_pool = ([WhiteDie(self) for i in range(0)]
-                           + [BlueDie(self) for i in range(1)]
+                           + [BlueDie(self) for i in range(0)]
                            + [RedDie(self) for i in range(0)]
-                           + [YellowDie(self) for i in range(1)]
+                           + [YellowDie(self) for i in range(0)]
                            + [GreenDie(self) for i in range(0)]
-                           + [PinkDie(self) for i in range(2)])
+                           + [PinkDie(self) for i in range(5)])
         self.player_actions = [PurchaseDice(self)]
         self.tokens = [RerollToken(self, 2)]
         self.artifacts = []
@@ -73,6 +73,18 @@ class Player:
                 + self.tokens
                 + self.altars
                 + self.player_actions)
+
+    def get_valid_actions(self, validity_fn):
+        """
+        Return a list of valid actions this player can take, given a validity
+        function to be called for each action
+        :param validity_fn:
+        :return:
+        """
+        return [action for action in self.get_actions() if validity_fn(action)]
+
+    def get_valid_heroes(self, validity_fn):
+        return [hero for hero in self.heroes if validity_fn(hero)]
 
     def add_hero(self, hero):
         self.heroes.append(hero)
@@ -175,7 +187,7 @@ class Player:
 
         # Handle the reward for this attack
         if not self.blessing_this_turn:
-            reward = self.ui.prompt_reward()
+            reward = self.master.get_reward()  # prompts user
         else:
             reward = Reward('MINOR')
 
