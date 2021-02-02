@@ -1,20 +1,30 @@
 from call_of_ares.misc.Reward import Reward
 import copy
 
+
 class UserInterface:
     def __init__(self, master):
         self.master = master
 
-    def prompt_hero(self):
+    def prompt_action(self, valid_actions, cancel_effect=None):
         """
-        Ask the player what hero they want to use
+
+        :param valid_actions: List of Actions from which to select
         :return:
+            None if user cancels, else an integer index into the action list
         """
-        print('Your Heroes:')
-        for idx, hero in enumerate(self.master.active_player.heroes):
-            print('    %i: %s' % (idx, hero.NAME))
-        return self.master.active_player.heroes[
-            int(input('Select a Hero (by number): '))]
+        print('Available Actions:')
+        for idx, c in enumerate(valid_actions):
+            print('    %i: %s' % (idx, c.text))
+        raw_input = input('Select an Action: ')
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(valid_actions)),
+            cancel_effect,
+            self.prompt_action,
+            *[valid_actions, cancel_effect],  # *args for re-calling this fn
+        )
+        return validated_input
 
     def prompt_target(self, targets, cancel_effect=None):
         """
@@ -25,117 +35,118 @@ class UserInterface:
             object itself
         """
 
-        if len(targets) > 0:
-            print('Available Targets:')
-            for idx, target in enumerate(targets):
-                print('    %i: Entity: %s | Position: %s' % (idx, target[1], target[0]))
-            selected = input('Select a target: ')
-            try:
-                target = targets[int(selected)]
-            except (ValueError, IndexError):
-                if cancel_effect is not None:
-                    selected = self.prompt_consequential_cancel(cancel_effect)
-                    if selected == '0':
-                        # Invalid selection, cancelling has an effect, and user
-                        # wants to re-do it
-                        target = self.prompt_target(targets, cancel_effect)
-                    else:
-                        # Invalid selection, cancelling has an effect, but the
-                        # user is OK with that
-                        target = (None, None)
-                else:
-                    # Invalid selection, but no effect of cancelling
-                    target = (None, None)
-        else:
-            # Prompted for targets, but there were none
-            target = (None, None)
+        print('Available Targets:')
+        for idx, target in enumerate(targets):
+            print('    %i: Entity: %s | Position: %s'
+                  % (idx, target[1], target[0]))
+        raw_input = input('Select a target: ')
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(targets)),
+            cancel_effect,
+            self.prompt_target,
+            *[targets, cancel_effect]  # *args for re-calling this function
+        )
+        return validated_input
 
-        return target
+    def prompt_hero(self, heroes, cancel_effect=None):
+        """
+        Ask the player what hero they want to use
+        :return:
+        """
+        print('Available Heroes:')
+        for idx, target in enumerate(heroes):
+            print('    %i: %s' % (idx, heroes[idx].NAME))
+        raw_input = input('Select a hero: ')
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(heroes)),
+            cancel_effect,
+            self.prompt_hero,
+            *[heroes, cancel_effect]  # *args for re-calling this function
+        )
+        return validated_input
 
-    def prompt_reward(self):
+    def prompt_reward(self, blessings, cancel_effect=None):
         """
         Ask the player if they want a blessing or a Minor Reward
         :return:
         """
         print('Available Rewards:')
         print('    0: Minor Reward')
-        for bdx, blessing in enumerate(self.master.available_blessings):
+        for bdx, blessing in enumerate(blessings):
             print('    %i: %s' % (bdx+1, blessing.text))
-        selected = input('Select a reward: ')
-        try:
-            selected = int(selected)
-            if selected == 0:
-                reward = Reward('MINOR')
-            else:
-                reward = self.master.available_blessings[selected-1]
-        except (ValueError, IndexError):
-            reward = Reward('MINOR')
+        raw_input = input('Select a reward: ')
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(blessings)+1),
+            cancel_effect,
+            self.prompt_reward,
+            *[blessings, cancel_effect]  # *args for re-calling this function
+        )
 
-        return reward
+        return validated_input
 
-    def prompt_spend(self, money, buys):
+    def prompt_spend(self, dice_store, money, buys, cancel_effect=None):
         """
         """
         print('-- Purchasing Phase --')
         print('Money available: %i (%i buys remaining)' % (money, buys))
         print('Available Dice:')
-        for idx, die in enumerate(self.master.dice_store):
+        for idx, die in enumerate(dice_store):
             print('    %i: %s ($%i, %i remaining)'
                   % (idx, die.NAME, die.PURCHASE_COST,
                      self.master.num_dice_left[die.NAME]))
-        purchase = input('Select a die to buy: ')
-        try:
-            die = copy.copy(self.master.dice_store[int(purchase)])
-        except (ValueError, IndexError):
-            die = None
-        return die
+        raw_input = input('Select a die to buy: ')
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(dice_store)),
+            cancel_effect,
+            self.prompt_spend,
+            *[dice_store, money, buys, cancel_effect]
+        )
 
-    def prompt_action(self, validity_fn, cancel_effect=None):
-        """
-
-        :param validity_fn: Function handle. Returns bool. Called on each action.
-        :return:
-        """
-        valid_actions = [a for a in self.master.active_player.get_actions()
-                         if validity_fn(a)]
-        if len(valid_actions) > 0:
-            print('Available Actions:')
-            for idx, c in enumerate(valid_actions):
-                print('    %i: %s' % (idx, c.text))
-            raw_input = input('Select an Action: ')
-            validated_input = self.validate_response(
-                raw_input,
-                range(len(valid_actions)),
-                cancel_effect,
-                self.prompt_action,
-                validity_fn
-            )
-        else:
-            validated_input = None
         return validated_input
 
-    def prompt_set_die(self, die):
-        return int(input('Set %s die to any value: ' % die.NAME))
+    def prompt_set_die(self, die, cancel_effect=None):
+        raw_input = input('Set %s die to any value: ' % die.NAME)
+        validated_input = self.validate_response(
+            raw_input,
+            [1, 2, 3, 4, 5, 6],
+            cancel_effect,
+            self.prompt_set_die,
+            *[die, cancel_effect]
+        )
+        return validated_input
 
-    def prompt_blessing_choice(self, choices):
+    def prompt_blessing_choice(self, choices, cancel_effect=None):
         print('Choose an Action:')
         for idx in choices:
             print('    %i: %s' % (idx, choices[idx]))
-        selected = input('Select a Player Action: ')
-        try:
-            return int(selected)
-        except ValueError:
-            return None
+        raw_input = input('Select a Player Action: ')
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(choices)),
+            cancel_effect,
+            self.prompt_set_die,
+            *[choices, cancel_effect]
+        )
+        return validated_input
 
-    def prompt_non_thresholded_roll(self, roll, roll_type):
-        print('%s roll: %i. Accept?' % (roll_type, roll))
-        print('    0: Accept die')
-        print('    1: FAIL die (allows use of blessings/tokens)')
-        selected = input('Accept or FAIL roll: ')
-        if selected == '1':
-            return False
-        else:
-            return True
+    def prompt_non_thresholded_roll(self, die, roll_type, cancel_effect=None):
+        modifier_str = ' (+%i)' % die.modifier if die.modifier != 0 else ''
+        print('%s roll: %i%s. Accept?' % (roll_type, die.value, modifier_str))
+        print('    0: FAIL die (allows use of blessings/tokens)')
+        print('    1: Accept die')
+        raw_input = input('Accept or FAIL roll: ')
+        validated_input = self.validate_response(
+            raw_input,
+            [0, 1],
+            cancel_effect,
+            self.prompt_non_thresholded_roll,
+            *[die, roll_type, cancel_effect]
+        )
+        return validated_input
 
     def prompt_consequential_cancel(self, effect):
         print('Invalid selection. Action will be cancelled.')
@@ -158,10 +169,16 @@ class UserInterface:
 
         try:
             assert(int(user_input) in valid_inputs)
+
+            # Valid selection. Return the user selection.
             validated_input = int(user_input)
         except (ValueError, AssertionError):
             if cancel_effect is not None:
-                selected = self.prompt_consequential_cancel(cancel_effect)
+                if cancel_effect == 'FORCE':
+                    selected = '0'
+                    self.display_forced_redo(valid_inputs)
+                else:
+                    selected = self.prompt_consequential_cancel(cancel_effect)
                 if selected == '0':
                     # Invalid selection, cancelling has an effect, and user
                     # wants to re-do it
@@ -169,11 +186,19 @@ class UserInterface:
                 else:
                     # Invalid selection, cancelling has an effect, but the
                     # user is OK with that
+                    self.display_cancel()
                     validated_input = None
             else:
                 # Invalid selection, but no effect of cancelling
+                self.display_cancel()
                 validated_input = None
         return validated_input
+
+    def display_cancel(self):
+        print('Canceled action: Invalid selection.')
+
+    def display_forced_redo(self, options):
+        print('Invalid selection. Select from: %s' % options)
 
     def display_add_die(self, player, die):
         print('%s received a %s die!' % (player.NAME, die.NAME))
@@ -185,15 +210,10 @@ class UserInterface:
         print('Moved %s from %s to %s' % (hero.NAME, origin, destination))
 
     def display_roll(self, die, roll_type, success):
-        if die.modifier > 0:
-            modifier_str = ' (+%i)' % die.modifier
-            value_str = '%i' % (die.value - 1)
-        else:
-            modifier_str = ''
-            value_str = '%i' % die.value
+        modifier_str = ' (+%i)' % die.modifier if die.modifier != 0 else ''
         success_str = 'SUCCESS' if success else 'FAIL'
         print('%s roll: %s%s (%s)'
-              % (roll_type, value_str, modifier_str, success_str))
+              % (roll_type, die.value, modifier_str, success_str))
 
     def display_take_damage(self, hero):
         print('Hero %s was hit! Health remaining: %i -> %i'
@@ -209,8 +229,8 @@ class UserInterface:
     def display_add_artifact(self, player, artifact):
         print('%s picked up Artifact: %s' % (player.NAME, artifact.text))
 
-    def display_no_targets(self, action):
-        print('Could not %s: No valid targets' % action)
+    def display_no_targets(self):
+        print('No valid targets for this action')
 
     def display_dice_draw(self, player, dice_list):
         print('%s drew the following dice:' % player.NAME)

@@ -10,6 +10,10 @@ class HealAltar(Altar):
         self.REQUIRED_ROLL = 2
 
     def use(self):
-        hero = self.ui.prompt_hero()
-        hero.heal()
-        self.consume()
+        hero = self.master.get_hero(self, self.validity_fn)
+        if hero is not None:
+            hero.heal()
+            self.consume()
+
+    def validity_fn(self, hero):
+        return hero.is_alive and hero.health < hero.BASE_HEALTH

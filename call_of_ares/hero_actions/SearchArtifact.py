@@ -10,18 +10,15 @@ class SearchArtifact(DiceAction):
         self.text = '%s: SEARCH ARTIFACT' % self.hero.NAME
 
     def use(self, die):
-        targets = self.master.board.get_valid_targets(
-            TargetingInfo(self.hero.position,
-                          [0, 1],
-                          self.target_validity,
-                          linear=False,
-                          los=True,
-                          wrap=False)
-        )
-        tile, artifact = self.ui.prompt_target(targets)
+        target_info = TargetingInfo(self.hero.position,
+                                    [0, 1],
+                                    self.target_validity,
+                                    linear=False,
+                                    los=True,
+                                    wrap=False)
+        tile, artifact = self.master.get_target(target_info, cancel_effect=None)
         if artifact is None:
-            # TODO
-            self.ui.display_no_targets('SEARCH ARTIFACT')
+            # User cancelled this search
             result = -1
         else:
             roll, result = die.perform_roll('SEARCH ARTIFACT', self.hero.BLUE)

@@ -10,18 +10,15 @@ class SearchStatue(DiceAction):
         self.text = '%s: SEARCH STATUE' % self.hero.NAME
 
     def use(self, die):
-        targets = self.master.board.get_valid_targets(
-            TargetingInfo(self.hero.position,
-                          [1],
-                          self.target_validity,
-                          linear=False,
-                          los=True,
-                          wrap=False)
-        )
-        tile, crown = self.ui.prompt_target(targets)
+        target_info = TargetingInfo(self.hero.position,
+                                    [1],
+                                    self.target_validity,
+                                    linear=False,
+                                    los=True,
+                                    wrap=False)
+        tile, crown = self.master.get_target(target_info, cancel_effect=None)
         if crown is None:
-            # TODO
-            self.ui.display_no_targets('SEARCH STATUE')
+            # User cancelled this search
             result = -1
         else:
             roll, result = die.perform_roll('SEARCH_STATUE', crown.REQUIRED_ROLL)
@@ -29,7 +26,7 @@ class SearchStatue(DiceAction):
                 self.player.add_crown(crown)
                 self.master.board.remove(tile, crown)
 
-        return int(result)
+        return result
 
     def get_valid_dice(self):
         return {'BLUE', 'PINK'}

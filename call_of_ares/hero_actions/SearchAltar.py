@@ -10,18 +10,15 @@ class SearchAltar(DiceAction):
         self.text = '%s: SEARCH ALTAR' % self.hero.NAME
 
     def use(self, die):
-        targets = self.master.board.get_valid_targets(
-            TargetingInfo(self.hero.position,
-                          [1],
-                          self.target_validity,
-                          linear=False,
-                          los=True,
-                          wrap=False)
-        )
-        tile, altar = self.ui.prompt_target(targets)
+        target_info = TargetingInfo(self.hero.position,
+                                    [1],
+                                    self.target_validity,
+                                    linear=False,
+                                    los=True,
+                                    wrap=False)
+        tile, altar = self.master.get_target(target_info, cancel_effect=None)
         if altar is None:
-            # TODO
-            self.ui.display_no_targets('SEARCH ALTAR')
+            # User cancelled this search
             result = -1
         else:
             roll, result = die.perform_roll('SEARCH_ALTAR', altar.REQUIRED_ROLL)

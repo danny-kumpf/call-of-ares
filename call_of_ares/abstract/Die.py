@@ -18,10 +18,11 @@ class Die(Consumable):
         self.roll_type = None
 
     def use(self):
-        action = self.ui.prompt_action(self.dice_action_validity)
-        result = action.use(self)
-        if result >= 0:
-            self.consume(result)
+        action = self.master.get_action(self.player, self.dice_action_validity)
+        if action is not None:
+            result = action.use(self)
+            if result >= 0:
+                self.consume(result)
 
     def consume(self, result):
         """
@@ -46,24 +47,29 @@ class Die(Consumable):
         self.roll_type = roll_type
         self.get_value()
         if required_roll > 0:
-            success = self.value >= required_roll
+            success = self.value + self.modifier >= required_roll
         else:
-            success = self.ui.prompt_non_thresholded_roll(self.value, roll_type)
+            success = self.ui.prompt_non_thresholded_roll(
+                self, roll_type, cancel_effect='FAIL')
+            if success is None:
+                success = 0
         self.ui.display_roll(self, roll_type, success)
 
         while not success:
             used_action = self.on_fail()  # modifies self.value if action used
             if used_action:
                 if required_roll > 0:
-                    success = self.value >= required_roll
+                    success = self.value + self.modifier >= required_roll
                 else:
-                    success = self.ui.prompt_non_thresholded_roll(self.value,
-                                                                  roll_type)
+                    success = self.ui.prompt_non_thresholded_roll(
+                        self, roll_type, cancel_effect='FAIL')
+                    if success is None:
+                        success = 0
                 self.ui.display_roll(self, roll_type, success)
             else:
                 break
 
-        roll = self.value
+        roll = self.value + self.modifier
         self.set_value(None)  # Sets only stay for a SINGLE roll
         self.roll_type = None  # this is only set during a roll
 
@@ -73,10 +79,11 @@ class Die(Consumable):
         """
         Call this method when a die roll fails. It prompts the user for any
         FAILED_ROLL actions. Modifies self.value
-        :return (int or None):
-            die value of the new roll, or None if no action used
+        :return: (bool)
+            Whether or not the player used an action on this failed roll.
         """
-        action = self.ui.prompt_action(self.failed_roll_action_validity)
+        action = self.master.get_action(self.player,
+                                        self.failed_roll_action_validity)
         if action is not None:
             action.use(self)
             return True
@@ -90,11 +97,9 @@ class Die(Consumable):
     def get_value(self):
         if self.value is None:
             self.roll()
-        return self.value  # dont need to return?
 
     def roll(self):
-        self.value = self.modifier + random.randint(1, 6)
-        return self.value  # dont need to return?
+        self.value = random.randint(1, 6)
 
     def set_text(self):
         val = '' if self.value is None else '(Value = %i)' % self.value

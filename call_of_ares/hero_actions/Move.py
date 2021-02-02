@@ -17,29 +17,26 @@ class Move(DiceAction):
         :return:
         """
         if die is not None:
-            roll, success = die.perform_roll('MOVE')  # TODO: handle failing
-            max_move = self.hero.MOVES[roll-1]
+            roll, success = die.perform_roll('MOVE')
+            max_move = self.hero.MOVES[min(roll, 6) - 1]
             if success == 0:
-                return 0
+                return 0  # fail immediately and return
 
         move_range = range(0, max_move + 1)
-        targets = self.master.board.get_valid_targets(
-            TargetingInfo(self.hero.position,
-                          move_range,
-                          self.target_validity,
-                          linear=False,
-                          los=False,
-                          wrap=True)
-        )
-        destination, unused = self.ui.prompt_target(targets)
-        # TODO: Distinguish between player cancel and no targets
+        target_info = TargetingInfo(self.hero.position,
+                                    move_range,
+                                    self.target_validity,
+                                    linear=False,
+                                    los=False,
+                                    wrap=True)
+        destination, unused = self.master.get_target(target_info,
+                                              cancel_effect='FAIL')
         if destination is None:
-            self.ui.display_no_targets('MOVE')
-            result = -1
+            # User cancelled after rolling, which fails the die
+            result = 0
         else:
             origin = self.hero.position
             self.hero.position = destination
-
             self.master.board.remove(origin, self.hero)
             self.master.board.add(destination, self.hero)
             self.ui.display_move(self.hero, origin, destination)

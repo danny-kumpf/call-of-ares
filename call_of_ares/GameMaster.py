@@ -15,6 +15,8 @@ from call_of_ares.dice.PinkDie import PinkDie
 from call_of_ares.misc.Crown import Crown
 from call_of_ares.altars.HealAltar import HealAltar
 from call_of_ares.altars.MovementAltar import MovementAltar
+from call_of_ares.misc.Reward import Reward
+import copy
 import random
 
 
@@ -69,6 +71,13 @@ class GameMaster:
             GreenDie(None),
             PinkDie(None),
         ]
+        self.upgrades = {
+            'WHITE': BlueDie(None),
+            'BLUE': RedDie(None),
+            'RED': YellowDie(None),
+            'YELLOW': GreenDie(None),
+            'GREEN': PinkDie(None),
+        }
 
         self.player_idx = -1  # increments to zero in next_player()
         self.round = 1
@@ -103,11 +112,11 @@ class GameMaster:
         # Prompt with Player Actions - this starts a long chain of function
         # calls, depending on the action
         while self.active_player.is_turn:
-            action = self.ui.prompt_action(self.action_validity)
+            action = self.get_action(self.active_player,
+                                     self.action_validity,
+                                     cancel_effect=None)
             if action is not None:
                 action.use()
-            else:
-                print('** no selection made **')
 
         # Increment to next player
         self.next_player()
@@ -150,6 +159,98 @@ class GameMaster:
             self.available_blessings.append(self.blessing_deck.pop(idx))
         self.ui.display_available_blessings()
         # TODO: what if we're out?
+
+    def get_action(self, player, validity_fn, cancel_effect=None):
+        """
+        When an action needs the user to select another action to use, call this
+        function.
+        :param validity_fn:
+        :return:
+            None if there were no valid actions or if the user cancelled
+            Otherwise, an Action object
+        """
+        valid_actions = player.get_valid_actions(validity_fn)
+        if len(valid_actions) == 0:
+            action = None
+        else:
+            validated_input = self.ui.prompt_action(valid_actions,
+                                                    cancel_effect)
+            action = (None if validated_input is None
+                      else valid_actions[validated_input])
+        return action
+
+    def get_target(self, targeting_info, cancel_effect=None):
+        """
+        When an action needs the user to select a board target, call this
+        function.
+        :param targeting_info:
+        :return:
+            None if there were no valid actions or if the user cancelled
+            Otherwise, an Action object
+        """
+        valid_targets = self.board.get_valid_targets(targeting_info)
+        if len(valid_targets) == 0:
+            target = (None, None)
+            self.ui.display_no_targets()
+        else:
+            validated_input = self.ui.prompt_target(valid_targets,
+                                                    cancel_effect)
+            target = ((None, None) if validated_input is None
+                      else valid_targets[validated_input])
+        return target
+
+    def get_hero(self, player, validity_fn, cancel_effect=None):
+        """
+        When an action needs the user to select a hero, call this function.
+        :param validity_fn: (functoin handle)
+            Takes in a hero and returns whether that hero is valid to be
+            selected for this action
+        :return:
+            None if there were no valid actions or if the user cancelled
+            Otherwise, an Action object
+        """
+        valid_heroes = player.get_valid_heroes(validity_fn)
+        if len(valid_heroes) == 0:
+            hero = None
+            self.ui.display_no_targets()
+        else:
+            validated_input = self.ui.prompt_hero(valid_heroes,
+                                                  cancel_effect)
+            hero = (None if validated_input is None
+                    else valid_heroes[validated_input])
+        return hero
+
+    def get_reward(self):
+        """
+        Call this function to prompt the user for a reward when they make a
+        successful hit
+        :param palyer:
+        :return:
+        """
+        validated_input = self.ui.prompt_reward(self.available_blessings)
+        if validated_input is None or validated_input == 0:
+            reward = Reward('MINOR')
+        else:
+            reward = self.available_blessings[validated_input - 1]
+
+        return reward
+
+    def get_bought_die(self, money, buys):
+        validated_input = self.ui.prompt_spend(self.dice_store,
+                                               money,
+                                               buys,
+                                               cancel_effect='END TURN')
+        if validated_input is None:
+            die = None
+        else:
+            if validated_input == len(self.dice_store):
+                # Upgrade a die
+                die = None
+                print('not implemented')
+            else:
+                die = copy.copy(self.dice_store[validated_input])
+
+        return die
 
     def action_validity(self, action):
         return action.PHASE == 'PLAYER_ACTION' and not action.is_restricted

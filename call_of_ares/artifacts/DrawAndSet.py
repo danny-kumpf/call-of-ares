@@ -11,7 +11,8 @@ class DrawAndSet(Artifact):
     def use(self):
         drawn = self.player.draw_dice(1)
         for die in drawn:
-            value = self.ui.prompt_set_die(die)
+            # User cannot cancel the set action once he's seen the die
+            value = self.ui.prompt_set_die(die, cancel_effect='FORCE')
             die.set_value(value)
         self.consume()
 

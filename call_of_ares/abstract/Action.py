@@ -12,6 +12,9 @@ class Action:
         self.PHASE = None
         self.text = None
         self.is_restricted = False
+        self.text = None
 
     def use(self, *args):
         pass
+
+

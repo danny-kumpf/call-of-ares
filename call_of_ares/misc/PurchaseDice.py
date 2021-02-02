@@ -11,7 +11,7 @@ class PurchaseDice(Action):
         money = self.player.calculate_money()
         buys = 2
         while money > 0 and buys > 0:
-            die = self.ui.prompt_spend(money, buys)
+            die = self.master.get_bought_die(money, buys)
             if die is not None:
                 self.player.add_die(die)
                 money -= die.PURCHASE_COST
