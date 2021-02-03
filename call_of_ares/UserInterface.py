@@ -108,6 +108,20 @@ class UserInterface:
 
         return validated_input
 
+    def prompt_die(self, dice, cancel_effect=None):
+        print('Available Dice:')
+        for idx, die in enumerate(dice):
+            print('    %i: %s' % (idx, die.NAME))
+        raw_input = input('Select a die: ')
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(dice)),
+            cancel_effect,
+            self.prompt_die,
+            *[dice, cancel_effect]
+        )
+        return validated_input
+
     def prompt_set_die(self, die, cancel_effect=None):
         raw_input = input('Set %s die to any value: ' % die.NAME)
         validated_input = self.validate_response(
@@ -203,6 +217,9 @@ class UserInterface:
     def display_add_die(self, player, die):
         print('%s received a %s die!' % (player.NAME, die.NAME))
 
+    def display_remove_die(self, player, die):
+        print('%s lost a %s die' % (player.NAME, die.NAME))
+
     def display_turn_start(self):
         print('--- CURRENT PLAYER: %s ---' % self.master.active_player.NAME)
 
@@ -257,4 +274,8 @@ class UserInterface:
 
     def display_add_altar(self, player, altar):
         print('%s received %s' % (player.NAME, altar.text))
+
+    def display_purchase_phase(self, player):
+        print('MONEY remaining: %i' % player.money)
+        print('BUYS remaining: %i' % player.buys)
 

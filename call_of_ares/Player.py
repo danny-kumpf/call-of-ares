@@ -7,10 +7,16 @@ from call_of_ares.dice.YellowDie import YellowDie
 from call_of_ares.dice.GreenDie import GreenDie
 from call_of_ares.dice.PinkDie import PinkDie
 from call_of_ares.misc.RerollToken import RerollToken
-from call_of_ares.misc.PurchaseDice import PurchaseDice
+from call_of_ares.misc.DicePurchasing import PurchaseDice
 from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
 from call_of_ares.blessings.RedAsMinorPower import RedAsMinorPower
-
+from call_of_ares.misc.DicePurchasing import PurchaseWhiteDie
+from call_of_ares.misc.DicePurchasing import PurchaseBlueDie
+from call_of_ares.misc.DicePurchasing import PurchaseRedDie
+from call_of_ares.misc.DicePurchasing import PurchaseYellowDie
+from call_of_ares.misc.DicePurchasing import PurchaseGreenDie
+from call_of_ares.misc.DicePurchasing import PurchasePinkDie
+from call_of_ares.misc.DicePurchasing import UpgradeDie
 
 class Player:
     def __init__(self, name, ui, master):
@@ -26,13 +32,22 @@ class Player:
         self.ready_pool = []
         self.purchase_pool_fail = []
         self.purchase_pool_success = []
-        self.spent_pool = ([WhiteDie(self) for i in range(0)]
-                           + [BlueDie(self) for i in range(0)]
-                           + [RedDie(self) for i in range(0)]
-                           + [YellowDie(self) for i in range(0)]
+        self.spent_pool = ([WhiteDie(self) for i in range(1)]
+                           + [BlueDie(self) for i in range(1)]
+                           + [RedDie(self) for i in range(1)]
+                           + [YellowDie(self) for i in range(1)]
                            + [GreenDie(self) for i in range(0)]
-                           + [PinkDie(self) for i in range(5)])
+                           + [PinkDie(self) for i in range(0)])
         self.player_actions = [PurchaseDice(self)]
+        self.purchase_actions = [
+            PurchaseWhiteDie(self),
+            PurchaseBlueDie(self),
+            PurchaseRedDie(self),
+            UpgradeDie(self),
+            PurchaseYellowDie(self),
+            PurchaseGreenDie(self),
+            PurchasePinkDie(self)
+        ]
         self.tokens = [RerollToken(self, 2)]
         self.artifacts = []
         self.used_artifacts = []
@@ -51,6 +66,8 @@ class Player:
         self.victory_points = 0
         self.death_tokens = 0
         self.successful_hits = 0
+        self.money = 0
+        self.buys = 2
 
         # Player bools
         self.is_turn = False
@@ -72,7 +89,8 @@ class Player:
                 + self.artifacts
                 + self.tokens
                 + self.altars
-                + self.player_actions)
+                + self.player_actions
+                + self.purchase_actions)
 
     def get_valid_actions(self, validity_fn):
         """
@@ -85,6 +103,16 @@ class Player:
 
     def get_valid_heroes(self, validity_fn):
         return [hero for hero in self.heroes if validity_fn(hero)]
+
+    def get_valid_dice(self, validity_fn):
+        all_dice = (
+            self.ready_pool
+            + self.purchase_pool_success
+            + self.purchase_pool_fail
+            + self.spent_pool
+            + self.dice_bag
+        )
+        return [die for die in all_dice if validity_fn(die)]
 
     def add_hero(self, hero):
         self.heroes.append(hero)
@@ -124,21 +152,41 @@ class Player:
         self.ui.display_dice_draw(self, just_drawn)
         return just_drawn
 
-    def calculate_money(self):
+    def enter_purchase_phase(self):
 
         # We're in the purchase phase. Fail any dice remaining.
         while len(self.ready_pool) > 0:
             self.ready_pool[0].consume(0)  # removes itself from list
 
-        money = sum([die.FAIL_MONEY for die in self.purchase_pool_fail])
-        money += sum([die.SUCCESS_MONEY for die in self.purchase_pool_success])
+        # Calculate how much money we have
+        self.money = sum([die.FAIL_MONEY for die in self.purchase_pool_fail])
+        self.money += sum([die.SUCCESS_MONEY
+                           for die in self.purchase_pool_success])
         # TODO: Influence tokens
-        return money
 
     def add_die(self, die):
         die.set_player(self)
         self.spent_pool.append(die)
         self.ui.display_add_die(self, die)
+
+    def remove_die(self, die):
+
+        # Remove the die from wherever it might be
+        if die in self.ready_pool:
+            self.ready_pool.remove(die)
+        elif die in self.spent_pool:
+            self.spent_pool.remove(die)
+        elif die in self.purchase_pool_fail:
+            self.purchase_pool_fail.remove(die)
+        elif die in self.purchase_pool_success:
+            self.purchase_pool_success.remove(die)
+        elif die in self.dice_bag:
+            self.dice_bag.remove(die)
+        self.ui.display_remove_die(self, die)
+
+        # We don't need the die object floating around anymore
+        del die
+
 
     def add_blessing(self, blessing):
         blessing.set_player(self)
@@ -229,6 +277,8 @@ class Player:
         self.used_wild_move = False
         self.is_turn = True
         self.blessing_this_turn = False
+        self.money = 0
+        self.buys = 2
 
     def end_turn(self):
 

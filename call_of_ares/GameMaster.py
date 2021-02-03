@@ -78,6 +78,7 @@ class GameMaster:
             'YELLOW': GreenDie(None),
             'GREEN': PinkDie(None),
         }
+        self.UPGRADE_COST = 4
 
         self.player_idx = -1  # increments to zero in next_player()
         self.round = 1
@@ -235,21 +236,15 @@ class GameMaster:
 
         return reward
 
-    def get_bought_die(self, money, buys):
-        validated_input = self.ui.prompt_spend(self.dice_store,
-                                               money,
-                                               buys,
-                                               cancel_effect='END TURN')
-        if validated_input is None:
+    def get_die(self, player, validity_fn, cancel_effect=None):
+        valid_dice = player.get_valid_dice(validity_fn)
+        if len(valid_dice) == 0:
             die = None
         else:
-            if validated_input == len(self.dice_store):
-                # Upgrade a die
-                die = None
-                print('not implemented')
-            else:
-                die = copy.copy(self.dice_store[validated_input])
-
+            validated_input = self.ui.prompt_die(valid_dice,
+                                                 cancel_effect)
+            die = (None if validated_input is None
+                   else valid_dice[validated_input])
         return die
 
     def action_validity(self, action):
