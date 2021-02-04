@@ -1,12 +1,11 @@
 from call_of_ares.misc.TargetingInfo import TargetingInfo
-from call_of_ares.abstract.Hero import Hero
 from call_of_ares.abstract.MinorPower import MinorPower
 
 
 class Atlatl(MinorPower):
     def __init__(self, hero):
         super().__init__(hero)
-        self.required_roll = [7, 7]
+        self.required_roll = [4, 5]
         self.hero = hero
         self.NAME = 'ATLATL'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
@@ -15,12 +14,12 @@ class Atlatl(MinorPower):
         target_info = TargetingInfo(self.hero.position,
                                     [2, 3, 4, 5],
                                     self.hero.attack.target_validity,
-                                    linear=False,
+                                    linear=True,
                                     los=True,
                                     wrap=False)
         result = 0
         for i in range(len(self.required_roll)):
-            cancel_effect = None if i == 0 else 'FAIL'
+            cancel_effect = None if i == 0 else 'END'
             this_res = self.hero.attack.use(die,
                                             target_info=target_info,
                                             required_roll=self.required_roll[i],

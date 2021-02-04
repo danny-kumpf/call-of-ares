@@ -87,6 +87,25 @@ class UserInterface:
 
         return validated_input
 
+    def prompt_blessing(self, blessings, cancel_effect=None):
+        """
+        Ask the player if they want a blessing or a Minor Reward
+        :return:
+        """
+        print('Available Blessings:')
+        for bdx, blessing in enumerate(blessings):
+            print('    %i: %s' % (bdx, blessing.text))
+        raw_input = input('Select a reward: ')
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(blessings)),
+            cancel_effect,
+            self.prompt_blessing,
+            *[blessings, cancel_effect]  # *args for re-calling this function
+        )
+
+        return validated_input
+
     def prompt_spend(self, dice_store, money, buys, cancel_effect=None):
         """
         """
@@ -212,7 +231,7 @@ class UserInterface:
         print('Canceled action: Invalid selection.')
 
     def display_forced_redo(self, options):
-        print('Invalid selection. Select from: %s' % options)
+        print('Invalid selection. Select from: %s' % list(options))
 
     def display_add_die(self, player, die):
         print('%s received a %s die!' % (player.NAME, die.NAME))
@@ -226,11 +245,12 @@ class UserInterface:
     def display_move(self, hero, origin, destination):
         print('Moved %s from %s to %s' % (hero.NAME, origin, destination))
 
-    def display_roll(self, die, roll_type, success):
+    def display_roll(self, die, roll_type, required, success):
         modifier_str = ' (+%i)' % die.modifier if die.modifier != 0 else ''
+        required_str = 'Required: %i; ' % required if required > 0 else ''
         success_str = 'SUCCESS' if success else 'FAIL'
-        print('%s roll: %s%s (%s)'
-              % (roll_type, die.value, modifier_str, success_str))
+        print('%s roll: %s%s (%s%s)'
+              % (roll_type, die.value, modifier_str, required_str, success_str))
 
     def display_take_damage(self, hero):
         print('Hero %s was hit! Health remaining: %i -> %i'
@@ -278,4 +298,19 @@ class UserInterface:
     def display_purchase_phase(self, player):
         print('MONEY remaining: %i' % player.money)
         print('BUYS remaining: %i' % player.buys)
+
+    def display_bow_of_power(self, hero):
+        if hero.moved_this_turn:
+            print('%s has moved this turn. '
+                  'BOW OF POWER will be a single attack' % hero.NAME)
+        else:
+            print('%s has NOT moved this turn. '
+                  'BOW OF POWER will be a double attack' % hero.NAME)
+
+    def display_influence_text(self):
+        print('Choose one die, and set it to any value '
+              '(other die is placed in Spent Pool)')
+
+    def display_move_selection(self, hero, max_move):
+        print('Move the %s up to %i spaces' % (hero.NAME, max_move))
 

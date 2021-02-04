@@ -1,0 +1,46 @@
+from call_of_ares.misc.TargetingInfo import TargetingInfo
+from call_of_ares.abstract.MajorPower import MajorPower
+
+
+class DeterminedAttack(MajorPower):
+    def __init__(self, hero):
+        super().__init__(hero)
+        self.required_roll = [3, 6]
+        self.hero = hero
+        self.NAME = 'DETERMINED ATTACK'
+        self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
+
+    def use(self, die):
+        target_info = TargetingInfo(self.hero.position,
+                                    [1],
+                                    self.hero.attack.target_validity,
+                                    linear=True,
+                                    los=True,
+                                    wrap=False)
+        result = 0
+        for i in range(len(self.required_roll)):
+
+            # Second hits on one less per blessing
+            required = self.required_roll[i]
+            if i == 1:
+                required -= (len(self.player.blessings)
+                             + len(self.player.used_blessings))
+
+            cancel_effect = None if i == 0 else 'END'
+            this_res = self.hero.attack.use(die,
+                                            target_info=target_info,
+                                            required_roll=required,
+                                            roll_type='MAJOR_POWER',
+                                            cancel_effect=cancel_effect)
+            if this_res >= 0:
+                result = int(result or this_res)
+            elif i == 0:
+                # first attack was canceled
+                result = -1
+                break
+            else:
+                # if the second roll is cancelled (-1), we need to just return
+                # whatever the result of the first roll was. So, no-op.
+                pass
+
+        return result

@@ -53,7 +53,7 @@ class Die(Consumable):
                 self, roll_type, cancel_effect='FAIL')
             if success is None:
                 success = 0
-        self.ui.display_roll(self, roll_type, success)
+        self.ui.display_roll(self, roll_type, required_roll, success)
 
         while not success:
             used_action = self.on_fail()  # modifies self.value if action used
@@ -65,7 +65,7 @@ class Die(Consumable):
                         self, roll_type, cancel_effect='FAIL')
                     if success is None:
                         success = 0
-                self.ui.display_roll(self, roll_type, success)
+                self.ui.display_roll(self, roll_type, required_roll, success)
             else:
                 break
 

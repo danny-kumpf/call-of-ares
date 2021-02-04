@@ -1,3 +1,10 @@
+import call_of_ares.hero_actions.Attack as Attack  # note: circular import
+import call_of_ares.hero_actions.Move as Move
+import call_of_ares.hero_actions.SearchArtifact as SearchArtifact
+import call_of_ares.hero_actions.SearchStatue as SearchStatue
+import call_of_ares.hero_actions.SearchAltar as SearchAltar
+
+
 class Hero:
     """
     Abstract class representing a Hero
@@ -19,11 +26,11 @@ class Hero:
         self.GREEN = None
 
         # Hero actions
-        self.move = None
-        self.search_artifact = None
-        self.search_statue = None
-        self.search_altar = None
-        self.attack = None
+        self.move = Move.Move(self)
+        self.search_artifact = SearchArtifact.SearchArtifact(self)
+        self.search_statue = SearchStatue.SearchStatue(self)
+        self.search_altar = SearchAltar.SearchAltar(self)
+        self.attack = Attack.Attack(self)
         self.minor_power = None
         self.major_power = None
 
@@ -31,6 +38,7 @@ class Hero:
         self.health = self.BASE_HEALTH
         self.position = position
         self.is_alive = None
+        self.moved_this_turn = False  # used for Assyrian only as of now
 
     def take_damage(self):
         self.health -= 1
@@ -51,3 +59,9 @@ class Hero:
         self.player.death_tokens += 1
         self.player.victory_points -= 2
         self.ui.display_hero_death(self)
+
+        # Make sure dead heroes can take no actions. Would only be relevant if
+        # a player's hero died on his own turn, but that IS possible.
+        for action in self.player.hero_actions:
+            if action.hero is self:
+                action.is_restricted = True
