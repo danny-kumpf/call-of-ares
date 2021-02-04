@@ -212,7 +212,7 @@ class UserInterface:
         print('Canceled action: Invalid selection.')
 
     def display_forced_redo(self, options):
-        print('Invalid selection. Select from: %s' % options)
+        print('Invalid selection. Select from: %s' % list(options))
 
     def display_add_die(self, player, die):
         print('%s received a %s die!' % (player.NAME, die.NAME))
@@ -278,4 +278,16 @@ class UserInterface:
     def display_purchase_phase(self, player):
         print('MONEY remaining: %i' % player.money)
         print('BUYS remaining: %i' % player.buys)
+
+    def display_bow_of_power(self, hero):
+        if hero.moved_this_turn:
+            print('%s has moved this turn. '
+                  'BOW OF POWER will be a single attack' % hero.NAME)
+        else:
+            print('%s has NOT moved this turn. '
+                  'BOW OF POWER will be a double attack' % hero.NAME)
+
+    def display_influence_text(self):
+        print('Choose one die, and set it to any value '
+              '(other die is placed in Spent Pool)')
 

@@ -15,12 +15,12 @@ class Atlatl(MinorPower):
         target_info = TargetingInfo(self.hero.position,
                                     [2, 3, 4, 5],
                                     self.hero.attack.target_validity,
-                                    linear=False,
+                                    linear=True,
                                     los=True,
                                     wrap=False)
         result = 0
         for i in range(len(self.required_roll)):
-            cancel_effect = None if i == 0 else 'FAIL'
+            cancel_effect = None if i == 0 else 'END'
             this_res = self.hero.attack.use(die,
                                             target_info=target_info,
                                             required_roll=self.required_roll[i],

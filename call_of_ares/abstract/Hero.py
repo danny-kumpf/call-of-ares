@@ -31,6 +31,7 @@ class Hero:
         self.health = self.BASE_HEALTH
         self.position = position
         self.is_alive = None
+        self.moved_this_turn = False  # used for Assyrian only as of now
 
     def take_damage(self):
         self.health -= 1
@@ -51,3 +52,9 @@ class Hero:
         self.player.death_tokens += 1
         self.player.victory_points -= 2
         self.ui.display_hero_death(self)
+
+        # Make sure dead heroes can take no actions. Would only be relevant if
+        # a player's hero died on his own turn, but that IS possible.
+        for action in self.player.hero_actions:
+            if action.hero is self:
+                action.is_restricted = True

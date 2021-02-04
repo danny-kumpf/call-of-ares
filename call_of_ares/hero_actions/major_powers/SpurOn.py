@@ -23,6 +23,3 @@ class SpurOn(MajorPower):
                 mt.add_tokens(n_tokens)
             self.ui.display_movement_tokens(self.player, n_tokens)
         return success
-
-    def get_valid_dice(self):
-        return {'GREEN', 'PINK'}

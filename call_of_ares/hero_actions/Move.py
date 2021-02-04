@@ -37,6 +37,7 @@ class Move(DiceAction):
         else:
             origin = self.hero.position
             self.hero.position = destination
+            self.hero.moved_this_turn = True
             self.master.board.remove(origin, self.hero)
             self.master.board.add(destination, self.hero)
             self.ui.display_move(self.hero, origin, destination)

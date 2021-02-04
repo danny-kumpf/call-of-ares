@@ -17,6 +17,7 @@ from call_of_ares.misc.DicePurchasing import PurchaseYellowDie
 from call_of_ares.misc.DicePurchasing import PurchaseGreenDie
 from call_of_ares.misc.DicePurchasing import PurchasePinkDie
 from call_of_ares.misc.DicePurchasing import UpgradeDie
+from call_of_ares.misc.MovementToken import MovementToken
 
 class Player:
     def __init__(self, name, ui, master):
@@ -36,8 +37,8 @@ class Player:
                            + [BlueDie(self) for i in range(1)]
                            + [RedDie(self) for i in range(1)]
                            + [YellowDie(self) for i in range(1)]
-                           + [GreenDie(self) for i in range(0)]
-                           + [PinkDie(self) for i in range(0)])
+                           + [GreenDie(self) for i in range(1)]
+                           + [PinkDie(self) for i in range(4)])
         self.player_actions = [PurchaseDice(self)]
         self.purchase_actions = [
             PurchaseWhiteDie(self),
@@ -48,7 +49,7 @@ class Player:
             PurchaseGreenDie(self),
             PurchasePinkDie(self)
         ]
-        self.tokens = [RerollToken(self, 2)]
+        self.tokens = [RerollToken(self, 2), MovementToken(self, 5)]
         self.artifacts = []
         self.used_artifacts = []
         self.blessings = [ModifyMinorPowerRoll(self), RedAsMinorPower(self)]
@@ -273,6 +274,10 @@ class Player:
             if altar.is_restricted:
                 altar.is_restricted = False
 
+        # Mark that no heroes have moved this turn (for Assyrian)
+        for hero in self.heroes:
+            hero.moved_this_turn = False
+
         # Reset turn-based info
         self.used_wild_move = False
         self.is_turn = True
@@ -299,6 +304,12 @@ class Player:
         hero.is_alive = True
         hero.health = hero.BASE_HEALTH
         hero.position = (0, 0, 0)  # TODO, prompt_hero_start
+
+        # It's safe to automatically set these False, since no action will ever
+        # be restricted at the start of a turn... but I'm a little worried.
+        for action in self.hero_actions:
+            if action.hero is hero:
+                action.is_restricted = False
 
     def ends_game(self):
         """
