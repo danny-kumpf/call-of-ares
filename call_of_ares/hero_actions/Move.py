@@ -29,8 +29,9 @@ class Move(DiceAction):
                                     linear=False,
                                     los=False,
                                     wrap=True)
+        self.ui.display_move_selection(self.hero, max_move)
         destination, unused = self.master.get_target(target_info,
-                                              cancel_effect='FAIL')
+                                                     cancel_effect='FAIL')
         if destination is None:
             # User cancelled after rolling, which fails the die
             result = 0

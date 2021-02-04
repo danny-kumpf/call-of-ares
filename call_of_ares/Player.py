@@ -188,7 +188,6 @@ class Player:
         # We don't need the die object floating around anymore
         del die
 
-
     def add_blessing(self, blessing):
         blessing.set_player(self)
         self.blessings.append(blessing)

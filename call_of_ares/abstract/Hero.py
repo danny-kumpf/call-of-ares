@@ -1,3 +1,10 @@
+import call_of_ares.hero_actions.Attack as Attack  # note: circular import
+import call_of_ares.hero_actions.Move as Move
+import call_of_ares.hero_actions.SearchArtifact as SearchArtifact
+import call_of_ares.hero_actions.SearchStatue as SearchStatue
+import call_of_ares.hero_actions.SearchAltar as SearchAltar
+
+
 class Hero:
     """
     Abstract class representing a Hero
@@ -19,11 +26,11 @@ class Hero:
         self.GREEN = None
 
         # Hero actions
-        self.move = None
-        self.search_artifact = None
-        self.search_statue = None
-        self.search_altar = None
-        self.attack = None
+        self.move = Move.Move(self)
+        self.search_artifact = SearchArtifact.SearchArtifact(self)
+        self.search_statue = SearchStatue.SearchStatue(self)
+        self.search_altar = SearchAltar.SearchAltar(self)
+        self.attack = Attack.Attack(self)
         self.minor_power = None
         self.major_power = None
 

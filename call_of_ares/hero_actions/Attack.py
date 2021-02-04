@@ -1,5 +1,5 @@
 from call_of_ares.abstract.DiceAction import DiceAction
-from call_of_ares.abstract.Hero import Hero
+import call_of_ares.abstract.Hero as Hero  # note: circular import
 from call_of_ares.misc.TargetingInfo import TargetingInfo
 
 
@@ -62,7 +62,7 @@ class Attack(DiceAction):
             Hero (a hero, if such a thing exists, or None)
         """
         hero = next((item for item in entities
-                     if isinstance(item, Hero)), None)
+                     if isinstance(item, Hero.Hero)), None)
         valid = hero is not None
         return valid, hero
 
