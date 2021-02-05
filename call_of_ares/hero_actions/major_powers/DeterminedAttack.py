@@ -6,7 +6,6 @@ class DeterminedAttack(MajorPower):
     def __init__(self, hero):
         super().__init__(hero)
         self.required_roll = [3, 6]
-        self.hero = hero
         self.NAME = 'DETERMINED ATTACK'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 

@@ -314,3 +314,8 @@ class UserInterface:
     def display_move_selection(self, hero, max_move):
         print('Move the %s up to %i spaces' % (hero.NAME, max_move))
 
+    def display_sacrifice_fail(self):
+        print('SACRIFICE roll failed. Discard a die to make it succeed?')
+        print('Choose a die DISCARD, or use any other input to continue'
+              ' without discarding')
+
