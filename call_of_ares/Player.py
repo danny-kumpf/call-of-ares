@@ -18,6 +18,7 @@ from call_of_ares.misc.DicePurchasing import PurchaseGreenDie
 from call_of_ares.misc.DicePurchasing import PurchasePinkDie
 from call_of_ares.misc.DicePurchasing import UpgradeDie
 from call_of_ares.misc.MovementToken import MovementToken
+from call_of_ares.artifacts.DrawAndSet import DrawAndSet
 
 class Player:
     def __init__(self, name, ui, master):
@@ -34,10 +35,10 @@ class Player:
         self.purchase_pool_fail = []
         self.purchase_pool_success = []
         self.spent_pool = ([WhiteDie(self) for i in range(0)]
-                           + [BlueDie(self) for i in range(1)]
-                           + [RedDie(self) for i in range(1)]
-                           + [YellowDie(self) for i in range(1)]
-                           + [GreenDie(self) for i in range(1)]
+                           + [BlueDie(self) for i in range(0)]
+                           + [RedDie(self) for i in range(0)]
+                           + [YellowDie(self) for i in range(6)]
+                           + [GreenDie(self) for i in range(6)]
                            + [PinkDie(self) for i in range(0)])
         self.player_actions = [PurchaseDice(self)]
         self.purchase_actions = [
@@ -50,7 +51,7 @@ class Player:
             PurchasePinkDie(self)
         ]
         self.tokens = [RerollToken(self, 2), MovementToken(self, 5)]
-        self.artifacts = []
+        self.artifacts = [DrawAndSet(self)]
         self.used_artifacts = []
         self.blessings = [ModifyMinorPowerRoll(self), RedAsMinorPower(self)]
         self.used_blessings = []

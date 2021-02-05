@@ -12,7 +12,8 @@ class Board:
         self.tiles = self.construct_board(size)
         self.walls = []
         self.ARTIFACT_COORDS = [
-            (-1, 1, 0)
+            (-1, 1, 0),
+            (0, 1, -1)
         ]
         self.STATUE_COORDS = [
             (1, 0, -1)
@@ -71,13 +72,18 @@ class Board:
         Return a list of all squares that are valid targets from the start square
         with these RangeOptions
         :param rules:
-        :return: (list of tuple of tile, target)
+        :return: (list of tuple of tile, target).
+            target can be an object, or it can be a list of objects if there
+            is more than one target on the tile
         """
         valid_targets = []
         for tile in self.tiles:
             is_valid, target = self.is_valid_target(tile, rules)
-            if is_valid:
+            if not isinstance(target, list) and is_valid:
                 valid_targets.append((tile, target))
+            elif is_valid:
+                valid_targets = (valid_targets
+                                 + [(tile, item) for item in target])
 
         return valid_targets
 
