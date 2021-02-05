@@ -319,3 +319,17 @@ class UserInterface:
         print('Choose a die DISCARD, or use any other input to continue'
               ' without discarding')
 
+    def display_valiant_charge(self, roll, required):
+        if roll < required[0]:
+            print('VALIANT CHARGE (<%i): Roll failed'
+                  % required[0])
+        elif roll < required[1]:
+            print('VALIANT CHARGE (>=%i, <%i): Collect an artifact OR hit a hero'
+                  % (required[0], required[1]))
+        elif roll < required[2]:
+            print('VALIANT CHARGE (>=%i, <%i): Collect an artifact AND hit a hero'
+                  % (required[1], required[2]))
+        else:
+            print('VALIANT CHARGE (>=%i): Twice, Collect an artifact or hit a hero'
+                  % required[2])
+
