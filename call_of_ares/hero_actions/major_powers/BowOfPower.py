@@ -6,7 +6,6 @@ class BowOfPower(MajorPower):
     def __init__(self, hero):
         super().__init__(hero)
         self.required_roll = 3
-        self.hero = hero
         self.NAME = 'BOW OF POWER'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 

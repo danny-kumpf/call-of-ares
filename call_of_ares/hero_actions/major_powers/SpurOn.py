@@ -6,7 +6,6 @@ class SpurOn(MajorPower):
     def __init__(self, hero):
         super().__init__(hero)
         self.required_roll = None
-        self.hero = hero
         self.NAME = 'SPUR ON'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 

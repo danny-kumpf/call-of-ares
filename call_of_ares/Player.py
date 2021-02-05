@@ -33,12 +33,12 @@ class Player:
         self.ready_pool = []
         self.purchase_pool_fail = []
         self.purchase_pool_success = []
-        self.spent_pool = ([WhiteDie(self) for i in range(1)]
+        self.spent_pool = ([WhiteDie(self) for i in range(0)]
                            + [BlueDie(self) for i in range(1)]
                            + [RedDie(self) for i in range(1)]
                            + [YellowDie(self) for i in range(1)]
                            + [GreenDie(self) for i in range(1)]
-                           + [PinkDie(self) for i in range(4)])
+                           + [PinkDie(self) for i in range(0)])
         self.player_actions = [PurchaseDice(self)]
         self.purchase_actions = [
             PurchaseWhiteDie(self),
@@ -298,6 +298,11 @@ class Player:
         # Draw a new set of dice (visible right when turn ends)
         self.draw_dice(4)
         self.is_turn = False
+
+        # If we were given a temporary dice action validity function (which only
+        # the Celt does right now), clear it. It only applies for one turn.
+        if hasattr(self, 'temp_dice_action_validity'):
+            del self.temp_dice_action_validity
 
     def revive_hero(self, hero):
         hero.is_alive = True

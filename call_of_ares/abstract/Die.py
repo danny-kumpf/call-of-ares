@@ -1,5 +1,6 @@
 from call_of_ares.abstract.Consumable import Consumable
 import random
+import types
 
 
 class Die(Consumable):
@@ -18,7 +19,16 @@ class Die(Consumable):
         self.roll_type = None
 
     def use(self):
-        action = self.master.get_action(self.player, self.dice_action_validity)
+        if not hasattr(self.player, 'temp_dice_action_validity'):
+            validity_fn = self.dice_action_validity
+        else:
+            # This bit is for the Celt only, so far.
+            # Link the player's temporary function to this object
+            self.temp_dice_action_validity = types.MethodType(
+                self.player.temp_dice_action_validity, self)
+            validity_fn = self.temp_dice_action_validity
+
+        action = self.master.get_action(self.player, validity_fn)
         if action is not None:
             result = action.use(self)
             if result >= 0:
@@ -29,12 +39,28 @@ class Die(Consumable):
         What happens to dice right after they are used?
         :return:
         """
+
+        # Delete any temporary validity functions when the die is consumed.
+        if hasattr(self, 'temp_dice_action_validity'):
+            del self.temp_dice_action_validity
+
+        # Consume the die using a temp function, if necessary, or the default
+        if not hasattr(self, 'temp_consume'):
+            self._consume(result)
+        else:
+            # Celt and Viking provide temporary consume methods.
+            self.temp_consume(result)
+            del self.temp_consume
+
+    def _consume(self, result):
         self.set_value(None)
         self.player.ready_pool.remove(self)
         if result == 1:
             self.player.purchase_pool_success.append(self)
         elif result == 0:
             self.player.purchase_pool_fail.append(self)
+        elif result == -1:
+            self.player.spent_pool.append(self)
 
     def perform_roll(self, roll_type, required_roll=0):
         """

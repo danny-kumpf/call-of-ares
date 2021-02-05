@@ -5,7 +5,6 @@ class FerventWorship(MinorPower):
     def __init__(self, hero):
         super().__init__(hero)
         self.required_roll = 2
-        self.hero = hero
         self.NAME = 'FERVENT WORSHIP'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.drawn_dice = []

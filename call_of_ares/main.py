@@ -2,15 +2,19 @@ from call_of_ares.GameMaster import GameMaster
 from call_of_ares.heroes.Aztec import Aztec
 from call_of_ares.heroes.Assyrian import Assyrian
 from call_of_ares.heroes.Templar import Templar
+from call_of_ares.heroes.Celt import Celt
 
 # TODO: Use UI for this stuff to let the user set up unique games
 game = GameMaster()
 game.add_player('Alice')
 game.add_player('Bob')
 game.add_player('Charles')
-game.add_hero('Alice', Templar(game, game.ui, game.players['Alice'], (0, 0, 0)))
-game.add_hero('Bob', Aztec(game, game.ui, game.players['Bob'], (0, 3, -3)))
-game.add_hero('Charles', Assyrian(game, game.ui, game.players['Charles'], (0, 1, -1)))
+game.add_hero('Alice', Aztec(game, game.ui, game.players['Alice'], (0, 0, 0)))
+game.add_hero('Alice', Celt(game, game.ui, game.players['Alice'], (0, 2, -2)))
+game.add_hero('Bob', Assyrian(game, game.ui, game.players['Bob'], (0, 3, -3)))
+game.add_hero('Bob', Templar(game, game.ui, game.players['Bob'], (0, 1, -1)))
+game.add_hero('Charles', Aztec(game, game.ui, game.players['Charles'], (0, -1, 1)))
+game.add_hero('Charles', Templar(game, game.ui, game.players['Charles'], (-1, 1, 0)))
 game.start_game()
 
 while not game.game_end:

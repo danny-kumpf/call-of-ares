@@ -1,0 +1,58 @@
+from call_of_ares.misc.TargetingInfo import TargetingInfo
+from call_of_ares.abstract.MinorPower import MinorPower
+
+
+class Sacrifice(MinorPower):
+    def __init__(self, hero):
+        super().__init__(hero)
+        self.required_roll = [5, 5]
+        self.NAME = 'SACRIFICE'
+        self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
+        self.active_die = None
+
+    def use(self, die):
+        self.active_die = die
+        target_info = TargetingInfo(self.hero.position,
+                                    [1],
+                                    self.hero.attack.target_validity,
+                                    linear=True,
+                                    los=True,
+                                    wrap=False)
+        result = 0
+        for i in range(len(self.required_roll)):
+            cancel_effect = None if i == 0 else 'END'
+            this_res = self.hero.attack.use(die,
+                                            target_info=target_info,
+                                            required_roll=self.required_roll[i],
+                                            roll_type='MINOR_POWER',
+                                            cancel_effect=cancel_effect)
+            if this_res == -1:
+                if i == 0:
+                    # first attack was canceled
+                    result = -1
+                    break
+                else:
+                    pass  # no op, if second attack is cancelled
+            elif this_res == 0:
+                # The player may sacrifice a die to make the attack hit
+                self.ui.display_sacrifice_fail()
+                sac_die = self.master.get_die(self.player,
+                                              self.validity_fn,
+                                              cancel_effect='FAIL')
+                if sac_die is not None:
+                    # Hit the hero
+                    self.player.hit(self.hero.attack.last_hero_targeted)
+
+                    # Discard the die into success pool
+                    sac_die.consume(1)
+
+                    # Attack was successful
+                    this_res = 1
+
+            result = int(result or this_res)
+
+        return result
+
+    def validity_fn(self, die):
+        return die in self.player.ready_pool and die is not self.active_die
+

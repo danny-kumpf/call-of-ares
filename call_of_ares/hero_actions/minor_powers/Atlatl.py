@@ -6,7 +6,6 @@ class Atlatl(MinorPower):
     def __init__(self, hero):
         super().__init__(hero)
         self.required_roll = [4, 5]
-        self.hero = hero
         self.NAME = 'ATLATL'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 

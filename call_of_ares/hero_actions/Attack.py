@@ -8,6 +8,7 @@ class Attack(DiceAction):
         super().__init__(hero.player)
         self.hero = hero
         self.text = '%s: ATTACK' % self.hero.NAME
+        self.last_hero_targeted = None
 
     def use(self, die, target_info=None, required_roll=None, roll_type='ATTACK',
             cancel_effect=None):
@@ -45,6 +46,8 @@ class Attack(DiceAction):
             roll, result = die.perform_roll(roll_type, required_roll)
             if result == 1:
                 self.player.hit(target_hero)
+
+            self.last_hero_targeted = target_hero  # just for Sacrifice
 
         return result
 
