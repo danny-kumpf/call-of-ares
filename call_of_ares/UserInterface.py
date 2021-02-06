@@ -338,3 +338,7 @@ class UserInterface:
 
     def display_hero_to_hit(self):
         print('Select a hero to hit. Any other selection cancels this hit')
+
+    def display_gift_of_the_nile(self, i):
+        print('GIFT OF THE NILE: Up to two times, move a hero one space'
+              ' (%i of 2)' % (i+1))
