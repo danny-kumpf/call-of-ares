@@ -333,3 +333,8 @@ class UserInterface:
             print('VALIANT CHARGE (>=%i): Twice, Collect an artifact or hit a hero'
                   % required[2])
 
+    def display_swift_attack(self, i, has_hit):
+        print('SWIFT ATTACK: Move %i of 3. Hit used? %s' % (i+1, has_hit))
+
+    def display_hero_to_hit(self):
+        print('Select a hero to hit. Any other selection cancels this hit')

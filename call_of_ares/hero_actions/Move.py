@@ -10,7 +10,7 @@ class Move(DiceAction):
         self.text = '%s: MOVE' % self.hero.NAME
         self.wild_move = {'BLUE', 'RED', 'YELLOW', 'GREEN'}
 
-    def use(self, die=None, max_move=None):
+    def use(self, die=None, max_move=None, cancel_effect='FAIL'):
         """
         :param die: Die to use for movement. None if max_move is supplied
         :param max_move: Number of squares to move. None if die is supplied
@@ -31,7 +31,7 @@ class Move(DiceAction):
                                     wrap=True)
         self.ui.display_move_selection(self.hero, max_move)
         destination, unused = self.master.get_target(target_info,
-                                                     cancel_effect='FAIL')
+                                                     cancel_effect)
         if destination is None:
             # User cancelled after rolling, which fails the die
             result = 0

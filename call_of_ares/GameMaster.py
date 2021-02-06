@@ -161,7 +161,7 @@ class GameMaster:
         self.ui.display_available_blessings()
         # TODO: what if we're out?
 
-    def get_action(self, player, validity_fn, cancel_effect=None):
+    def get_action(self, player, validity_fn, cancel_effect=None, actions=None):
         """
         When an action needs the user to select another action to use, call this
         function.
@@ -170,7 +170,11 @@ class GameMaster:
             None if there were no valid actions or if the user cancelled
             Otherwise, an Action object
         """
-        valid_actions = player.get_valid_actions(validity_fn)
+        if actions is None:
+            valid_actions = player.get_valid_actions(validity_fn)
+        else:
+            valid_actions = actions
+
         if len(valid_actions) == 0:
             action = None
         else:
