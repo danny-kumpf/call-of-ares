@@ -1,0 +1,43 @@
+from call_of_ares.abstract.MinorPower import MinorPower
+
+
+class GiftOfTheNile(MinorPower):
+    def __init__(self, hero):
+        super().__init__(hero)
+        self.required_roll = 3
+        self.NAME = 'GIFT OF THE NILE'
+        self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
+
+    def use(self, die):
+        """
+        Draw a die and place it in your Ready pool. Up to 2 times, you may move
+        a hero one space.
+        :param die:
+        :return:
+        """
+        roll, result = die.perform_roll('MINOR_POWER', self.required_roll)
+        if result:
+            # Draw a die
+            self.player.draw_dice(1)
+
+            # Up to 2 times, move a hero one space
+            for i in range(2):
+                self.ui.display_gift_of_the_nile(i)
+
+                this_res = 0
+                hero = None
+                while this_res == 0:
+                    hero = self.master.get_hero(self.player,
+                                                self.hero_validity,
+                                                cancel_effect='END')
+                    if hero is None:
+                        break
+                    this_res = hero.move.use(max_move=1, cancel_effect=None)
+
+                if hero is None:
+                    break
+
+        return result
+
+    def hero_validity(self, hero):
+        return hero.is_alive and not hero.move.is_restricted
