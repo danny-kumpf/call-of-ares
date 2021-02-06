@@ -4,13 +4,14 @@ from call_of_ares.heroes.Assyrian import Assyrian
 from call_of_ares.heroes.Templar import Templar
 from call_of_ares.heroes.Celt import Celt
 from call_of_ares.heroes.Viking import Viking
+from call_of_ares.heroes.Spartan import Spartan
 
 # TODO: Use UI for this stuff to let the user set up unique games
 game = GameMaster()
 game.add_player('Alice')
 game.add_player('Bob')
 game.add_player('Charles')
-game.add_hero('Alice', Viking(game, game.ui, game.players['Alice'], (0, 0, 0)))
+game.add_hero('Alice', Spartan(game, game.ui, game.players['Alice'], (0, 0, 0)))
 game.add_hero('Alice', Celt(game, game.ui, game.players['Alice'], (0, 2, -2)))
 game.add_hero('Bob', Assyrian(game, game.ui, game.players['Bob'], (0, 3, -3)))
 game.add_hero('Bob', Templar(game, game.ui, game.players['Bob'], (0, 1, -1)))

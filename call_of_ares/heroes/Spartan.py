@@ -1,0 +1,34 @@
+from call_of_ares.abstract.Hero import Hero
+from call_of_ares.hero_actions.minor_powers.SwiftAttack import SwiftAttack
+from call_of_ares.hero_actions.major_powers.VersatileSkills import VersatileSkills
+
+
+class Spartan(Hero):
+    def __init__(self, master, ui, player, position):
+        self.NAME = 'SPARTAN'  # need to call before super()
+        super().__init__(master, ui, player, position)
+        self.BASE_HEALTH = 6
+        self.MOVES = (1, 2, 2, 3, 4, 6)
+        self.RED = 3
+        self.BLUE = 4
+        self.minor_power = SwiftAttack(self)
+        self.major_power = VersatileSkills(self)
+        self.health = self.BASE_HEALTH
+        self.is_alive = True
+
+        # For Versatile Skills
+        self.all_minor_powers = []
+
+    def compile_minor_powers(self):
+        """
+        Get a list of all minor powers available for use with Versatile Skills
+        TODO: If we dont care about heroes being dead, we can call this once
+        :return:
+        """
+        self.all_minor_powers = []
+        for player in self.master.player_list:
+            for hero in player.heroes:
+                if hero.is_alive:
+                    self.all_minor_powers.append(
+                        hero.minor_power.__class__(self))
+

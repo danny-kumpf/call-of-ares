@@ -39,7 +39,7 @@ class Player:
                            + [RedDie(self) for i in range(0)]
                            + [YellowDie(self) for i in range(6)]
                            + [GreenDie(self) for i in range(6)]
-                           + [PinkDie(self) for i in range(0)])
+                           + [PinkDie(self) for i in range(6)])
         self.player_actions = [PurchaseDice(self)]
         self.purchase_actions = [
             PurchaseWhiteDie(self),
