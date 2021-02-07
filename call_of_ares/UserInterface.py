@@ -200,6 +200,56 @@ class UserInterface:
         )
         return validated_input
 
+    def prompt_direction(self, directional_targets, cancel_effect=None):
+        print('Available targets in each direction:')
+        for idx, target_list in enumerate(directional_targets):
+            target_strs = ['Entity: %s | Position: %s'
+                           % (target[1].NAME, target[0])
+                           for target in target_list]
+            if len(target_strs) > 0:
+                print_strs = ['    %i: %s' % (idx, target_strs[0])]
+                for idx in range(1, len(target_strs)):
+                    print_strs.append('       %s' % target_strs[idx])
+                this_dir_str = '\n'.join(print_strs)
+            else:
+                this_dir_str = '    %i: (No targets)' % idx
+
+            print(this_dir_str)
+
+        raw_input = input('Select a direction: ')
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(directional_targets)),
+            cancel_effect,
+            self.prompt_direction,
+            *[directional_targets, cancel_effect]  # *args for re-calling this function
+        )
+        return validated_input
+
+    def prompt_fortitude(self, player, cancel_effect=None):
+        print('Draw 2 dice, or place 2 dice from your spent pool into your ready pool:')
+        print('    0: Draw 2 dice')
+        spent_strs = [player.spent_pool[idx].text
+                      for idx in range(len(player.spent_pool))]
+        if len(spent_strs) == 0:
+            spent_str = '    1: (No dice in Spent Pool)'
+        else:
+            print_strs = ['    1: Choose two dice from Spent Pool. Dice:']
+            for idx in range(len(spent_strs)):
+                print_strs.append('       %s' % spent_strs[idx])
+            spent_str = '\n'.join(print_strs)
+        print(spent_str)
+
+        raw_input = input('Select an option: ')
+        validated_input = self.validate_response(
+            raw_input,
+            [0, 1],
+            cancel_effect,
+            self.prompt_fortitude,
+            *[player, cancel_effect]
+        )
+        return validated_input
+
     def validate_response(self, user_input, valid_inputs, cancel_effect=None,
                           calling_fn=None, *args):
         """
@@ -353,3 +403,6 @@ class UserInterface:
     def display_gift_of_the_nile(self, i):
         print('GIFT OF THE NILE: Up to two times, move a hero one space'
               ' (%i of 2)' % (i+1))
+
+    def display_fortitude_text(self):
+        print('Choose one die, and set it to any value')

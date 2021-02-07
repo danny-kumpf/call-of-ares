@@ -26,6 +26,15 @@ class Board:
         ]
         self.entities = dict(zip(self.tiles, [[] for tile in self.tiles]))
 
+        self.UNIT_VECTORS = (
+            (0, 1, -1),
+            (1, 0, -1),
+            (1, -1, 0),
+            (0, -1, 1),
+            (-1, 0, 1),
+            (-1, 1, 0),
+        )
+
     def has_los(self, a, b):
         """
         Determine whether coord a has line-of-sight to coord b
@@ -67,7 +76,7 @@ class Board:
                     and has_valid_target)
         return is_valid, target
 
-    def get_valid_targets(self, rules):
+    def get_valid_targets(self, rules, tiles=None):
         """
         Return a list of all squares that are valid targets from the start square
         with these RangeOptions
@@ -76,8 +85,11 @@ class Board:
             The return list is flattened so that if one tile has multiple
             targets, there are two entries in the list for that tile
         """
+        if tiles is None:
+            tiles = self.tiles
+
         valid_targets = []
-        for tile in self.tiles:
+        for tile in tiles:
             is_valid, target = self.is_valid_target(tile, rules)
             if not isinstance(target, list) and is_valid:
                 valid_targets.append((tile, target))
@@ -86,6 +98,38 @@ class Board:
                                  + [(tile, item) for item in target])
 
         return valid_targets
+
+    def get_targets_per_direction(self, rules):
+        """
+        For each of the six linear directions, get all targets that are allowed
+        by the rules. It is assumed that rules.linear is true if we're checking
+        directionality.
+
+        :param rules:
+        :return:
+            A len-6 list of list of (tile, object). Each element of the parent
+            list is a list of targets available in that particular direction.
+            The six directions are defined by board.unit_vectors.
+        """
+        directional_targets = []
+        for uv in self.UNIT_VECTORS:
+            tiles_in_direction = []
+            tile = tuple([rules.position[idx] + uv[idx]
+                          for idx in range(len(uv))])
+
+            # Get the list of tiles for this direction by adding the unit vector
+            # for this direction to the start position until we hit the end of
+            # the board
+            while tile in self.entities:
+                tiles_in_direction.append(tile)
+
+                # Get the next tile in this direction by adding the unit vector
+                tile = tuple([tile[idx] + uv[idx] for idx in range(len(uv))])
+
+            directional_targets.append(
+                self.get_valid_targets(rules, tiles=tiles_in_direction))
+
+        return directional_targets
 
     def add(self, tile, entity):
         """
