@@ -12,11 +12,12 @@ class Token(Consumable):
     def use(self, *args):
         pass
 
-    def consume(self):
-        self.num_left -= 1
+    def consume(self, n=1):
+        self.num_left -= n
         self.set_text()
-        if self.num_left == 0:
+        if self.num_left <= 0:
             self.player.tokens.remove(self)
+            del self
 
     def set_text(self):
         self.text = 'Use %s (%i remaining)' % (self.NAME, self.num_left)

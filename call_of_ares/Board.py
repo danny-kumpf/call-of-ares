@@ -73,8 +73,8 @@ class Board:
         with these RangeOptions
         :param rules:
         :return: (list of tuple of tile, target).
-            target can be an object, or it can be a list of objects if there
-            is more than one target on the tile
+            The return list is flattened so that if one tile has multiple
+            targets, there are two entries in the list for that tile
         """
         valid_targets = []
         for tile in self.tiles:

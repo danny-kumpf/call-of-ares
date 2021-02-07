@@ -1,0 +1,51 @@
+from call_of_ares.misc.TargetingInfo import TargetingInfo
+from call_of_ares.abstract.MajorPower import MajorPower
+
+
+class TwirlingAttack(MajorPower):
+    def __init__(self, hero):
+        super().__init__(hero)
+        self.required_roll = [3, 4]
+        self.NAME = 'TWIRLING ATTACK'
+        self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
+
+    def use(self, die):
+        target_info = TargetingInfo(self.hero.position,
+                                    [1, 2],
+                                    self.hero.attack.target_validity,
+                                    linear=False,
+                                    los=True,
+                                    wrap=False)
+        targets = self.master.board.get_valid_targets(target_info)
+
+        result = 0
+        i = 0
+        while len(targets) > 0:
+            cancel_effect = None if i == 0 else 'END'
+            validated_input = self.ui.prompt_target(targets,
+                                                    cancel_effect)
+            if validated_input is not None:
+                tile, target_hero = targets.pop(validated_input)
+                dist = self.master.board.cube_distance(self.hero.position, tile)
+
+                # Hit for different values depending on range
+                required = (self.required_roll[0] if dist == 1
+                            else self.required_roll[1])
+
+                this_res = self.hero.attack.use(die,
+                                                target_hero=target_hero,
+                                                required_roll=required,
+                                                roll_type='MAJOR_POWER')
+                result = int(result or this_res)
+
+            else:
+                # User cancelled the action
+                if i == 0:
+                    # Abort if the first attack was canceled. Otherwise, keep
+                    # whatever result we had
+                    result = -1
+                break
+
+            i += 1
+
+        return result

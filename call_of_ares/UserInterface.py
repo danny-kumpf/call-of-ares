@@ -189,6 +189,17 @@ class UserInterface:
         print('    1: Yes, cancel it (any other selection defaults to "yes")')
         return input('Cancel?:')
 
+    def prompt_n_tokens(self, token, cancel_effect=None):
+        raw_input = input('Use how many %s?:' % token.NAME)
+        validated_input = self.validate_response(
+            raw_input,
+            range(0, token.num_left+1),
+            cancel_effect,
+            self.prompt_n_tokens,
+            *[token, cancel_effect]
+        )
+        return validated_input
+
     def validate_response(self, user_input, valid_inputs, cancel_effect=None,
                           calling_fn=None, *args):
         """
@@ -274,8 +285,8 @@ class UserInterface:
         for die in dice_list:
             print('    %s' % die.NAME)
 
-    def display_movement_tokens(self, player, n):
-        print('%s received %i Movement Tokens!' % (player.NAME, n))
+    def display_gain_tokens(self, player, n, token_name):
+        print('%s received %i %s!' % (player.NAME, n, token_name))
 
     def display_available_blessings(self):
         print('Available Blessings:')
