@@ -1,0 +1,72 @@
+from call_of_ares.abstract.MajorPower import MajorPower
+
+
+class Fortitude(MajorPower):
+    def __init__(self, hero):
+        super().__init__(hero)
+        self.required_roll = 1
+        self.NAME = 'FORTITUDE'
+        self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
+        self.drawn_dice = []
+
+    def use(self, die):
+        """
+        Draw two dice. Choose one and set it to any value. Place the other in
+        your spent pool.
+        :param die:
+        :return:
+        """
+        roll, result = die.perform_roll('MAJOR_POWER', self.required_roll)
+        if result:
+            # This loop continues until the player has either:
+            # (a) chosen to draw 2 dice, or
+            # (b) chosen to take 2 from spent, AND selected two valid dice
+            selections_complete = False
+            while not selections_complete:
+                self.drawn_dice = []
+
+                # Choose whether to draw or take from spent
+                validated_input = self.ui.prompt_fortitude(
+                    self.player, cancel_effect='FORCE')
+
+                if validated_input == 0:
+                    # Draw two dice
+                    self.drawn_dice = self.player.draw_dice(2)
+                    selections_complete = True
+                elif validated_input == 1:
+                    # Twice, get a die from the spent pool
+                    for i in range(2):
+                        die = self.master.get_die(self.player,
+                                                  self.spent_validity_fn)
+                        if die is None:
+                            break
+                        else:
+                            self.drawn_dice.append(die)
+
+                    if len(self.drawn_dice) == 2:
+                        for die in self.drawn_dice:
+                            self.player.spent_pool.remove(die)
+                            self.player.ready_pool.append(die)
+                        selections_complete = True
+
+            # Set one die to any value
+            self.ui.display_fortitude_text()
+            die_to_set = self.master.get_die(self.player,
+                                             self.set_validity_fn,
+                                             cancel_effect='FORCE')
+            value = self.ui.prompt_set_die(die_to_set, cancel_effect='FORCE')
+            die_to_set.set_value(value)
+
+        self.drawn_dice = []  # reset this. doesn't really matter
+        return result
+
+    def set_validity_fn(self, die):
+        """
+        Return True only for those dice we just drew
+        :param die:
+        :return:
+        """
+        return die in self.drawn_dice
+
+    def spent_validity_fn(self, die):
+        return die in self.player.spent_pool

@@ -5,6 +5,7 @@ from call_of_ares.dice.RedDie import RedDie
 from call_of_ares.dice.YellowDie import YellowDie
 from call_of_ares.dice.GreenDie import GreenDie
 from call_of_ares.dice.PinkDie import PinkDie
+import copy
 
 
 class PurchaseDice(Action):
@@ -41,7 +42,7 @@ class PurchaseAction(Action):
         self.text = None
 
     def use(self):
-        self.player.add_die(self.die)
+        self.player.add_die(copy.copy(self.die))
         self.player.money -= self.die.PURCHASE_COST
         self.player.buys -= 1
 
@@ -102,7 +103,7 @@ class UpgradeDie(PurchaseAction):
                                              self.validity_fn,
                                              cancel_effect=None)
         if die_to_upgrade is not None:
-            new_die = self.master.upgrades[die_to_upgrade.NAME]
+            new_die = copy.copy(self.master.upgrades[die_to_upgrade.NAME])
             self.player.add_die(new_die)
             self.player.remove_die(die_to_upgrade)
             self.player.money -= self.master.UPGRADE_COST
