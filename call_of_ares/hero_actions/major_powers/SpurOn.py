@@ -20,5 +20,5 @@ class SpurOn(MajorPower):
                     MovementToken(self.player, n_tokens))
             else:
                 mt.add_tokens(n_tokens)
-            self.ui.display_movement_tokens(self.player, n_tokens)
+            self.ui.display_gain_tokens(self.player, n_tokens, 'MOVEMENT TOKENS')
         return success

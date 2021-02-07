@@ -19,6 +19,8 @@ from call_of_ares.misc.DicePurchasing import PurchasePinkDie
 from call_of_ares.misc.DicePurchasing import UpgradeDie
 from call_of_ares.misc.MovementToken import MovementToken
 from call_of_ares.artifacts.DrawAndSet import DrawAndSet
+from call_of_ares.misc.EfficientSkillsToken import EfficientSkillsToken
+
 
 class Player:
     def __init__(self, name, ui, master):
@@ -164,7 +166,12 @@ class Player:
         self.money = sum([die.FAIL_MONEY for die in self.purchase_pool_fail])
         self.money += sum([die.SUCCESS_MONEY
                            for die in self.purchase_pool_success])
-        # TODO: Influence tokens
+
+        # Leftover efficient skills tokens spend for money
+        for token in self.tokens:
+            if isinstance(token, EfficientSkillsToken):
+                self.money += token.num_left
+                token.consume(token.num_left)
 
     def add_die(self, die):
         die.set_player(self)
