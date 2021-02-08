@@ -40,6 +40,26 @@ class Hero:
         self.is_alive = None
         self.moved_this_turn = False  # used for Assyrian only as of now
 
+    def un_restrict_all(self):
+        """
+        If any of this hero's actions are restricted, un-restrict them
+        :return:
+        """
+        actions = [
+            self.move,
+            self.search_artifact,
+            self.search_statue,
+            self.search_altar,
+            self.attack,
+            self.minor_power,
+            self.major_power
+        ]
+        for action in actions:
+            if action.is_restricted:
+                action.is_restricted = False
+            if hasattr(action, 'uses_this_turn'):
+                action.uses_this_turn = 0
+
     def take_damage(self):
         self.health -= 1
         self.ui.display_take_damage(self)

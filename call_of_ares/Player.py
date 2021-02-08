@@ -281,9 +281,10 @@ class Player:
             if altar.is_restricted:
                 altar.is_restricted = False
 
-        # Mark that no heroes have moved this turn (for Assyrian)
+        # Lift any turn-based restrictions (for Assyrian, Mongol, Centurion)
         for hero in self.heroes:
             hero.moved_this_turn = False
+            hero.un_restrict_all()
 
         # Reset turn-based info
         self.used_wild_move = False
