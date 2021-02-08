@@ -201,28 +201,28 @@ class UserInterface:
         return validated_input
 
     def prompt_direction(self, directional_targets, cancel_effect=None):
-        print('Available targets in each direction:')
+        print('Available targets depending on location of ability use:')
         for idx, target_list in enumerate(directional_targets):
             target_strs = ['Entity: %s | Position: %s'
                            % (target[1].NAME, target[0])
                            for target in target_list]
             if len(target_strs) > 0:
-                print_strs = ['    %i: %s' % (idx, target_strs[0])]
+                print_strs = ['    %2d: %s' % (idx, target_strs[0])]
                 for idx in range(1, len(target_strs)):
-                    print_strs.append('       %s' % target_strs[idx])
+                    print_strs.append('        %s' % target_strs[idx])
                 this_dir_str = '\n'.join(print_strs)
             else:
-                this_dir_str = '    %i: (No targets)' % idx
+                this_dir_str = '    %2d: (No targets)' % idx
 
             print(this_dir_str)
 
-        raw_input = input('Select a direction: ')
+        raw_input = input('Select a group of targets: ')
         validated_input = self.validate_response(
             raw_input,
             range(len(directional_targets)),
             cancel_effect,
             self.prompt_direction,
-            *[directional_targets, cancel_effect]  # *args for re-calling this function
+            *[directional_targets, cancel_effect]
         )
         return validated_input
 
@@ -406,3 +406,6 @@ class UserInterface:
 
     def display_fortitude_text(self):
         print('Choose one die, and set it to any value')
+
+    def display_inventive_training_text(self):
+        print('Move one of the drawn dice to your spent pool:')

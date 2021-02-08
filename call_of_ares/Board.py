@@ -131,6 +131,23 @@ class Board:
 
         return directional_targets
 
+    def get_aoe_targets(self, target_rules, aoe_rules):
+        """
+        For each targetable tile for an AoE attack, return the list of targets
+        that the attack would hit, if that tile is targeted.
+        :param rules:
+        :return:
+        """
+        targets_per_origin = []
+        origin_tiles = []
+        aoe_origins = self.get_valid_targets(target_rules)
+        for aoe_origin in aoe_origins:
+            aoe_rules.position = aoe_origin[0]
+            targets = self.get_valid_targets(aoe_rules)
+            targets_per_origin.append(targets)
+            origin_tiles.append(aoe_origin[0])
+        return targets_per_origin, origin_tiles
+
     def add(self, tile, entity):
         """
         Add an entity to a tile

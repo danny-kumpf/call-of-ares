@@ -4,10 +4,11 @@ from call_of_ares.abstract.MajorPower import MajorPower
 class Fortitude(MajorPower):
     def __init__(self, hero):
         super().__init__(hero)
-        self.required_roll = 1
+        self.required_roll = 4
         self.NAME = 'FORTITUDE'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.drawn_dice = []
+        self.uses_this_turn = 0
 
     def use(self, die):
         """
@@ -18,6 +19,10 @@ class Fortitude(MajorPower):
         """
         roll, result = die.perform_roll('MAJOR_POWER', self.required_roll)
         if result:
+            self.uses_this_turn += 1
+            if self.uses_this_turn >= 2:
+                self.is_restricted = True
+
             # This loop continues until the player has either:
             # (a) chosen to draw 2 dice, or
             # (b) chosen to take 2 from spent, AND selected two valid dice
@@ -62,11 +67,16 @@ class Fortitude(MajorPower):
 
     def set_validity_fn(self, die):
         """
-        Return True only for those dice we just drew
+        Which dice can we set? Return True only for those dice we just drew
         :param die:
         :return:
         """
         return die in self.drawn_dice
 
     def spent_validity_fn(self, die):
-        return die in self.player.spent_pool
+        """
+        Which dice can we select from the spent pool to bring back?
+        :param die:
+        :return:
+        """
+        return die in self.player.spent_pool and die not in self.drawn_dice
