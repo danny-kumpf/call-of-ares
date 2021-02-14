@@ -1,6 +1,7 @@
 import pygame
 import numpy as np
 import call_of_ares.graphics.conversions as conv
+from call_of_ares.abstract.Hero import Hero
 
 
 class GraphicsMaster:
@@ -39,17 +40,38 @@ class GraphicsMaster:
     def display_targets(self, targets):
         for idx, target in enumerate(targets):
             text_color = (0, 0, 0)
-            text_bg = (255, 215, 0)
-            text_bg = (255, 255, 255)
+            text_bg = (255, 255, 255)  # white
             text_surface = self.target_font.render("%i" % idx, 1, text_color,
                                                    text_bg)
             text_dims = text_surface.get_rect()[2:4]
+
+            # Determine which occupant index the target is, so that we can place
+            # the text over the portion of the tile covered by the target (if
+            # there is more than one occupant)
+            tile = target[0]
+            tile_occupants = [occ for occ in self.master.board.entities[tile]
+                              if not isinstance(occ, str)]
+            if len(tile_occupants) > 1:
+                occ_idx = tile_occupants.index(target[1])
+
+                # Dist from left edge of tile to default position of center of text
+                dead_center = self.BOARD_SPRITE_WIDTH / 2
+
+                # Dist from left edge of tile to where we WANT the text center to be
+                x_offset = ((occ_idx + 1) * self.BOARD_SPRITE_WIDTH
+                            / (len(tile_occupants) + 1))
+
+                # How far we have to move the default disp_pos[0] to make that true
+                offset = dead_center - x_offset
+            else:
+                offset = 0
+
             disp_pos = conv.cube_to_disp(
-                target[0],
+                tile,
                 self.screen_size_m,
                 self.PPH,
                 obj_dim=text_dims)
-            self.screen.blit(text_surface, disp_pos)
+            self.screen.blit(text_surface, (disp_pos[0] - offset, disp_pos[1]))
         pygame.display.update()
 
     def draw_obj_list(self, occupants):
@@ -65,5 +87,12 @@ class GraphicsMaster:
         if n > 0:
             width = self.BOARD_SPRITE_WIDTH/n
             for idx in range(n):
-                area = (idx*width, 0, width, self.BOARD_SPRITE_WIDTH)
+                area = (idx * width, 0, width, self.BOARD_SPRITE_WIDTH)
                 real_occupants[idx].graphic.draw(area)
+
+                if n == 2 and isinstance(real_occupants[idx], Hero):
+                    # Display an additional image: the OTHER half of the hero's
+                    # sprite, but with reduced alpha
+                    inverse_area = ((1 - idx) * width, 0,
+                                    width, self.BOARD_SPRITE_WIDTH)
+                    real_occupants[idx].graphic.draw(inverse_area, alpha=0.5)
