@@ -62,9 +62,15 @@ class Move(DiceAction):
             board.entities[tile] for some tile
         :return:
             bool (tile has valid target)
-            Hero (a hero, if such a thing exists, or None)
+            obstruction (a hero, if such a thing exists, or None)
         """
-        hero = next((item for item in entities
-                     if isinstance(item, Hero)), None)
-        valid = hero is None
-        return valid, hero
+        obstruction = None
+        for item in entities:
+            if isinstance(item, Hero):
+                obstruction = item
+            elif isinstance(item, str) and self.hero.player.color not in item:
+                # If the item is a str, it's either <color>_START_ZONE or STATUE
+                obstruction = item
+
+        valid = obstruction is None
+        return valid, obstruction

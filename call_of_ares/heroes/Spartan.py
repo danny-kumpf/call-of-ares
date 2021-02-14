@@ -4,9 +4,9 @@ from call_of_ares.hero_actions.major_powers.VersatileSkills import VersatileSkil
 
 
 class Spartan(Hero):
-    def __init__(self, master, ui, player, position):
+    def __init__(self, player, position=None):
         self.NAME = 'SPARTAN'  # need to call before super()
-        super().__init__(master, ui, player, position)
+        super().__init__(player, position)
         self.BASE_HEALTH = 6
         self.MOVES = (1, 2, 2, 3, 4, 6)
         self.RED = 3
@@ -14,7 +14,6 @@ class Spartan(Hero):
         self.minor_power = SwiftAttack(self)
         self.major_power = VersatileSkills(self)
         self.health = self.BASE_HEALTH
-        self.is_alive = True
         self.link_graphic()
 
         # For Versatile Skills

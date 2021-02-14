@@ -270,8 +270,27 @@ class UserInterface:
         return validated_input
 
     def prompt_hero_start(self, targets, hero, cancel_effect=None):
-        print('Place the hero %s into one of your start tiles:' % hero.NAME)
+        print('Player %s: Place the hero %s into one of your start tiles:'
+              % (hero.player.NAME, hero.NAME))
         validated_input = self.prompt_target(targets, cancel_effect)
+        return validated_input
+
+    def prompt_player_name(self, n):
+        return input('Name of Player %i: ' % n)
+
+    def prompt_hero_draft(self, player, hero_names, cancel_effect=None):
+
+        print('Player %s: Draft a hero.\nAvailable heroes:' % player.NAME)
+        for idx, hero_name in enumerate(hero_names):
+            print('    %i: %s' % (idx, hero_name))
+        raw_input = input('Select a hero: ')
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(hero_names)),
+            cancel_effect,
+            self.prompt_hero_draft,
+            *[player, hero_names, cancel_effect],
+        )
         return validated_input
 
     def validate_response(self, user_input, valid_inputs, cancel_effect=None,
@@ -325,7 +344,7 @@ class UserInterface:
         print('%s lost a %s die' % (player.NAME, die.NAME))
 
     def display_turn_start(self, player):
-        print('--- CURRENT PLAYER: %s ---' % player.NAME)
+        print('--- CURRENT PLAYER: %s (%s) ---' % (player.NAME, player.color))
 
     def display_move(self, hero, origin, destination):
         print('Moved %s from %s to %s' % (hero.NAME, origin, destination))
@@ -384,6 +403,9 @@ class UserInterface:
     def display_add_altar(self, player, altar):
         print('%s received %s' % (player.NAME, altar.text))
         self.master.graphics_master.update_board()  # remove altar
+
+    def display_add_hero(self, player, hero):
+        print('%s drafted hero %s' % (player.NAME, hero.NAME))
 
     def display_purchase_phase(self, player):
         print('MONEY remaining: %i' % player.money)
