@@ -10,7 +10,6 @@ class BoardGraphic:
         self.game_obj = game_obj
 
         self.image = pygame.image.load(img_path)
-        # self.image = self.image.convert()
         self.image_dims = self.image.get_rect()[2:4]
 
     def draw(self, area=None, alpha=None):
@@ -24,16 +23,19 @@ class BoardGraphic:
                           these two values
                 area[2:4] is the dimensions of the area of self.image that we're
                           going to blit
+        :param alpha:
+            0 to 1, transparency of the image to be drawn
         :return:
         """
         if alpha is not None:
             image = copy.copy(self.image)
             image.convert_alpha()
 
+            # Simulate image.set_alpha(alpha*255.0), from godlike answer to
+            # https://stackoverflow.com/questions/4276850
             alpha_img = pygame.Surface(image.get_rect().size, pygame.SRCALPHA)
             alpha_img.fill((255, 255, 255, alpha*255.0))
             image.blit(alpha_img, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
-            #image.set_alpha()
         else:
             image = self.image
 

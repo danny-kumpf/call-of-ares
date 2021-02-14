@@ -71,7 +71,7 @@ class GraphicsMaster:
                 self.screen_size_m,
                 self.PPH,
                 obj_dim=text_dims)
-            self.screen.blit(text_surface, (disp_pos[0], disp_pos[1] - offset))
+            self.screen.blit(text_surface, (disp_pos[0] - offset, disp_pos[1]))
         pygame.display.update()
 
     def draw_obj_list(self, occupants):
@@ -86,10 +86,13 @@ class GraphicsMaster:
         n = len(real_occupants)
         if n > 0:
             width = self.BOARD_SPRITE_WIDTH/n
-            for idx in range(n-1, -1, -1):
-                area = (0, idx*width, self.BOARD_SPRITE_WIDTH, width)
+            for idx in range(n):
+                area = (idx * width, 0, width, self.BOARD_SPRITE_WIDTH)
                 real_occupants[idx].graphic.draw(area)
 
                 if n == 2 and isinstance(real_occupants[idx], Hero):
-                    inverse_area = (0, (1-idx)*width, self.BOARD_SPRITE_WIDTH, width)
+                    # Display an additional image: the OTHER half of the hero's
+                    # sprite, but with reduced alpha
+                    inverse_area = ((1 - idx) * width, 0,
+                                    width, self.BOARD_SPRITE_WIDTH)
                     real_occupants[idx].graphic.draw(inverse_area, alpha=0.5)
