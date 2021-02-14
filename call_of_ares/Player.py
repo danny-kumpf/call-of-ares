@@ -23,7 +23,7 @@ from call_of_ares.misc.EfficientSkillsToken import EfficientSkillsToken
 
 
 class Player:
-    def __init__(self, name, ui, master, color):
+    def __init__(self, name, ui, master, color, start_zone):
         self.NAME = name
 
         # Game objects
@@ -31,6 +31,7 @@ class Player:
         self.master = master
 
         self.color = color
+        self.start_zone = start_zone
 
         # Initialize player's lists of items
         self.heroes = []
@@ -54,12 +55,12 @@ class Player:
             PurchaseGreenDie(self),
             PurchasePinkDie(self)
         ]
-        self.tokens = [RerollToken(self, 2), MovementToken(self, 5)]
+        self.tokens = [RerollToken(self, 2), MovementToken(self, 5)] # PLACEHOLDER
         ds = DrawAndSet(self.master)  # PLACEHOLDER
         ds.set_player(self)           # PLACEHOLDER
-        self.artifacts = [ds]
+        self.artifacts = [ds]         # PLACEHOLDER
         self.used_artifacts = []
-        self.blessings = [ModifyMinorPowerRoll(self), RedAsMinorPower(self)]
+        self.blessings = [ModifyMinorPowerRoll(self), RedAsMinorPower(self)] # PLACEHOLDER
         self.used_blessings = []
         self.altars = []
         self.used_altars = []
@@ -136,7 +137,7 @@ class Player:
 
     def refresh_bag(self):
         """
-        Move the dice from the spent pool into the bag, and shuffle
+        Move all dice from the spent pool into the bag, and shuffle
         :return:
         """
         while len(self.spent_pool) > 0:
@@ -145,9 +146,10 @@ class Player:
 
     def draw_dice(self, n):
         """
-        Draw n new dice from the bag
+        Draw n new dice from the bag. Refresh the bag if necessary
         :param n: number of dice to draw
         :return:
+            List of the dice that were just drawn
         """
         just_drawn = []
         for d in range(n):
@@ -183,7 +185,11 @@ class Player:
         self.ui.display_add_die(self, die)
 
     def remove_die(self, die):
-
+        """
+        Find where this die is for this player, and remove it. Delete the die.
+        :param die:
+        :return:
+        """
         # Remove the die from wherever it might be
         if die in self.ready_pool:
             self.ready_pool.remove(die)
@@ -262,7 +268,7 @@ class Player:
 
     def cash_in_hits(self):
         """
-        Cash in four hit tokens for a Major Reward
+        Cash in four hit tokens for a Major Reward, as many times as necessary
         :return:
         """
         while self.successful_hits >= 4:
@@ -270,11 +276,15 @@ class Player:
             self.add_major_reward(Reward('MAJOR'))
 
     def start_turn(self):
+        """
+        Do everything that happens at the start of a turn
+        :return:
+        """
+        # Display the start of this turn
+        self.ui.display_turn_start(self)
 
-        # Revive dead heroes if necessary
-        for hero in self.heroes:
-            if not hero.is_alive:
-                self.revive_hero(hero)
+        # Respawn dead heroes if necessary
+        self.spawn_heroes()
 
         # Make any used blessings available again
         while len(self.used_blessings) > 0:
@@ -301,7 +311,10 @@ class Player:
         self.buys = 2
 
     def end_turn(self):
-
+        """
+        Do everything that happens at the end of a turn
+        :return:
+        """
         # Cash in hits for Major Rewards, if applicable
         self.cash_in_hits()
 
@@ -320,16 +333,34 @@ class Player:
         if hasattr(self, 'temp_dice_action_validity'):
             del self.temp_dice_action_validity
 
-    def revive_hero(self, hero):
-        hero.is_alive = True
-        hero.health = hero.BASE_HEALTH
-        hero.position = (0, 0, 0)  # TODO, prompt_hero_start
+    def spawn_heroes(self):
+        """
+        Do everything necessary to spawn a hero in one of this player's start
+        tiles
+        :return:
+        """
+        for hero in self.heroes:
+            if not hero.is_alive:
+                hero.is_alive = True
+                hero.health = hero.BASE_HEALTH
 
-        # It's safe to automatically set these False, since no action will ever
-        # be restricted at the start of a turn... but I'm a little worried.
-        for action in self.hero_actions:
-            if action.hero is hero:
-                action.is_restricted = False
+                # Get the hero's start location
+                targets = [[tile, None] for tile in self.start_zone]
+                validated_input = self.ui.prompt_hero_start(
+                    targets,
+                    hero,
+                    cancel_effect='FORCE')
+                hero.position = targets[validated_input][0]
+                self.master.board.add(targets[validated_input][0], hero)
+
+                # It's safe to automatically set these False, since no action
+                # will ever be restricted at the start of a turn... but I'm a
+                # little worried.
+                for action in self.hero_actions:
+                    if action.hero is hero:
+                        action.is_restricted = False
+
+                self.ui.display_revive_hero(hero)
 
     def ends_game(self):
         """

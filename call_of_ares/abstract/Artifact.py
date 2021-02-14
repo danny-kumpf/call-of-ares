@@ -7,7 +7,7 @@ class Artifact(Consumable):
 
     def __init__(self, master):
         super().__init__(None, master=master)
-        self.NAME = None
+        self.NAME = 'ARTIFACT'
         self.text = None
         self.PHASE = None
         self.graphic = None

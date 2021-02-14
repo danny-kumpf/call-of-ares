@@ -14,4 +14,4 @@ class Reward:
         if self.type == 'MINOR':
             self.points = 2 + amount
         elif self.type == 'MAJOR':
-            self.points = 3 + amount
+            self.points = 4 + amount
