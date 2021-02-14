@@ -5,7 +5,7 @@ import os
 class HealAltar(Altar):
     def __init__(self, master, tile):
         super().__init__(master, tile)
-        self.NAME = 'MinorAltar'
+        self.NAME = 'MINOR ALTAR'
         self.text = 'Minor Altar: Heal a hero to full health'
         self.PHASE = 'PLAYER_ACTION'
         self.REQUIRED_ROLL = 2

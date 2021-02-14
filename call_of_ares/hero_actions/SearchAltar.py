@@ -11,7 +11,7 @@ class SearchAltar(DiceAction):
 
     def use(self, die):
         target_info = TargetingInfo(self.hero.position,
-                                    [1],
+                                    [0, 1],
                                     self.target_validity,
                                     linear=False,
                                     los=True,

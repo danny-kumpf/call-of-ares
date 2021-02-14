@@ -6,7 +6,7 @@ import os
 class MovementAltar(Altar):
     def __init__(self, master, tile):
         super().__init__(master, tile)
-        self.NAME = 'MovementAltar'
+        self.NAME = 'MAJOR ALTAR'
         self.text = 'Major Altar: Gain 5 Movement Tokens'
         self.PHASE = 'PLAYER_ACTION'
         self.REQUIRED_ROLL = 2

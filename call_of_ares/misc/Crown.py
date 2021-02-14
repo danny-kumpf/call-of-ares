@@ -13,6 +13,7 @@ class Crown:
         :param points:
             How many points this crown is worth
         """
+        self.NAME = 'CROWN (%i points)' % points
         self.player = player
         self.master = player.master
         self.points = points

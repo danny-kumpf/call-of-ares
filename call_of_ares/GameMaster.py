@@ -34,7 +34,7 @@ class GameMaster:
 
         # Add artifacts to the board
         self.artifact_deck = (
-            [DrawAndSet(self) for i in range(20)]
+            [DrawAndSet(self) for i in range(45)]
         )
         self.board.add_all_artifacts()
 
@@ -51,6 +51,9 @@ class GameMaster:
         # Add altars to the board. Dont need a minor altar deck, as there's only
         # one type of minor altar
         self.major_altar_deck = [
+            MovementAltar(self, None),
+            MovementAltar(self, None),
+            MovementAltar(self, None),
             MovementAltar(self, None)
         ]
         self.board.add_all_altars()
@@ -88,6 +91,12 @@ class GameMaster:
 
         # Player board colors
         self.PLAYER_COLORS = ['BLACK', 'RED', 'GREEN', 'BLUE']
+        self.START_ZONES = (
+            ((-2, -4, 6), (-1, -5, 6)),
+            ((6, -5, -1), (6, -4, -2)),
+            ((2, 4, -6), (1, 5, -6)),
+            ((-6, 5, 1), (-6, 4, 2))
+        )
 
     def add_player(self, name):
         n_players = len(self.player_list)
@@ -95,7 +104,8 @@ class GameMaster:
             name=name,
             ui=self.ui,
             master=self,
-            color=self.PLAYER_COLORS[n_players])
+            color=self.PLAYER_COLORS[n_players],
+            start_zone=self.START_ZONES[n_players])
         self.player_list.append(self.players[name])
 
     def add_hero(self, player, hero):
@@ -141,7 +151,6 @@ class GameMaster:
             self.player_idx = 0
         self.active_player = self.player_list[self.player_idx]
         self.active_player.start_turn()
-        self.ui.display_turn_start()
 
     def create_artifact(self, tile):
         idx = random.randrange(len(self.artifact_deck))

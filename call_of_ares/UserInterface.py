@@ -40,8 +40,9 @@ class UserInterface:
 
         print('Available Targets:')
         for idx, target in enumerate(targets):
+            name = 'None' if target[1] is None else target[1].NAME
             print('    %i: Entity: %s | Position: %s'
-                  % (idx, target[1], target[0]))
+                  % (idx, name, target[0]))
         raw_input = input('Select a target: ')
         validated_input = self.validate_response(
             raw_input,
@@ -268,6 +269,11 @@ class UserInterface:
         )
         return validated_input
 
+    def prompt_hero_start(self, targets, hero, cancel_effect=None):
+        print('Place the hero %s into one of your start tiles:' % hero.NAME)
+        validated_input = self.prompt_target(targets, cancel_effect)
+        return validated_input
+
     def validate_response(self, user_input, valid_inputs, cancel_effect=None,
                           calling_fn=None, *args):
         """
@@ -318,8 +324,8 @@ class UserInterface:
     def display_remove_die(self, player, die):
         print('%s lost a %s die' % (player.NAME, die.NAME))
 
-    def display_turn_start(self):
-        print('--- CURRENT PLAYER: %s ---' % self.master.active_player.NAME)
+    def display_turn_start(self, player):
+        print('--- CURRENT PLAYER: %s ---' % player.NAME)
 
     def display_move(self, hero, origin, destination):
         print('Moved %s from %s to %s' % (hero.NAME, origin, destination))
@@ -432,3 +438,8 @@ class UserInterface:
 
     def display_inventive_training_text(self):
         print('Move one of the drawn dice to your spent pool:')
+
+    def display_revive_hero(self, hero):
+        print('Hero %s has spawned at position %s!'
+              % (hero.NAME, hero.position))
+        self.master.graphics_master.update_board()  # show hero
