@@ -18,7 +18,7 @@ def main_game_thread(game, test):
     game.start_game(test)
 
 if __name__=='__main__':
-    test = False
+    test = True
 
     # Start pygame
     pygame.init()

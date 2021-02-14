@@ -81,7 +81,6 @@ class ValiantCharge(MajorPower):
                         if isinstance(target, Artifact):
                             targeted_already = 'ARTIFACT'
                             self.player.add_artifact(target)
-                            self.master.board.remove(tile, target)
                         elif isinstance(target, Hero):
                             targeted_already = 'HERO'
                             self.player.hit(target)

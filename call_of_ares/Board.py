@@ -213,7 +213,10 @@ class Board:
         Add an entity to a tile
         :return:
         """
-        self.entities[tile].append(entity)
+        #if isinstance(entity, Hero):
+        self.entities[tile].insert(0, entity)
+        # else:
+        #     self.entities[tile].append(entity)
 
     def remove(self, tile, entity):
         """
