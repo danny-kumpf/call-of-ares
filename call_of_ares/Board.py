@@ -112,6 +112,7 @@ class Board:
             The six directions are defined by board.unit_vectors.
         """
         directional_targets = []
+        directions = []
         for uv in self.UNIT_VECTORS:
             tiles_in_direction = []
             tile = tuple([rules.position[idx] + uv[idx]
@@ -120,7 +121,12 @@ class Board:
             # Get the list of tiles for this direction by adding the unit vector
             # for this direction to the start position until we hit the end of
             # the board
+            added_direction = False
             while tile in self.entities:
+                if not added_direction:
+                    directions.append(tile)
+                    added_direction = True
+
                 tiles_in_direction.append(tile)
 
                 # Get the next tile in this direction by adding the unit vector
@@ -129,7 +135,8 @@ class Board:
             directional_targets.append(
                 self.get_valid_targets(rules, tiles=tiles_in_direction))
 
-        return directional_targets
+
+        return directional_targets, directions
 
     def get_aoe_targets(self, target_rules, aoe_rules):
         """
@@ -167,7 +174,7 @@ class Board:
     def add_all_artifacts(self):
         # Create artifacts and other entities
         for tile in self.ARTIFACT_COORDS:
-            self.add(tile, self.master.create_artifact())
+            self.add(tile, self.master.create_artifact(tile))
 
     def add_all_crowns(self):
         for tile in self.STATUE_COORDS:
@@ -177,10 +184,10 @@ class Board:
 
     def add_all_altars(self):
         for tile in self.MINOR_ALTAR_COORDS:
-            self.add(tile, self.master.create_minor_altar())
+            self.add(tile, self.master.create_minor_altar(tile))
 
         for tile in self.MAJOR_ALTAR_COORDS:
-            self.add(tile, self.master.create_major_altar())
+            self.add(tile, self.master.create_major_altar(tile))
 
     @staticmethod
     def construct_board(size):

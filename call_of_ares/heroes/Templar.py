@@ -1,6 +1,7 @@
 from call_of_ares.abstract.Hero import Hero
 from call_of_ares.hero_actions.minor_powers.FerventWorship import FerventWorship
 from call_of_ares.hero_actions.major_powers.DeterminedAttack import DeterminedAttack
+from call_of_ares.graphics.BoardGraphic import BoardGraphic
 
 
 class Templar(Hero):
@@ -15,4 +16,5 @@ class Templar(Hero):
         self.major_power = DeterminedAttack(self)
         self.health = self.BASE_HEALTH
         self.is_alive = True
+        self.link_graphic()
 

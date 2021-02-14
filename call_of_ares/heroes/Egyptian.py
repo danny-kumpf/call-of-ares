@@ -15,6 +15,7 @@ class Egyptian(Hero):
         self.major_power = SturdyBow(self)
         self.health = self.BASE_HEALTH
         self.is_alive = True
+        self.link_graphic()
 
 
 

@@ -1,14 +1,20 @@
 from call_of_ares.abstract.Altar import Altar
 from call_of_ares.misc.MovementToken import MovementToken
+import os
 
 
 class MovementAltar(Altar):
-    def __init__(self, player):
-        super().__init__(player)
+    def __init__(self, master, tile):
+        super().__init__(master, tile)
         self.NAME = 'MovementAltar'
         self.text = 'Major Altar: Gain 5 Movement Tokens'
         self.PHASE = 'PLAYER_ACTION'
         self.REQUIRED_ROLL = 2
+
+        # Create and link the graphic
+        self.sprite_path = os.path.join(
+            'graphics', 'board_objects', 'major_altar.png')
+        self.link_graphic()
 
     def use(self):
         n_tokens = 5

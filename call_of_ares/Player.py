@@ -23,12 +23,14 @@ from call_of_ares.misc.EfficientSkillsToken import EfficientSkillsToken
 
 
 class Player:
-    def __init__(self, name, ui, master):
+    def __init__(self, name, ui, master, color):
         self.NAME = name
 
         # Game objects
         self.ui = ui
         self.master = master
+
+        self.color = color
 
         # Initialize player's lists of items
         self.heroes = []
@@ -53,7 +55,9 @@ class Player:
             PurchasePinkDie(self)
         ]
         self.tokens = [RerollToken(self, 2), MovementToken(self, 5)]
-        self.artifacts = [DrawAndSet(self)]
+        ds = DrawAndSet(self.master)  # PLACEHOLDER
+        ds.set_player(self)           # PLACEHOLDER
+        self.artifacts = [ds]
         self.used_artifacts = []
         self.blessings = [ModifyMinorPowerRoll(self), RedAsMinorPower(self)]
         self.used_blessings = []
@@ -217,10 +221,12 @@ class Player:
         artifact.set_player(self)
         artifact.is_restricted = True
         self.artifacts.append(artifact)
+        self.master.board.remove(artifact.position, artifact)
         self.ui.display_add_artifact(self, artifact)
 
     def add_crown(self, crown):
         self.crowns.append(crown)
+        self.master.board.remove(crown.position, crown)
         self.victory_points += crown.points
         self.ui.display_add_crown(self, crown)
 
@@ -228,6 +234,7 @@ class Player:
         altar.set_player(self)
         altar.is_restricted = True
         self.altars.append(altar)
+        self.master.board.remove(altar.position, altar)
         self.ui.display_add_altar(self, altar)
         self.add_minor_reward(Reward('MINOR'))
 

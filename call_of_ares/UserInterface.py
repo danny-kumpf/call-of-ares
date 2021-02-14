@@ -35,6 +35,9 @@ class UserInterface:
             object itself
         """
 
+        # Display the targets graphically
+        self.master.graphics_master.display_targets(targets)
+
         print('Available Targets:')
         for idx, target in enumerate(targets):
             print('    %i: Entity: %s | Position: %s'
@@ -47,6 +50,10 @@ class UserInterface:
             self.prompt_target,
             *[targets, cancel_effect]  # *args for re-calling this function
         )
+
+        # clear the graphical targets
+        self.master.graphics_master.update_board()
+
         return validated_input
 
     def prompt_hero(self, heroes, cancel_effect=None):
@@ -54,6 +61,9 @@ class UserInterface:
         Ask the player what hero they want to use
         :return:
         """
+        targets = [[hero.position, hero] for hero in heroes]
+        self.master.graphics_master.display_targets(targets)
+
         print('Available Heroes:')
         for idx, target in enumerate(heroes):
             print('    %i: %s' % (idx, heroes[idx].NAME))
@@ -65,6 +75,9 @@ class UserInterface:
             self.prompt_hero,
             *[heroes, cancel_effect]  # *args for re-calling this function
         )
+
+        self.master.graphics_master.update_board()
+
         return validated_input
 
     def prompt_reward(self, blessings, cancel_effect=None):
@@ -200,9 +213,12 @@ class UserInterface:
         )
         return validated_input
 
-    def prompt_direction(self, directional_targets, cancel_effect=None):
+    def prompt_aoe(self, targets_per_origin, ability_origins, cancel_effect=None):
+        targets = [[origin, None] for origin in ability_origins]
+        self.master.graphics_master.display_targets(targets)
+
         print('Available targets depending on location of ability use:')
-        for idx, target_list in enumerate(directional_targets):
+        for idx, target_list in enumerate(targets_per_origin):
             target_strs = ['Entity: %s | Position: %s'
                            % (target[1].NAME, target[0])
                            for target in target_list]
@@ -219,11 +235,13 @@ class UserInterface:
         raw_input = input('Select a group of targets: ')
         validated_input = self.validate_response(
             raw_input,
-            range(len(directional_targets)),
+            range(len(targets_per_origin)),
             cancel_effect,
-            self.prompt_direction,
-            *[directional_targets, cancel_effect]
+            self.prompt_aoe,
+            *[targets_per_origin, cancel_effect]
         )
+
+        self.master.graphics_master.update_board()
         return validated_input
 
     def prompt_fortitude(self, player, cancel_effect=None):
@@ -305,6 +323,7 @@ class UserInterface:
 
     def display_move(self, hero, origin, destination):
         print('Moved %s from %s to %s' % (hero.NAME, origin, destination))
+        self.master.graphics_master.update_board()
 
     def display_roll(self, die, roll_type, required, success):
         modifier_str = ' (+%i)' % die.modifier if die.modifier != 0 else ''
@@ -323,9 +342,11 @@ class UserInterface:
 
     def display_hero_death(self, hero):
         print('Hero killed: %s' % hero.NAME)
+        self.master.graphics_master.update_board()  # remove dead hero
 
     def display_add_artifact(self, player, artifact):
         print('%s picked up Artifact: %s' % (player.NAME, artifact.text))
+        self.master.graphics_master.update_board()  # remove artifact
 
     def display_no_targets(self):
         print('No valid targets for this action')
@@ -352,9 +373,11 @@ class UserInterface:
 
     def display_add_crown(self, player, crown):
         print('%s received a Crown! Points: %i' % (player.NAME, crown.points))
+        self.master.graphics_master.update_board()  # remove crown
 
     def display_add_altar(self, player, altar):
         print('%s received %s' % (player.NAME, altar.text))
+        self.master.graphics_master.update_board()  # remove altar
 
     def display_purchase_phase(self, player):
         print('MONEY remaining: %i' % player.money)

@@ -16,9 +16,9 @@ class MightyJavelin(MinorPower):
                                     linear=True,
                                     los=True,
                                     wrap=False)
-        directional_targets = self.master.board.get_targets_per_direction(
+        directional_targets, directions = self.master.board.get_targets_per_direction(
             target_info)
-        validated_input = self.ui.prompt_direction(directional_targets)
+        validated_input = self.ui.prompt_aoe(directional_targets, directions)
         if validated_input is None:
             result = -1
         else:

@@ -15,3 +15,4 @@ class Assyrian(Hero):
         self.major_power = BowOfPower(self)
         self.health = self.BASE_HEALTH
         self.is_alive = True
+        self.link_graphic()

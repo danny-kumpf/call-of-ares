@@ -34,7 +34,7 @@ class SkyShakingThunder(MinorPower):
             wrap=False)
         aoe_targets, origin_tiles = self.master.board.get_aoe_targets(
             target_info, aoe_target_info)
-        validated_input = self.ui.prompt_direction(aoe_targets)
+        validated_input = self.ui.prompt_aoe(aoe_targets, origin_tiles)
         if validated_input is None:
             result = -1
         else:
