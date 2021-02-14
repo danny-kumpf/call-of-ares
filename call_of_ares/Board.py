@@ -7,9 +7,9 @@ class Board:
     https://www.redblobgames.com/grids/hexagons/#distances
     """
 
-    def __init__(self, master, size):
+    def __init__(self, master):
         self.master = master
-        self.tiles = self.construct_board(size)
+        self.tiles = self.construct_board(6)  # board is size 6
         self.walls = []
         self.ARTIFACT_COORDS = [
             (-5, 5, 0),
@@ -43,7 +43,6 @@ class Board:
             (-1, 2, -1),
             (-2, 2, 0),
             (-1, 1, 0),
-            (0, 1, -1),
             (1, 1, -2),
             (1, 0, -1),
             (-1, 0, 1),
@@ -78,6 +77,7 @@ class Board:
             (3, 0, -3)
         ]
         self.entities = dict(zip(self.tiles, [[] for tile in self.tiles]))
+        self.add_static_entities()
 
         self.UNIT_VECTORS = (
             (0, 1, -1),
@@ -223,6 +223,19 @@ class Board:
         :return:
         """
         self.entities[tile].remove(entity)
+
+    def add_static_entities(self):
+        # Add the string '<color>_START_ZONE' to each start zone tile. This
+        # prevents other players from moving into there
+        for idx in range(len(self.master.START_ZONES)):
+            color = self.master.PLAYER_COLORS[idx]
+            for tile in self.master.START_ZONES[idx]:
+                self.entities[tile].append('%s_START_ZONE' % color)
+
+        # Add the string 'STATUE' to statue tiles. This prevents movement onto
+        # statue tiles.
+        for tile in self.STATUE_COORDS:
+            self.entities[tile].append('STATUE')
 
     def add_all_artifacts(self):
         # Create artifacts and other entities

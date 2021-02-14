@@ -17,6 +17,17 @@ from call_of_ares.altars.HealAltar import HealAltar
 from call_of_ares.altars.MovementAltar import MovementAltar
 from call_of_ares.misc.Reward import Reward
 from call_of_ares.graphics.GraphicsMaster import GraphicsMaster
+from call_of_ares.heroes.Aztec import Aztec
+from call_of_ares.heroes.Assyrian import Assyrian
+from call_of_ares.heroes.Templar import Templar
+from call_of_ares.heroes.Celt import Celt
+from call_of_ares.heroes.Viking import Viking
+from call_of_ares.heroes.Spartan import Spartan
+from call_of_ares.heroes.Egyptian import Egyptian
+from call_of_ares.heroes.Samurai import Samurai
+from call_of_ares.heroes.Centurion import Centurion
+from call_of_ares.heroes.Mongol import Mongol
+
 import copy
 import random
 
@@ -28,7 +39,18 @@ class GameMaster:
     def __init__(self):
         self.ui = UserInterface(self)
         self.graphics_master = GraphicsMaster(self)
-        self.board = Board(self, 6)
+
+        # Player board colors and start zones
+        self.PLAYER_COLORS = ['BLACK', 'RED', 'GREEN', 'BLUE']
+        self.START_ZONES = (
+            ((-2, -4, 6), (-1, -5, 6)),
+            ((6, -5, -1), (6, -4, -2)),
+            ((2, 4, -6), (1, 5, -6)),
+            ((-6, 5, 1), (-6, 4, 2))
+        )
+
+        # Create the board
+        self.board = Board(self)
 
         self.game_end = False
 
@@ -46,7 +68,7 @@ class GameMaster:
                 + [YellowAsMajorPower(None) for i in range(1)]
         )
         self.available_blessings = []
-        self.refresh_blessings()
+
 
         # Add altars to the board. Dont need a minor altar deck, as there's only
         # one type of minor altar
@@ -89,14 +111,18 @@ class GameMaster:
         self.player_idx = -1  # increments to zero in next_player()
         self.round = 1
 
-        # Player board colors
-        self.PLAYER_COLORS = ['BLACK', 'RED', 'GREEN', 'BLUE']
-        self.START_ZONES = (
-            ((-2, -4, 6), (-1, -5, 6)),
-            ((6, -5, -1), (6, -4, -2)),
-            ((2, 4, -6), (1, 5, -6)),
-            ((-6, 5, 1), (-6, 4, 2))
-        )
+        self.hero_dict = {
+            'AZTEC': Aztec,
+            'ASSYRIAN': Assyrian,
+            'TEMPLAR': Templar,
+            'CELT': Celt,
+            'VIKING': Viking,
+            'SPARTAN': Spartan,
+            'EGYPTIAN': Egyptian,
+            'SAMURAI': Samurai,
+            'CENTURION': Centurion,
+            'MONGOL': Mongol,
+        }
 
     def add_player(self, name):
         n_players = len(self.player_list)
@@ -109,13 +135,69 @@ class GameMaster:
         self.player_list.append(self.players[name])
 
     def add_hero(self, player, hero):
+        """
+        Used for TESTING only. Normally we do the hero draft, and players place
+        their heroes on their start locations. Here, for testing, we provide
+        a way to add a pre-constructed hero to a predetermined tile.
+        :param player:
+        :param hero:
+        :return:
+        """
         self.players[player].add_hero(hero)
         self.board.add(hero.position, hero)
 
-    def start_game(self):
-        self.board.add_all_crowns()  # need all players before calling
-        self.graphics_master.update_board()
+    def start_game(self, test=False):
+
+        if not test:
+            # This is a real game, not a test game
+
+            # Get four player names
+            for i in range(4):
+                name = self.ui.prompt_player_name(i)
+                self.add_player(name)
+
+            # Create crowns and show the board. Need all players before calling
+            self.board.add_all_crowns()
+            self.graphics_master.update_board()
+
+            # Have the players draft heroes
+            self.draft_heroes()
+
+            # Have the players place their heroes in their start locations
+            for player in self.player_list:
+                player.spawn_heroes()
+        else:
+            # This is a test game. Assume all heroes are added already.
+            self.board.add_all_crowns()  # need all players before calling
+            self.graphics_master.update_board()
+
+        # Display available blessings
+        self.refresh_blessings()
+
+        # Have every player draw their first set of dice
+        for player in self.player_list:
+            player.draw_dice(4)
+
+        # Get the first player
         self.next_player()
+
+        # Perform the game loop
+        while not self.game_end:
+            self.execute_one_round()
+
+        print('Game Over')
+
+    def draft_heroes(self):
+        n_players = len(self.player_list)
+        for i in range(2*n_players):
+            hero_names = list(self.hero_dict.keys())
+            player_idx = i % n_players
+            player = self.player_list[player_idx]
+            validated_input = self.ui.prompt_hero_draft(
+                player, hero_names, cancel_effect='FORCE')
+            hero_name = hero_names[validated_input]
+            hero = self.hero_dict.pop(hero_name)(player)
+            player.add_hero(hero)
 
     def execute_one_round(self):
         """

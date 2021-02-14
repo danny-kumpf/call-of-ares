@@ -83,10 +83,6 @@ class Player:
         self.blessing_this_turn = False
         self.used_wild_move = False
 
-        # Players start the game with their dice out
-        self.refresh_bag()
-        self.draw_dice(4)
-
     def get_actions(self):
         """
         Return a list of all possible actions this player can take
@@ -134,6 +130,7 @@ class Player:
             hero.minor_power,
             hero.major_power
         ]
+        self.ui.display_add_hero(self, hero)
 
     def refresh_bag(self):
         """
@@ -345,7 +342,9 @@ class Player:
                 hero.health = hero.BASE_HEALTH
 
                 # Get the hero's start location
-                targets = [[tile, None] for tile in self.start_zone]
+                targets = [[tile, None] for tile in self.start_zone
+                           if hero.move.target_validity(
+                               self.master.board.entities[tile])[0]]
                 validated_input = self.ui.prompt_hero_start(
                     targets,
                     hero,

@@ -30,10 +30,6 @@ class GraphicsMaster:
         entities = self.master.board.entities
         for tile in entities:
             self.draw_obj_list(entities[tile])
-            # if len(entities[tile]) > 0:
-            #     for game_obj in entities[tile]:
-            #         if hasattr(game_obj, 'graphic') and game_obj.graphic is not None:  # placeholder
-            #             game_obj.graphic.draw()
         pygame.display.update()
 
     def draw_board(self):
@@ -63,10 +59,11 @@ class GraphicsMaster:
         :param occupants:
         :return:
         """
-        n = len(occupants)
+        real_occupants = [item for item in occupants
+                          if not isinstance(item, str)]
+        n = len(real_occupants)
         if n > 0:
             width = self.BOARD_SPRITE_WIDTH/n
             for idx in range(n):
                 area = (idx*width, 0, width, self.BOARD_SPRITE_WIDTH)
-                if hasattr(occupants[idx], 'graphic') and occupants[idx].graphic is not None:
-                    occupants[idx].graphic.draw(area)
+                real_occupants[idx].graphic.draw(area)

@@ -12,11 +12,11 @@ class Hero:
     Abstract class representing a Hero
     """
 
-    def __init__(self, master, ui, player, position):
+    def __init__(self, player, position=None):
 
         # Game objects
-        self.master = master
-        self.ui = ui
+        self.master = player.master
+        self.ui = player.ui
         self.player = player
 
         # Hero constants
@@ -39,7 +39,7 @@ class Hero:
         # Hero variables
         self.health = self.BASE_HEALTH
         self.position = position
-        self.is_alive = None
+        self.is_alive = False  # start de-spawned
         self.moved_this_turn = False  # used for Assyrian only as of now
 
         # Graphic object

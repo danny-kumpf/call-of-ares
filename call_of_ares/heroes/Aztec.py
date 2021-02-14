@@ -4,9 +4,9 @@ from call_of_ares.hero_actions.major_powers.SpurOn import SpurOn
 
 
 class Aztec(Hero):
-    def __init__(self, master, ui, player, position):
+    def __init__(self, player, position=None):
         self.NAME = 'AZTEC'  # need to call before super()
-        super().__init__(master, ui, player, position)
+        super().__init__(player, position)
         self.BASE_HEALTH = 5
         self.MOVES = (1, 2, 3, 3, 3, 4)
         self.RED = 4
@@ -14,7 +14,6 @@ class Aztec(Hero):
         self.minor_power = Atlatl(self)
         self.major_power = SpurOn(self)
         self.health = self.BASE_HEALTH
-        self.is_alive = True
         self.link_graphic()
 
 

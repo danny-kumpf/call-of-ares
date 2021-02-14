@@ -14,33 +14,54 @@ import threading
 import sys
 
 
-def main_game_thread():
-    while not game.game_end:
-        game.execute_one_round()
-    print('Game Over')
+def main_game_thread(game, test):
+    game.start_game(test)
 
 if __name__=='__main__':
+    test = False
 
     # Start pygame
     pygame.init()
 
     # TODO: Use UI for this stuff to let the user set up unique games
     game = GameMaster()
-    game.add_player('Alice')
-    game.add_player('Bob')
-    game.add_player('Charles')
-    game.add_player('Dennis')
-    game.add_hero('Alice', Viking(game, game.ui, game.players['Alice'], (0, 0, 0)))
-    game.add_hero('Alice', Celt(game, game.ui, game.players['Alice'], (-1, 2, -1)))
-    game.add_hero('Bob', Assyrian(game, game.ui, game.players['Bob'], (0, 4, -4)))
-    game.add_hero('Bob', Centurion(game, game.ui, game.players['Bob'], (0, 1, -1)))
-    game.add_hero('Charles', Mongol(game, game.ui, game.players['Charles'], (0, -1, 1)))
-    game.add_hero('Charles', Spartan(game, game.ui, game.players['Charles'], (-1, 1, 0)))
-    game.add_hero('Dennis', Templar(game, game.ui, game.players['Dennis'], (-1, 0, 1)))
-    game.add_hero('Dennis', Aztec(game, game.ui, game.players['Dennis'], (-2, 2, 0)))
-    game.start_game()
 
-    game_thread = threading.Thread(target=main_game_thread, args=[])
+    if test:
+        # Create four players
+        game.add_player('Alice')
+        game.add_player('Bob')
+        game.add_player('Charles')
+        game.add_player('Dennis')
+
+        # Create a bunch of living heroes with defined positions
+        viking = Viking(game.players['Alice'], position=(0, 0, 0))
+        viking.is_alive = True
+        celt = Celt(game.players['Alice'], position=(-1, 2, -1))
+        celt.is_alive = True
+        assyrian = Assyrian(game.players['Bob'], position=(0, 4, -4))
+        assyrian.is_alive = True
+        centurion = Centurion(game.players['Bob'], position=(0, 1, -1))
+        centurion.is_alive = True
+        mongol = Mongol(game.players['Charles'], position=(0, -1, 1))
+        mongol.is_alive = True
+        spartan = Spartan(game.players['Charles'], position=(-1, 1, 0))
+        spartan.is_alive = True
+        templar = Templar(game.players['Dennis'], position=(-1, 0, 1))
+        templar.is_alive = True
+        aztec = Aztec(game.players['Dennis'], position=(-2, 2, 0))
+        aztec.is_alive = True
+
+        # Add the heroes to the game directly
+        game.add_hero('Alice', viking)
+        game.add_hero('Alice', celt)
+        game.add_hero('Bob', assyrian)
+        game.add_hero('Bob', centurion)
+        game.add_hero('Charles', mongol)
+        game.add_hero('Charles', spartan)
+        game.add_hero('Dennis', templar)
+        game.add_hero('Dennis', aztec)
+
+    game_thread = threading.Thread(target=main_game_thread, args=(game, test))
     game_thread.start()
     exited = False
     while not exited:
