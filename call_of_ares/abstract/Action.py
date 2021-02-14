@@ -1,12 +1,15 @@
 class Action:
-    def __init__(self, player):
-        if player is not None:
-            self.master = player.master
-            self.ui = player.ui
-        else:
-            self.master = None
-            self.ui = None
+    def __init__(self, player, master=None, ui=None):
         self.player = player
+        if master is None:
+            self.master = None if player is None else player.master
+        else:
+            self.master = master
+
+        if ui is None:
+            self.ui = None if player is None else player.ui
+        else:
+            self.ui = ui
 
         # Implemented by subclasses
         self.PHASE = None

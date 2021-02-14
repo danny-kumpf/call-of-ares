@@ -3,6 +3,8 @@ import call_of_ares.hero_actions.Move as Move
 import call_of_ares.hero_actions.SearchArtifact as SearchArtifact
 import call_of_ares.hero_actions.SearchStatue as SearchStatue
 import call_of_ares.hero_actions.SearchAltar as SearchAltar
+from call_of_ares.graphics.BoardGraphic import BoardGraphic
+import os
 
 
 class Hero:
@@ -39,6 +41,16 @@ class Hero:
         self.position = position
         self.is_alive = None
         self.moved_this_turn = False  # used for Assyrian only as of now
+
+        # Graphic object
+        self.graphic = None
+
+    def link_graphic(self):
+        sprite_path = os.path.join(
+            'graphics',
+            'hero_headshots',
+            '%s_%s.png' % (self.NAME.lower(), self.player.color.lower()))
+        self.graphic = BoardGraphic(self, sprite_path)
 
     def un_restrict_all(self):
         """

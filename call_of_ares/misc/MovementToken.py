@@ -14,9 +14,10 @@ class MovementToken(Token):
                                         self.action_validity,
                                         cancel_effect=None)
         if action is not None:
-            result = action.use(max_move=1)
+            result = action.use(max_move=1, cancel_effect=None)
             if result >= 0:
                 self.consume()
 
     def action_validity(self, action):
-        return isinstance(action, Move) and not action.is_restricted
+        return (isinstance(action, Move)
+                and not action.is_restricted)

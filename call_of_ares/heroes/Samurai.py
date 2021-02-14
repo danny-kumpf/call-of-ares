@@ -15,6 +15,7 @@ class Samurai(Hero):
         self.major_power = TwirlingAttack(self)
         self.health = self.BASE_HEALTH
         self.is_alive = True
+        self.link_graphic()
 
 
 

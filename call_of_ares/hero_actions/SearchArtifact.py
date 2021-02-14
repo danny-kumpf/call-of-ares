@@ -24,7 +24,6 @@ class SearchArtifact(DiceAction):
             roll, result = die.perform_roll('SEARCH ARTIFACT', self.hero.BLUE)
             if result == 1:
                 self.player.add_artifact(artifact)
-                self.master.board.remove(tile, artifact)
 
         return int(result)
 

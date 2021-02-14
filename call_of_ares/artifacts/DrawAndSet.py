@@ -2,8 +2,8 @@ from call_of_ares.abstract.Artifact import Artifact
 
 
 class DrawAndSet(Artifact):
-    def __init__(self, player):
-        super().__init__(player)
+    def __init__(self, master):
+        super().__init__(master)
         self.NAME = 'DrawAndSet'
         self.text = 'Artifact: Draw a die and set it to any value'
         self.PHASE = 'PLAYER_ACTION'

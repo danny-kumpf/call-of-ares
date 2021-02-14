@@ -24,7 +24,6 @@ class SearchAltar(DiceAction):
             roll, result = die.perform_roll('SEARCH_ALTAR', altar.REQUIRED_ROLL)
             if result == 1:
                 self.player.add_altar(altar)
-                self.master.board.remove(tile, altar)
 
         return int(result)
 

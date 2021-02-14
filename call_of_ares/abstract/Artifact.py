@@ -1,13 +1,18 @@
 from call_of_ares.abstract.Consumable import Consumable
+from call_of_ares.graphics.BoardGraphic import BoardGraphic
+import os
 
 
 class Artifact(Consumable):
 
-    def __init__(self, player):
-        super().__init__(player)
+    def __init__(self, master):
+        super().__init__(None, master=master)
         self.NAME = None
         self.text = None
         self.PHASE = None
+        self.graphic = None
+        self.position = None
+        self.link_graphic()
 
     def use(self):
         # Subclasses must implement
@@ -17,3 +22,6 @@ class Artifact(Consumable):
         self.player.artifacts.remove(self)
         self.player.used_artifacts.append(self)
 
+    def link_graphic(self):
+        sprite_path = os.path.join('graphics', 'board_objects', 'artifact.png')
+        self.graphic = BoardGraphic(self, sprite_path)

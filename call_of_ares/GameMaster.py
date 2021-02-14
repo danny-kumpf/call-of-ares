@@ -16,6 +16,7 @@ from call_of_ares.misc.Crown import Crown
 from call_of_ares.altars.HealAltar import HealAltar
 from call_of_ares.altars.MovementAltar import MovementAltar
 from call_of_ares.misc.Reward import Reward
+from call_of_ares.graphics.GraphicsMaster import GraphicsMaster
 import copy
 import random
 
@@ -26,12 +27,14 @@ class GameMaster:
     """
     def __init__(self):
         self.ui = UserInterface(self)
+        self.graphics_master = GraphicsMaster(self)
         self.board = Board(self, 6)
+
         self.game_end = False
 
         # Add artifacts to the board
         self.artifact_deck = (
-            [DrawAndSet(None) for i in range(20)]
+            [DrawAndSet(self) for i in range(20)]
         )
         self.board.add_all_artifacts()
 
@@ -48,7 +51,7 @@ class GameMaster:
         # Add altars to the board. Dont need a minor altar deck, as there's only
         # one type of minor altar
         self.major_altar_deck = [
-            MovementAltar(None)
+            MovementAltar(self, None)
         ]
         self.board.add_all_altars()
 
@@ -83,8 +86,16 @@ class GameMaster:
         self.player_idx = -1  # increments to zero in next_player()
         self.round = 1
 
+        # Player board colors
+        self.PLAYER_COLORS = ['BLACK', 'RED', 'GREEN', 'BLUE']
+
     def add_player(self, name):
-        self.players[name] = Player(name=name, ui=self.ui, master=self)
+        n_players = len(self.player_list)
+        self.players[name] = Player(
+            name=name,
+            ui=self.ui,
+            master=self,
+            color=self.PLAYER_COLORS[n_players])
         self.player_list.append(self.players[name])
 
     def add_hero(self, player, hero):
@@ -93,6 +104,7 @@ class GameMaster:
 
     def start_game(self):
         self.board.add_all_crowns()  # need all players before calling
+        self.graphics_master.update_board()
         self.next_player()
 
     def execute_one_round(self):
@@ -131,9 +143,10 @@ class GameMaster:
         self.active_player.start_turn()
         self.ui.display_turn_start()
 
-    def create_artifact(self):
+    def create_artifact(self, tile):
         idx = random.randrange(len(self.artifact_deck))
         artifact = self.artifact_deck.pop(idx)
+        artifact.position = tile
         return artifact
 
     def create_crowns(self, tile):
@@ -144,15 +157,16 @@ class GameMaster:
         :return:
         """
         # TODO real points
-        return [Crown(player, 5) for player in self.player_list]
+        return [Crown(player, 5, tile) for player in self.player_list]
 
-    def create_major_altar(self):
+    def create_major_altar(self, tile):
         idx = random.randrange(len(self.major_altar_deck))
         altar = self.major_altar_deck.pop(idx)
+        altar.position = tile
         return altar
 
-    def create_minor_altar(self):
-        return HealAltar(None)
+    def create_minor_altar(self, tile):
+        return HealAltar(self, tile)
 
     def refresh_blessings(self):
         while len(self.available_blessings) < 4:

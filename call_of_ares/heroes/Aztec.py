@@ -15,6 +15,7 @@ class Aztec(Hero):
         self.major_power = SpurOn(self)
         self.health = self.BASE_HEALTH
         self.is_alive = True
+        self.link_graphic()
 
 
 

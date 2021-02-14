@@ -7,7 +7,7 @@ class SearchStatue(DiceAction):
     def __init__(self, hero):
         super().__init__(hero.player)
         self.hero = hero
-        self.text = '%s: SEARCH STATUE' % self.hero.NAME
+        self.text = '%s: SEARCH CROWN' % self.hero.NAME
 
     def use(self, die):
         target_info = TargetingInfo(self.hero.position,
@@ -21,10 +21,9 @@ class SearchStatue(DiceAction):
             # User cancelled this search
             result = -1
         else:
-            roll, result = die.perform_roll('SEARCH_STATUE', crown.REQUIRED_ROLL)
+            roll, result = die.perform_roll('SEARCH_CROWN', crown.REQUIRED_ROLL)
             if result == 1:
                 self.player.add_crown(crown)
-                self.master.board.remove(tile, crown)
 
         return result
 
