@@ -6,7 +6,7 @@ import types
 class AdeptAttack(MinorPower):
     def __init__(self, hero):
         super().__init__(hero)
-        self.required_roll = 1
+        self.required_roll = 4
         self.NAME = 'ADEPT ATTACK'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 

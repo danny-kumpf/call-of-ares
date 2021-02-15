@@ -52,6 +52,7 @@ class GameMaster:
         # Create the board
         self.board = Board(self)
 
+        self.winner = None
         self.game_end = False
 
         # Add artifacts to the board
@@ -185,7 +186,8 @@ class GameMaster:
         while not self.game_end:
             self.execute_one_round()
 
-        print('Game Over')
+        self.determine_winner()
+        self.ui.display_game_end()
 
     def draft_heroes(self):
         n_players = len(self.player_list)
@@ -214,6 +216,9 @@ class GameMaster:
         Execute a single turn by a single player. This function is called in a
         loop by execute_one_round() until the round ends.
         """
+        # Start the current player's turn
+        self.active_player.start_turn()
+
         # Prompt with Player Actions - this starts a long chain of function
         # calls, depending on the action
         while self.active_player.is_turn:
@@ -232,7 +237,6 @@ class GameMaster:
             self.round += 1
             self.player_idx = 0
         self.active_player = self.player_list[self.player_idx]
-        self.active_player.start_turn()
 
     def create_artifact(self, tile):
         idx = random.randrange(len(self.artifact_deck))
@@ -358,3 +362,31 @@ class GameMaster:
 
     def action_validity(self, action):
         return action.PHASE == 'PLAYER_ACTION' and not action.is_restricted
+
+    def determine_winner(self):
+        max_pts = 0
+        max_n_rewards = 0
+        max_n_artifacts = 0
+        for player in self.player_list:
+            n_rewards = len(player.minor_rewards) + len(player.major_rewards)
+            n_artifacts = len(player.artifacts) + len(player.used_artifacts)
+
+            if player.victory_points > max_pts:
+                self.winner = player
+                max_pts = player.victory_points
+                max_n_rewards = n_rewards
+                max_n_artifacts = n_artifacts
+            elif player.victory_points == max_pts:
+                # First tie breaker: Number of rewards
+                if n_rewards > max_n_rewards:
+                    self.winner = player
+                    max_n_rewards = n_rewards
+                    max_n_artifacts = n_artifacts
+                elif n_rewards == max_n_rewards:
+                    # Second tie breaker: number of artifacts
+                    if n_artifacts > max_n_artifacts:
+                        self.winner = player
+                        max_n_artifacts = n_artifacts
+                    elif n_artifacts == max_n_artifacts:
+                        # Sorry first player wins I guess
+                        pass
