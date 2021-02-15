@@ -51,7 +51,7 @@ class GraphicsMaster:
             tile = target[0]
             tile_occupants = [occ for occ in self.master.board.entities[tile]
                               if not isinstance(occ, str)]
-            if len(tile_occupants) > 1:
+            try:
                 occ_idx = tile_occupants.index(target[1])
 
                 # Dist from left edge of tile to default position of center of text
@@ -63,7 +63,10 @@ class GraphicsMaster:
 
                 # How far we have to move the default disp_pos[0] to make that true
                 offset = dead_center - x_offset
-            else:
+                
+            except ValueError:
+                # Happens if target[1] is not in the entity list, which happens
+                # if it's None (like for moving)
                 offset = 0
 
             disp_pos = conv.cube_to_disp(

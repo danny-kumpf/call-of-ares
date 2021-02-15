@@ -465,3 +465,22 @@ class UserInterface:
         print('Hero %s has spawned at position %s!'
               % (hero.NAME, hero.position))
         self.master.graphics_master.update_board()  # show hero
+
+    def display_game_end(self):
+        print('------ GAME OVER ------')
+        print('Winner: %s' % self.master.winner.NAME)
+        print('--- PLAYER STATS ---')
+        for player in self.master.player_list:
+            print('Player: %s' % player.NAME)
+            print('    VP:                     %i' % player.victory_points)
+            print('    Crowns (points):        %i (%i)'
+                  % (len(player.crowns),
+                     sum([c.points for c in player.crowns])))
+            print('    Minor Rewards (points): %i (%i)'
+                  % (len(player.minor_rewards),
+                     sum([r.points for r in player.minor_rewards])))
+            print('    Major Rewards (points): %i (%i)'
+                  % (len(player.major_rewards),
+                     sum([r.points for r in player.major_rewards])))
+            print('    Death tokens (points):  %i (%i)'
+                  % (player.death_tokens, -2*player.death_tokens))
