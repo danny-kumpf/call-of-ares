@@ -34,32 +34,32 @@ if __name__=='__main__':
         game.add_player('Dennis')
 
         # Create a bunch of living heroes with defined positions
-        viking = Viking(game.players['Alice'], position=(0, 0, 0))
-        viking.is_alive = True
-        celt = Celt(game.players['Alice'], position=(-1, 2, -1))
-        celt.is_alive = True
-        assyrian = Assyrian(game.players['Bob'], position=(0, 4, -4))
-        assyrian.is_alive = True
-        centurion = Centurion(game.players['Bob'], position=(0, 1, -1))
-        centurion.is_alive = True
-        mongol = Mongol(game.players['Charles'], position=(0, -1, 1))
-        mongol.is_alive = True
-        spartan = Spartan(game.players['Charles'], position=(-1, 1, 0))
-        spartan.is_alive = True
-        templar = Templar(game.players['Dennis'], position=(-1, 0, 1))
-        templar.is_alive = True
-        aztec = Aztec(game.players['Dennis'], position=(-2, 2, 0))
-        aztec.is_alive = True
+        a1 = Viking(game.players['Alice'], position=(0, 0, 0))
+        a1.is_alive = True
+        a2 = Celt(game.players['Alice'], position=(-1, 2, -1))
+        a2.is_alive = True
+        b1 = Assyrian(game.players['Bob'], position=(-1, 3, -2))
+        b1.is_alive = True
+        b2 = Centurion(game.players['Bob'], position=(0, 1, -1))
+        b2.is_alive = True
+        c1 = Mongol(game.players['Charles'], position=(0, -1, 1))
+        c1.is_alive = True
+        c2 = Spartan(game.players['Charles'], position=(-1, 1, 0))
+        c2.is_alive = True
+        d1 = Templar(game.players['Dennis'], position=(-1, 0, 1))
+        d1.is_alive = True
+        d2 = Aztec(game.players['Dennis'], position=(-2, 2, 0))
+        d2.is_alive = True
 
         # Add the heroes to the game directly
-        game.add_hero('Alice', viking)
-        game.add_hero('Alice', celt)
-        game.add_hero('Bob', assyrian)
-        game.add_hero('Bob', centurion)
-        game.add_hero('Charles', mongol)
-        game.add_hero('Charles', spartan)
-        game.add_hero('Dennis', templar)
-        game.add_hero('Dennis', aztec)
+        game.add_hero('Alice', a1)
+        game.add_hero('Alice', a2)
+        game.add_hero('Bob', b1)
+        game.add_hero('Bob', b2)
+        game.add_hero('Charles', c1)
+        game.add_hero('Charles', c2)
+        game.add_hero('Dennis', d1)
+        game.add_hero('Dennis', d2)
 
     game_thread = threading.Thread(target=main_game_thread, args=(game, test))
     game_thread.start()

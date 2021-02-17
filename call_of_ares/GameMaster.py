@@ -38,7 +38,7 @@ class GameMaster:
     """
     def __init__(self):
         self.ui = UserInterface(self)
-        self.graphics_master = GraphicsMaster(self)
+
 
         # Player board colors and start zones
         self.PLAYER_COLORS = ['BLACK', 'RED', 'GREEN', 'BLUE']
@@ -51,6 +51,8 @@ class GameMaster:
 
         # Create the board
         self.board = Board(self)
+
+        self.graphics_master = GraphicsMaster(self)
 
         self.winner = None
         self.game_end = False

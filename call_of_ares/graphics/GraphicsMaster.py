@@ -20,6 +20,9 @@ class GraphicsMaster:
         self.target_font = pygame.font.Font(None, 36)
         self.screen = pygame.display.set_mode(self.SCREEN_SIZE_PX)
 
+        self.WALL_SEGMENT_DISP_COORDS = []
+        self.get_wall_segment_disp_coords()
+
     def update_board(self):
         """
         Iterate through the board, and for each entity on the board, blit its
@@ -36,6 +39,7 @@ class GraphicsMaster:
     def draw_board(self):
         self.screen.fill(self.BKGD_CLR)
         self.screen.blit(self.board_img, (0, 0))
+        self.draw_all_walls()
 
     def display_targets(self, targets):
         for idx, target in enumerate(targets):
@@ -99,3 +103,24 @@ class GraphicsMaster:
                     inverse_area = ((1 - idx) * width, 0,
                                     width, self.BOARD_SPRITE_WIDTH)
                     real_occupants[idx].graphic.draw(inverse_area, alpha=0.5)
+
+    def draw_all_walls(self):
+        for wall_segment in self.WALL_SEGMENT_DISP_COORDS:
+            pygame.draw.line(
+                self.screen,
+                (0, 255, 255),
+                wall_segment[0],
+                wall_segment[1],
+                3  # width
+            )
+
+    def get_wall_segment_disp_coords(self):
+        for wall_segment in self.master.board.WALL_SEGMENTS:
+            disp_segment = []
+            for endpoint in wall_segment:
+                disp_segment.append(conv.real_coords_to_disp_coords(
+                    endpoint,
+                    self.screen_size_m,
+                    self.PPH,
+                ))
+            self.WALL_SEGMENT_DISP_COORDS.append(disp_segment)
