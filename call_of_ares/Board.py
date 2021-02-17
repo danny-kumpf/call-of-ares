@@ -2,6 +2,8 @@ from call_of_ares.misc.TargetingInfo import TargetingInfo
 from call_of_ares.misc.Crown import Crown
 import call_of_ares.graphics.conversions as conv
 import call_of_ares.misc.intersections as isc
+from call_of_ares.abstract.Hero import Hero
+import call_of_ares.misc.dijkstra as djikstra
 
 
 class Board:
@@ -79,7 +81,7 @@ class Board:
             (2, -4, 2),
             (3, 0, -3)
         ]
-        self.entities = dict(zip(self.tiles, [[] for tile in self.tiles]))
+        self.entities = {tile: list() for tile in self.tiles}
         self.add_static_entities()
 
         self.UNIT_VECTORS = (
@@ -91,7 +93,7 @@ class Board:
             (-1, 1, 0),
         )
 
-        self.WALL_PAIRS = (
+        self.WALL_PAIRS = {  # set of tuple
             ((-5, 5, 0), (-5, 4, 1)),
             ((-5, 5, 0), (-4, 4, 0)),
             ((-5, 5, 0), (-6, 5, 1)),
@@ -150,10 +152,12 @@ class Board:
             ((0, -2, 2), (-1, -2, 3)),
             ((0, -2, 2), (0, -3, 3)),
             ((0, -2, 2), (1, -3, 2))
-        )
+        }
 
         self.WALL_SEGMENTS = []
         self.generate_cartesian_wall_segments()
+
+        self.graph_distances = {}  # see misc.dijkstra.py
 
     def has_los(self, cartesian_a, tile_b):
         """
@@ -180,15 +184,17 @@ class Board:
                 return False
         return True
 
-    def wrap_distance(self, a, b):
+    def wrap_distance(self, target_tile):
         """
         Determine the path distance between points a and b, allowing the path
-        to wrap around objects in the way
+        to wrap around objects in the way.
+
+        Assumes self.graph_distances is populated for the correct hero
         :param a:
         :param b:
         :return:
         """
-        return self.cube_distance(a, b)  # TODO
+        return self.graph_distances[target_tile]
 
     def is_valid_target(self, tile, rules, cartesian_position=None):
         """
@@ -212,7 +218,7 @@ class Board:
             return False, target
 
         wrap_condition = (True if not rules.wrap
-                          else self.wrap_distance(rules.position, tile) in rules.range)
+                          else self.wrap_distance(tile) in rules.range)
         if not wrap_condition:
             return False, target
 
@@ -236,7 +242,15 @@ class Board:
         """
         if tiles is None:
             tiles = self.tiles
-        cartesian_position = conv.cube_coords_to_cartesian(rules.position)
+
+        if rules.linear:
+            cartesian_position = conv.cube_coords_to_cartesian(rules.position)
+        else:
+            cartesian_position = None
+
+        if rules.wrap:
+            self.calculate_graph_distances(rules.hero)
+
         valid_targets = []
         for tile in tiles:
             is_valid, target = self.is_valid_target(tile, rules, cartesian_position)
@@ -283,7 +297,6 @@ class Board:
 
             directional_targets.append(
                 self.get_valid_targets(rules, tiles=tiles_in_direction))
-
 
         return directional_targets, directions
 
@@ -356,6 +369,47 @@ class Board:
             cartesian_segment = conv.wall_pair_to_wall_points(wall_pair)
             self.WALL_SEGMENTS.append(cartesian_segment)
 
+    def calculate_neighbors(self, tile, hero):
+        """
+        Return a set of tiles that are traversable from this tile, for this
+        hero
+        :param tile:
+        :return:
+        """
+
+        # Note: This is slightly different from Move.validity_fn, because we
+        # are allowed to MOVE THROUGH allied heroes, but not STOP ON them.
+        def has_obstruction(tile):
+            for item in self.entities[tile]:
+                if isinstance(item, Hero) and item not in hero.player.heroes:
+                    return True
+                elif isinstance(item, str) and hero.player.color not in item:
+                    # If the item is a str, it's <color>_START_ZONE or STATUE
+                    return True
+            return False
+
+        neighbors = set()
+        for uv in self.UNIT_VECTORS:
+            possible_neighbor = tuple([tile[idx] + uv[idx] for idx in range(3)])
+            blocked = (possible_neighbor not in self.tiles
+                       or has_obstruction(possible_neighbor)
+                       or (tile, possible_neighbor) in self.WALL_PAIRS
+                       or (possible_neighbor, tile) in self.WALL_PAIRS)
+            if not blocked:
+                neighbors.add(possible_neighbor)
+        return neighbors
+
+    def calculate_graph_distances(self, hero):
+        """
+        Create the "graph" data structure used by djikstra.py
+        :return:
+        """
+        graph = {}
+        for tile in self.tiles:
+            graph[tile] = self.calculate_neighbors(tile, hero)
+        self.graph_distances = djikstra.calculate_distances(graph,
+                                                            hero.position)
+
     @staticmethod
     def construct_board(size):
         coords = []
@@ -367,7 +421,10 @@ class Board:
                 z = -size
                 y = -(x + z)
             while max(abs(x), abs(y), abs(z)) <= size:
-                coords.append((x, y, z))
+                tile = (x, y, z)
+                is_corner = 0 in tile and size in tile
+                if not is_corner:
+                    coords.append((x, y, z))
                 y -= 1
                 z += 1
 

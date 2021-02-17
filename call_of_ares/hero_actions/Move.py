@@ -28,7 +28,8 @@ class Move(DiceAction):
                                     self.target_validity,
                                     linear=False,
                                     los=False,
-                                    wrap=True)
+                                    wrap=True,
+                                    hero=self.hero)
         self.ui.display_move_selection(self.hero, max_move)
         destination, unused = self.master.get_target(target_info,
                                                      cancel_effect)
