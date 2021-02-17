@@ -26,12 +26,11 @@ class InventiveTraining(MajorPower):
             self.drawn_dice = self.player.draw_dice(3)  # puts in ready_pool
 
             # Moev one die to spent pool
-            self.ui.display_inventive_training_text()
+            self.ui.display_discard_die()
             die = self.master.get_die(self.player,
                                       self.validity_fn,
                                       cancel_effect='FORCE')
-            self.player.ready_pool.remove(die)
-            self.player.spent_pool.append(die)
+            die.consume(-1)
 
         self.drawn_dice = []  # reset this. doesn't really matter
         return result

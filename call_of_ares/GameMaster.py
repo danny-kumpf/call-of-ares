@@ -2,10 +2,15 @@ from call_of_ares.UserInterface import UserInterface
 from call_of_ares.Player import Player
 from call_of_ares.Board import Board
 from call_of_ares.artifacts.DrawAndSet import DrawAndSet
+from call_of_ares.blessings.AddOneAnyRoll import AddOneAnyRoll
+from call_of_ares.blessings.CycleDie import CycleDie
+from call_of_ares.blessings.ModifyGreenOrPink import ModifyGreenOrPink
+from call_of_ares.blessings.ModifyMajorPowerRoll import ModifyMajorPowerRoll
+from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
+from call_of_ares.blessings.ModifyYellow import ModifyYellow
+from call_of_ares.blessings.RerollRedOrBlue import RerollRedOrBlue
+from call_of_ares.blessings.WhiteAsAttack import WhiteAsAttack
 from call_of_ares.blessings.WhiteAsSearch import WhiteAsSearch
-from call_of_ares.blessings.BlueAsAttack import BlueAsAttack
-from call_of_ares.blessings.RedAsMinorPower import RedAsMinorPower
-from call_of_ares.blessings.YellowAsMajorPower import YellowAsMajorPower
 from call_of_ares.dice.WhiteDie import WhiteDie
 from call_of_ares.dice.BlueDie import BlueDie
 from call_of_ares.dice.RedDie import RedDie
@@ -65,10 +70,15 @@ class GameMaster:
 
         # Compile the blessing deck and display available blessings
         self.blessing_deck = (
-                [WhiteAsSearch(None) for i in range(1)]
-                + [BlueAsAttack(None) for i in range(1)]
-                + [RedAsMinorPower(None) for i in range(5)]
-                + [YellowAsMajorPower(None) for i in range(1)]
+                [WhiteAsSearch(None) for i in range(5)]
+                + [AddOneAnyRoll(None) for i in range(5)]
+                + [CycleDie(None) for i in range(5)]
+                + [ModifyGreenOrPink(None) for i in range(5)]
+                + [ModifyMajorPowerRoll(None) for i in range(5)]
+                + [ModifyMinorPowerRoll(None) for i in range(5)]
+                + [ModifyYellow(None) for i in range(5)]
+                + [RerollRedOrBlue(None) for i in range(5)]
+                + [WhiteAsAttack(None) for i in range(5)]
         )
         self.available_blessings = []
 
