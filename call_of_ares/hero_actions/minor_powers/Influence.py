@@ -30,10 +30,10 @@ class Influence(MinorPower):
             die_to_set.set_value(value)
 
             # Remove the other from your ready pool
-            for die in self.drawn_dice:
-                if die is not die_to_set:
-                    self.player.ready_pool.remove(die)
-                    self.player.spent_pool.append(die)
+            rmv_die = next((die for die in self.drawn_dice
+                            if die is not die_to_set), None)
+            if rmv_die is not None:  # could maybe run out of dice entirely?
+                rmv_die.consume(-1)
 
         self.drawn_dice = []  # reset this. doesn't really matter
         return result

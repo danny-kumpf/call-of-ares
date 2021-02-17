@@ -9,7 +9,6 @@ from call_of_ares.dice.PinkDie import PinkDie
 from call_of_ares.misc.RerollToken import RerollToken
 from call_of_ares.misc.DicePurchasing import PurchaseDice
 from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
-from call_of_ares.blessings.RedAsMinorPower import RedAsMinorPower
 from call_of_ares.misc.DicePurchasing import PurchaseWhiteDie
 from call_of_ares.misc.DicePurchasing import PurchaseBlueDie
 from call_of_ares.misc.DicePurchasing import PurchaseRedDie
@@ -39,12 +38,12 @@ class Player:
         self.ready_pool = []
         self.purchase_pool_fail = []
         self.purchase_pool_success = []
-        self.spent_pool = ([WhiteDie(self) for i in range(0)]
-                           + [BlueDie(self) for i in range(0)]
-                           + [RedDie(self) for i in range(0)]
-                           + [YellowDie(self) for i in range(6)]
-                           + [GreenDie(self) for i in range(6)]
-                           + [PinkDie(self) for i in range(6)])
+        self.spent_pool = ([WhiteDie(self) for i in range(6)]
+                           + [BlueDie(self) for i in range(6)]
+                           + [RedDie(self) for i in range(6)]
+                           + [YellowDie(self) for i in range(0)]
+                           + [GreenDie(self) for i in range(0)]
+                           + [PinkDie(self) for i in range(30)])
         self.player_actions = [PurchaseDice(self)]
         self.purchase_actions = [
             PurchaseWhiteDie(self),
@@ -55,12 +54,12 @@ class Player:
             PurchaseGreenDie(self),
             PurchasePinkDie(self)
         ]
-        self.tokens = [RerollToken(self, 2), MovementToken(self, 5)] # PLACEHOLDER
+        self.tokens = [RerollToken(self, 2), MovementToken(self, 5)]  # PLACEHOLDER
         ds = DrawAndSet(self.master)  # PLACEHOLDER
         ds.set_player(self)           # PLACEHOLDER
         self.artifacts = [ds]         # PLACEHOLDER
         self.used_artifacts = []
-        self.blessings = [ModifyMinorPowerRoll(self), RedAsMinorPower(self)] # PLACEHOLDER
+        self.blessings = [ModifyMinorPowerRoll(self)]  # PLACEHOLDER
         self.used_blessings = []
         self.altars = []
         self.used_altars = []

@@ -243,7 +243,7 @@ class Board:
         if tiles is None:
             tiles = self.tiles
 
-        if rules.linear:
+        if rules.los:
             cartesian_position = conv.cube_coords_to_cartesian(rules.position)
         else:
             cartesian_position = None

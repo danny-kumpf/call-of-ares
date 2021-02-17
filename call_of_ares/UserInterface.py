@@ -458,9 +458,6 @@ class UserInterface:
     def display_fortitude_text(self):
         print('Choose one die, and set it to any value')
 
-    def display_inventive_training_text(self):
-        print('Move one of the drawn dice to your spent pool:')
-
     def display_revive_hero(self, hero):
         print('Hero %s has spawned at position %s!'
               % (hero.NAME, hero.position))
@@ -484,3 +481,6 @@ class UserInterface:
                      sum([r.points for r in player.major_rewards])))
             print('    Death tokens (points):  %i (%i)'
                   % (player.death_tokens, -2*player.death_tokens))
+
+    def display_discard_die(self):
+        print('Choose one die, and move it into your spent pool:')
