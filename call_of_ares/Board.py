@@ -1,5 +1,8 @@
 from call_of_ares.misc.TargetingInfo import TargetingInfo
 from call_of_ares.misc.Crown import Crown
+import call_of_ares.graphics.conversions as conv
+import call_of_ares.misc.intersections as isc
+
 
 class Board:
     """
@@ -88,13 +91,93 @@ class Board:
             (-1, 1, 0),
         )
 
-    def has_los(self, a, b):
+        self.WALL_PAIRS = (
+            ((-5, 5, 0), (-5, 4, 1)),
+            ((-5, 5, 0), (-4, 4, 0)),
+            ((-5, 5, 0), (-6, 5, 1)),
+            ((-2, 4, -2), (-2, 5, -3)),
+            ((-2, 4, -2), (-3, 5, -2)),
+            ((-3, 6, -3), (-3, 5, -2)),
+            ((-3, 6, -3), (-2, 5, -3)),
+            ((0, 5, -5), (1, 5, -6)),
+            ((0, 5, -5), (1, 4, -5)),
+            ((0, 5, -5), (0, 4, -4)),
+            ((3, 3, -6), (2, 4, -6)),
+            ((3, 3, -6), (2, 3, -5)),
+            ((3, 2, -5), (2, 3, -5)),
+            ((3, 2, -5), (2, 2, -4)),
+            ((5, 0, -5), (4, 1, -5)),
+            ((5, 0, -5), (4, 0, -4)),
+            ((5, 0, -5), (5, -1, -4)),
+            ((5, -2, -3), (4, -2, -2)),
+            ((5, -2, -3), (5, -3, -2)),
+            ((6, -3, -3), (5, -3, -2)),
+            ((6, -3, -3), (6, -4, -2)),
+            ((5, -5, 0), (6, -5, -1)),
+            ((5, -5, 0), (5, -4, -1)),
+            ((5, -5, 0), (4, -4, 0)),
+            ((2, -4, 2), (2, -5, 3)),
+            ((2, -4, 2), (3, -5, 2)),
+            ((3, -6, 3), (2, -5, 3)),
+            ((3, -6, 3), (3, -5, 2)),
+            ((0, -5, 5), (-1, -5, 6)),
+            ((0, -5, 5), (-1, -4, 5)),
+            ((0, -5, 5), (0, -4, 4)),
+            ((-3, -3, 6), (-2, -4, 6)),
+            ((-3, -3, 6), (-2, -3, 5)),
+            ((-3, -2, 5), (-2, -3, 5)),
+            ((-3, -2, 5), (-2, -2, 4)),
+            ((-5, 0, 5), (-4, -1, 5)),
+            ((-5, 0, 5), (-4, 0, 4)),
+            ((-5, 0, 5), (-5, 1, 4)),
+            ((-6, 3, 3), (-6, 4, 2)),
+            ((-6, 3, 3), (-5, 3, 2)),
+            ((-5, 2, 3), (-5, 3, 2)),
+            ((-5, 2, 3), (-4, 2, 2)),
+            ((-3, 2, 1), (-2, 2, 0)),
+            ((-3, 2, 1), (-2, 1, 1)),
+            ((-3, 1, 2), (-2, 1, 1)),
+            ((-3, 1, 2), (-2, 0, 2)),
+            ((0, 2, -2), (-1, 3, -2)),
+            ((0, 2, -2), (0, 3, -3)),
+            ((0, 2, -2), (1, 2, -3)),
+            ((0, 2, -2), (1, 1, -2)),
+            ((3, -1, -2), (2, 0, -2)),
+            ((3, -1, -2), (2, -1, -1)),
+            ((3, -2, -1), (2, -1, -1)),
+            ((3, -2, -1), (2, -2, 0)),
+            ((0, -2, 2), (-1, -1, 2)),
+            ((0, -2, 2), (-1, -2, 3)),
+            ((0, -2, 2), (0, -3, 3)),
+            ((0, -2, 2), (1, -3, 2))
+        )
+
+        self.WALL_SEGMENTS = []
+        self.generate_cartesian_wall_segments()
+
+    def has_los(self, cartesian_a, tile_b):
         """
         Determine whether coord a has line-of-sight to coord b
         :param a:
         :param b:
         :return:
         """
+        cartesian_b = conv.cube_coords_to_cartesian(tile_b)
+        intersect_amount = 0
+        for wall_segment in self.WALL_SEGMENTS:
+            # additional_intersect is:
+            # 0 if the LOS line misses this wall, or if the wall is perfectly
+            #   colinlear with the LOS line
+            # 1 if the wall ENDPOINT is on the LOS line
+            # 2 if the wall passes clear through the LOS line
+            additional_intersect = isc.do_intersect(
+                cartesian_a,
+                cartesian_b,
+                wall_segment[0],
+                wall_segment[1])
+            intersect_amount += additional_intersect
+            if intersect_amount >= 2:
+                return False
         return True
 
     def wrap_distance(self, a, b):
@@ -107,27 +190,40 @@ class Board:
         """
         return self.cube_distance(a, b)  # TODO
 
-    def is_valid_target(self, tile, rules):
+    def is_valid_target(self, tile, rules, cartesian_position=None):
         """
         Determine if tile 'target' contains a valid target, given the rules.
         Return the target if so.
         """
+
+        occupants = self.entities[tile]
+        has_valid_target, target = rules.target_validity(occupants)
+        if not has_valid_target:
+            return False, target
+
         range_condition = self.cube_distance(rules.position, tile) in rules.range
+        if not range_condition:
+            return False, target
+
         linear_condition = (True if not rules.linear
                             else any([rules.position[idx] == tile[idx]
                                       for idx in range(3)]))
-        los_condition = (True if not rules.los
-                         else self.has_los(rules.position, tile))
+        if not linear_condition:
+            return False, target
+
         wrap_condition = (True if not rules.wrap
                           else self.wrap_distance(rules.position, tile) in rules.range)
-        occupants = self.entities[tile]
-        has_valid_target, target = rules.target_validity(occupants)
-        is_valid = (range_condition
-                    and linear_condition
-                    and los_condition
-                    and wrap_condition
-                    and has_valid_target)
-        return is_valid, target
+        if not wrap_condition:
+            return False, target
+
+        # This one is computationally expensive, so hope it's already been
+        # short-circuited away
+        los_condition = (True if not rules.los
+                         else self.has_los(cartesian_position, tile))
+        if not los_condition:
+            return False, target
+
+        return True, target
 
     def get_valid_targets(self, rules, tiles=None):
         """
@@ -140,10 +236,10 @@ class Board:
         """
         if tiles is None:
             tiles = self.tiles
-
+        cartesian_position = conv.cube_coords_to_cartesian(rules.position)
         valid_targets = []
         for tile in tiles:
-            is_valid, target = self.is_valid_target(tile, rules)
+            is_valid, target = self.is_valid_target(tile, rules, cartesian_position)
             if not isinstance(target, list) and is_valid:
                 valid_targets.append((tile, target))
             elif is_valid:
@@ -254,6 +350,11 @@ class Board:
 
         for tile in self.MAJOR_ALTAR_COORDS:
             self.add(tile, self.master.create_major_altar(tile))
+
+    def generate_cartesian_wall_segments(self):
+        for wall_pair in self.WALL_PAIRS:
+            cartesian_segment = conv.wall_pair_to_wall_points(wall_pair)
+            self.WALL_SEGMENTS.append(cartesian_segment)
 
     @staticmethod
     def construct_board(size):
