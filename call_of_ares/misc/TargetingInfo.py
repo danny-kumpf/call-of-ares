@@ -10,7 +10,8 @@ class TargetingInfo:
                  target_validity,
                  linear=False,
                  los=True,
-                 wrap=False):
+                 wrap=False,
+                 hero=None):
         """
         Create a RangeOptions instance
         :param position: (tuple of int)
@@ -33,3 +34,4 @@ class TargetingInfo:
         self.los = los
         self.target_validity = target_validity
         self.wrap = wrap
+        self.hero = hero
