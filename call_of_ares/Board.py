@@ -154,7 +154,6 @@ class Board:
 
         self.WALL_SEGMENTS = []
         self.generate_cartesian_wall_segments()
-        #self.trim_wall_segments()
 
     def has_los(self, cartesian_a, tile_b):
         """
@@ -356,49 +355,6 @@ class Board:
         for wall_pair in self.WALL_PAIRS:
             cartesian_segment = conv.wall_pair_to_wall_points(wall_pair)
             self.WALL_SEGMENTS.append(cartesian_segment)
-
-    def trim_wall_segments(self):
-        """
-        For each wall segment endpoint that is NOT touching another wall,
-        shorten the wall by 1%. This fixes some LOS edge cases with the wall
-        endpoint being RIGHT on the LOS line.
-        :return:
-        """
-        dist_epsilon = 0.01  # anything lower than like 0.5 should do
-        for idx in range(len(self.WALL_SEGMENTS)):
-            wall_seg = self.WALL_SEGMENTS[idx]
-            for endpoint in wall_seg:
-                # Does this endpoint appear in any OTHER wall seg? Ie, does this
-                # wall segment touch some other one at this endpoint?
-                touching = False
-                for other_seg in self.WALL_SEGMENTS:
-                    if other_seg is not wall_seg and endpoint in other_seg:
-                        touching = True
-                if not touching:
-                    # Move this endpoint TOWARDS the other one, by 1% of the
-                    # length
-                    other_point = next(pt for pt in wall_seg if pt is not endpoint)
-                    move_vector = (
-                        (other_point[0] - endpoint[0]) / 100.0,
-                        (other_point[1] - endpoint[1]) / 100.0,
-                    )
-
-                    # Create the new endpoint and new wall segment
-                    new_endpoint = (
-                        endpoint[0] + move_vector[0],
-                        endpoint[1] + move_vector[1],
-                    )
-                    new_seg = []
-                    for jdx in range(len(wall_seg)):
-                        if wall_seg[jdx] == endpoint:
-                            new_seg.append(new_endpoint)
-                        else:
-                            new_seg.append(other_point)
-
-                    self.WALL_SEGMENTS[idx] = tuple(new_seg)
-
-
-
 
     @staticmethod
     def construct_board(size):
