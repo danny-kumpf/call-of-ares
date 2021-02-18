@@ -19,7 +19,7 @@ from call_of_ares.dice.GreenDie import GreenDie
 from call_of_ares.dice.PinkDie import PinkDie
 from call_of_ares.misc.Crown import Crown
 from call_of_ares.altars.HealAltar import HealAltar
-from call_of_ares.altars.MovementAltar import MovementAltar
+from call_of_ares.altars.TokenAltar import TokenAltar
 from call_of_ares.misc.Reward import Reward
 from call_of_ares.graphics.GraphicsMaster import GraphicsMaster
 from call_of_ares.heroes.Aztec import Aztec
@@ -86,10 +86,10 @@ class GameMaster:
         # Add altars to the board. Dont need a minor altar deck, as there's only
         # one type of minor altar
         self.major_altar_deck = [
-            MovementAltar(self, None),
-            MovementAltar(self, None),
-            MovementAltar(self, None),
-            MovementAltar(self, None)
+            TokenAltar(self, None),
+            TokenAltar(self, None),
+            TokenAltar(self, None),
+            TokenAltar(self, None)
         ]
         self.board.add_all_altars()
 
@@ -365,6 +365,7 @@ class GameMaster:
         valid_dice = player.get_valid_dice(validity_fn)
         if len(valid_dice) == 0:
             die = None
+            self.ui.display_no_targets()
         else:
             validated_input = self.ui.prompt_die(valid_dice,
                                                  cancel_effect)

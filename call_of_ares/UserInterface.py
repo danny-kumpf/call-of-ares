@@ -109,7 +109,7 @@ class UserInterface:
         print('Available Blessings:')
         for bdx, blessing in enumerate(blessings):
             print('    %i: %s' % (bdx, blessing.text))
-        raw_input = input('Select a reward: ')
+        raw_input = input('Select a blessing: ')
         validated_input = self.validate_response(
             raw_input,
             range(len(blessings)),
@@ -166,16 +166,16 @@ class UserInterface:
         )
         return validated_input
 
-    def prompt_blessing_choice(self, choices, cancel_effect=None):
-        print('Choose an Action:')
+    def prompt_consumable_choice(self, choices, cancel_effect=None):
+        print('Choices for this action:')
         for idx in choices:
             print('    %i: %s' % (idx, choices[idx]))
-        raw_input = input('Select a Player Action: ')
+        raw_input = input('Select an option: ')
         validated_input = self.validate_response(
             raw_input,
             range(len(choices)),
             cancel_effect,
-            self.prompt_set_die,
+            self.prompt_consumable_choice,
             *[choices, cancel_effect]
         )
         return validated_input
@@ -482,5 +482,19 @@ class UserInterface:
             print('    Death tokens (points):  %i (%i)'
                   % (player.death_tokens, -2*player.death_tokens))
 
-    def display_discard_die(self):
-        print('Choose one die, and move it into your spent pool:')
+    def display_discard_die(self, i=None, tot=None):
+        progress_str = ' (%i/%i)' % (i, tot) if i is not None else ''
+        print('Choose a die, and move it into your spent pool%s:' % progress_str)
+
+    def display_dice_move(self, player):
+        print('Player %s: Move a die from your Spent Pool to your Ready Pool.'
+              % player.NAME)
+
+    def display_flipper(self, i=None, tot=None):
+        progress_str = ' (%i/%i)' % (i, tot) if i is not None else ''
+        print('Choose a hero and then a target for this Flipper attack%s:' % progress_str)
+
+    def display_flipper_result(self, result):
+        success_str = 'Flip SUCCESS. You are an Amazing flipper.'
+        fail_str = 'Flip FAILED. You need to practice your flipping.'
+        print(success_str if result else fail_str)
