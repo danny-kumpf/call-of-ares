@@ -370,7 +370,7 @@ class UserInterface:
         self.master.graphics_master.update_board()  # remove dead hero
 
     def display_add_artifact(self, player, artifact):
-        print('%s picked up Artifact: %s' % (player.NAME, artifact.text))
+        print('%s picked up: %s' % (player.NAME, artifact.text))
         self.master.graphics_master.update_board()  # remove artifact
 
     def display_no_targets(self):

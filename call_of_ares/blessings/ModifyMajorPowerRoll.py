@@ -5,7 +5,7 @@ class ModifyMajorPowerRoll(Blessing):
     def __init__(self, player):
         super().__init__(player)
         self.PHASE = 'FAILED_ROLL'
-        self.text = 'Blessing: Re-roll or add 1 to a Major Power roll'
+        self.text = 'Blessing: Re-roll or add 1 to a MAJOR POWER roll'
         self.choices = {
             0: 'Re-Roll',
             1: 'Add one'
