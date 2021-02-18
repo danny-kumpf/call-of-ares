@@ -12,7 +12,7 @@ class ModifyYellow(Blessing):
         }
 
     def use(self, die):
-        choice = self.ui.prompt_blessing_choice(self.choices)
+        choice = self.ui.prompt_consumable_choice(self.choices)
         if choice is not None:
             if choice == 0:
                 die.roll()

@@ -1,0 +1,35 @@
+from call_of_ares.abstract.Artifact import Artifact
+
+
+class DrawAndMove(Artifact):
+    def __init__(self, master):
+        super().__init__(master)
+        self.text = ('Artifact: Draw a die. At the end of the turn, move '
+                     'a\n       WHITE, BLUE, or RED die from your Spent Pool to'
+                     ' your\n       Ready Pool.')
+        self.PHASE = 'PLAYER_ACTION'
+
+    def use(self):
+        self.player.draw_dice(1)
+
+        # Give the player a function to execute at the end of turn
+        self.player.end_turn_functions.append(self.end_turn_function)
+        self.consume()
+
+    def end_turn_function(self):
+        """
+        Move a red, white, or blue die from spent to ready
+        :return:
+        """
+        self.ui.display_dice_move(self.player)
+        die = self.master.get_die(self.player,
+                                  self.validity_fn,
+                                  cancel_effect='FORCE')
+        if die is not None:
+            self.player.ready_pool.append(die)
+            self.player.spent_pool.remove(die)
+            self.ui.display_dice_draw(self.player, [die])
+
+    def validity_fn(self, die):
+        return (die.NAME in {'RED', 'WHITE', 'BLUE'}
+                and die in self.player.spent_pool)

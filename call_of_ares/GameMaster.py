@@ -1,7 +1,14 @@
 from call_of_ares.UserInterface import UserInterface
 from call_of_ares.Player import Player
 from call_of_ares.Board import Board
+from call_of_ares.artifacts.CycleThreeDice import CycleThreeDice
+from call_of_ares.artifacts.DrawAndMove import DrawAndMove
+from call_of_ares.artifacts.DrawAndGain import DrawAndGain
 from call_of_ares.artifacts.DrawAndSet import DrawAndSet
+from call_of_ares.artifacts.Flipper import Flipper
+from call_of_ares.artifacts.MoveBothHeroes import MoveBothHeroes
+from call_of_ares.artifacts.RedYellowGreenWild import RedYellowGreenWild
+from call_of_ares.artifacts.SetDie import SetDie
 from call_of_ares.blessings.AddOneAnyRoll import AddOneAnyRoll
 from call_of_ares.blessings.CycleDie import CycleDie
 from call_of_ares.blessings.ModifyGreenOrPink import ModifyGreenOrPink
@@ -19,7 +26,10 @@ from call_of_ares.dice.GreenDie import GreenDie
 from call_of_ares.dice.PinkDie import PinkDie
 from call_of_ares.misc.Crown import Crown
 from call_of_ares.altars.HealAltar import HealAltar
-from call_of_ares.altars.MovementAltar import MovementAltar
+from call_of_ares.altars.TokenAltar import TokenAltar
+from call_of_ares.altars.WildDieAltar import WildDieAltar
+from call_of_ares.altars.MoveDieAltar import MoveDieAltar
+from call_of_ares.altars.BlessingAndArtifactAltar import BlessingAndArtifactAltar
 from call_of_ares.misc.Reward import Reward
 from call_of_ares.graphics.GraphicsMaster import GraphicsMaster
 from call_of_ares.heroes.Aztec import Aztec
@@ -64,7 +74,14 @@ class GameMaster:
 
         # Add artifacts to the board
         self.artifact_deck = (
-            [DrawAndSet(self) for i in range(45)]
+            [CycleThreeDice(self) for i in range(5)]
+            + [DrawAndGain(self) for i in range(5)]
+            + [DrawAndMove(self) for i in range(5)]
+            + [DrawAndSet(self) for i in range(5)]
+            + [Flipper(self) for i in range(5)]
+            + [MoveBothHeroes(self) for i in range(5)]
+            + [RedYellowGreenWild(self) for i in range(5)]
+            + [SetDie(self) for i in range(5)]
         )
         self.board.add_all_artifacts()
 
@@ -82,14 +99,13 @@ class GameMaster:
         )
         self.available_blessings = []
 
-
         # Add altars to the board. Dont need a minor altar deck, as there's only
         # one type of minor altar
         self.major_altar_deck = [
-            MovementAltar(self, None),
-            MovementAltar(self, None),
-            MovementAltar(self, None),
-            MovementAltar(self, None)
+            BlessingAndArtifactAltar(self, None),
+            MoveDieAltar(self, None),
+            TokenAltar(self, None),
+            WildDieAltar(self, None)
         ]
         self.board.add_all_altars()
 
@@ -162,7 +178,7 @@ class GameMaster:
     def start_game(self, test=False):
 
         if not test:
-            # This is a real game, not a test game
+            # This is a real game, not a test game. Add players and draft heroes
 
             # Get four player names
             for i in range(4):
@@ -365,6 +381,7 @@ class GameMaster:
         valid_dice = player.get_valid_dice(validity_fn)
         if len(valid_dice) == 0:
             die = None
+            self.ui.display_no_targets()
         else:
             validated_input = self.ui.prompt_die(valid_dice,
                                                  cancel_effect)

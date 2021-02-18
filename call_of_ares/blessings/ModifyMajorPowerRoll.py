@@ -5,14 +5,14 @@ class ModifyMajorPowerRoll(Blessing):
     def __init__(self, player):
         super().__init__(player)
         self.PHASE = 'FAILED_ROLL'
-        self.text = 'Blessing: Re-roll or add 1 to a Major Power roll'
+        self.text = 'Blessing: Re-roll or add 1 to a MAJOR POWER roll'
         self.choices = {
             0: 'Re-Roll',
             1: 'Add one'
         }
 
     def use(self, die):
-        choice = self.ui.prompt_blessing_choice(self.choices)
+        choice = self.ui.prompt_consumable_choice(self.choices)
         if choice is not None:
             if choice == 0:
                 die.roll()

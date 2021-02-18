@@ -18,7 +18,9 @@ from call_of_ares.misc.DicePurchasing import PurchasePinkDie
 from call_of_ares.misc.DicePurchasing import UpgradeDie
 from call_of_ares.misc.MovementToken import MovementToken
 from call_of_ares.artifacts.DrawAndSet import DrawAndSet
+from call_of_ares.artifacts.RedYellowGreenWild import RedYellowGreenWild
 from call_of_ares.misc.EfficientSkillsToken import EfficientSkillsToken
+from call_of_ares.altars.MoveDieAltar import MoveDieAltar
 
 
 class Player:
@@ -38,12 +40,12 @@ class Player:
         self.ready_pool = []
         self.purchase_pool_fail = []
         self.purchase_pool_success = []
-        self.spent_pool = ([WhiteDie(self) for i in range(6)]
-                           + [BlueDie(self) for i in range(6)]
-                           + [RedDie(self) for i in range(6)]
+        self.spent_pool = ([WhiteDie(self) for i in range(0)]
+                           + [BlueDie(self) for i in range(0)]
+                           + [RedDie(self) for i in range(15)]
                            + [YellowDie(self) for i in range(0)]
                            + [GreenDie(self) for i in range(0)]
-                           + [PinkDie(self) for i in range(30)])
+                           + [PinkDie(self) for i in range(15)])
         self.player_actions = [PurchaseDice(self)]
         self.purchase_actions = [
             PurchaseWhiteDie(self),
@@ -55,20 +57,23 @@ class Player:
             PurchasePinkDie(self)
         ]
         self.tokens = [RerollToken(self, 2), MovementToken(self, 5)]  # PLACEHOLDER
-        ds = DrawAndSet(self.master)  # PLACEHOLDER
+        ds = RedYellowGreenWild(self.master)      # PLACEHOLDER
         ds.set_player(self)           # PLACEHOLDER
         self.artifacts = [ds]         # PLACEHOLDER
         self.used_artifacts = []
         self.blessings = [ModifyMinorPowerRoll(self)]  # PLACEHOLDER
         self.used_blessings = []
-        self.altars = []
+        altr = MoveDieAltar(self.master, None)
+        altr.set_player(self)
+        self.altars = [altr]
         self.used_altars = []
         self.hero_actions = []
         self.major_rewards = []
         self.minor_rewards = []
         self.crowns = []
-        self.altars = []
-        self.used_altars = []
+
+        # Things can give us functions we'll execute at end of turn
+        self.end_turn_functions = []
 
         # Player counters
         self.victory_points = 0
@@ -311,23 +316,30 @@ class Player:
         Do everything that happens at the end of a turn
         :return:
         """
-        # Cash in hits for Major Rewards, if applicable
-        self.cash_in_hits()
-
         # Move purchase pool dice to spent pool
         while len(self.purchase_pool_fail) > 0:
             self.spent_pool.append(self.purchase_pool_fail.pop(0))
         while len(self.purchase_pool_success) > 0:
             self.spent_pool.append(self.purchase_pool_success.pop(0))
 
+        # Execute any "end of turn" actions we've been given (right now just
+        # the DrawAndMove artifact)
+        for function_handle in self.end_turn_functions:
+            function_handle()
+        self.end_turn_functions = []  # clear this
+
         # Draw a new set of dice (visible right when turn ends)
         self.draw_dice(4)
-        self.is_turn = False
 
         # If we were given a temporary dice action validity function (which only
         # the Celt does right now), clear it. It only applies for one turn.
         if hasattr(self, 'temp_dice_action_validity'):
             del self.temp_dice_action_validity
+
+        # Cash in hits for Major Rewards, if applicable
+        self.cash_in_hits()
+
+        self.is_turn = False
 
     def spawn_heroes(self):
         """
