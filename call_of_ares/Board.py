@@ -136,28 +136,35 @@ class Board:
             ((-6, 3, 3), (-5, 3, 2)),
             ((-5, 2, 3), (-5, 3, 2)),
             ((-5, 2, 3), (-4, 2, 2)),
-            ((-3, 2, 1), (-2, 2, 0)),
+            #((-3, 2, 1), (-2, 2, 0)),  # rmv
             ((-3, 2, 1), (-2, 1, 1)),
             ((-3, 1, 2), (-2, 1, 1)),
-            ((-3, 1, 2), (-2, 0, 2)),
-            ((0, 2, -2), (-1, 3, -2)),
+            #((-3, 1, 2), (-2, 0, 2)),  # rmv
+            ((0, 2, -2), (-1, 3, -2)),  # rmv then put back
             ((0, 2, -2), (0, 3, -3)),
             ((0, 2, -2), (1, 2, -3)),
-            ((0, 2, -2), (1, 1, -2)),
-            ((3, -1, -2), (2, 0, -2)),
+            ((0, 2, -2), (1, 1, -2)),   # rmv (then put back?)
+            #((3, -1, -2), (2, 0, -2)), # rmv
             ((3, -1, -2), (2, -1, -1)),
             ((3, -2, -1), (2, -1, -1)),
-            ((3, -2, -1), (2, -2, 0)),
-            ((0, -2, 2), (-1, -1, 2)),
+            #((3, -2, -1), (2, -2, 0)), # rmv
+            ((0, -2, 2), (-1, -1, 2)),  # rmv (then put back?)
             ((0, -2, 2), (-1, -2, 3)),
             ((0, -2, 2), (0, -3, 3)),
-            ((0, -2, 2), (1, -3, 2))
+            ((0, -2, 2), (1, -3, 2)),   # rmv then put back
+            ((-2, 1, 1), (-2, 0, 2)),   # added
+            ((2, 0, -2), (2, -1, -1)),  # added
+            ((2, -2, 0), (2, -1, -1)),  # added
+            ((-2, 2, 0), (-2, 1, 1)),   # added
         }
 
         self.WALL_SEGMENTS = []
         self.generate_cartesian_wall_segments()
 
-        self.graph_distances = {}  # see misc.dijkstra.py
+        self.heroless_graph_distances = {}
+        self.calculate_heroless_graph_distances()
+
+        self.one_hero_graph_distances = {}  # see misc.dijkstra.py
 
     def has_los(self, cartesian_a, tile_b):
         """
@@ -184,17 +191,25 @@ class Board:
                 return False
         return True
 
-    def wrap_distance(self, target_tile):
+    def wrap_distance(self, start, end, use_hero=False):
         """
         Determine the path distance between points a and b, allowing the path
         to wrap around objects in the way.
 
-        Assumes self.graph_distances is populated for the correct hero
-        :param a:
-        :param b:
+        Assumes self.calculate_graph_distances(hero) has been called for the
+        correct hero, if use_hero is true. Don't want to call it from in here,
+        because we're going to call this function on every tile, and we only
+        need to call that fn once.
+        :param target_tile:
+        :param use_hero:
         :return:
         """
-        return self.graph_distances[target_tile]
+        if use_hero:
+            # Assumes you've called self.calculate_graph_distances(rules.hero)
+            # Dont need start tile, it's baked in to the one_hero graph
+            return self.one_hero_graph_distances[end]
+        else:
+            return self.heroless_graph_distances[start][end]
 
     def is_valid_target(self, tile, rules, cartesian_position=None):
         """
@@ -217,8 +232,11 @@ class Board:
         if not linear_condition:
             return False, target
 
-        wrap_condition = (True if not rules.wrap
-                          else self.wrap_distance(tile) in rules.range)
+        use_hero = rules.hero is not None
+        wrap_condition = (
+            True if not rules.wrap
+            else self.wrap_distance(rules.position, tile, use_hero)
+                 in rules.range)
         if not wrap_condition:
             return False, target
 
@@ -248,7 +266,9 @@ class Board:
         else:
             cartesian_position = None
 
-        if rules.wrap:
+        if rules.wrap and rules.hero is not None:
+            # Need to calculate shortest paths for this particular hero.
+            # Cant pre-compute this, since heroes move around and block things.
             self.calculate_graph_distances(rules.hero)
 
         valid_targets = []
@@ -369,7 +389,7 @@ class Board:
             cartesian_segment = conv.wall_pair_to_wall_points(wall_pair)
             self.WALL_SEGMENTS.append(cartesian_segment)
 
-    def calculate_neighbors(self, tile, hero):
+    def calculate_neighbors(self, tile, hero=None):
         """
         Return a set of tiles that are traversable from this tile, for this
         hero
@@ -379,7 +399,9 @@ class Board:
 
         # Note: This is slightly different from Move.validity_fn, because we
         # are allowed to MOVE THROUGH allied heroes, but not STOP ON them.
-        def has_obstruction(tile):
+        def has_obstruction(tile, hero):
+            if hero is None:
+                return False
             for item in self.entities[tile]:
                 if isinstance(item, Hero) and item not in hero.player.heroes:
                     return True
@@ -392,7 +414,7 @@ class Board:
         for uv in self.UNIT_VECTORS:
             possible_neighbor = tuple([tile[idx] + uv[idx] for idx in range(3)])
             blocked = (possible_neighbor not in self.tiles
-                       or has_obstruction(possible_neighbor)
+                       or has_obstruction(possible_neighbor, hero)
                        or (tile, possible_neighbor) in self.WALL_PAIRS
                        or (possible_neighbor, tile) in self.WALL_PAIRS)
             if not blocked:
@@ -407,8 +429,19 @@ class Board:
         graph = {}
         for tile in self.tiles:
             graph[tile] = self.calculate_neighbors(tile, hero)
-        self.graph_distances = djikstra.calculate_distances(graph,
-                                                            hero.position)
+        self.one_hero_graph_distances = djikstra.calculate_distances(graph,
+                                                                     hero.position)
+
+    def calculate_heroless_graph_distances(self):
+
+        heroless_graph = {}
+        for tile in self.tiles:
+            heroless_graph[tile] = self.calculate_neighbors(tile)
+
+        for tile in heroless_graph:
+            self.heroless_graph_distances[tile] = djikstra.calculate_distances(
+                heroless_graph, tile)
+
 
     @staticmethod
     def construct_board(size):

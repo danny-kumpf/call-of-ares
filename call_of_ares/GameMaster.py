@@ -153,6 +153,17 @@ class GameMaster:
             'MONGOL': Mongol,
         }
 
+        # Maps [min path distance from the players' two start zones] to [the
+        # number of points that crown is worth]
+        self.CROWN_POINTS = {
+            5: 4,
+            6: 5,
+            7: 6,
+            8: 7,
+            11: 10,
+            12: 10,
+        }
+
     def add_player(self, name):
         n_players = len(self.player_list)
         self.players[name] = Player(
@@ -279,8 +290,16 @@ class GameMaster:
         :param tile:
         :return:
         """
-        # TODO real points
-        return [Crown(player, 5, tile) for player in self.player_list]
+        crowns = []
+        for pdx in range(len(self.player_list)):
+            player = self.player_list[pdx]
+            start_zone = self.START_ZONES[pdx]
+            points = self.CROWN_POINTS[
+                min(self.board.wrap_distance(start_zone[0], tile),
+                    self.board.wrap_distance(start_zone[1], tile))
+            ]
+            crowns.append(Crown(player, points, tile))
+        return crowns
 
     def create_major_altar(self, tile):
         idx = random.randrange(len(self.major_altar_deck))

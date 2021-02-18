@@ -42,7 +42,7 @@ class Player:
         self.purchase_pool_success = []
         self.spent_pool = ([WhiteDie(self) for i in range(0)]
                            + [BlueDie(self) for i in range(0)]
-                           + [RedDie(self) for i in range(15)]
+                           + [RedDie(self) for i in range(0)]
                            + [YellowDie(self) for i in range(0)]
                            + [GreenDie(self) for i in range(0)]
                            + [PinkDie(self) for i in range(15)])
@@ -56,7 +56,7 @@ class Player:
             PurchaseGreenDie(self),
             PurchasePinkDie(self)
         ]
-        self.tokens = [RerollToken(self, 2), MovementToken(self, 5)]  # PLACEHOLDER
+        self.tokens = [RerollToken(self, 2), MovementToken(self, 25)]  # PLACEHOLDER
         ds = RedYellowGreenWild(self.master)      # PLACEHOLDER
         ds.set_player(self)           # PLACEHOLDER
         self.artifacts = [ds]         # PLACEHOLDER

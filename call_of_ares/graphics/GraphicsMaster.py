@@ -13,6 +13,7 @@ class GraphicsMaster:
         # Some constants
         self.SCREEN_SIZE_PX = self.board_dims  # in real units
         self.BKGD_CLR = (255, 255, 255)  # white
+        self.WALL_CLR = (8, 8, 8)  # slate gray
         self.PPH = 71.5  # pixels per hex from flat to flat
         self.BOARD_SPRITE_WIDTH = 65  # in pixels
 
@@ -108,10 +109,10 @@ class GraphicsMaster:
         for wall_segment in self.WALL_SEGMENT_DISP_COORDS:
             pygame.draw.line(
                 self.screen,
-                (0, 255, 255),
+                self.WALL_CLR,
                 wall_segment[0],
                 wall_segment[1],
-                3  # width
+                7  # width
             )
 
     def get_wall_segment_disp_coords(self):
