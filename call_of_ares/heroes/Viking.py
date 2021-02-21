@@ -10,7 +10,7 @@ class Viking(Hero):
         self.BASE_HEALTH = 6
         self.MOVES = (1, 3, 3, 3, 3, 4)
         self.RED = 2
-        self.BLUE = 3
+        self.BLUE = 5
         self.minor_power = AdeptAttack(self)
         self.major_power = ValiantCharge(self)
         self.health = self.BASE_HEALTH

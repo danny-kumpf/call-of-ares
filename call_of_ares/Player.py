@@ -3,12 +3,8 @@ from call_of_ares.misc.Reward import Reward
 from call_of_ares.dice.WhiteDie import WhiteDie
 from call_of_ares.dice.BlueDie import BlueDie
 from call_of_ares.dice.RedDie import RedDie
-from call_of_ares.dice.YellowDie import YellowDie
-from call_of_ares.dice.GreenDie import GreenDie
-from call_of_ares.dice.PinkDie import PinkDie
 from call_of_ares.misc.RerollToken import RerollToken
 from call_of_ares.misc.DicePurchasing import PurchaseDice
-from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
 from call_of_ares.misc.DicePurchasing import PurchaseWhiteDie
 from call_of_ares.misc.DicePurchasing import PurchaseBlueDie
 from call_of_ares.misc.DicePurchasing import PurchaseRedDie
@@ -16,11 +12,7 @@ from call_of_ares.misc.DicePurchasing import PurchaseYellowDie
 from call_of_ares.misc.DicePurchasing import PurchaseGreenDie
 from call_of_ares.misc.DicePurchasing import PurchasePinkDie
 from call_of_ares.misc.DicePurchasing import UpgradeDie
-from call_of_ares.misc.MovementToken import MovementToken
-from call_of_ares.artifacts.DrawAndSet import DrawAndSet
-from call_of_ares.artifacts.RedYellowGreenWild import RedYellowGreenWild
 from call_of_ares.misc.EfficientSkillsToken import EfficientSkillsToken
-from call_of_ares.altars.MoveDieAltar import MoveDieAltar
 
 
 class Player:
@@ -40,12 +32,9 @@ class Player:
         self.ready_pool = []
         self.purchase_pool_fail = []
         self.purchase_pool_success = []
-        self.spent_pool = ([WhiteDie(self) for i in range(0)]
-                           + [BlueDie(self) for i in range(0)]
-                           + [RedDie(self) for i in range(0)]
-                           + [YellowDie(self) for i in range(0)]
-                           + [GreenDie(self) for i in range(0)]
-                           + [PinkDie(self) for i in range(15)])
+        self.spent_pool = ([WhiteDie(self) for i in range(4)]
+                           + [BlueDie(self) for i in range(3)]
+                           + [RedDie(self) for i in range(1)])
         self.player_actions = [PurchaseDice(self)]
         self.purchase_actions = [
             PurchaseWhiteDie(self),
@@ -56,16 +45,13 @@ class Player:
             PurchaseGreenDie(self),
             PurchasePinkDie(self)
         ]
-        self.tokens = [RerollToken(self, 2), MovementToken(self, 25)]  # PLACEHOLDER
-        ds = RedYellowGreenWild(self.master)      # PLACEHOLDER
-        ds.set_player(self)           # PLACEHOLDER
-        self.artifacts = [ds]         # PLACEHOLDER
+        self.tokens = [RerollToken(self, 2)]
+        self.artifacts = []
         self.used_artifacts = []
-        self.blessings = [ModifyMinorPowerRoll(self)]  # PLACEHOLDER
+        self.blessings = []
         self.used_blessings = []
-        altr = MoveDieAltar(self.master, None)
-        altr.set_player(self)
-        self.altars = [altr]
+
+        self.altars = []
         self.used_altars = []
         self.hero_actions = []
         self.major_rewards = []
@@ -86,6 +72,32 @@ class Player:
         self.is_turn = False
         self.blessing_this_turn = False
         self.used_wild_move = False
+
+        # ----------------------------- TESTING --------------------------------
+        from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
+        from call_of_ares.altars.MoveDieAltar import MoveDieAltar
+        from call_of_ares.misc.MovementToken import MovementToken
+        from call_of_ares.artifacts.DrawAndSet import DrawAndSet
+        from call_of_ares.dice.YellowDie import YellowDie
+        from call_of_ares.dice.GreenDie import GreenDie
+        from call_of_ares.dice.PinkDie import PinkDie
+        from call_of_ares.misc.DieRollPlusOneToken import DieRollPlusOneToken
+        altr = MoveDieAltar(self.master, None)
+        altr.set_player(self)
+        afct = DrawAndSet(self.master)
+        afct.set_player(self)
+        self.altars.append(altr)
+        self.artifacts.append(afct)
+        self.blessings.append(ModifyMinorPowerRoll(self))
+        self.tokens.append(MovementToken(self, 25))
+        self.tokens.append(DieRollPlusOneToken(self, 25))
+        self.spent_pool = ([WhiteDie(self) for i in range(4)]
+                           + [BlueDie(self) for i in range(3)]
+                           + [RedDie(self) for i in range(1)]
+                           + [YellowDie(self) for i in range(0)]
+                           + [GreenDie(self) for i in range(0)]
+                           + [PinkDie(self) for i in range(20)])
+        # ----------------------------------------------------------------------
 
     def get_actions(self):
         """
@@ -170,15 +182,19 @@ class Player:
             self.ready_pool[0].consume(0)  # removes itself from list
 
         # Calculate how much money we have
-        self.money = sum([die.FAIL_MONEY for die in self.purchase_pool_fail])
-        self.money += sum([die.SUCCESS_MONEY
-                           for die in self.purchase_pool_success])
+        self.money = self.calculate_money()
 
         # Leftover efficient skills tokens spend for money
         for token in self.tokens:
             if isinstance(token, EfficientSkillsToken):
                 self.money += token.num_left
                 token.consume(token.num_left)
+
+    def calculate_money(self):
+        money = sum([die.FAIL_MONEY for die in self.purchase_pool_fail])
+        money += sum([die.SUCCESS_MONEY
+                           for die in self.purchase_pool_success])
+        return money
 
     def add_die(self, die):
         die.set_player(self)
@@ -253,6 +269,7 @@ class Player:
         :return:
         """
         self.successful_hits += 1
+        self.victory_points += 1  # for the hit token; removed when we cash in
         target.take_damage()
 
         # Handle the reward for this attack
@@ -274,6 +291,7 @@ class Player:
         """
         while self.successful_hits >= 4:
             self.successful_hits -= 4
+            self.victory_points -= 4
             self.add_major_reward(Reward('MAJOR'))
 
     def start_turn(self):
@@ -377,4 +395,6 @@ class Player:
         Check if this player has enough to end the game
         :return:
         """
-        return max(0, len(self.crowns)-3) + len(self.major_rewards) >= 5
+        return (max(0, len(self.crowns)-3)
+                + len(self.major_rewards)
+                + (self.successful_hits//4) >= 5)

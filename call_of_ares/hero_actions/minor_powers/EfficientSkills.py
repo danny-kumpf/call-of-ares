@@ -14,7 +14,7 @@ class EfficientSkills(MinorPower):
         if success:
             n_tokens = roll + 1
             est = next((x for x in self.player.tokens
-                       if isinstance(x, EfficientSkillsToken)), None)
+                        if isinstance(x, EfficientSkillsToken)), None)
             if est is None:
                 self.hero.player.tokens.append(
                     EfficientSkillsToken(self.player, n_tokens))
