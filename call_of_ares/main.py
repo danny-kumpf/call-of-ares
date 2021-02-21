@@ -14,16 +14,18 @@ import threading
 import sys
 
 
-def main_game_thread(game, test):
+def main_game_thread(game, test, load=False):
+    if load:
+        game.load()
     game.start_game(test)
 
 if __name__=='__main__':
     test = True
+    load = True
 
     # Start pygame
     pygame.init()
 
-    # TODO: Use UI for this stuff to let the user set up unique games
     game = GameMaster()
 
     if test:
@@ -61,7 +63,7 @@ if __name__=='__main__':
         game.add_hero('Dennis', d1)
         game.add_hero('Dennis', d2)
 
-    game_thread = threading.Thread(target=main_game_thread, args=(game, test))
+    game_thread = threading.Thread(target=main_game_thread, args=(game, test, load))
     game_thread.start()
     exited = False
     while not exited:

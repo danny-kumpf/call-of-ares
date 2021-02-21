@@ -42,7 +42,8 @@ from call_of_ares.heroes.Egyptian import Egyptian
 from call_of_ares.heroes.Samurai import Samurai
 from call_of_ares.heroes.Centurion import Centurion
 from call_of_ares.heroes.Mongol import Mongol
-
+import pickle
+import datetime
 import copy
 import random
 
@@ -54,6 +55,7 @@ class GameMaster:
     def __init__(self):
         self.ui = UserInterface(self)
 
+        random.seed(12345)  # sets globally. TODO: make this different?
 
         # Player board colors and start zones
         self.PLAYER_COLORS = ['BLACK', 'RED', 'GREEN', 'BLUE']
@@ -164,6 +166,23 @@ class GameMaster:
             12: 10,
         }
 
+        # Handle members used for game logging and save/load
+        self.save_name = 'saved_input_log'
+        self.playback_mode = 'LIVE'
+        self.input_log = []
+        self.input_idx = 0  # used in playback mode. index into input_log.
+
+    def save(self):
+        f = open(self.save_name, 'wb')
+        pickle.dump(self.input_log, f)
+        f.close()
+
+    def load(self):
+        f = open(self.save_name, 'rb')
+        self.input_log = pickle.load(f)
+        f.close()
+        self.playback_mode = 'PLAYBACK'
+
     def add_player(self, name):
         n_players = len(self.player_list)
         self.players[name] = Player(
@@ -266,6 +285,8 @@ class GameMaster:
                                      cancel_effect=None)
             if action is not None:
                 action.use()
+                if self.playback_mode == 'LIVE':
+                    self.save()
 
         # Increment to next player
         self.next_player()
