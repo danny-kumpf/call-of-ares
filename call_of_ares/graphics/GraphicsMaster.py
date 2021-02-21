@@ -2,12 +2,14 @@ import pygame
 import numpy as np
 import call_of_ares.graphics.conversions as conv
 from call_of_ares.abstract.Hero import Hero
+import os
 
 
 class GraphicsMaster:
     def __init__(self, master):
         self.master = master
-        self.board_img = pygame.image.load(r'graphics\board.png')
+        self.board_img = pygame.image.load(os.path.join('graphics',
+                                                        'board.png'))
         self.board_dims = self.board_img.get_rect()[2:4]
 
         # Some constants
@@ -23,6 +25,14 @@ class GraphicsMaster:
 
         self.WALL_SEGMENT_DISP_COORDS = []
         self.get_wall_segment_disp_coords()
+        self.save_idx = 0
+
+    def save_board_image(self):
+        save_name = os.path.join('graphics',
+                                 'board_images',
+                                 'board_image_%i.png' % self.save_idx)
+        #pygame.image.save(self.screen, save_name)
+        self.save_idx += 1
 
     def update_board(self):
         """
@@ -35,6 +45,7 @@ class GraphicsMaster:
         entities = self.master.board.entities
         for tile in entities:
             self.draw_obj_list(entities[tile])
+        self.save_board_image()
         pygame.display.update()
 
     def draw_board(self):
@@ -80,6 +91,7 @@ class GraphicsMaster:
                 self.PPH,
                 obj_dim=text_dims)
             self.screen.blit(text_surface, (disp_pos[0] - offset, disp_pos[1]))
+        self.save_board_image()
         pygame.display.update()
 
     def draw_obj_list(self, occupants):
@@ -113,6 +125,13 @@ class GraphicsMaster:
                 wall_segment[0],
                 wall_segment[1],
                 7  # width
+            )
+            pygame.draw.line(
+                self.screen,
+                (0, 255, 255),
+                wall_segment[0],
+                wall_segment[1],
+                2  # width
             )
 
     def get_wall_segment_disp_coords(self):

@@ -413,10 +413,11 @@ class UserInterface:
 
             if cancel_effect is not None:
                 if cancel_effect == 'FORCE':
-                    selected = '0'
+                    selected = 0
                     self.display_forced_redo(valid_inputs)
                 else:
                     selected = self.prompt_consequential_cancel(cancel_effect)
+
                 if selected == 0:
                     # Invalid selection, cancelling has an effect, and user
                     # wants to re-do it

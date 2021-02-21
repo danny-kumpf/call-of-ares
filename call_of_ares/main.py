@@ -14,19 +14,17 @@ import threading
 import sys
 
 
-def main_game_thread(game, test, load=False):
-    if load:
-        game.load()
+def main_game_thread(game, test):
     game.start_game(test)
 
 if __name__=='__main__':
-    test = True
+    test = False
     load = True
 
     # Start pygame
     pygame.init()
 
-    game = GameMaster()
+    game = GameMaster(load)
 
     if test:
         # Create four players
@@ -63,7 +61,7 @@ if __name__=='__main__':
         game.add_hero('Dennis', d1)
         game.add_hero('Dennis', d2)
 
-    game_thread = threading.Thread(target=main_game_thread, args=(game, test, load))
+    game_thread = threading.Thread(target=main_game_thread, args=(game, test))
     game_thread.start()
     exited = False
     while not exited:

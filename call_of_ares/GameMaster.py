@@ -42,20 +42,27 @@ from call_of_ares.heroes.Egyptian import Egyptian
 from call_of_ares.heroes.Samurai import Samurai
 from call_of_ares.heroes.Centurion import Centurion
 from call_of_ares.heroes.Mongol import Mongol
-import pickle
-import datetime
-import copy
 import random
+import time
 
 
 class GameMaster:
     """
     Handles the overall flow of the game
     """
-    def __init__(self):
+    def __init__(self, load=False):
         self.ui = UserInterface(self)
 
-        random.seed(12345)  # sets globally. TODO: make this different?
+        # Handle members used for game logging and save/load
+        self.save_name = 'saved_input_log_2.txt'
+        self.input_idx = 0  # used in playback mode. index into input_log.
+        if load:
+            self.load()
+        else:
+            self.playback_mode = 'LIVE'
+            self.input_log = []
+            self.seed = time.time()
+        random.seed(self.seed)  # sets globally.
 
         # Player board colors and start zones
         self.PLAYER_COLORS = ['BLACK', 'RED', 'GREEN', 'BLUE']
@@ -166,21 +173,19 @@ class GameMaster:
             12: 10,
         }
 
-        # Handle members used for game logging and save/load
-        self.save_name = 'saved_input_log'
-        self.playback_mode = 'LIVE'
-        self.input_log = []
-        self.input_idx = 0  # used in playback mode. index into input_log.
-
     def save(self):
-        f = open(self.save_name, 'wb')
-        pickle.dump(self.input_log, f)
+        f = open(self.save_name, 'w')
+        write_str = 'Seed: %s\n%s' % (self.seed, ','.join(self.input_log))
+        f.write(write_str)
         f.close()
 
     def load(self):
-        f = open(self.save_name, 'rb')
-        self.input_log = pickle.load(f)
+        f = open(self.save_name, 'r')
+        lines = f.readlines()
         f.close()
+
+        self.seed = float(lines[0].split()[1])
+        self.input_log = lines[1].split(',')
         self.playback_mode = 'PLAYBACK'
 
     def add_player(self, name):

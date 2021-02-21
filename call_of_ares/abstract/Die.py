@@ -72,26 +72,12 @@ class Die(Consumable):
         """
         self.roll_type = roll_type
         self.get_value()
-        if required_roll > 0:
-            success = self.value + self.modifier >= required_roll
-        else:
-            success = self.ui.prompt_non_thresholded_roll(
-                self, roll_type, cancel_effect='FAIL')
-            if success is None:
-                success = 0
-        self.ui.display_roll(self, roll_type, required_roll, success)
+        success = self.determine_roll_result(required_roll, roll_type)
 
         while not success:
-            used_action = self.on_fail()  # modifies self.value if action used
-            if used_action:
-                if required_roll > 0:
-                    success = self.value + self.modifier >= required_roll
-                else:
-                    success = self.ui.prompt_non_thresholded_roll(
-                        self, roll_type, cancel_effect='FAIL')
-                    if success is None:
-                        success = 0
-                self.ui.display_roll(self, roll_type, required_roll, success)
+            action_was_used = self.on_fail()  # modifies self.value if action used
+            if action_was_used:
+                success = self.determine_roll_result(required_roll, roll_type)
             else:
                 break
 
@@ -100,6 +86,25 @@ class Die(Consumable):
         self.roll_type = None  # this is only set during a roll
 
         return roll, success
+
+    def determine_roll_result(self, required_roll, roll_type):
+        """
+        Determine if this current die's value is high enough for a successful
+        roll. Allow the user to use FAILED_ROLL actions if it's not. Return
+        the result once the user is satisfied, one way or the other.
+        :param required_roll:
+        :param roll_type:
+        :return:
+        """
+        if required_roll > 0:
+            success = self.value + self.modifier >= required_roll
+        else:
+            success = self.ui.prompt_non_thresholded_roll(
+                self, roll_type, cancel_effect='FAIL')
+            if success is None:
+                success = 0
+        self.ui.display_roll(self, roll_type, required_roll, success)
+        return success
 
     def on_fail(self):
         """
