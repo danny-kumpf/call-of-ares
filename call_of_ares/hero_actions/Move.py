@@ -1,6 +1,6 @@
 from call_of_ares.abstract.DiceAction import DiceAction
 from call_of_ares.misc.TargetingInfo import TargetingInfo
-from call_of_ares.abstract.Hero import Hero
+import call_of_ares.abstract.Hero as Hero
 
 
 class Move(DiceAction):
@@ -67,7 +67,7 @@ class Move(DiceAction):
         """
         obstruction = None
         for item in entities:
-            if isinstance(item, Hero):
+            if isinstance(item, Hero.Hero):
                 obstruction = item
             elif isinstance(item, str) and self.hero.player.color not in item:
                 # If the item is a str, it's either <color>_START_ZONE or STATUE

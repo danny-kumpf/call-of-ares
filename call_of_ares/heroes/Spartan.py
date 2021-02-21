@@ -10,7 +10,7 @@ class Spartan(Hero):
         self.BASE_HEALTH = 6
         self.MOVES = (1, 2, 2, 3, 4, 6)
         self.RED = 3
-        self.BLUE = 4
+        self.BLUE = 5
         self.minor_power = SwiftAttack(self)
         self.major_power = VersatileSkills(self)
         self.health = self.BASE_HEALTH
