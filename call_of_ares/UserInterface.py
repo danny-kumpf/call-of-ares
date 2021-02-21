@@ -35,6 +35,27 @@ class UserInterface:
             ['Show game-end-relevant stats', self.display_game_end_stats],
         )
 
+    def get_raw_input(self, prompt_str=None):
+        """
+        In live mode, get an input from the user. In playback mode, retrieve the
+        next input from the stored list.
+        :return:
+        """
+        if self.master.playback_mode == 'LIVE':
+            raw_input = input(prompt_str)
+            self.master.input_log.append(raw_input)
+        else:
+            if self.master.input_idx < len(self.master.input_log):
+                raw_input = self.master.input_log[self.master.input_idx]
+                print(prompt_str, raw_input)
+                self.master.input_idx += 1
+            else:
+                # We've hit the end of the logged inputs.
+                self.master.playback_mode = 'LIVE'
+                raw_input = self.get_raw_input(prompt_str)
+
+        return raw_input
+
     def prompt_action(self, valid_actions, cancel_effect=None):
         """
 
@@ -45,7 +66,7 @@ class UserInterface:
         print('\nAvailable Actions:')
         for idx, c in enumerate(valid_actions):
             print('    %i: %s' % (idx, c.text))
-        raw_input = input('Select an Action: ')
+        raw_input = self.get_raw_input('Select an Action >> ')
         validated_input = self.validate_response(
             raw_input,
             range(len(valid_actions)),
@@ -72,7 +93,7 @@ class UserInterface:
             name = 'None' if target[1] is None else target[1].NAME
             print('    %i: Entity: %s | Position: %s'
                   % (idx, name, target[0]))
-        raw_input = input('Select a target: ')
+        raw_input = self.get_raw_input('Select a target >> ')
         validated_input = self.validate_response(
             raw_input,
             range(len(targets)),
@@ -97,7 +118,7 @@ class UserInterface:
         print('\nAvailable Heroes:')
         for idx, target in enumerate(heroes):
             print('    %i: %s' % (idx, heroes[idx].NAME))
-        raw_input = input('Select a hero: ')
+        raw_input = self.get_raw_input('Select a hero >> ')
         validated_input = self.validate_response(
             raw_input,
             range(len(heroes)),
@@ -119,7 +140,7 @@ class UserInterface:
         print('    0: Minor Reward')
         for bdx, blessing in enumerate(blessings):
             print('    %i: %s' % (bdx+1, blessing.text))
-        raw_input = input('Select a reward: ')
+        raw_input = self.get_raw_input('Select a reward >> ')
         validated_input = self.validate_response(
             raw_input,
             range(len(blessings)+1),
@@ -138,7 +159,7 @@ class UserInterface:
         print('\nAvailable Blessings:')
         for bdx, blessing in enumerate(blessings):
             print('    %i: %s' % (bdx, blessing.text))
-        raw_input = input('Select a blessing: ')
+        raw_input = self.get_raw_input('Select a blessing >> ')
         validated_input = self.validate_response(
             raw_input,
             range(len(blessings)),
@@ -159,7 +180,7 @@ class UserInterface:
             print('    %i: %s ($%i, %i remaining)'
                   % (idx, die.NAME, die.PURCHASE_COST,
                      self.master.num_dice_left[die.NAME]))
-        raw_input = input('Select a die to buy: ')
+        raw_input = self.get_raw_input('Select a die to buy >> ')
         validated_input = self.validate_response(
             raw_input,
             range(len(dice_store)),
@@ -174,7 +195,7 @@ class UserInterface:
         print('\nAvailable Dice:')
         for idx, die in enumerate(dice):
             print('    %i: %s' % (idx, die.NAME))
-        raw_input = input('Select a die: ')
+        raw_input = self.get_raw_input('Select a die >> ')
         validated_input = self.validate_response(
             raw_input,
             range(len(dice)),
@@ -185,7 +206,7 @@ class UserInterface:
         return validated_input
 
     def prompt_set_die(self, die, cancel_effect=None):
-        raw_input = input('\nSet %s die to any value: ' % die.NAME)
+        raw_input = self.get_raw_input('\nSet %s die to any value >> ' % die.NAME)
         validated_input = self.validate_response(
             raw_input,
             [1, 2, 3, 4, 5, 6],
@@ -199,7 +220,7 @@ class UserInterface:
         print('\nChoices for this action:')
         for idx in choices:
             print('    %i: %s' % (idx, choices[idx]))
-        raw_input = input('Select an option: ')
+        raw_input = self.get_raw_input('Select an option >> ')
         validated_input = self.validate_response(
             raw_input,
             range(len(choices)),
@@ -215,7 +236,7 @@ class UserInterface:
         print('\n%s roll: %i%s. Accept?' % (roll_type, die.value, modifier_str))
         print('    0: FAIL die (allows use of failed roll actions)')
         print('    1: Accept die')
-        raw_input = input('Accept or FAIL roll: ')
+        raw_input = self.get_raw_input('Accept or FAIL roll >> ')
         validated_input = self.validate_response(
             raw_input,
             [0, 1],
@@ -231,10 +252,33 @@ class UserInterface:
               ' Do you want to cancel?' % effect)
         print('    0: No, bring me back to the action selection')
         print('    1: Yes, cancel it (any other selection defaults to "yes")')
-        return input('Cancel?:')
+        raw_input = self.get_raw_input('Cancel? >> ')
+        validated_input = self.validate_response(
+            raw_input,
+            [0, 1],
+            None,
+            self.prompt_consequential_cancel,
+            *[effect]
+        )
+        return validated_input
+
+    def prompt_confirm_permanent_effect(self, action):
+        print('\nThis action has permanent consequences and requires'
+              ' confirmation.')
+        print('    0: No, bring me back to the action selection')
+        print('    1: Yes, do it (any other selection defaults to "yes")')
+        raw_input = self.get_raw_input('Proceed with %s? >> ' % action.text)
+        validated_input = self.validate_response(
+            raw_input,
+            [0, 1],
+            None,
+            self.prompt_confirm_permanent_effect,
+            *[action]
+        )
+        return validated_input
 
     def prompt_n_tokens(self, token, cancel_effect=None):
-        raw_input = input('Use how many %s?:' % token.NAME)
+        raw_input = self.get_raw_input('Use how many %s?:' % token.NAME)
         validated_input = self.validate_response(
             raw_input,
             range(0, token.num_left+1),
@@ -263,7 +307,7 @@ class UserInterface:
 
             print(this_dir_str)
 
-        raw_input = input('Select a group of targets: ')
+        raw_input = self.get_raw_input('Select a group of targets >> ')
         validated_input = self.validate_response(
             raw_input,
             range(len(targets_per_origin)),
@@ -289,7 +333,7 @@ class UserInterface:
             spent_str = '\n'.join(print_strs)
         print(spent_str)
 
-        raw_input = input('Select an option: ')
+        raw_input = self.get_raw_input('Select an option >> ')
         validated_input = self.validate_response(
             raw_input,
             [0, 1],
@@ -306,14 +350,14 @@ class UserInterface:
         return validated_input
 
     def prompt_player_name(self, n):
-        return input('Name of Player %i: ' % n)
+        return self.get_raw_input('Name of Player %i >> ' % n)
 
     def prompt_hero_draft(self, player, hero_names, cancel_effect=None):
 
         print('\nPlayer %s: Draft a hero.\nAvailable heroes:' % player.NAME)
         for idx, hero_name in enumerate(hero_names):
             print('    %i: %s' % (idx, hero_name))
-        raw_input = input('Select a hero: ')
+        raw_input = self.get_raw_input('Select a hero >> ')
         validated_input = self.validate_response(
             raw_input,
             range(len(hero_names)),
@@ -333,7 +377,7 @@ class UserInterface:
         print('\nAvailable INFO options:')
         for idx, option in enumerate(self.INFO_OPTIONS):
             print('    %i: %s' % (idx, option[0]))
-        raw_input = input('Select an info option: ')
+        raw_input = self.get_raw_input('Select an info option >> ')
         validated_input = self.validate_response(
             raw_input,
             range(len(self.INFO_OPTIONS)),
@@ -373,7 +417,7 @@ class UserInterface:
                     self.display_forced_redo(valid_inputs)
                 else:
                     selected = self.prompt_consequential_cancel(cancel_effect)
-                if selected == '0':
+                if selected == 0:
                     # Invalid selection, cancelling has an effect, and user
                     # wants to re-do it
                     validated_input = calling_fn(*args)
@@ -384,7 +428,7 @@ class UserInterface:
                     validated_input = None
             else:
                 # Invalid selection, but no effect of cancelling
-                self.display_cancel()
+                # self.display_cancel()
                 validated_input = None
         return validated_input
 

@@ -15,17 +15,19 @@ class PurchaseDice(Action):
         self.text = 'Purchase Dice (ends turn)'
 
     def use(self):
-        self.player.enter_purchase_phase()
-        while self.player.money > 0 and self.player.buys > 0:
-            self.ui.display_purchase_phase(self.player)
-            action = self.master.get_action(self.player,
-                                            self.validity_fn,
-                                            cancel_effect='END TURN')
-            if action is not None:
-                action.use()
-            else:
-                break
-        self.player.end_turn()
+        validated_input = self.ui.prompt_confirm_permanent_effect(self)
+        if validated_input != 0:
+            self.player.enter_purchase_phase()
+            while self.player.money > 0 and self.player.buys > 0:
+                self.ui.display_purchase_phase(self.player)
+                action = self.master.get_action(self.player,
+                                                self.validity_fn,
+                                                cancel_effect='END TURN')
+                if action is not None:
+                    action.use()
+                else:
+                    break
+            self.player.end_turn()
 
     def validity_fn(self, action):
         return action.PHASE == 'PURCHASE_ACTION'

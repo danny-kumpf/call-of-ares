@@ -73,31 +73,31 @@ class Player:
         self.blessing_this_turn = False
         self.used_wild_move = False
 
-        # ----------------------------- TESTING --------------------------------
-        from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
-        from call_of_ares.altars.MoveDieAltar import MoveDieAltar
-        from call_of_ares.misc.MovementToken import MovementToken
-        from call_of_ares.artifacts.DrawAndSet import DrawAndSet
-        from call_of_ares.dice.YellowDie import YellowDie
-        from call_of_ares.dice.GreenDie import GreenDie
-        from call_of_ares.dice.PinkDie import PinkDie
-        from call_of_ares.misc.DieRollPlusOneToken import DieRollPlusOneToken
-        altr = MoveDieAltar(self.master, None)
-        altr.set_player(self)
-        afct = DrawAndSet(self.master)
-        afct.set_player(self)
-        self.altars.append(altr)
-        self.artifacts.append(afct)
-        self.blessings.append(ModifyMinorPowerRoll(self))
-        self.tokens.append(MovementToken(self, 25))
-        self.tokens.append(DieRollPlusOneToken(self, 25))
-        self.spent_pool = ([WhiteDie(self) for i in range(4)]
-                           + [BlueDie(self) for i in range(3)]
-                           + [RedDie(self) for i in range(1)]
-                           + [YellowDie(self) for i in range(0)]
-                           + [GreenDie(self) for i in range(0)]
-                           + [PinkDie(self) for i in range(20)])
-        # ----------------------------------------------------------------------
+        # # ----------------------------- TESTING --------------------------------
+        # from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
+        # from call_of_ares.altars.MoveDieAltar import MoveDieAltar
+        # from call_of_ares.misc.MovementToken import MovementToken
+        # from call_of_ares.artifacts.DrawAndSet import DrawAndSet
+        # from call_of_ares.dice.YellowDie import YellowDie
+        # from call_of_ares.dice.GreenDie import GreenDie
+        # from call_of_ares.dice.PinkDie import PinkDie
+        # from call_of_ares.misc.DieRollPlusOneToken import DieRollPlusOneToken
+        # altr = MoveDieAltar(self.master, None)
+        # altr.set_player(self)
+        # afct = DrawAndSet(self.master)
+        # afct.set_player(self)
+        # self.altars.append(altr)
+        # self.artifacts.append(afct)
+        # self.blessings.append(ModifyMinorPowerRoll(self))
+        # self.tokens.append(MovementToken(self, 25))
+        # self.tokens.append(DieRollPlusOneToken(self, 25))
+        # self.spent_pool = ([WhiteDie(self) for i in range(4)]
+        #                    + [BlueDie(self) for i in range(3)]
+        #                    + [RedDie(self) for i in range(1)]
+        #                    + [YellowDie(self) for i in range(0)]
+        #                    + [GreenDie(self) for i in range(0)]
+        #                    + [PinkDie(self) for i in range(20)])
+        # # ----------------------------------------------------------------------
 
     def get_actions(self):
         """
