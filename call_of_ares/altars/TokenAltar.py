@@ -1,6 +1,6 @@
 from call_of_ares.abstract.Altar import Altar
 from call_of_ares.misc.MovementToken import MovementToken
-from call_of_ares.misc.EfficientSkillsToken import EfficientSkillsToken
+from call_of_ares.misc.DieRollPlusOneToken import DieRollPlusOneToken
 import os
 
 
@@ -8,8 +8,8 @@ class TokenAltar(Altar):
     def __init__(self, master, tile):
         super().__init__(master, tile)
         self.NAME = 'MAJOR ALTAR'
-        self.text = ('Major Altar: Gain 4 Movement Tokens and'
-                     ' 4 Efficient Skills Tokens')
+        self.text = ('Major Altar: Gain 3 MOVEMENT TOKENS and'
+                     ' 3 DIE ROLL PLUS ONE TOKENS')
         self.PHASE = 'PLAYER_ACTION'
         self.REQUIRED_ROLL = 3
 
@@ -19,7 +19,7 @@ class TokenAltar(Altar):
         self.link_graphic()
 
     def use(self):
-        n_move_tokens = 4
+        n_move_tokens = 3
         mt = next((x for x in self.player.tokens
                    if isinstance(x, MovementToken)), None)
         if mt is None:
@@ -30,15 +30,15 @@ class TokenAltar(Altar):
         self.ui.display_gain_tokens(self.player, n_move_tokens,
                                     'MOVEMENT TOKENS')
 
-        n_es_tokens = 4
+        n_es_tokens = 3
         est = next((x for x in self.player.tokens
-                   if isinstance(x, EfficientSkillsToken)), None)
+                    if isinstance(x, DieRollPlusOneToken)), None)
         if est is None:
             self.player.tokens.append(
-                EfficientSkillsToken(self.player, n_es_tokens))
+                DieRollPlusOneToken(self.player, n_es_tokens))
         else:
             est.add_tokens(n_es_tokens)
         self.ui.display_gain_tokens(self.player, n_es_tokens,
-                                    'EFFICIENT SKILLS TOKENS')
+                                    'DIE ROLL PLUS ONE TOKENS')
 
         self.consume()
