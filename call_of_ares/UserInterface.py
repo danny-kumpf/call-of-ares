@@ -1,6 +1,7 @@
 from call_of_ares.misc.Reward import Reward
 import copy
 import random
+import call_of_ares.misc.slugify as slugify
 
 
 class UserInterface:
@@ -15,7 +16,11 @@ class UserInterface:
             '  will be given a chance to confirm whether you want to cancel\n'
             '- In any prompt, you may enter h or help to view this message\n'
             '- In any prompt, you may enter i or info to view informational\n'
-            '  options that are available to you'
+            '  options that are available to you\n'
+            '- You can load a past game by running with its file name as a\n'
+            '  command-line argument. Use just the file name (with \n'
+            '  extension); not the full path. Find the saved games in the \n'
+            '  call_of_ares/saved_games directory.\n'
         )
         self.INFO_OPTIONS = (
             ['Show my dice', self.display_player_dice],
@@ -350,7 +355,8 @@ class UserInterface:
         return validated_input
 
     def prompt_player_name(self, n):
-        return self.get_raw_input('Name of Player %i >> ' % n)
+        raw_input = self.get_raw_input('Name of Player %i >> ' % n)
+        return slugify.slugify(raw_input)
 
     def prompt_hero_draft(self, player, hero_names, cancel_effect=None):
 

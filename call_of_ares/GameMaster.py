@@ -43,26 +43,29 @@ from call_of_ares.heroes.Samurai import Samurai
 from call_of_ares.heroes.Centurion import Centurion
 from call_of_ares.heroes.Mongol import Mongol
 import random
-import time
+from datetime import datetime
+import os
 
 
 class GameMaster:
     """
     Handles the overall flow of the game
     """
-    def __init__(self, load=False):
-        self.ui = UserInterface(self)
+    def __init__(self, load_name=None):
 
         # Handle members used for game logging and save/load
-        self.save_name = 'saved_input_log_2.txt'
+        self.start_time = datetime.now()
         self.input_idx = 0  # used in playback mode. index into input_log.
-        if load:
-            self.load()
+        if load_name is not None:
+            self.load(load_name)
         else:
-            self.playback_mode = 'LIVE'
+            self.save_name = None  # set once we have players
             self.input_log = []
-            self.seed = time.time()
+            self.seed = self.start_time.timestamp()
+            self.playback_mode = 'LIVE'
         random.seed(self.seed)  # sets globally.
+
+        self.ui = UserInterface(self)
 
         # Player board colors and start zones
         self.PLAYER_COLORS = ['BLACK', 'RED', 'GREEN', 'BLUE']
@@ -174,16 +177,27 @@ class GameMaster:
         }
 
     def save(self):
+        if self.save_name is None:
+            time_str = self.start_time.strftime('%Y_%m_%d_%H_%M_%S')
+            self.save_name = os.path.join(
+                'saved_games',
+                '%s_%s_%s_%s_%s.txt' % (self.player_list[0].NAME,
+                                        self.player_list[1].NAME,
+                                        self.player_list[2].NAME,
+                                        self.player_list[3].NAME,
+                                        time_str)
+            )
+
         f = open(self.save_name, 'w')
         write_str = 'Seed: %s\n%s' % (self.seed, ','.join(self.input_log))
         f.write(write_str)
         f.close()
 
-    def load(self):
+    def load(self, load_name):
+        self.save_name = os.path.join('saved_games', load_name)
         f = open(self.save_name, 'r')
         lines = f.readlines()
         f.close()
-
         self.seed = float(lines[0].split()[1])
         self.input_log = lines[1].split(',')
         self.playback_mode = 'PLAYBACK'

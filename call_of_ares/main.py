@@ -17,14 +17,20 @@ import sys
 def main_game_thread(game, test):
     game.start_game(test)
 
-if __name__=='__main__':
+
+if __name__ == '__main__':
+    args = sys.argv
+    if len(args) > 1:
+        load_name = args[1]
+    else:
+        load_name = None
+
     test = False
-    load = True
 
     # Start pygame
     pygame.init()
 
-    game = GameMaster(load)
+    game = GameMaster(load_name)
 
     if test:
         # Create four players
