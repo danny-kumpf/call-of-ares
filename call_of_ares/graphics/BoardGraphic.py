@@ -1,6 +1,8 @@
-import pygame
 import call_of_ares.graphics.conversions as conv
 import copy
+import os
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
+import pygame
 
 
 class BoardGraphic:

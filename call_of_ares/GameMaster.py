@@ -225,7 +225,7 @@ class GameMaster:
         self.board.add(hero.position, hero)
 
     def start_game(self, test=False):
-
+        self.ui.display_start_message()
         if not test:
             # This is a real game, not a test game. Add players and draft heroes
 

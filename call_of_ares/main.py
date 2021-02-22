@@ -9,9 +9,11 @@ from call_of_ares.heroes.Egyptian import Egyptian
 from call_of_ares.heroes.Samurai import Samurai
 from call_of_ares.heroes.Centurion import Centurion
 from call_of_ares.heroes.Mongol import Mongol
-import pygame
 import threading
 import sys
+import os
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
+import pygame
 
 
 def main_game_thread(game, test):
@@ -29,6 +31,7 @@ if __name__ == '__main__':
 
     # Start pygame
     pygame.init()
+    pygame.display.set_caption('Call of Ares')
 
     game = GameMaster(load_name)
 

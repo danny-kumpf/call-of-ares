@@ -5,6 +5,15 @@ import random
 class UserInterface:
     def __init__(self, master):
         self.master = master
+        self.START_MESSAGE = (
+            'Welcome to Call of Ares!\n\n'
+            'All user inputs to the game are text-based. Whenever you see a \n'
+            '>> symbol, the game is requesting an input. The first few \n'
+            'inputs define the four players\' names. On any other prompt after\n'
+            'that, you can input h to see a help message, or i to see \n'
+            'informational actions you have available.\n\n'
+            'Good luck!\n'
+        )
         self.HELP_MESSAGE = (
             '\nCall Of Ares text-based interface:\n'
             '- Make selections by typing a number and hitting enter.\n'
@@ -15,10 +24,13 @@ class UserInterface:
             '- In any prompt, you may enter h or help to view this message\n'
             '- In any prompt, you may enter i or info to view informational\n'
             '  options that are available to you\n'
-            '- You can load a past game by running with its file name as a\n'
-            '  command-line argument. Use just the file name (with \n'
-            '  extension); not the full path. Find the saved games in the \n'
-            '  call_of_ares/saved_games directory.\n'
+            '\nOther useful info:\n'
+            '- Games auto-save after every player action (eg, using a die or\n'
+            '  artifact)\n'
+            '- Saved games are stored as text files in the saved_games directory\n'
+            '- You can load a saved game by passing its file name as a \n'
+            '  command-line argument when you run the executable. Use just \n'
+            '  the file name (with extension); not the full path.'
         )
         self.INFO_OPTIONS = (
             ['Show my dice', self.display_player_dice],
@@ -744,3 +756,6 @@ class UserInterface:
     def display_all_players_dice(self):
         for player in self.master.player_list:
             self.display_player_dice(player)
+
+    def display_start_message(self):
+        print(self.START_MESSAGE)

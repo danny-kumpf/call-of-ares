@@ -1,8 +1,8 @@
-import pygame
-import numpy as np
 import call_of_ares.graphics.conversions as conv
 from call_of_ares.abstract.Hero import Hero
 import os
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
+import pygame
 
 
 class GraphicsMaster:
