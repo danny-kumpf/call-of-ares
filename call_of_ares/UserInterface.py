@@ -1,7 +1,5 @@
-from call_of_ares.misc.Reward import Reward
-import copy
-import random
 import call_of_ares.misc.slugify as slugify
+import random
 
 
 class UserInterface:
