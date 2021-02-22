@@ -54,6 +54,7 @@ class GameMaster:
     def __init__(self, load_name=None):
 
         # Handle members used for game logging and save/load
+        self.SAVED_GAME_DIR = 'saved_games'
         self.start_time = datetime.now()
         self.input_idx = 0  # used in playback mode. index into input_log.
         if load_name is not None:
@@ -180,7 +181,7 @@ class GameMaster:
         if self.save_name is None:
             time_str = self.start_time.strftime('%Y_%m_%d_%H_%M_%S')
             self.save_name = os.path.join(
-                'saved_games',
+                self.SAVED_GAME_DIR,
                 '%s_%s_%s_%s_%s.txt' % (self.player_list[0].NAME,
                                         self.player_list[1].NAME,
                                         self.player_list[2].NAME,
@@ -188,13 +189,15 @@ class GameMaster:
                                         time_str)
             )
 
+        if not os.path.isdir(self.SAVED_GAME_DIR):
+            os.mkdir(self.SAVED_GAME_DIR)
         f = open(self.save_name, 'w')
         write_str = 'Seed: %s\n%s' % (self.seed, ','.join(self.input_log))
         f.write(write_str)
         f.close()
 
     def load(self, load_name):
-        self.save_name = os.path.join('saved_games', load_name)
+        self.save_name = os.path.join(self.SAVED_GAME_DIR, load_name)
         f = open(self.save_name, 'r')
         lines = f.readlines()
         f.close()
