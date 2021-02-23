@@ -42,6 +42,7 @@ from call_of_ares.heroes.Egyptian import Egyptian
 from call_of_ares.heroes.Samurai import Samurai
 from call_of_ares.heroes.Centurion import Centurion
 from call_of_ares.heroes.Mongol import Mongol
+from call_of_ares.server_client.CommsMaster import CommsMaster
 import random
 from datetime import datetime
 import os
@@ -51,7 +52,12 @@ class GameMaster:
     """
     Handles the overall flow of the game
     """
+
     def __init__(self, load_name=None):
+
+        # Handles socket comms
+        self.comms_master = CommsMaster(self)
+        self.mode = self.comms_master.connect()
 
         # Handle members used for game logging and save/load
         self.SAVED_GAME_DIR = 'saved_games'

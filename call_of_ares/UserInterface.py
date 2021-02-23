@@ -59,6 +59,8 @@ class UserInterface:
         if self.master.playback_mode == 'LIVE':
             raw_input = input(prompt_str)
             self.master.input_log.append(raw_input)
+            if self.master.mode == 'MULTIPLAYER':
+                self.master.comms_master.send_message(raw_input)
         else:
             if self.master.input_idx < len(self.master.input_log):
                 raw_input = self.master.input_log[self.master.input_idx]

@@ -6,6 +6,10 @@ import pygame
 
 
 class GraphicsMaster:
+    """
+    This class handles the graphical interface with pygame
+    """
+
     def __init__(self, master):
         self.master = master
         self.board_img = pygame.image.load(os.path.join('graphics',
