@@ -20,27 +20,22 @@ class CommsMaster:
 
         self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
+        # For loading form the server
+        self.log_name = None
+        self.seed = None
+        self.input_log = None
+        self.player_number = None
+
     def connect(self):
         # May need more than this. Like a try except for running in singleplayer
         # mode? Not sure yet. TODO: decide how first-time connection happens
         try:
             self.client.connect(self.ADDR)
             intro_msg = self.receive_message()
-            player_num, seed = self.parse_intro_message(intro_msg)
-            return 'MULTIPLAYER', player_num, seed
+            self.parse_intro_message(intro_msg)
+            return 'MULTIPLAYER'
         except ConnectionRefusedError:
-            return 'SINGLEPLAYER', None, None
-
-    def get_input(self, idx):
-        """
-        Wait until the server sends us the value of the input_log at index idx
-        :param idx:
-        :return:
-        """
-        pass
-        # dont_have_input = True
-        # while dont_have_input:
-        #     message = self.receive_message()
+            return 'SINGLEPLAYER'
 
     def receive_message(self):
         """
@@ -104,8 +99,11 @@ class CommsMaster:
         :param intro_message:
         :return:
         """
-        split_msg = intro_message.split(',')
-        player_num = int(split_msg[0])
-        seed = float(split_msg[1])
-        return player_num, seed
+        split_msg = intro_message.split('|')
+        self.player_number = int(split_msg[0])
+        self.seed = float(split_msg[1])
+
+        if len(split_msg) > 2:
+            # We were given an input log to load
+            self.input_log = split_msg[2].split(',')
 

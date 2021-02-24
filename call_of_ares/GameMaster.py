@@ -53,27 +53,26 @@ class GameMaster:
     Handles the overall flow of the game
     """
 
-    def __init__(self, load_name=None):
+    def __init__(self, *args):
 
         # Handles socket comms
         self.comms_master = CommsMaster(self)
-        self.mode, self.player_number, seed = self.comms_master.connect()
+        self.mode = self.comms_master.connect()
         self.is_our_turn = True  # PLACEHOLDER
 
         # Handle members used for game logging and save/load
         self.SAVED_GAME_DIR = 'saved_games'
         self.start_time = datetime.now()
         self.input_idx = 0  # used in playback mode. index into input_log.
-        if load_name is not None:
-            self.load(load_name)
-        else:
-            self.save_name = None  # set once we have players
-            self.input_log = []
-            if self.mode == 'MULTIPLAYER':
-                self.seed = seed
-            else:
-                self.seed = self.start_time.timestamp()
-            self.playback_mode = 'LIVE'
+
+        # Set these defaults. set_playback_mode changes them.
+        self.save_name = None
+        self.player_number = None
+        self.input_log = []
+        self.playback_mode = None
+        self.seed = None
+        self.set_playback_mode(args)
+
         random.seed(self.seed)  # sets globally.
 
         self.ui = UserInterface(self)
@@ -188,6 +187,28 @@ class GameMaster:
             12: 10,
         }
 
+    def set_playback_mode(self, args):
+        """
+        Sets self.seed, self.save_name, self.input_log, and self.playback_mode,
+        and self.player_number
+        Behavior is different depending on singleplayer vs multiplayer
+        :return:
+        """
+        if self.mode == 'MULTIPLAYER':
+            self.player_number = self.comms_master.player_number
+            self.seed = self.comms_master.seed
+            if self.comms_master.input_log is not None:
+                self.input_log = self.comms_master.input_log
+                self.playback_mode = 'PLAYBACK'
+            else:
+                self.playback_mode = 'LIVE'
+        else:
+            if args[0] is not None:
+                self.load(args[0])
+            else:
+                self.seed = self.start_time.timestamp()
+                self.playback_mode = 'LIVE'
+
     def save(self):
         if self.save_name is None:
             time_str = self.start_time.strftime('%Y_%m_%d_%H_%M_%S')
@@ -214,6 +235,11 @@ class GameMaster:
         f.close()
         self.seed = float(lines[0].split()[1])
         self.input_log = lines[1].split(',')
+        self.playback_mode = 'PLAYBACK'
+
+    def load_from_server(self):
+        self.seed = self.comms_master.seed
+        self.input_log = self.comms_master.input_log
         self.playback_mode = 'PLAYBACK'
 
     def add_player(self, name):
