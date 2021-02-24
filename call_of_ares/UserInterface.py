@@ -1,5 +1,15 @@
 import call_of_ares.misc.slugify as slugify
 import random
+import sys
+try:
+    import termios
+    SYS = 'LINUX'
+except ImportError:
+    try:
+        import msvcrt
+        SYS = 'WINDOWS'
+    except ImportError:
+        SYS = 'UNKNOWN'
 
 
 class UserInterface:
@@ -12,7 +22,7 @@ class UserInterface:
             'inputs define the four players\' names. On any other prompt after\n'
             'that, you can input h to see a help message, or i to see \n'
             'informational actions you have available.\n\n'
-            'Good luck!\n'
+            'Good luck!'
         )
         self.HELP_MESSAGE = (
             '\nCall Of Ares text-based interface:\n'
@@ -50,6 +60,21 @@ class UserInterface:
             ['Show game-end-relevant stats', self.display_game_end_stats],
         )
 
+    def flush_input(self):
+        """
+        To prevent accidental pre-moves, we want to flush the input. Sadly
+        there's no built-in way to do this, but this is what stackoverflow said
+        :return:
+        """
+        if SYS == 'LINUX':
+            termios.tcflush(sys.stdin, termios.TCIOFLUSH)
+        elif SYS == 'WINDOWS':
+            while msvcrt.kbhit():
+                msvcrt.getch()
+        else:
+            # mac?
+            pass
+
     def get_raw_input(self, prompt_str=None):
         """
         In live mode, get an input from the user. In playback mode, retrieve the
@@ -57,10 +82,20 @@ class UserInterface:
         :return:
         """
         if self.master.playback_mode == 'LIVE':
-            raw_input = input(prompt_str)
-            self.master.input_log.append(raw_input)
-            if self.master.mode == 'MULTIPLAYER':
-                self.master.comms_master.send_message(raw_input)
+            if self.master.mode == 'SINGLEPLAYER':
+                self.flush_input()
+                raw_input = input(prompt_str)
+                self.master.input_log.append(raw_input)
+            else:
+                if self.master.is_our_turn:
+                    self.flush_input()
+                    raw_input = input(prompt_str)
+                    self.master.comms_master.send_message(raw_input)
+                else:
+                    print('[Waiting for other player\'s input...]')
+                    raw_input = self.master.comms_master.get_other_player_input()
+                self.master.input_log.append(raw_input)
+
         else:
             if self.master.input_idx < len(self.master.input_log):
                 raw_input = self.master.input_log[self.master.input_idx]
@@ -367,7 +402,7 @@ class UserInterface:
         return validated_input
 
     def prompt_player_name(self, n):
-        raw_input = self.get_raw_input('Name of Player %i >> ' % n)
+        raw_input = self.get_raw_input('\nName of Player %i >> ' % n)
         return slugify.slugify(raw_input)
 
     def prompt_hero_draft(self, player, hero_names, cancel_effect=None):
@@ -761,3 +796,9 @@ class UserInterface:
 
     def display_start_message(self):
         print(self.START_MESSAGE)
+
+    def display_server_message(self, message):
+        print(message)
+
+    def display_singleplayer(self):
+        print('\n[SERVER] No server found. Mode: SINGLEPLAYER')

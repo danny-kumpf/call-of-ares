@@ -1,5 +1,6 @@
 import socket
 import threading
+from datetime import datetime
 
 
 class Server:
@@ -15,9 +16,17 @@ class Server:
         self.DISCONNECT_MESSAGE = '!DISCONNECT'
         self.SERVER = "192.168.1.183"
         self.ADDR = (self.SERVER, self.PORT)
+        self.GAME_START_MESSAGE = '\n[SERVER] All players connected! Starting game!'
 
         self.server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.server.bind(self.ADDR)
+
+        self.n_players = 0
+        self.clients = []
+        self.input_log = []
+        self.input_idx = -1
+
+        self.seed = datetime.now().timestamp()
 
     def receive_message(self, client):
         """
@@ -26,13 +35,20 @@ class Server:
         message is, and then the message itself.
         :return:
         """
-        msg_length = client.recv(self.HEADER).decode(self.FORMAT)
+        msg_length = self.safe_recv(client, self.HEADER).decode(self.FORMAT)
         if msg_length:
             msg_length = int(msg_length)
-            message = client.recv(msg_length).decode(self.FORMAT)
+            message = self.safe_recv(client, msg_length).decode(self.FORMAT)
         else:
             message = None
         return message
+
+    def safe_recv(self, client, length):
+        try:
+            msg = client.recv(length)
+        except ConnectionResetError:
+            msg = b''
+        return msg
 
     def send_message(self, message, client):
         """
@@ -63,22 +79,73 @@ class Server:
             if msg is not None:
                 if msg == self.DISCONNECT_MESSAGE:
                     connected = False
+                else:
+                    # The only thing the clients send to the server are inputs
+                    # from the user. Add them to the server's log and send them
+                    # out to all the other clients
+                    self.input_log.append(msg)
+                    self.input_idx += 1
+                    self.send_all_except(self.get_log_message(), client)
 
                 print(f'[RECV FROM {client_addr}] {msg}')
-                #self.send_message('Message received notification 1', client)
-                #self.send_message('Message received notification 2', client)
 
         client.close()
+        self.n_players -= 1
 
     def start(self):
         self.server.listen()
-        print(f'[LISTENING] Server is listening on {self.SERVER}')
-        while True:
+        print('[LISTENING] Server is accepting new player connections'
+              f' on {self.SERVER}')
+        while self.n_players < 4:
             client, client_addr = self.server.accept()
+            self.clients.append(client)
+            self.send_player_info(client)
+
             thread = threading.Thread(target=self.accept_new_client,
                                       args=(client, client_addr))
             thread.start()
-            print('[ACTIVE CONNECTIONS] %i' % (threading.activeCount() - 1))
+            self.n_players += 1
+            self.send_all('\n[SERVER] Waiting for players. Connected: %i/4 ...'
+                          % self.n_players)
+
+            print('[CONNECTED PLAYERS] %i' % self.n_players)
+
+        print('[ALL PLAYERS CONNECTED] Server is no longer accepting'
+              ' connections')
+
+        self.send_all(self.GAME_START_MESSAGE)
+
+    def send_all(self, message):
+        """
+        Send the same message to every client
+        :return:
+        """
+        for client in self.clients:
+            self.send_message(message, client)
+
+    def send_all_except(self, message, excluded_client):
+        """
+        send the same message to all clients except the indicated one
+        :param message:
+        :return:
+        """
+        for client in self.clients:
+            if client is not excluded_client:
+                self.send_message(message, client)
+
+    def send_player_info(self, client):
+        """
+        When a player first connects, send their client the info it needs
+        :param client:
+        :return:
+        """
+        message = '%s,%s' % (self.n_players + 1, self.seed)
+        self.send_message(message, client)
+
+    def get_log_message(self):
+        return '%i,%s' % (self.input_idx, self.input_log[self.input_idx])
+
+
 
 
 if __name__ == '__main__':

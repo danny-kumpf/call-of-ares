@@ -57,7 +57,8 @@ class GameMaster:
 
         # Handles socket comms
         self.comms_master = CommsMaster(self)
-        self.mode = self.comms_master.connect()
+        self.mode, self.player_number, seed = self.comms_master.connect()
+        self.is_our_turn = True  # PLACEHOLDER
 
         # Handle members used for game logging and save/load
         self.SAVED_GAME_DIR = 'saved_games'
@@ -68,13 +69,17 @@ class GameMaster:
         else:
             self.save_name = None  # set once we have players
             self.input_log = []
-            self.seed = self.start_time.timestamp()
+            if self.mode == 'MULTIPLAYER':
+                self.seed = seed
+            else:
+                self.seed = self.start_time.timestamp()
             self.playback_mode = 'LIVE'
         random.seed(self.seed)  # sets globally.
 
         self.ui = UserInterface(self)
 
         # Player board colors and start zones
+        self.N_PLAYERS = 4
         self.PLAYER_COLORS = ['BLACK', 'RED', 'GREEN', 'BLUE']
         self.START_ZONES = (
             ((-2, -4, 6), (-1, -5, 6)),
@@ -212,13 +217,13 @@ class GameMaster:
         self.playback_mode = 'PLAYBACK'
 
     def add_player(self, name):
-        n_players = len(self.player_list)
+        n_players_so_far = len(self.player_list)
         self.players[name] = Player(
             name=name,
             ui=self.ui,
             master=self,
-            color=self.PLAYER_COLORS[n_players],
-            start_zone=self.START_ZONES[n_players])
+            color=self.PLAYER_COLORS[n_players_so_far],
+            start_zone=self.START_ZONES[n_players_so_far])
         self.player_list.append(self.players[name])
 
     def add_hero(self, player, hero):
@@ -238,10 +243,14 @@ class GameMaster:
         if not test:
             # This is a real game, not a test game. Add players and draft heroes
 
-            # Get four player names
-            for i in range(4):
-                name = self.ui.prompt_player_name(i)
-                self.add_player(name)
+            # Wait until all players are connected
+            if self.mode == 'MULTIPLAYER':
+                self.comms_master.wait_for_players()
+            else:
+                self.ui.display_singleplayer()
+
+            # Have the players name themselves
+            self.get_player_names()
 
             # Create crowns and show the board. Need all players before calling
             self.board.add_all_crowns()
@@ -251,8 +260,8 @@ class GameMaster:
             self.draft_heroes()
 
             # Have the players place their heroes in their start locations
-            for player in self.player_list:
-                player.spawn_heroes()
+            self.spawn_all_heroes()
+
         else:
             # This is a test game. Assume all heroes are added already.
             self.board.add_all_crowns()  # need all players before calling
@@ -266,7 +275,8 @@ class GameMaster:
             player.draw_dice(4)
 
         # Get the first player
-        self.next_player()
+        self.player_idx = -1
+        self.activate_next_player()
 
         # Perform the game loop
         while not self.game_end:
@@ -275,17 +285,53 @@ class GameMaster:
         self.determine_winner()
         self.ui.display_game_end()
 
+    def get_player_names(self):
+        # Get four player names
+        self.player_idx = -1
+        for i in range(self.N_PLAYERS):
+            self.select_next_player()
+            name = self.ui.prompt_player_name(i+1)
+            self.add_player(name)
+
     def draft_heroes(self):
-        n_players = len(self.player_list)
-        for i in range(2*n_players):
+        self.player_idx = -1
+        for i in range(2*self.N_PLAYERS):
+            self.select_next_player(incr_round=False)
             hero_names = list(self.hero_dict.keys())
-            player_idx = i % n_players
-            player = self.player_list[player_idx]
+            player = self.player_list[self.player_idx]
             validated_input = self.ui.prompt_hero_draft(
                 player, hero_names, cancel_effect='FORCE')
             hero_name = hero_names[validated_input]
             hero = self.hero_dict.pop(hero_name)(player)
             player.add_hero(hero)
+
+    def spawn_all_heroes(self):
+        self.player_idx = -1
+        for i in range(self.N_PLAYERS):
+            self.select_next_player()
+            self.player_list[self.player_idx].spawn_heroes()
+
+    def select_next_player(self, incr_round=False):
+        """
+        Maintain the invariant that self.player_idx should be the index into
+        self.player_list for the player who is acting; and that self.is_our_turn
+        should be True whenever this client is acting.
+        :param incr_round:
+            True if we want the player selection to cause the game round to
+            increment. Things like hero draft don't increment the round.
+        :return:
+        """
+        self.player_idx += 1
+        if self.player_idx >= self.N_PLAYERS:
+            self.player_idx = 0
+            if incr_round:
+                self.round += 1
+
+        if self.mode == 'MULTIPLAYER':
+            self.is_our_turn = self.player_idx == (self.player_number - 1)
+
+        # print('DEBUG: player idx: %i' % self.player_idx)
+        # print('DEBUG: my player num: %i' % self.player_number)
 
     def execute_one_round(self):
         """
@@ -317,13 +363,10 @@ class GameMaster:
                     self.save()
 
         # Increment to next player
-        self.next_player()
+        self.activate_next_player()
 
-    def next_player(self):
-        self.player_idx += 1
-        if self.player_idx >= len(self.players):
-            self.round += 1
-            self.player_idx = 0
+    def activate_next_player(self):
+        self.select_next_player(incr_round=True)
         self.active_player = self.player_list[self.player_idx]
 
     def create_artifact(self, tile):
@@ -340,7 +383,7 @@ class GameMaster:
         :return:
         """
         crowns = []
-        for pdx in range(len(self.player_list)):
+        for pdx in range(self.N_PLAYERS):
             player = self.player_list[pdx]
             start_zone = self.START_ZONES[pdx]
             points = self.CROWN_POINTS[

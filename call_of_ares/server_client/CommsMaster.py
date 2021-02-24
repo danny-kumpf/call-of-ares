@@ -16,6 +16,7 @@ class CommsMaster:
         self.DISCONNECT_MESSAGE = '!DISCONNECT'
         self.SERVER = "192.168.1.183"
         self.ADDR = (self.SERVER, self.PORT)
+        self.GAME_START_MESSAGE = '\n[SERVER] All players connected! Starting game!'
 
         self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
@@ -24,9 +25,11 @@ class CommsMaster:
         # mode? Not sure yet. TODO: decide how first-time connection happens
         try:
             self.client.connect(self.ADDR)
-            return 'MULTIPLAYER'
+            intro_msg = self.receive_message()
+            player_num, seed = self.parse_intro_message(intro_msg)
+            return 'MULTIPLAYER', player_num, seed
         except ConnectionRefusedError:
-            return 'SINGLEPLAYER'
+            return 'SINGLEPLAYER', None, None
 
     def get_input(self, idx):
         """
@@ -74,11 +77,35 @@ class CommsMaster:
         self.client.send(send_length)
         self.client.send(encoded_message)
 
-    def parse_received_input(self, message):
+    def get_other_player_input(self):
         """
         Given a message from the server, figure out whether it's a valid
         user input and log index. If it is, return it; otherwise, return None
         :return:
         """
-        pass
+        message = self.receive_message().split(',')
+        input_idx = int(message[0])
+        raw_input = message[1]
+        return raw_input
+
+    def wait_for_players(self):
+        """
+        Wait for the GAME START signal from the server
+        :return:
+        """
+        message = ''
+        while message != self.GAME_START_MESSAGE:
+            message = self.receive_message()
+            self.master.ui.display_server_message(message)
+
+    def parse_intro_message(self, intro_message):
+        """
+        The intro message tells us our player number and the random seed
+        :param intro_message:
+        :return:
+        """
+        split_msg = intro_message.split(',')
+        player_num = int(split_msg[0])
+        seed = float(split_msg[1])
+        return player_num, seed
 
