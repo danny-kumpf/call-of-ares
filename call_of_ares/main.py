@@ -33,7 +33,7 @@ if __name__ == '__main__':
     pygame.init()
     pygame.display.set_caption('Call of Ares')
 
-    game = GameMaster(load_name)
+    game = GameMaster(load_name)  # connects to server here
 
     if test:
         # Create four players

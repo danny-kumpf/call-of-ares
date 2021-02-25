@@ -30,7 +30,8 @@ class PurchaseDice(Action):
             self.player.end_turn()
 
     def validity_fn(self, action):
-        return action.PHASE == 'PURCHASE_ACTION'
+        return (action.PHASE == 'PURCHASE_ACTION'
+                and action.get_cost() <= self.player.money)
 
 
 class PurchaseAction(Action):
@@ -51,6 +52,12 @@ class PurchaseAction(Action):
     def set_text(self):
         self.text = ('($%i) Purchase a %s die'
                      % (self.die.PURCHASE_COST, self.die.NAME))
+
+    def get_cost(self):
+        if self.die is not None:
+            return self.die.PURCHASE_COST
+        else:
+            return self.master.UPGRADE_COST
 
 
 class PurchaseWhiteDie(PurchaseAction):
