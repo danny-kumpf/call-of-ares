@@ -669,7 +669,7 @@ class UserInterface:
 
     def display_player_dice(self, player=None):
         if player is None:
-            player = self.master.active_player
+            player = self.master.player_list[self.master.player_idx]
         print('\nPlayer %s all dice:' % player.NAME)
         print('Ready Pool:')
         for die in player.ready_pool:
@@ -731,7 +731,7 @@ class UserInterface:
         print('\nGame-end condition is met: %s' % end_str)
 
     def display_failed_roll_opotions(self):
-        player = self.master.active_player
+        player = self.master.player_list[self.master.player_idx]
         failed_roll_actions = [action for action in player.get_actions()
                                if action.PHASE=='FAILED_ROLL']
         print('\nFailed roll actions:')
@@ -739,7 +739,7 @@ class UserInterface:
             print('    %s' % action.text)
 
     def display_all_blessings(self):
-        player = self.master.active_player
+        player = self.master.player_list[self.master.player_idx]
         print('\nPlayer %s Blessings:' % player.NAME)
         for blessing in player.blessings:
             print('    %s' % blessing.text)
@@ -747,7 +747,7 @@ class UserInterface:
             print('    (USED) %s' % blessing.text)
 
     def display_all_artifacts(self):
-        player = self.master.active_player
+        player = self.master.player_list[self.master.player_idx]
         print('\nPlayer %s Artifacts:' % player.NAME)
         for artifact in player.artifacts:
             print('    %s' % artifact.text)
@@ -755,13 +755,13 @@ class UserInterface:
             print('    (USED) %s' % artifact.text)
 
     def display_all_tokens(self):
-        player = self.master.active_player
+        player = self.master.player_list[self.master.player_idx]
         print('\nPlayer %s Tokens:' % player.NAME)
         for token in player.tokens:
             print('    %s' % token.text)
 
     def display_all_altars(self):
-        player = self.master.active_player
+        player = self.master.player_list[self.master.player_idx]
         print('\nPlayer %s Altars:' % player.NAME)
         for altar in player.altars:
             print('    %s' % altar.text)
@@ -775,7 +775,7 @@ class UserInterface:
         self.display_all_altars()
 
     def display_hero_info(self):
-        player = self.master.active_player
+        player = self.master.player_list[self.master.player_idx]
         print('\nPlayer %s hero base stats:' % player.NAME)
         for hero in player.heroes:
             print('Hero: %s' % hero.NAME)
@@ -791,7 +791,7 @@ class UserInterface:
             print('    Major Power: %s' % hero.major_power.text)
 
     def display_money(self):
-        player = self.master.active_player
+        player = self.master.player_list[self.master.player_idx]
         print('\nPlayer %s money: %i' % (player.NAME, player.calculate_money()))
 
     def display_all_players_dice(self):
