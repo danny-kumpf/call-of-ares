@@ -321,8 +321,10 @@ class GameMaster:
 
     def draft_heroes(self):
         self.player_idx = -1
-        for i in range(2*self.N_PLAYERS):
-            self.select_next_player(incr_round=False)
+        snake_draft = (list(range(self.N_PLAYERS))
+                       + list(range(self.N_PLAYERS-1, -1, -1)))
+        for i in snake_draft:
+            self.select_next_player(incr_round=False, idx=i)
             hero_names = list(self.hero_dict.keys())
             player = self.player_list[self.player_idx]
             validated_input = self.ui.prompt_hero_draft(
@@ -337,7 +339,7 @@ class GameMaster:
             self.select_next_player()
             self.player_list[self.player_idx].spawn_heroes()
 
-    def select_next_player(self, incr_round=False):
+    def select_next_player(self, incr_round=False, idx=None):
         """
         Maintain the invariant that self.player_idx should be the index into
         self.player_list for the player who is acting; and that self.is_our_turn
@@ -347,17 +349,17 @@ class GameMaster:
             increment. Things like hero draft don't increment the round.
         :return:
         """
-        self.player_idx += 1
-        if self.player_idx >= self.N_PLAYERS:
-            self.player_idx = 0
-            if incr_round:
-                self.round += 1
+        if idx is None:
+            self.player_idx += 1
+            if self.player_idx >= self.N_PLAYERS:
+                self.player_idx = 0
+                if incr_round:
+                    self.round += 1
+        else:
+            self.player_idx = idx
 
         if self.mode == 'MULTIPLAYER':
             self.is_our_turn = self.player_idx == (self.player_number - 1)
-
-        # print('DEBUG: player idx: %i' % self.player_idx)
-        # print('DEBUG: my player num: %i' % self.player_number)
 
     def execute_one_round(self):
         """

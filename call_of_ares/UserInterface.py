@@ -92,7 +92,11 @@ class UserInterface:
                     raw_input = input(prompt_str)
                     self.master.comms_master.send_message(raw_input)
                 else:
-                    print('[Waiting for other player\'s input...]')
+                    player_str = (
+                        'other player' if self.master.active_player is None
+                        else self.master.active_player.NAME
+                    )
+                    print('[Waiting for %s\'s input...]' % player_str)
                     raw_input = self.master.comms_master.get_other_player_input()
                 self.master.input_log.append(raw_input)
 
