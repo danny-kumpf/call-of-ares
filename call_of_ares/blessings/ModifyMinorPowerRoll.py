@@ -5,7 +5,8 @@ class ModifyMinorPowerRoll(Blessing):
     def __init__(self, player):
         super().__init__(player)
         self.PHASE = 'FAILED_ROLL'
-        self.text = 'Blessing: Re-roll or add 1 to a MINOR POWER roll'
+        self.text = ('Blessing: Re-roll or add 1 to a MINOR POWER roll or \n'
+                     '       SEARCH ALTAR roll')
         self.choices = {
             0: 'Re-Roll',
             1: 'Add one'
@@ -21,7 +22,7 @@ class ModifyMinorPowerRoll(Blessing):
             self.consume()
 
     def get_valid_roll_types(self):
-        return {'MINOR_POWER'}
+        return {'MINOR_POWER', 'SEARCH_ALTAR'}
 
     def get_valid_dice(self):
         # Any die is valid
