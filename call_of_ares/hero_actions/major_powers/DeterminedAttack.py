@@ -10,6 +10,20 @@ class DeterminedAttack(MajorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
     def use(self, die):
+
+        # You may use any blessing to move the TEMPLAR one space
+        while len(self.player.blessings) > 0:
+            # flip over a blessing to move
+            self.ui.display_determined_attack()
+            validated_input = self.ui.prompt_flip_blessings(
+                self.player.blessings, cancel_effect='CONTINUE')
+            if validated_input is not None:
+                self.player.blessings[validated_input].consume()
+                self.hero.move.use(max_move=1)
+            else:
+                break
+
+        # Do the double hit
         target_info = TargetingInfo(self.hero.position,
                                     [1],
                                     self.hero.attack.target_validity,

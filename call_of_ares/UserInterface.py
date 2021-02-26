@@ -406,6 +406,20 @@ class UserInterface:
         )
         return validated_input
 
+    def prompt_flip_blessings(self, blessings, cancel_effect=None):
+        print('\nAvailable Blessings:')
+        for idx, b in enumerate(blessings):
+            print('    %i: %s' % (idx, b.text))
+        raw_input = self.get_raw_input('Select a Blessing >> ')
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(blessings)),
+            cancel_effect,
+            self.prompt_flip_blessings,
+            *[blessings, cancel_effect],  # *args for re-calling this fn
+        )
+        return validated_input
+
     def prompt_hero_start(self, targets, hero, cancel_effect=None):
         print('\nPlayer %s: Place the hero %s into one of your start tiles:'
               % (hero.player.NAME, hero.NAME))
@@ -822,3 +836,6 @@ class UserInterface:
 
     def display_consume(self, obj):
         print('\nPlayer %s used up %s' % (obj.player.NAME, obj.text))
+
+    def display_determined_attack(self):
+        print('\nYou may use any of your blessings to move the TEMPLAR one space')
