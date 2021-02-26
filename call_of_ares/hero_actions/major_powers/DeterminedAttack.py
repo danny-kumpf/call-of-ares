@@ -29,7 +29,7 @@ class DeterminedAttack(MajorPower):
             this_res = self.hero.attack.use(die,
                                             target_info=target_info,
                                             required_roll=required,
-                                            roll_type='MAJOR_POWER',
+                                            roll_type=self.roll_type,
                                             cancel_effect=cancel_effect)
             if this_res >= 0:
                 result = int(result or this_res)

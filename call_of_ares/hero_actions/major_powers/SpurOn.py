@@ -10,7 +10,7 @@ class SpurOn(MajorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
     def use(self, die):
-        roll, success = die.perform_roll('MAJOR_POWER')
+        roll, success = die.perform_roll(self.roll_type)
         if success:
             n_tokens = roll + 2
             mt = next((x for x in self.player.tokens

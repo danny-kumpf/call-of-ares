@@ -36,7 +36,7 @@ class MightyJavelin(MinorPower):
                         die,
                         target_hero=target_hero,
                         required_roll=self.required_roll,
-                        roll_type='MINOR_POWER')
+                        roll_type=self.roll_type)
                     result = int(result or this_res)
 
                 else:

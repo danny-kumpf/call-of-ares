@@ -22,7 +22,7 @@ class AdeptAttack(MinorPower):
         result = self.hero.attack.use(die,
                                       target_info=target_info,
                                       required_roll=self.required_roll,
-                                      roll_type='MINOR_POWER',
+                                      roll_type=self.roll_type,
                                       cancel_effect=None)
         if result >= 0:
             # Always spend for fail value

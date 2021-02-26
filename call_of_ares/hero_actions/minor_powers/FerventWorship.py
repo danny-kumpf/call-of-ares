@@ -15,7 +15,7 @@ class FerventWorship(MinorPower):
         :param die:
         :return:
         """
-        roll, result = die.perform_roll('MINOR_POWER', self.required_roll)
+        roll, result = die.perform_roll(self.roll_type, self.required_roll)
         if result:
             # Take a blessing
             validated_input = self.ui.prompt_blessing(

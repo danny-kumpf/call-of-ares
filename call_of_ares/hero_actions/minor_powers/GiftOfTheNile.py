@@ -15,7 +15,7 @@ class GiftOfTheNile(MinorPower):
         :param die:
         :return:
         """
-        roll, result = die.perform_roll('MINOR_POWER', self.required_roll)
+        roll, result = die.perform_roll(self.roll_type, self.required_roll)
         if result:
             # Draw a die
             self.player.draw_dice(1)

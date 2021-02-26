@@ -75,6 +75,7 @@ class Player:
 
         # # ----------------------------- TESTING --------------------------------
         # from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
+        # from call_of_ares.blessings.ModifyMajorPowerRoll import ModifyMajorPowerRoll
         # from call_of_ares.altars.MoveDieAltar import MoveDieAltar
         # from call_of_ares.misc.MovementToken import MovementToken
         # from call_of_ares.artifacts.DrawAndSet import DrawAndSet
@@ -89,6 +90,7 @@ class Player:
         # self.altars.append(altr)
         # self.artifacts.append(afct)
         # self.blessings.append(ModifyMinorPowerRoll(self))
+        # self.blessings.append(ModifyMajorPowerRoll(self))
         # self.tokens.append(MovementToken(self, 25))
         # self.tokens.append(DieRollPlusOneToken(self, 25))
         # self.spent_pool = ([WhiteDie(self) for i in range(4)]

@@ -16,7 +16,7 @@ class SwiftAttack(MinorPower):
         :param die:
         :return:
         """
-        roll, result = die.perform_roll('MINOR_POWER', self.required_roll)
+        roll, result = die.perform_roll(self.roll_type, self.required_roll)
         if result:
             # Move 3, hit one hero on the way
 
