@@ -233,16 +233,22 @@ class Player:
         self.master.refresh_blessings()
 
     def add_minor_reward(self, reward):
+        if self.master.items_are_hidden_for(self):
+            reward.is_hidden = True
         self.minor_rewards.append(reward)
         self.victory_points += reward.points
         self.ui.display_add_reward(self, reward)
 
     def add_major_reward(self, reward):
+        if self.master.items_are_hidden_for(self):
+            reward.is_hidden = True
         self.major_rewards.append(reward)
         self.victory_points += reward.points
         self.ui.display_add_reward(self, reward)
 
     def add_artifact(self, artifact):
+        if self.master.items_are_hidden_for(self):
+            artifact.is_hidden = True
         artifact.set_player(self)
         artifact.is_restricted = True
         self.artifacts.append(artifact)
@@ -256,6 +262,8 @@ class Player:
         self.ui.display_add_crown(self, crown)
 
     def add_altar(self, altar):
+        if self.master.items_are_hidden_for(self) and altar.NAME == 'MAJOR ALTAR':
+            altar.is_hidden = True
         altar.set_player(self)
         altar.is_restricted = True
         self.altars.append(altar)

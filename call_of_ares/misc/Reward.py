@@ -15,3 +15,4 @@ class Reward:
             self.points = 2 + amount
         elif self.type == 'MAJOR':
             self.points = 4 + amount
+        self.is_hidden = False

@@ -20,6 +20,8 @@ class Altar(Consumable):
     def consume(self):
         self.player.altars.remove(self)
         self.player.used_altars.append(self)
+        self.is_hidden = False
+        self.ui.display_consume(self)
 
     def link_graphic(self):
         self.graphic = BoardGraphic(self, self.sprite_path)
