@@ -244,6 +244,7 @@ class Server:
             f.close()
             self.seed = float(lines[0].split()[1])
             self.input_log = lines[1].split(',')
+            self.input_idx = len(self.input_log) - 1
 
 
 if __name__ == '__main__':

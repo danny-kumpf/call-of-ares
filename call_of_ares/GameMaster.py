@@ -58,7 +58,7 @@ class GameMaster:
         # Handles socket comms
         self.comms_master = CommsMaster(self)
         self.mode = self.comms_master.connect()
-        self.is_our_turn = True  # PLACEHOLDER
+        self.is_our_turn = True  # Default to True for singleplayer mode
 
         # Handle members used for game logging and save/load
         self.SAVED_GAME_DIR = 'saved_games'
@@ -558,3 +558,7 @@ class GameMaster:
                     elif n_artifacts == max_n_artifacts:
                         # Sorry first player wins I guess
                         pass
+
+    def items_are_hidden_for(self, player):
+        return (self.mode == 'MULTIPLAYER'
+                and player is not self.player_list[self.player_number-1])

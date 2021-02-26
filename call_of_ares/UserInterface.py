@@ -120,8 +120,13 @@ class UserInterface:
             None if user cancels, else an integer index into the action list
         """
         print('\nAvailable Actions:')
-        for idx, c in enumerate(valid_actions):
-            print('    %i: %s' % (idx, c.text))
+        n_hidden = 0
+        for idx, a in enumerate(valid_actions):
+            idx_str = '%i: ' % (idx - n_hidden)
+            if not a.is_hidden:
+                print('    %s%s' % (idx_str, a.text))
+            else:
+                n_hidden += 1
         raw_input = self.get_raw_input('Select an Action >> ')
         validated_input = self.validate_response(
             raw_input,
@@ -147,8 +152,10 @@ class UserInterface:
         print('\nAvailable Targets:')
         for idx, target in enumerate(targets):
             name = 'None' if target[1] is None else target[1].NAME
-            print('    %i: Entity: %s | Position: %s'
-                  % (idx, name, target[0]))
+            hp = (' (%i hp)' % target[1].health if hasattr(target[1], 'health')
+                  else '')
+            print('    %i: Entity: %s%s | Position: %s'
+                  % (idx, name, hp, target[0]))
         raw_input = self.get_raw_input('Select a target >> ')
         validated_input = self.validate_response(
             raw_input,
@@ -535,7 +542,8 @@ class UserInterface:
         self.master.graphics_master.update_board()  # remove dead hero
 
     def display_add_artifact(self, player, artifact):
-        print('\n%s picked up: %s' % (player.NAME, artifact.text))
+        disp_str = artifact.NAME if artifact.is_hidden else artifact.text
+        print('\n%s picked up: %s' % (player.NAME, disp_str))
         self.master.graphics_master.update_board()  # remove artifact
 
     def display_no_targets(self):
@@ -558,15 +566,17 @@ class UserInterface:
         print('\n%s received %s' % (player.NAME, blessing.text))
 
     def display_add_reward(self, player, reward):
-        print('\n%s received a %s Reward! Points: %i'
-              % (player.NAME, reward.type, reward.points))
+        points_str = '' if reward.is_hidden else ' Points: %i' % reward.points
+        print('\n%s received a %s Reward!%s'
+              % (player.NAME, reward.type, points_str))
 
     def display_add_crown(self, player, crown):
         print('\n%s received a Crown! Points: %i' % (player.NAME, crown.points))
         self.master.graphics_master.update_board()  # remove crown
 
     def display_add_altar(self, player, altar):
-        print('\n%s received %s' % (player.NAME, altar.text))
+        disp_str = altar.NAME if altar.is_hidden else altar.text
+        print('\n%s received %s' % (player.NAME, disp_str))
         self.master.graphics_master.update_board()  # remove altar
 
     def display_add_hero(self, player, hero):
@@ -736,7 +746,8 @@ class UserInterface:
                                if action.PHASE=='FAILED_ROLL']
         print('\nFailed roll actions:')
         for action in failed_roll_actions:
-            print('    %s' % action.text)
+            if not action.is_hidden:
+                print('    %s' % action.text)
 
     def display_all_blessings(self):
         player = self.master.player_list[self.master.player_idx]
@@ -750,7 +761,8 @@ class UserInterface:
         player = self.master.player_list[self.master.player_idx]
         print('\nPlayer %s Artifacts:' % player.NAME)
         for artifact in player.artifacts:
-            print('    %s' % artifact.text)
+            disp_str = artifact.NAME if artifact.is_hidden else artifact.text
+            print('    %s' % disp_str)
         for artifact in player.used_artifacts:
             print('    (USED) %s' % artifact.text)
 
@@ -764,7 +776,8 @@ class UserInterface:
         player = self.master.player_list[self.master.player_idx]
         print('\nPlayer %s Altars:' % player.NAME)
         for altar in player.altars:
-            print('    %s' % altar.text)
+            disp_str = altar.NAME if altar.is_hidden else altar.text
+            print('    %s' % disp_str)
         for altar in player.used_altars:
             print('    (USED) %s' % altar.text)
 
@@ -806,3 +819,6 @@ class UserInterface:
 
     def display_singleplayer(self):
         print('\n[SERVER] No server found. Mode: SINGLEPLAYER')
+
+    def display_consume(self, obj):
+        print('\nPlayer %s used up %s' % (obj.player.NAME, obj.text))

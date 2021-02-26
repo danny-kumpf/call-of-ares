@@ -21,6 +21,8 @@ class Artifact(Consumable):
     def consume(self):
         self.player.artifacts.remove(self)
         self.player.used_artifacts.append(self)
+        self.is_hidden = False
+        self.ui.display_consume(self)
 
     def link_graphic(self):
         sprite_path = os.path.join('graphics', 'board_objects', 'artifact.png')
