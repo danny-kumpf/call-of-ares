@@ -3,7 +3,7 @@ from call_of_ares.Player import Player
 from call_of_ares.Board import Board
 from call_of_ares.artifacts.CycleThreeDice import CycleThreeDice
 from call_of_ares.artifacts.DrawAndMove import DrawAndMove
-from call_of_ares.artifacts.DrawAndGain import DrawAndGain
+from call_of_ares.artifacts.DrawAndMinorPower import DrawAndMinorPower
 from call_of_ares.artifacts.DrawAndSet import DrawAndSet
 from call_of_ares.artifacts.Flipper import Flipper
 from call_of_ares.artifacts.MoveBothHeroes import MoveBothHeroes
@@ -28,7 +28,7 @@ from call_of_ares.misc.Crown import Crown
 from call_of_ares.altars.HealAltar import HealAltar
 from call_of_ares.altars.TokenAltar import TokenAltar
 from call_of_ares.altars.WildDieAltar import WildDieAltar
-from call_of_ares.altars.MoveDieAltar import MoveDieAltar
+from call_of_ares.altars.DrawTwoAltar import DrawTwoAltar
 from call_of_ares.altars.BlessingAndArtifactAltar import BlessingAndArtifactAltar
 from call_of_ares.misc.Reward import Reward
 from call_of_ares.graphics.GraphicsMaster import GraphicsMaster
@@ -98,7 +98,7 @@ class GameMaster:
         # Add artifacts to the board
         self.artifact_deck = (
             [CycleThreeDice(self) for i in range(5)]
-            + [DrawAndGain(self) for i in range(5)]
+            + [DrawAndMinorPower(self) for i in range(5)]
             + [DrawAndMove(self) for i in range(5)]
             + [DrawAndSet(self) for i in range(5)]
             + [Flipper(self) for i in range(5)]
@@ -126,7 +126,7 @@ class GameMaster:
         # one type of minor altar
         self.major_altar_deck = [
             BlessingAndArtifactAltar(self, None),
-            MoveDieAltar(self, None),
+            DrawTwoAltar(self, None),
             TokenAltar(self, None),
             WildDieAltar(self, None)
         ]

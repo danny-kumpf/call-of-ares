@@ -76,16 +76,16 @@ class Player:
         # # ----------------------------- TESTING --------------------------------
         # from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
         # from call_of_ares.blessings.ModifyMajorPowerRoll import ModifyMajorPowerRoll
-        # from call_of_ares.altars.MoveDieAltar import MoveDieAltar
+        # from call_of_ares.altars.DrawTwoAltar import DrawTwoAltar
         # from call_of_ares.misc.MovementToken import MovementToken
-        # from call_of_ares.artifacts.DrawAndSet import DrawAndSet
+        # from call_of_ares.artifacts.DrawAndMinorPower import DrawAndMinorPower
         # from call_of_ares.dice.YellowDie import YellowDie
         # from call_of_ares.dice.GreenDie import GreenDie
         # from call_of_ares.dice.PinkDie import PinkDie
         # from call_of_ares.misc.DieRollPlusOneToken import DieRollPlusOneToken
-        # altr = MoveDieAltar(self.master, None)
+        # altr = DrawTwoAltar(self.master, None)
         # altr.set_player(self)
-        # afct = DrawAndSet(self.master)
+        # afct = DrawAndMinorPower(self.master)
         # afct.set_player(self)
         # self.altars.append(altr)
         # self.artifacts.append(afct)
