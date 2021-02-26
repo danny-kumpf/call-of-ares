@@ -179,12 +179,12 @@ class GameMaster:
         # Maps [min path distance from the players' two start zones] to [the
         # number of points that crown is worth]
         self.CROWN_POINTS = {
-            5: 4,
-            6: 5,
-            7: 6,
-            8: 7,
-            11: 10,
-            12: 10,
+            5: 3,
+            6: 4,
+            7: 5,
+            8: 6,
+            11: 9,
+            12: 9,
         }
 
     def set_playback_mode(self, args):
