@@ -35,7 +35,7 @@ class GraphicsMaster:
         save_name = os.path.join('graphics',
                                  'board_images',
                                  'board_image_%i.png' % self.save_idx)
-        #pygame.image.save(self.screen, save_name)
+        pygame.image.save(self.screen, save_name)
         self.save_idx += 1
 
     def update_board(self):
@@ -49,7 +49,7 @@ class GraphicsMaster:
         entities = self.master.board.entities
         for tile in entities:
             self.draw_obj_list(entities[tile])
-        self.save_board_image()
+        #self.save_board_image()
         pygame.display.update()
 
     def draw_board(self):

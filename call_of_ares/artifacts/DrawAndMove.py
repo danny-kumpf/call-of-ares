@@ -4,9 +4,9 @@ from call_of_ares.abstract.Artifact import Artifact
 class DrawAndMove(Artifact):
     def __init__(self, master):
         super().__init__(master)
-        self.text = ('Artifact: Draw a die. At the end of the turn, move '
-                     'a\n       WHITE, BLUE, or RED die from your Spent Pool to'
-                     ' your\n       Ready Pool.')
+        self.text = ('Artifact: Draw a die. At the end of the turn, before\n   '
+                     '    drawing your next set of dice, move a WHITE, BLUE, or\n'
+                     '       RED die from your Spent Pool to your Ready Pool.')
         self.PHASE = 'PLAYER_ACTION'
 
     def use(self):
