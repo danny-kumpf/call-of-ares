@@ -16,7 +16,7 @@ class InventiveTraining(MajorPower):
         :param die:
         :return:
         """
-        roll, result = die.perform_roll('MAJOR_POWER', self.required_roll)
+        roll, result = die.perform_roll(self.roll_type, self.required_roll)
         if result:
             self.uses_this_turn += 1
             if self.uses_this_turn >= 2:

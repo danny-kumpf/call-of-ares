@@ -29,6 +29,7 @@ class Spartan(Hero):
         for player in self.master.player_list:
             for hero in player.heroes:
                 if hero.is_alive:
-                    self.all_minor_powers.append(
-                        hero.minor_power.__class__(self))
+                    power = hero.minor_power.__class__(self)
+                    power.roll_type = 'MAJOR_POWER'
+                    self.all_minor_powers.append(power)
 

@@ -7,6 +7,7 @@ class MinorPower(DiceAction):
         self.hero = hero
         self.NAME = None
         self.text = '%s: Use this die for %s' % (self.hero.NAME, self.NAME)
+        self.roll_type = 'MINOR_POWER'
 
     def use(self, die):
         pass

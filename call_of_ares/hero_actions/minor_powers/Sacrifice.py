@@ -24,7 +24,7 @@ class Sacrifice(MinorPower):
             this_res = self.hero.attack.use(die,
                                             target_info=target_info,
                                             required_roll=self.required_roll[i],
-                                            roll_type='MINOR_POWER',
+                                            roll_type=self.roll_type,
                                             cancel_effect=cancel_effect)
             if this_res == -1:
                 if i == 0:

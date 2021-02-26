@@ -28,7 +28,7 @@ class BowOfPower(MajorPower):
         result = self.hero.attack.use(die,
                                       target_info=target_info,
                                       required_roll=self.required_roll,
-                                      roll_type='MAJOR_POWER',
+                                      roll_type=self.roll_type,
                                       cancel_effect=None)
         if result == -1:
             # User cancelled first attack. Exit.

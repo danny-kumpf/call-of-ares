@@ -10,7 +10,7 @@ class EfficientSkills(MinorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
     def use(self, die):
-        roll, success = die.perform_roll('MINOR_POWER')
+        roll, success = die.perform_roll(self.roll_type)
         if success:
             n_tokens = roll + 1
             est = next((x for x in self.player.tokens
