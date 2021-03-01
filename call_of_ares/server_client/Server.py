@@ -16,7 +16,9 @@ class Server:
         self.PORT = 5050
         self.FORMAT = 'utf-8'
         self.DISCONNECT_MESSAGE = '!DISCONNECT'
-        self.SERVER = "192.168.1.183"
+        #self.SERVER = "192.168.1.183"
+        self.SERVER = '192.168.1.199'
+        #self.SERVER = '73.33.133.175'
         self.ADDR = (self.SERVER, self.PORT)
         self.GAME_START_MESSAGE = '\n[SERVER] All players connected! Starting game!'
         self.SAVED_GAME_DIR = 'server_game_logs'

@@ -273,26 +273,30 @@ class Player:
 
     def hit(self, target):
         """
-        Perform a successful hit on the target hero.
+        Perform a successful hit on the target hero. Only gives any reward
+        if it's an enemy hero.
+        
         :param target: (Hero)
             Target hero that this player is hitting
         :return:
         """
-        self.successful_hits += 1
-        self.victory_points += 1  # for the hit token; removed when we cash in
         target.take_damage()
+        
+        if target not in self.heroes:
+            self.successful_hits += 1
+            self.victory_points += 1  # for the hit token; removed when we cash in
+        
+            # Handle the reward for this attack
+            if not self.blessing_this_turn:
+                reward = self.master.get_reward()  # prompts user
+            else:
+                reward = Reward('MINOR')
 
-        # Handle the reward for this attack
-        if not self.blessing_this_turn:
-            reward = self.master.get_reward()  # prompts user
-        else:
-            reward = Reward('MINOR')
-
-        if isinstance(reward, Reward):
-            self.add_minor_reward(reward)
-        else:
-            self.blessing_this_turn = True
-            self.add_blessing(reward)
+            if isinstance(reward, Reward):
+                self.add_minor_reward(reward)
+            else:
+                self.blessing_this_turn = True
+                self.add_blessing(reward)
 
     def cash_in_hits(self):
         """
