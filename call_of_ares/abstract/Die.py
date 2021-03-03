@@ -62,7 +62,8 @@ class Die(Consumable):
         elif result == -1:
             self.player.spent_pool.append(self)
 
-    def perform_roll(self, roll_type, required_roll=0):
+    def perform_roll(self, roll_type, required_roll=None, allow_fail=False,
+                     allow_mods=False):
         """
         1. Roll this die (or just use its set value)
         2. Allow the user to fail (for non-thresholded rolls)
@@ -72,54 +73,91 @@ class Die(Consumable):
         """
         self.roll_type = roll_type
         self.get_value()
-        success = self.determine_roll_result(required_roll, roll_type)
-
-        while not success:
-            action_was_used = self.on_fail()  # modifies self.value if action used
-            if action_was_used:
-                success = self.determine_roll_result(required_roll, roll_type)
-            else:
-                break
-
+        if required_roll is None:
+            success = self.determine_non_thresholded_result()
+        else:
+            success = self.determine_thresholded_result(required_roll,
+                                                        allow_fail,
+                                                        allow_mods)
         roll = self.value + self.modifier
         self.set_value(None)  # Sets only stay for a SINGLE roll
         self.roll_type = None  # this is only set during a roll
 
         return roll, success
 
-    def determine_roll_result(self, required_roll, roll_type):
+    def determine_thresholded_result(self, required_roll, allow_fail, allow_mods):
         """
         Determine if this current die's value is high enough for a successful
         roll. Allow the user to use FAILED_ROLL actions if it's not. Return
         the result once the user is satisfied, one way or the other.
-        :param required_roll:
-        :param roll_type:
         :return:
         """
-        if required_roll > 0:
-            success = self.value + self.modifier >= required_roll
+        # Thresholded roll
+        success = self.value + self.modifier >= required_roll
+
+        # Allow the user to modify their roll, if applicable
+        validated_input = None
+        if not success:
+            validated_input = self.allow_dice_modification(required_roll,
+                                                           success,
+                                                           allow_fail=False,
+                                                           allow_mods=True)
+        elif allow_fail or allow_mods:
+            # Successful, but we are allowing a choice (eg friendly fire)
+            validated_input = self.allow_dice_modification(required_roll,
+                                                           success,
+                                                           allow_fail,
+                                                           allow_mods)
         else:
-            success = self.ui.prompt_non_thresholded_roll(
-                self, roll_type, cancel_effect='FAIL')
-            if success is None:
-                success = 0
-        self.ui.display_roll(self, roll_type, required_roll, success)
+            self.ui.display_roll(self, required_roll, success)
+
+        if validated_input is not None:
+            if validated_input not in [0, 1]:
+                # This means we used an action
+                success = self.determine_thresholded_result(required_roll,
+                                                            allow_fail,
+                                                            allow_mods)
+            else:
+                # 1 means accept, so keep the old value. 0 is fail.
+                success = False if validated_input == 0 else success
+
         return success
 
-    def on_fail(self):
+    def determine_non_thresholded_result(self):
+        """
+        Allow the user to accept their roll, fail the die, or use FAILED_ROLL
+        actions. Return the result once the user is satisfied.
+        :return:
+        """
+        # Non-thresholded roll
+        validated_input = self.allow_dice_modification(allow_fail=True,
+                                                       allow_mods=True)
+        if validated_input not in [0, 1]:
+            success = self.determine_non_thresholded_result()
+        else:
+            success = validated_input
+        return success
+
+    def allow_dice_modification(self, required=None, success=None,
+                                allow_fail=False, allow_mods=False):
         """
         Call this method when a die roll fails. It prompts the user for any
         FAILED_ROLL actions. Modifies self.value
         :return: (bool)
             Whether or not the player used an action on this failed roll.
         """
-        action = self.master.get_action(self.player,
-                                        self.failed_roll_action_validity)
-        if action is not None:
-            action.use(self)
-            return True
+
+        if allow_mods:
+            fail_actions = self.player.get_valid_actions(
+                self.failed_roll_action_validity)
         else:
-            return False
+            fail_actions = []
+
+        validated_input = self.ui.prompt_dice_modification(
+            self, required, success, fail_actions, allow_fail, cancel_effect='FORCE')
+        if validated_input not in [0, 1]:  # 0 and 1 for raw fail and accept
+            fail_actions[validated_input - 2].use(self)
+        return validated_input
 
     def set_value(self, value):
         self.value = value

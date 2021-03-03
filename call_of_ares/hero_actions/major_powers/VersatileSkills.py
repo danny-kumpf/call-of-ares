@@ -9,7 +9,9 @@ class VersatileSkills(MajorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
     def use(self, die):
-        self.hero.compile_minor_powers()
+        if len(self.hero.all_minor_powers) == 0:
+            self.hero.compile_minor_powers()
+
         minor_power = self.master.get_action(None, None, None,
                                              actions=self.hero.all_minor_powers)
 

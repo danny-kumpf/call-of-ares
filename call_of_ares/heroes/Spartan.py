@@ -22,14 +22,12 @@ class Spartan(Hero):
     def compile_minor_powers(self):
         """
         Get a list of all minor powers available for use with Versatile Skills
-        TODO: If we dont care about heroes being dead, we can call this once
         :return:
         """
         self.all_minor_powers = []
         for player in self.master.player_list:
             for hero in player.heroes:
-                if hero.is_alive:
-                    power = hero.minor_power.__class__(self)
-                    power.roll_type = 'MAJOR_POWER'
-                    self.all_minor_powers.append(power)
+                power = hero.minor_power.__class__(self)
+                power.roll_type = 'MAJOR_POWER'
+                self.all_minor_powers.append(power)
 

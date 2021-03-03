@@ -1,5 +1,6 @@
 from call_of_ares.misc.TargetingInfo import TargetingInfo
 from call_of_ares.abstract.MinorPower import MinorPower
+from call_of_ares.abstract.Hero import Hero
 
 
 class SkyShakingThunder(MinorPower):
@@ -18,22 +19,22 @@ class SkyShakingThunder(MinorPower):
         :param die:
         :return:
         """
-        target_info = TargetingInfo(
+        origin_target_info = TargetingInfo(
             self.hero.position,
             [1, 2, 3],
-            self.target_validity,
+            self.origin_target_validity,
             linear=True,
             los=True,
             wrap=False)
         aoe_target_info = TargetingInfo(
             None,
             [0, 1],
-            self.hero.attack.target_validity,
+            self.target_validity,
             linear=True,
             los=True,
             wrap=False)
         aoe_targets, origin_tiles = self.master.board.get_aoe_targets(
-            target_info, aoe_target_info)
+            origin_target_info, aoe_target_info)
         validated_input = self.ui.prompt_aoe(aoe_targets, origin_tiles)
         if validated_input is None:
             result = -1
@@ -74,10 +75,21 @@ class SkyShakingThunder(MinorPower):
 
         return result
 
-    def target_validity(self, occupants):
+    def origin_target_validity(self, occupants):
         """
         Where can we fire the bomb? Any square is ok. Always return true.
         :param occupants:
         :return:
         """
         return True, None
+
+    def target_validity(self, entities):
+        """
+        Cant use hero.attack.target_validity, because we want to target allies
+        :param entities:
+        :return:
+        """
+        hero = next((item for item in entities
+                     if isinstance(item, Hero)), None)
+        valid = hero is not None
+        return valid, hero

@@ -293,19 +293,29 @@ class UserInterface:
         )
         return validated_input
 
-    def prompt_non_thresholded_roll(self, die, roll_type, cancel_effect=None):
-        self.display_failed_roll_opotions()
-        modifier_str = ' (+%i)' % die.modifier if die.modifier != 0 else ''
-        print('\n%s roll: %i%s. Accept?' % (roll_type, die.value, modifier_str))
-        print('    0: FAIL die (allows use of failed roll actions)')
-        print('    1: Accept die')
-        raw_input = self.get_raw_input('Accept or FAIL roll >> ')
+    def prompt_dice_modification(self, die, required, success, fail_actions,
+                                 allow_fail=False, cancel_effect=None):
+        if success is None:
+            success_str = ''
+        else:
+            success_str = ' (=SUCCESS)' if success else ' (=FAIL)'
+        self.display_roll(die, required, success)
+        if allow_fail:
+            print('    0: Fail die')
+            valid_choices = range(len(fail_actions) + 2)
+        else:
+            valid_choices = range(1, len(fail_actions) + 2)
+        print('    1: Accept die%s' % success_str)
+        for idx in range(len(fail_actions)):
+            print('    %i: %s' % (idx+2, fail_actions[idx].text))
+
+        raw_input = self.get_raw_input('Accept or Fail roll >> ')
         validated_input = self.validate_response(
             raw_input,
-            [0, 1],
+            valid_choices,
             cancel_effect,
-            self.prompt_non_thresholded_roll,
-            *[die, roll_type, cancel_effect]
+            self.prompt_dice_modification,
+            *[die, required, success, fail_actions, allow_fail, cancel_effect]
         )
         return validated_input
 
@@ -313,8 +323,9 @@ class UserInterface:
         print('Invalid selection. Action will be cancelled.')
         print('Cancelling this action will cause it to %s.'
               ' Do you want to cancel?' % effect)
-        print('    0: No, bring me back to the action selection')
-        print('    1: Yes, cancel it (any other selection defaults to "yes")')
+        print('    0: No, bring me back to the previous selection\n'
+              '      (any other selection defaults to "No")')
+        print('    1: Yes, cancel it')
         raw_input = self.get_raw_input('Cancel? >> ')
         validated_input = self.validate_response(
             raw_input,
@@ -328,8 +339,9 @@ class UserInterface:
     def prompt_confirm_permanent_effect(self, action):
         print('\nThis action has permanent consequences and requires'
               ' confirmation.')
-        print('    0: No, bring me back to the action selection')
-        print('    1: Yes, do it (any other selection defaults to "yes")')
+        print('    0: No, bring me back to the previous selection\n'
+              '      (any other selection defaults to "No")')
+        print('    1: Yes, do it')
         raw_input = self.get_raw_input('Proceed with %s? >> ' % action.text)
         validated_input = self.validate_response(
             raw_input,
@@ -496,15 +508,15 @@ class UserInterface:
                 else:
                     selected = self.prompt_consequential_cancel(cancel_effect)
 
-                if selected == 0:
-                    # Invalid selection, cancelling has an effect, and user
-                    # wants to re-do it
-                    validated_input = calling_fn(*args)
-                else:
-                    # Invalid selection, cancelling has an effect, but the
-                    # user is OK with that
+                if selected == 1:
+                    # Cancel. Invalid selection, cancelling has an effect, but
+                    # the user is OK with that
                     self.display_cancel()
                     validated_input = None
+                else:
+                    # Re-Do. Invalid selection, cancelling has an effect, and
+                    # user wants to re-do it
+                    validated_input = calling_fn(*args)
             else:
                 # Invalid selection, but no effect of cancelling
                 # self.display_cancel()
@@ -536,12 +548,15 @@ class UserInterface:
         print('\nMoved %s from %s to %s' % (hero.NAME, origin, destination))
         self.master.graphics_master.update_board()
 
-    def display_roll(self, die, roll_type, required, success):
+    def display_roll(self, die, required, success):
         modifier_str = ' (+%i)' % die.modifier if die.modifier != 0 else ''
-        required_str = 'Required: %i; ' % required if required > 0 else ''
-        success_str = 'SUCCESS' if success else 'FAIL'
-        print('\n%s roll: %s%s (%s%s)'
-              % (roll_type, die.value, modifier_str, required_str, success_str))
+        if required is not None:
+            success_str = 'SUCCESS' if success else 'FAIL'
+            result_str = ' (Required: %i; %s)' % (required, success_str)
+        else:
+            result_str = ''
+        print('\n%s roll: %s%s%s'
+              % (die.roll_type, die.value, modifier_str, result_str))
 
     def display_take_damage(self, hero):
         print('\nHero %s was hit! Health remaining: %i -> %i'
@@ -617,7 +632,7 @@ class UserInterface:
 
     def display_sacrifice_fail(self):
         print('\nSACRIFICE roll failed. Discard a die to make it succeed?')
-        print('Choose a die DISCARD, or use any other input to continue'
+        print('Choose a die to DISCARD, or use any other input to continue'
               ' without discarding')
 
     def display_valiant_charge(self, roll, required):
@@ -631,7 +646,7 @@ class UserInterface:
             print('\nVALIANT CHARGE (>=%i, <%i): Collect an artifact AND hit a hero'
                   % (required[1], required[2]))
         else:
-            print('\nVALIANT CHARGE (>=%i): Twice, Collect an artifact or hit a hero'
+            print('\nVALIANT CHARGE (>=%i): Collect an artifact and perform TWO hits'
                   % required[2])
 
     def display_swift_attack(self, i, has_hit):

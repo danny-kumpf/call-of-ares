@@ -1,6 +1,7 @@
 from call_of_ares.abstract.Blessing import Blessing
 from call_of_ares.abstract.DiceAction import DiceAction
 from call_of_ares.hero_actions.SearchArtifact import SearchArtifact
+from call_of_ares.hero_actions.SearchStatue import SearchStatue
 
 
 class WhiteAsSearch(DiceAction, Blessing):
@@ -25,5 +26,6 @@ class WhiteAsSearch(DiceAction, Blessing):
         return {'WHITE'}
 
     def action_validity(self, action):
-        return isinstance(action, SearchArtifact) and not action.is_restricted
-
+        return ((isinstance(action, SearchArtifact)
+                 or isinstance(action, SearchStatue))
+                and not action.is_restricted)

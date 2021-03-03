@@ -19,7 +19,7 @@ class Move(DiceAction):
         if die is not None:
             if die.NAME != 'WHITE':
                 validated_input = self.ui.prompt_confirm_permanent_effect(self)
-                if validated_input == 0:
+                if validated_input != 1:
                     # User cancelled
                     return -1
 

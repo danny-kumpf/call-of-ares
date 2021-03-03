@@ -16,7 +16,7 @@ class PurchaseDice(Action):
 
     def use(self):
         validated_input = self.ui.prompt_confirm_permanent_effect(self)
-        if validated_input != 0:
+        if validated_input == 1:
             self.player.enter_purchase_phase()
             while self.player.money > 0 and self.player.buys > 0:
                 self.ui.display_purchase_phase(self.player)
