@@ -51,14 +51,6 @@ class Die(Consumable):
         else:
             self._consume(result)
 
-        # # Consume the die using a temp function, if necessary, or the default
-        # if not hasattr(self, 'temp_consume'):
-        #     self._consume(result)
-        # else:
-        #     # Celt and Viking provide temporary consume methods.
-        #     self.temp_consume(result)
-        #     del self.temp_consume
-
     def _consume(self, result):
         self.set_value(None)
         self.player.ready_pool.remove(self)

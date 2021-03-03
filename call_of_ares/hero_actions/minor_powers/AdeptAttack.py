@@ -27,7 +27,6 @@ class AdeptAttack(MinorPower):
                                       allow_fail=True)
         if result >= 0:
             # Always spend for fail value
-            #die.temp_consume = types.MethodType(temp_consume, die)
             die.consume_for = 0
 
             # Draw a die if the attack fails
@@ -35,14 +34,3 @@ class AdeptAttack(MinorPower):
                 self.player.draw_dice(1)
 
         return result
-
-
-def temp_consume(self, result):
-    """
-    Create a temporary consume method that forces dice to be spent for their
-    fail value, regardless of result
-    :param die:
-    :return:
-    """
-    self._consume(0)
-
