@@ -1,6 +1,4 @@
 from call_of_ares.abstract.MajorPower import MajorPower
-from call_of_ares.abstract.Die import Die
-import types
 
 
 class PushThroughThePain(MajorPower):
@@ -9,6 +7,7 @@ class PushThroughThePain(MajorPower):
         self.required_roll = 3
         self.NAME = 'PUSH THROUGH THE PAIN'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
+        self.uses_this_turn = 0
 
     def use(self, die):
         """
@@ -23,6 +22,9 @@ class PushThroughThePain(MajorPower):
 
         roll, result = die.perform_roll(self.roll_type, self.required_roll)
         if result:
+            self.uses_this_turn += 1
+            if self.uses_this_turn >= 2:
+                self.is_restricted = True
 
             # Celt takes one damage
             self.hero.take_damage()

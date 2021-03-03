@@ -1,6 +1,5 @@
 from call_of_ares.misc.TargetingInfo import TargetingInfo
 from call_of_ares.abstract.MinorPower import MinorPower
-import types
 
 
 class AdeptAttack(MinorPower):

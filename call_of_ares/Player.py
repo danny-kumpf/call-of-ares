@@ -96,18 +96,18 @@ class Player:
         self.blessings.append(WhiteAsSearch(self))
         self.blessings.append(WhiteAsSearch(self))
         self.tokens.append(MovementToken(self, 25))
-        #self.tokens.append(DieRollPlusOneToken(self, 25))
+        self.tokens.append(DieRollPlusOneToken(self, 25))
         self.spent_pool = ([WhiteDie(self) for i in range(5)]
                            + [BlueDie(self) for i in range(3)]
                            + [RedDie(self) for i in range(1)]
-                           + [YellowDie(self) for i in range(20)]
+                           + [YellowDie(self) for i in range(2)]
                            + [GreenDie(self) for i in range(0)]
                            + [PinkDie(self) for i in range(20)])
-        self.major_rewards.append(Reward('MAJOR'))
-        self.major_rewards.append(Reward('MAJOR'))
-        self.major_rewards.append(Reward('MAJOR'))
-        self.major_rewards.append(Reward('MAJOR'))
-        self.successful_hits = 4
+        # self.major_rewards.append(Reward('MAJOR'))
+        # self.major_rewards.append(Reward('MAJOR'))
+        # self.major_rewards.append(Reward('MAJOR'))
+        # self.major_rewards.append(Reward('MAJOR'))
+        # self.successful_hits = 4
         # ----------------------------------------------------------------------
 
     def get_actions(self):
