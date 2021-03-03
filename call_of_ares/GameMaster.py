@@ -7,8 +7,8 @@ from call_of_ares.artifacts.DrawAndMinorPower import DrawAndMinorPower
 from call_of_ares.artifacts.DrawAndSet import DrawAndSet
 from call_of_ares.artifacts.Flipper import Flipper
 from call_of_ares.artifacts.MoveBothHeroes import MoveBothHeroes
-from call_of_ares.artifacts.RedYellowGreenWild import RedYellowGreenWild
-from call_of_ares.artifacts.SetDie import SetDie
+from call_of_ares.artifacts.YellowGreenWild import YellowGreenWild
+from call_of_ares.artifacts.GainDieRollTokens import GainDieRollTokens
 from call_of_ares.blessings.AddOneAnyRoll import AddOneAnyRoll
 from call_of_ares.blessings.CycleDie import CycleDie
 from call_of_ares.blessings.ModifyGreenOrPink import ModifyGreenOrPink
@@ -103,8 +103,8 @@ class GameMaster:
             + [DrawAndSet(self) for i in range(5)]
             + [Flipper(self) for i in range(5)]
             + [MoveBothHeroes(self) for i in range(5)]
-            + [RedYellowGreenWild(self) for i in range(5)]
-            + [SetDie(self) for i in range(5)]
+            + [YellowGreenWild(self) for i in range(5)]
+            + [GainDieRollTokens(self) for i in range(5)]
         )
         self.board.add_all_artifacts()
 
@@ -366,6 +366,7 @@ class GameMaster:
         Execute a single round, in which every player takes a turn. This
         function is called in a loop by main() until the game ends.
         """
+        self.ui.display_round_start()
         round_num_now = self.round
         while self.round == round_num_now:
             self.execute_one_turn()

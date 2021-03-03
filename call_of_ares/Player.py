@@ -78,14 +78,14 @@ class Player:
         from call_of_ares.blessings.WhiteAsSearch import WhiteAsSearch
         from call_of_ares.altars.DrawTwoAltar import DrawTwoAltar
         from call_of_ares.misc.MovementToken import MovementToken
-        from call_of_ares.artifacts.DrawAndMinorPower import DrawAndMinorPower
+        from call_of_ares.artifacts.Flipper import Flipper
         from call_of_ares.dice.YellowDie import YellowDie
         from call_of_ares.dice.GreenDie import GreenDie
         from call_of_ares.dice.PinkDie import PinkDie
         from call_of_ares.misc.DieRollPlusOneToken import DieRollPlusOneToken
         altr = DrawTwoAltar(self.master, None)
         altr.set_player(self)
-        afct = DrawAndMinorPower(self.master)
+        afct = Flipper(self.master)
         afct.set_player(self)
         self.altars.append(altr)
         self.artifacts.append(afct)
@@ -96,13 +96,18 @@ class Player:
         self.blessings.append(WhiteAsSearch(self))
         self.blessings.append(WhiteAsSearch(self))
         self.tokens.append(MovementToken(self, 25))
-        self.tokens.append(DieRollPlusOneToken(self, 25))
-        self.spent_pool = ([WhiteDie(self) for i in range(4)]
+        #self.tokens.append(DieRollPlusOneToken(self, 25))
+        self.spent_pool = ([WhiteDie(self) for i in range(5)]
                            + [BlueDie(self) for i in range(3)]
                            + [RedDie(self) for i in range(1)]
-                           + [YellowDie(self) for i in range(0)]
+                           + [YellowDie(self) for i in range(20)]
                            + [GreenDie(self) for i in range(0)]
                            + [PinkDie(self) for i in range(20)])
+        self.major_rewards.append(Reward('MAJOR'))
+        self.major_rewards.append(Reward('MAJOR'))
+        self.major_rewards.append(Reward('MAJOR'))
+        self.major_rewards.append(Reward('MAJOR'))
+        self.successful_hits = 4
         # ----------------------------------------------------------------------
 
     def get_actions(self):

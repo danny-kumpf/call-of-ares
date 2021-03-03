@@ -544,6 +544,9 @@ class UserInterface:
     def display_turn_start(self, player):
         print('\n--- CURRENT PLAYER: %s (%s) ---' % (player.NAME, player.color))
 
+    def display_round_start(self):
+        print('\n--- CURRENT ROUND: %i ---' % self.master.round)
+
     def display_move(self, hero, origin, destination):
         print('\nMoved %s from %s to %s' % (hero.NAME, origin, destination))
         self.master.graphics_master.update_board()
@@ -670,7 +673,8 @@ class UserInterface:
     def display_game_end(self, show_winner=True):
         if show_winner:
             print('\n------ GAME OVER ------')
-            print('Winner: %s' % self.master.winner.NAME)
+            print('Winner:           %s' % self.master.winner.NAME)
+            print('Completed Rounds: %i' % (self.master.round - 1))
         print('--- PLAYER STATS ---')
         for player in self.master.player_list:
             print('Player: %s' % player.NAME)
@@ -744,6 +748,7 @@ class UserInterface:
                                   str(hero.health).ljust(width)))
 
     def display_game_end_stats(self):
+        print('\nCurrent Round: %i' % self.master.round)
         for player in self.master.player_list:
             crown_pts = sum([c.points for c in player.crowns])
             maj_r_pts = sum([4.5 for r in player.major_rewards])

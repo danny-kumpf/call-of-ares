@@ -17,6 +17,7 @@ class Die(Consumable):
         self.SUCCESS_MONEY = None
         self.modifier = None
         self.roll_type = None
+        self.consume_for = None
 
     def use(self):
         if not hasattr(self.player, 'temp_dice_action_validity'):
@@ -44,13 +45,19 @@ class Die(Consumable):
         if hasattr(self, 'temp_dice_action_validity'):
             del self.temp_dice_action_validity
 
-        # Consume the die using a temp function, if necessary, or the default
-        if not hasattr(self, 'temp_consume'):
-            self._consume(result)
+        if self.consume_for is not None:
+            self._consume(self.consume_for)
+            self.consume_for = None
         else:
-            # Celt and Viking provide temporary consume methods.
-            self.temp_consume(result)
-            del self.temp_consume
+            self._consume(result)
+
+        # # Consume the die using a temp function, if necessary, or the default
+        # if not hasattr(self, 'temp_consume'):
+        #     self._consume(result)
+        # else:
+        #     # Celt and Viking provide temporary consume methods.
+        #     self.temp_consume(result)
+        #     del self.temp_consume
 
     def _consume(self, result):
         self.set_value(None)

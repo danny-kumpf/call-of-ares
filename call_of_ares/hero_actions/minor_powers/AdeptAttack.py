@@ -6,7 +6,7 @@ import types
 class AdeptAttack(MinorPower):
     def __init__(self, hero):
         super().__init__(hero)
-        self.required_roll = 8
+        self.required_roll = 4
         self.NAME = 'ADEPT ATTACK'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
@@ -27,7 +27,8 @@ class AdeptAttack(MinorPower):
                                       allow_fail=True)
         if result >= 0:
             # Always spend for fail value
-            die.temp_consume = types.MethodType(temp_consume, die)
+            #die.temp_consume = types.MethodType(temp_consume, die)
+            die.consume_for = 0
 
             # Draw a die if the attack fails
             if result == 0:

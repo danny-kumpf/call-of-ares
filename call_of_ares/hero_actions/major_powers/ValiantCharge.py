@@ -75,7 +75,7 @@ class ValiantCharge(MajorPower):
                         # User cancelled this action or there were no targets
                         if i == 0:
                             result = 0
-                            break
+                        break
                     else:
                         if isinstance(target, Artifact):
                             need_to_target.remove('ARTIFACT')
@@ -89,11 +89,6 @@ class ValiantCharge(MajorPower):
     def artifact_or_hero(self, entities):
         unused1, artifact = self.hero.search_artifact.target_validity(entities)
         unused2, hero = self.hero.attack.target_validity(entities)
-
-        # artifact = next((item for item in entities
-        #                  if isinstance(item, Artifact)), None)
-        # hero = next((item for item in entities
-        #              if (isinstance(item, Hero) and item is not self.hero)), None)
         targets = [item for item in [artifact, hero] if item is not None]
         valid = len(targets) > 0
 

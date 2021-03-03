@@ -49,7 +49,8 @@ class PushThroughThePain(MajorPower):
                 # Add a temporary consume method for this die to make it
                 # always spend for its success value. This method is deleted
                 # when the die is consumed.
-                die.temp_consume = types.MethodType(temp_consume, die)
+                #die.temp_consume = types.MethodType(temp_consume, die)
+                die.consume_for = 1
 
         return result
 
