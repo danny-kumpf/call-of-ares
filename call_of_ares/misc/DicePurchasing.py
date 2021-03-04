@@ -124,11 +124,18 @@ class UpgradeDie(PurchaseAction):
             self.player.add_die(new_die)
             self.player.remove_die(die_to_upgrade)  # deletes old die
 
+    def get_restricted_upgrades(self):
+        if self.master.round == 1:
+            return {'YELLOW'}
+        else:
+            return set()
+
     def validity_fn(self, die):
         return (
             (die in self.player.purchase_pool_fail
              or die in self.player.purchase_pool_success
              or die in self.player.spent_pool)
             and die.NAME in self.master.upgrades
+            and die.NAME not in self.get_restricted_upgrades()
             and die.UPGRADE_COST <= self.player.money
         )
