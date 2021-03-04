@@ -28,6 +28,7 @@ class Influence(MinorPower):
                                              cancel_effect='FORCE')
             value = self.ui.prompt_set_die(die_to_set, cancel_effect='FORCE')
             die_to_set.set_value(value)
+            #die_to_set.consume_for = 1  # always consume for lower amount
 
             # Remove the other from your ready pool
             rmv_die = next((die for die in self.drawn_dice

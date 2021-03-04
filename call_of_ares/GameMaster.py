@@ -7,8 +7,8 @@ from call_of_ares.artifacts.DrawAndMinorPower import DrawAndMinorPower
 from call_of_ares.artifacts.DrawAndSet import DrawAndSet
 from call_of_ares.artifacts.Flipper import Flipper
 from call_of_ares.artifacts.MoveBothHeroes import MoveBothHeroes
-from call_of_ares.artifacts.RedYellowGreenWild import RedYellowGreenWild
-from call_of_ares.artifacts.SetDie import SetDie
+from call_of_ares.artifacts.YellowGreenWild import YellowGreenWild
+from call_of_ares.artifacts.GainDieRollTokens import GainDieRollTokens
 from call_of_ares.blessings.AddOneAnyRoll import AddOneAnyRoll
 from call_of_ares.blessings.CycleDie import CycleDie
 from call_of_ares.blessings.ModifyGreenOrPink import ModifyGreenOrPink
@@ -103,8 +103,8 @@ class GameMaster:
             + [DrawAndSet(self) for i in range(5)]
             + [Flipper(self) for i in range(5)]
             + [MoveBothHeroes(self) for i in range(5)]
-            + [RedYellowGreenWild(self) for i in range(5)]
-            + [SetDie(self) for i in range(5)]
+            + [YellowGreenWild(self) for i in range(5)]
+            + [GainDieRollTokens(self) for i in range(5)]
         )
         self.board.add_all_artifacts()
 
@@ -366,6 +366,10 @@ class GameMaster:
         Execute a single round, in which every player takes a turn. This
         function is called in a loop by main() until the game ends.
         """
+        if self.round > 2:
+            self.cycle_oldest_blessing()
+
+        self.ui.display_round_start()
         round_num_now = self.round
         while self.round == round_num_now:
             self.execute_one_turn()
@@ -436,6 +440,11 @@ class GameMaster:
             self.available_blessings.append(self.blessing_deck.pop(idx))
         self.ui.display_available_blessings()
         # TODO: what if we're out?
+
+    def cycle_oldest_blessing(self):
+        # New blessings are APPENDED, so the earliest one is the first one
+        self.available_blessings.pop(0)
+        self.refresh_blessings()
 
     def get_action(self, player, validity_fn, cancel_effect=None, actions=None):
         """
@@ -516,14 +525,18 @@ class GameMaster:
 
         return reward
 
-    def get_die(self, player, validity_fn, cancel_effect=None):
+    def get_die(self, player, validity_fn, upgrade=False, cancel_effect=None):
         valid_dice = player.get_valid_dice(validity_fn)
         if len(valid_dice) == 0:
             die = None
             self.ui.display_no_targets()
         else:
-            validated_input = self.ui.prompt_die(valid_dice,
-                                                 cancel_effect)
+            if not upgrade:
+                validated_input = self.ui.prompt_die(valid_dice,
+                                                     cancel_effect)
+            else:
+                validated_input = self.ui.prompt_die_upgrade(valid_dice,
+                                                             cancel_effect)
             die = (None if validated_input is None
                    else valid_dice[validated_input])
         return die

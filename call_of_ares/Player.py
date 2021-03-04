@@ -32,18 +32,18 @@ class Player:
         self.ready_pool = []
         self.purchase_pool_fail = []
         self.purchase_pool_success = []
-        self.spent_pool = ([WhiteDie(self) for i in range(4)]
-                           + [BlueDie(self) for i in range(3)]
+        self.spent_pool = ([WhiteDie(self) for i in range(5)]
+                           + [BlueDie(self) for i in range(2)]
                            + [RedDie(self) for i in range(1)])
         self.player_actions = [PurchaseDice(self)]
         self.purchase_actions = [
             PurchaseWhiteDie(self),
             PurchaseBlueDie(self),
             PurchaseRedDie(self),
-            UpgradeDie(self),
             PurchaseYellowDie(self),
-            PurchaseGreenDie(self),
-            PurchasePinkDie(self)
+            PurchaseGreenDie(self, restricted=True),
+            PurchasePinkDie(self, restricted=True),
+            UpgradeDie(self),
         ]
         self.tokens = [RerollToken(self, 2)]
         self.artifacts = []
@@ -66,7 +66,6 @@ class Player:
         self.death_tokens = 0
         self.successful_hits = 0
         self.money = 0
-        self.buys = 2
 
         # Player bools
         self.is_turn = False
@@ -75,30 +74,39 @@ class Player:
 
         # # ----------------------------- TESTING --------------------------------
         # from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
-        # from call_of_ares.blessings.ModifyMajorPowerRoll import ModifyMajorPowerRoll
+        # from call_of_ares.blessings.WhiteAsSearch import WhiteAsSearch
         # from call_of_ares.altars.DrawTwoAltar import DrawTwoAltar
         # from call_of_ares.misc.MovementToken import MovementToken
-        # from call_of_ares.artifacts.DrawAndMinorPower import DrawAndMinorPower
+        # from call_of_ares.artifacts.Flipper import Flipper
         # from call_of_ares.dice.YellowDie import YellowDie
         # from call_of_ares.dice.GreenDie import GreenDie
         # from call_of_ares.dice.PinkDie import PinkDie
         # from call_of_ares.misc.DieRollPlusOneToken import DieRollPlusOneToken
         # altr = DrawTwoAltar(self.master, None)
         # altr.set_player(self)
-        # afct = DrawAndMinorPower(self.master)
+        # afct = Flipper(self.master)
         # afct.set_player(self)
         # self.altars.append(altr)
         # self.artifacts.append(afct)
         # self.blessings.append(ModifyMinorPowerRoll(self))
-        # self.blessings.append(ModifyMajorPowerRoll(self))
+        # self.blessings.append(WhiteAsSearch(self))
+        # self.blessings.append(WhiteAsSearch(self))
+        # self.blessings.append(WhiteAsSearch(self))
+        # self.blessings.append(WhiteAsSearch(self))
+        # self.blessings.append(WhiteAsSearch(self))
         # self.tokens.append(MovementToken(self, 25))
         # self.tokens.append(DieRollPlusOneToken(self, 25))
-        # self.spent_pool = ([WhiteDie(self) for i in range(4)]
+        # self.spent_pool = ([WhiteDie(self) for i in range(5)]
         #                    + [BlueDie(self) for i in range(3)]
         #                    + [RedDie(self) for i in range(1)]
-        #                    + [YellowDie(self) for i in range(0)]
+        #                    + [YellowDie(self) for i in range(2)]
         #                    + [GreenDie(self) for i in range(0)]
         #                    + [PinkDie(self) for i in range(20)])
+        # # self.major_rewards.append(Reward('MAJOR'))
+        # # self.major_rewards.append(Reward('MAJOR'))
+        # # self.major_rewards.append(Reward('MAJOR'))
+        # # self.major_rewards.append(Reward('MAJOR'))
+        # # self.successful_hits = 4
         # # ----------------------------------------------------------------------
 
     def get_actions(self):
@@ -273,26 +281,30 @@ class Player:
 
     def hit(self, target):
         """
-        Perform a successful hit on the target hero.
+        Perform a successful hit on the target hero. Only gives any reward
+        if it's an enemy hero.
+        
         :param target: (Hero)
             Target hero that this player is hitting
         :return:
         """
-        self.successful_hits += 1
-        self.victory_points += 1  # for the hit token; removed when we cash in
         target.take_damage()
+        
+        if target not in self.heroes:
+            self.successful_hits += 1
+            self.victory_points += 1  # for the hit token; removed when we cash in
+        
+            # Handle the reward for this attack
+            if not self.blessing_this_turn:
+                reward = self.master.get_reward()  # prompts user
+            else:
+                reward = Reward('MINOR')
 
-        # Handle the reward for this attack
-        if not self.blessing_this_turn:
-            reward = self.master.get_reward()  # prompts user
-        else:
-            reward = Reward('MINOR')
-
-        if isinstance(reward, Reward):
-            self.add_minor_reward(reward)
-        else:
-            self.blessing_this_turn = True
-            self.add_blessing(reward)
+            if isinstance(reward, Reward):
+                self.add_minor_reward(reward)
+            else:
+                self.blessing_this_turn = True
+                self.add_blessing(reward)
 
     def cash_in_hits(self):
         """
@@ -337,7 +349,6 @@ class Player:
         self.is_turn = True
         self.blessing_this_turn = False
         self.money = 0
-        self.buys = 2
 
     def end_turn(self):
         """
@@ -366,6 +377,11 @@ class Player:
 
         # Cash in hits for Major Rewards, if applicable
         self.cash_in_hits()
+
+        # Greens and pinks start out restricted; un-restrict them after turn 1
+        for action in self.purchase_actions:
+            if action.is_restricted:
+                action.is_restricted = False
 
         self.is_turn = False
 

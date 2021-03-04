@@ -1,5 +1,6 @@
 from call_of_ares.misc.TargetingInfo import TargetingInfo
 from call_of_ares.abstract.MinorPower import MinorPower
+from call_of_ares.abstract.Hero import Hero
 
 
 class SkyShakingThunder(MinorPower):
@@ -18,66 +19,81 @@ class SkyShakingThunder(MinorPower):
         :param die:
         :return:
         """
-        target_info = TargetingInfo(
+        origin_target_info = TargetingInfo(
             self.hero.position,
             [1, 2, 3],
-            self.target_validity,
+            self.origin_target_validity,
             linear=True,
             los=True,
             wrap=False)
         aoe_target_info = TargetingInfo(
             None,
             [0, 1],
-            self.hero.attack.target_validity,
+            self.target_validity,
             linear=True,
             los=True,
             wrap=False)
         aoe_targets, origin_tiles = self.master.board.get_aoe_targets(
-            target_info, aoe_target_info)
+            origin_target_info, aoe_target_info)
         validated_input = self.ui.prompt_aoe(aoe_targets, origin_tiles)
+
         if validated_input is None:
-            result = -1
-        else:
-            targets = aoe_targets[validated_input]
-            origin_tile = origin_tiles[validated_input]
-            result = 0
-            first_roll = True
-            while len(targets) > 0:
-                cancel_effect = None if first_roll else 'END'
-                validated_input = self.ui.prompt_target(targets,
-                                                        cancel_effect)
-                if validated_input is not None:
-                    tile, target_hero = targets.pop(validated_input)
+            return -1
 
-                    # Hit for different values depending on range from origin
-                    dist = self.master.board.cube_distance(origin_tile,
-                                                           tile)
-                    required = (self.required_roll[0] if dist == 0
-                                else self.required_roll[1])
+        targets = aoe_targets[validated_input]
+        if len(targets) == 0:
+            return -1
 
-                    this_res = self.hero.attack.use(
-                        die,
-                        target_hero=target_hero,
-                        required_roll=required,
-                        roll_type=self.roll_type)
-                    result = int(result or this_res)
+        origin_tile = origin_tiles[validated_input]
+        result = 0
+        first_roll = True
+        while len(targets) > 0:
+            cancel_effect = None if first_roll else 'END'
+            validated_input = self.ui.prompt_target(targets,
+                                                    cancel_effect)
+            if validated_input is not None:
+                tile, target_hero = targets.pop(validated_input)
 
-                else:
-                    # User cancelled the action
-                    if first_roll:
-                        # Abort if the first attack was canceled. Otherwise,
-                        # keep whatever result we had
-                        result = -1
-                    break
+                # Hit for different values depending on range from origin
+                dist = self.master.board.cube_distance(origin_tile,
+                                                       tile)
+                required = (self.required_roll[0] if dist == 0
+                            else self.required_roll[1])
 
-                first_roll = False
+                this_res = self.hero.attack.use(
+                    die,
+                    target_hero=target_hero,
+                    required_roll=required,
+                    roll_type=self.roll_type)
+                result = int(result or this_res)
+
+            else:
+                # User cancelled the action
+                if first_roll:
+                    # Abort if the first attack was canceled. Otherwise,
+                    # keep whatever result we had
+                    result = -1
+                break
+
+            first_roll = False
 
         return result
 
-    def target_validity(self, occupants):
+    def origin_target_validity(self, occupants):
         """
         Where can we fire the bomb? Any square is ok. Always return true.
         :param occupants:
         :return:
         """
         return True, None
+
+    def target_validity(self, entities):
+        """
+        Cant use hero.attack.target_validity, because we want to target allies
+        :param entities:
+        :return:
+        """
+        hero = next((item for item in entities
+                     if isinstance(item, Hero)), None)
+        valid = hero is not None
+        return valid, hero

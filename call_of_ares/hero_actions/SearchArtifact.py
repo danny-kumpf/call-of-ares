@@ -1,5 +1,6 @@
 from call_of_ares.abstract.DiceAction import DiceAction
 from call_of_ares.abstract.Artifact import Artifact
+import call_of_ares.abstract.Hero as Hero
 from call_of_ares.misc.TargetingInfo import TargetingInfo
 
 
@@ -40,7 +41,13 @@ class SearchArtifact(DiceAction):
             bool (tile has valid target)
             Artifact (an artifact, if such a thing exists, or None)
         """
-        artifact = next((item for item in entities
-                        if isinstance(item, Artifact)), None)
-        valid = artifact is not None
+        artifact = None
+        valid = False
+        for item in entities:
+            if isinstance(item, Artifact):
+                artifact = item
+                valid = True
+            elif isinstance(item, Hero.Hero) and item not in self.player.heroes:
+                return False, None
+
         return valid, artifact

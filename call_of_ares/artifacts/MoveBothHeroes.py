@@ -15,7 +15,7 @@ class MoveBothHeroes(Artifact):
                                         self.validity_fn,
                                         cancel_effect=cancel_effect)
             if hero is not None:
-                result = hero.move.use(max_move=2, cancel_effect=cancel_effect)
+                result = hero.move.use(max_move=3, cancel_effect=cancel_effect)
                 if result > 0:
                     self.moved_already.add(hero)
                 else:

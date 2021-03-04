@@ -62,6 +62,10 @@ class Fortitude(MajorPower):
             value = self.ui.prompt_set_die(die_to_set, cancel_effect='FORCE')
             die_to_set.set_value(value)
 
+            # Drawn dice should always consume for their (lower) success value
+            for die in self.drawn_dice:
+                die.consume_for = 1
+
         self.drawn_dice = []  # reset this. doesn't really matter
         return result
 

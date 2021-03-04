@@ -95,7 +95,7 @@ class GraphicsMaster:
                 self.PPH,
                 obj_dim=text_dims)
             self.screen.blit(text_surface, (disp_pos[0] - offset, disp_pos[1]))
-        self.save_board_image()
+        #self.save_board_image()
         pygame.display.update()
 
     def draw_obj_list(self, occupants):

@@ -5,7 +5,8 @@ class GreenDie(Die):
     def __init__(self, player):
         super().__init__(player)
         self.NAME = 'GREEN'
-        self.PURCHASE_COST = 7
+        self.PURCHASE_COST = 9
+        self.UPGRADE_COST = 2
         self.FAIL_MONEY = 3
         self.SUCCESS_MONEY = 0
         self.set_text()

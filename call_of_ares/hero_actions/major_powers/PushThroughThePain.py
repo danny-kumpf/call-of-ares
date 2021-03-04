@@ -1,6 +1,4 @@
 from call_of_ares.abstract.MajorPower import MajorPower
-from call_of_ares.abstract.Die import Die
-import types
 
 
 class PushThroughThePain(MajorPower):
@@ -9,6 +7,7 @@ class PushThroughThePain(MajorPower):
         self.required_roll = 3
         self.NAME = 'PUSH THROUGH THE PAIN'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
+        self.uses_this_turn = 0
 
     def use(self, die):
         """
@@ -23,6 +22,9 @@ class PushThroughThePain(MajorPower):
 
         roll, result = die.perform_roll(self.roll_type, self.required_roll)
         if result:
+            self.uses_this_turn += 1
+            if self.uses_this_turn >= 2:
+                self.is_restricted = True
 
             # Celt takes one damage
             self.hero.take_damage()
@@ -46,10 +48,8 @@ class PushThroughThePain(MajorPower):
                     self.player.purchase_pool_fail.remove(die)
                 self.player.ready_pool.append(die)
 
-                # Add a temporary consume method for this die to make it
-                # always spend for its success value. This method is deleted
-                # when the die is consumed.
-                die.temp_consume = types.MethodType(temp_consume, die)
+                # Force this die to consume for its success value
+                die.consume_for = 1
 
         return result
 
@@ -57,16 +57,6 @@ class PushThroughThePain(MajorPower):
         return (die.NAME not in {'GREEN', 'PINK'}
                 and (die in self.player.purchase_pool_success
                      or die in self.player.purchase_pool_fail))
-
-
-def temp_consume(self, result):
-    """
-    Create a temporary consume method that forces dice to be spent for their
-    success value, regardless of result
-    :param die:
-    :return:
-    """
-    self._consume(1)
 
 
 def temp_dice_action_validity(self, action):

@@ -11,7 +11,7 @@ class Attack(DiceAction):
         self.last_hero_targeted = None
 
     def use(self, die, target_info=None, required_roll=None, roll_type='ATTACK',
-            cancel_effect=None, target_hero=None):
+            cancel_effect=None, target_hero=None, allow_fail=False, allow_mods=None):
         """
         Perform a single attack roll, given the input targeting schema and
         required die roll for success.
@@ -46,7 +46,12 @@ class Attack(DiceAction):
             result = -1
         else:
             # Perform the roll and hit if successful
-            roll, result = die.perform_roll(roll_type, required_roll)
+            if allow_mods is None:
+                allow_mods = target_hero in self.player.heroes
+            roll, result = die.perform_roll(roll_type,
+                                            required_roll,
+                                            allow_fail=allow_fail,
+                                            allow_mods=allow_mods)
             if result == 1:
                 self.player.hit(target_hero)
 
@@ -68,7 +73,8 @@ class Attack(DiceAction):
             Hero (a hero, if such a thing exists, or None)
         """
         hero = next((item for item in entities
-                     if isinstance(item, Hero.Hero)), None)
+                    if (isinstance(item, Hero.Hero)
+                        and item not in self.player.heroes)), None)
         valid = hero is not None
         return valid, hero
 

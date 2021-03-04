@@ -268,6 +268,23 @@ class UserInterface:
         )
         return validated_input
 
+    def prompt_die_upgrade(self, dice, cancel_effect=None):
+        print('\nAvailable Dice to Upgrade:')
+        valid_inputs = []
+        for die in dice:
+            idx_str = die.NAME[0].lower()
+            valid_inputs.append(idx_str)
+            print('    %s: ($%i) %s' % (idx_str, die.UPGRADE_COST, die.NAME))
+        raw_input = self.get_raw_input('Select a die to Upgrade >> ')
+        validated_input = self.validate_response(
+            raw_input,
+            valid_inputs,
+            cancel_effect,
+            self.prompt_die_upgrade,
+            *[dice, cancel_effect]
+        )
+        return validated_input
+
     def prompt_set_die(self, die, cancel_effect=None):
         raw_input = self.get_raw_input('\nSet %s die to any value >> ' % die.NAME)
         validated_input = self.validate_response(
@@ -293,19 +310,29 @@ class UserInterface:
         )
         return validated_input
 
-    def prompt_non_thresholded_roll(self, die, roll_type, cancel_effect=None):
-        self.display_failed_roll_opotions()
-        modifier_str = ' (+%i)' % die.modifier if die.modifier != 0 else ''
-        print('\n%s roll: %i%s. Accept?' % (roll_type, die.value, modifier_str))
-        print('    0: FAIL die (allows use of failed roll actions)')
-        print('    1: Accept die')
-        raw_input = self.get_raw_input('Accept or FAIL roll >> ')
+    def prompt_dice_modification(self, die, required, success, fail_actions,
+                                 allow_fail=False, cancel_effect=None):
+        if success is None:
+            success_str = ''
+        else:
+            success_str = ' (=SUCCESS)' if success else ' (=FAIL)'
+        self.display_roll(die, required, success)
+        if allow_fail:
+            print('    0: Fail die')
+            valid_choices = range(len(fail_actions) + 2)
+        else:
+            valid_choices = range(1, len(fail_actions) + 2)
+        print('    1: Accept die%s' % success_str)
+        for idx in range(len(fail_actions)):
+            print('    %i: %s' % (idx+2, fail_actions[idx].text))
+
+        raw_input = self.get_raw_input('Accept or Fail roll >> ')
         validated_input = self.validate_response(
             raw_input,
-            [0, 1],
+            valid_choices,
             cancel_effect,
-            self.prompt_non_thresholded_roll,
-            *[die, roll_type, cancel_effect]
+            self.prompt_dice_modification,
+            *[die, required, success, fail_actions, allow_fail, cancel_effect]
         )
         return validated_input
 
@@ -313,8 +340,9 @@ class UserInterface:
         print('Invalid selection. Action will be cancelled.')
         print('Cancelling this action will cause it to %s.'
               ' Do you want to cancel?' % effect)
-        print('    0: No, bring me back to the action selection')
-        print('    1: Yes, cancel it (any other selection defaults to "yes")')
+        print('    0: No, bring me back to the previous selection\n'
+              '      (any other selection defaults to "No")')
+        print('    1: Yes, cancel it')
         raw_input = self.get_raw_input('Cancel? >> ')
         validated_input = self.validate_response(
             raw_input,
@@ -328,8 +356,9 @@ class UserInterface:
     def prompt_confirm_permanent_effect(self, action):
         print('\nThis action has permanent consequences and requires'
               ' confirmation.')
-        print('    0: No, bring me back to the action selection')
-        print('    1: Yes, do it (any other selection defaults to "yes")')
+        print('    0: No, bring me back to the previous selection\n'
+              '      (any other selection defaults to "No")')
+        print('    1: Yes, do it')
         raw_input = self.get_raw_input('Proceed with %s? >> ' % action.text)
         validated_input = self.validate_response(
             raw_input,
@@ -449,7 +478,6 @@ class UserInterface:
         validated_input = self.prompt_info_choice()
         if validated_input is not None:
             self.INFO_OPTIONS[validated_input][1]()
-            #print(self.INFO_OPTIONS[validated_input])
 
     def prompt_info_choice(self, cancel_effect=None):
         print('\nAvailable INFO options:')
@@ -465,6 +493,23 @@ class UserInterface:
         )
         return validated_input
 
+    def prompt_purchase(self, actions, cancel_effect=None):
+        print('\nAvailable Purchase options:')
+        valid_inputs = []
+        for action in actions:
+            idx_str = action.NAME[0].lower()
+            valid_inputs.append(idx_str)
+            print('    %s: %s' % (idx_str, action.text))
+        raw_input = self.get_raw_input('Select an info option >> ')
+        validated_input = self.validate_response(
+            raw_input,
+            valid_inputs,
+            cancel_effect,
+            self.prompt_purchase,
+            *[actions, cancel_effect]
+        )
+        return validated_input
+
     def validate_response(self, user_input, valid_inputs, cancel_effect=None,
                           calling_fn=None, *args):
         """
@@ -477,10 +522,13 @@ class UserInterface:
         """
 
         try:
-            assert(int(user_input) in valid_inputs)
+            # For valid selections, return the user selection.
+            if user_input in valid_inputs:  # for string inputs
+                validated_input = valid_inputs.index(user_input)
+            else:  # for int inputs
+                assert(int(user_input) in valid_inputs)
+                validated_input = int(user_input)
 
-            # Valid selection. Return the user selection.
-            validated_input = int(user_input)
         except (ValueError, AssertionError):
             if self.is_info_request(user_input):
                 self.prompt_info_request()
@@ -496,15 +544,15 @@ class UserInterface:
                 else:
                     selected = self.prompt_consequential_cancel(cancel_effect)
 
-                if selected == 0:
-                    # Invalid selection, cancelling has an effect, and user
-                    # wants to re-do it
-                    validated_input = calling_fn(*args)
-                else:
-                    # Invalid selection, cancelling has an effect, but the
-                    # user is OK with that
+                if selected == 1:
+                    # Cancel. Invalid selection, cancelling has an effect, but
+                    # the user is OK with that
                     self.display_cancel()
                     validated_input = None
+                else:
+                    # Re-Do. Invalid selection, cancelling has an effect, and
+                    # user wants to re-do it
+                    validated_input = calling_fn(*args)
             else:
                 # Invalid selection, but no effect of cancelling
                 # self.display_cancel()
@@ -532,16 +580,22 @@ class UserInterface:
     def display_turn_start(self, player):
         print('\n--- CURRENT PLAYER: %s (%s) ---' % (player.NAME, player.color))
 
+    def display_round_start(self):
+        print('\n--- CURRENT ROUND: %i ---' % self.master.round)
+
     def display_move(self, hero, origin, destination):
         print('\nMoved %s from %s to %s' % (hero.NAME, origin, destination))
         self.master.graphics_master.update_board()
 
-    def display_roll(self, die, roll_type, required, success):
+    def display_roll(self, die, required, success):
         modifier_str = ' (+%i)' % die.modifier if die.modifier != 0 else ''
-        required_str = 'Required: %i; ' % required if required > 0 else ''
-        success_str = 'SUCCESS' if success else 'FAIL'
-        print('\n%s roll: %s%s (%s%s)'
-              % (roll_type, die.value, modifier_str, required_str, success_str))
+        if required is not None:
+            success_str = 'SUCCESS' if success else 'FAIL'
+            result_str = ' (Required: %i; %s)' % (required, success_str)
+        else:
+            result_str = ''
+        print('\n%s roll: %s%s%s'
+              % (die.roll_type, die.value, modifier_str, result_str))
 
     def display_take_damage(self, hero):
         print('\nHero %s was hit! Health remaining: %i -> %i'
@@ -598,7 +652,6 @@ class UserInterface:
 
     def display_purchase_phase(self, player):
         print('\nMONEY remaining: %i' % player.money)
-        print('BUYS remaining: %i' % player.buys)
 
     def display_bow_of_power(self, hero):
         if hero.moved_this_turn:
@@ -617,7 +670,7 @@ class UserInterface:
 
     def display_sacrifice_fail(self):
         print('\nSACRIFICE roll failed. Discard a die to make it succeed?')
-        print('Choose a die DISCARD, or use any other input to continue'
+        print('Choose a die to DISCARD, or use any other input to continue'
               ' without discarding')
 
     def display_valiant_charge(self, roll, required):
@@ -631,7 +684,7 @@ class UserInterface:
             print('\nVALIANT CHARGE (>=%i, <%i): Collect an artifact AND hit a hero'
                   % (required[1], required[2]))
         else:
-            print('\nVALIANT CHARGE (>=%i): Twice, Collect an artifact or hit a hero'
+            print('\nVALIANT CHARGE (>=%i): Collect an artifact and perform TWO hits'
                   % required[2])
 
     def display_swift_attack(self, i, has_hit):
@@ -655,7 +708,8 @@ class UserInterface:
     def display_game_end(self, show_winner=True):
         if show_winner:
             print('\n------ GAME OVER ------')
-            print('Winner: %s' % self.master.winner.NAME)
+            print('Winner:           %s' % self.master.winner.NAME)
+            print('Completed Rounds: %i' % (self.master.round - 1))
         print('--- PLAYER STATS ---')
         for player in self.master.player_list:
             print('Player: %s' % player.NAME)
@@ -729,6 +783,7 @@ class UserInterface:
                                   str(hero.health).ljust(width)))
 
     def display_game_end_stats(self):
+        print('\nCurrent Round: %i' % self.master.round)
         for player in self.master.player_list:
             crown_pts = sum([c.points for c in player.crowns])
             maj_r_pts = sum([4.5 for r in player.major_rewards])

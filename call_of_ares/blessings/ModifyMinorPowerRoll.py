@@ -5,8 +5,8 @@ class ModifyMinorPowerRoll(Blessing):
     def __init__(self, player):
         super().__init__(player)
         self.PHASE = 'FAILED_ROLL'
-        self.text = ('Blessing: Re-roll or add 1 to a MINOR POWER roll or \n'
-                     '       SEARCH ALTAR roll')
+        self.text = ('Blessing: Re-roll or add 1 to a MINOR POWER roll or'
+                     ' SEARCH ALTAR roll')
         self.choices = {
             0: 'Re-Roll',
             1: 'Add one'

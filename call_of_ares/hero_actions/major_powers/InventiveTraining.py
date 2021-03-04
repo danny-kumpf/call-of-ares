@@ -27,10 +27,15 @@ class InventiveTraining(MajorPower):
 
             # Moev one die to spent pool
             self.ui.display_discard_die()
-            die = self.master.get_die(self.player,
-                                      self.validity_fn,
-                                      cancel_effect='FORCE')
-            die.consume(-1)
+            rmv_die = self.master.get_die(self.player,
+                                          self.validity_fn,
+                                          cancel_effect='FORCE')
+            rmv_die.consume(-1)
+
+            # Drawn dice should always consume for their (lower) success value
+            for die in self.drawn_dice:
+                if die is not rmv_die:
+                    die.consume_for = 1
 
         self.drawn_dice = []  # reset this. doesn't really matter
         return result

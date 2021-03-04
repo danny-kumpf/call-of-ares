@@ -1,5 +1,6 @@
 from call_of_ares.misc.TargetingInfo import TargetingInfo
 from call_of_ares.abstract.MinorPower import MinorPower
+from call_of_ares.abstract.Hero import Hero
 
 
 class MightyJavelin(MinorPower):
@@ -12,7 +13,7 @@ class MightyJavelin(MinorPower):
     def use(self, die):
         target_info = TargetingInfo(self.hero.position,
                                     [1, 2, 3, 4],
-                                    self.hero.attack.target_validity,
+                                    self.target_validity,
                                     linear=True,
                                     los=True,
                                     wrap=False)
@@ -23,6 +24,9 @@ class MightyJavelin(MinorPower):
             result = -1
         else:
             targets = directional_targets[validated_input]
+            if len(targets) == 0:
+                return -1
+
             result = 0
             first_roll = True
             while len(targets) > 0:
@@ -36,7 +40,8 @@ class MightyJavelin(MinorPower):
                         die,
                         target_hero=target_hero,
                         required_roll=self.required_roll,
-                        roll_type=self.roll_type)
+                        roll_type=self.roll_type
+                    )
                     result = int(result or this_res)
 
                 else:
@@ -50,3 +55,15 @@ class MightyJavelin(MinorPower):
                 first_roll = False
 
         return result
+
+    def target_validity(self, entities):
+        """
+        Cant use hero.attack.target_validity, because we want to target allies
+        :param entities:
+        :return:
+        """
+        hero = next((item for item in entities
+                     if isinstance(item, Hero)), None)
+        valid = hero is not None
+        return valid, hero
+

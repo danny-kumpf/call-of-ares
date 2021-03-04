@@ -2,11 +2,11 @@ from call_of_ares.abstract.Artifact import Artifact
 from call_of_ares.abstract.DiceAction import DiceAction
 
 
-class RedYellowGreenWild(DiceAction, Artifact):
+class YellowGreenWild(DiceAction, Artifact):
     def __init__(self, player):
         super().__init__(player)
         self.PHASE = 'DICE_ACTION'
-        self.text = 'Artifact: Use a RED, YELLOW, or GREEN die for any action'
+        self.text = 'Artifact: Use a YELLOW or GREEN die for any action'
 
     def use(self, die):
         action = self.master.get_action(self.player,
@@ -21,7 +21,7 @@ class RedYellowGreenWild(DiceAction, Artifact):
         return result
 
     def get_valid_dice(self):
-        return {'RED', 'YELLOW', 'GREEN'}
+        return {'YELLOW', 'GREEN'}
 
     def action_validity(self, action):
         return hasattr(action, 'hero') and not action.is_restricted

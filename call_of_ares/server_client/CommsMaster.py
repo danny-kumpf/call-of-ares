@@ -8,33 +8,36 @@ class CommsMaster:
 
     def __init__(self, master):
         self.master = master
-
+        #self.ui = self.master.ui
+        
         # Server constants
         self.HEADER = 64
         self.PORT = 5050
         self.FORMAT = 'utf-8'
         self.DISCONNECT_MESSAGE = '!DISCONNECT'
-        self.SERVER = "192.168.1.183"
+        #self.SERVER = "192.168.1.183"  # desktop ip at home
+        self.SERVER = '192.168.1.199'  # laptop ip at 63 monroe
+        #self.SERVER = '73.33.133.175'  # laptop public ip at home?
         self.ADDR = (self.SERVER, self.PORT)
         self.GAME_START_MESSAGE = '\n[SERVER] All players connected! Starting game!'
 
         self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-
-        # For loading form the server
+        
+        # For loading from the server
         self.log_name = None
         self.seed = None
         self.input_log = None
         self.player_number = None
 
     def connect(self):
-        # May need more than this. Like a try except for running in singleplayer
-        # mode? Not sure yet. TODO: decide how first-time connection happens
         try:
+            self.client.settimeout(2)
             self.client.connect(self.ADDR)
+            self.client.settimeout(None)
             intro_msg = self.receive_message()
             self.parse_intro_message(intro_msg)
             return 'MULTIPLAYER'
-        except ConnectionRefusedError:
+        except (ConnectionRefusedError, socket.timeout):
             return 'SINGLEPLAYER'
 
     def receive_message(self):
