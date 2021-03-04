@@ -40,10 +40,10 @@ class Player:
             PurchaseWhiteDie(self),
             PurchaseBlueDie(self),
             PurchaseRedDie(self),
-            UpgradeDie(self),
             PurchaseYellowDie(self),
             PurchaseGreenDie(self),
-            PurchasePinkDie(self)
+            PurchasePinkDie(self),
+            UpgradeDie(self),
         ]
         self.tokens = [RerollToken(self, 2)]
         self.artifacts = []

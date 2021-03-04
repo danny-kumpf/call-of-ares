@@ -152,11 +152,11 @@ class GameMaster:
             PinkDie(None),
         ]
         self.upgrades = {
-            'WHITE': BlueDie(None),
-            'BLUE': RedDie(None),
-            'RED': YellowDie(None),
-            'YELLOW': GreenDie(None),
-            'GREEN': PinkDie(None),
+            'WHITE': [BlueDie(None), 3],
+            'BLUE': [RedDie(None), 2],
+            'RED': [YellowDie(None), 4],
+            'YELLOW': [GreenDie(None), 5],
+            'GREEN': [PinkDie(None), 2],
         }
         self.UPGRADE_COST = 4
 
@@ -517,14 +517,18 @@ class GameMaster:
 
         return reward
 
-    def get_die(self, player, validity_fn, cancel_effect=None):
+    def get_die(self, player, validity_fn, upgrade=False, cancel_effect=None):
         valid_dice = player.get_valid_dice(validity_fn)
         if len(valid_dice) == 0:
             die = None
             self.ui.display_no_targets()
         else:
-            validated_input = self.ui.prompt_die(valid_dice,
-                                                 cancel_effect)
+            if not upgrade:
+                validated_input = self.ui.prompt_die(valid_dice,
+                                                     cancel_effect)
+            else:
+                validated_input = self.ui.prompt_die_upgrade(valid_dice,
+                                                             cancel_effect)
             die = (None if validated_input is None
                    else valid_dice[validated_input])
         return die

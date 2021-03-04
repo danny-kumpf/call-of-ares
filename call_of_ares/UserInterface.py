@@ -268,6 +268,23 @@ class UserInterface:
         )
         return validated_input
 
+    def prompt_die_upgrade(self, dice, cancel_effect=None):
+        print('\nAvailable Dice to Upgrade:')
+        valid_inputs = []
+        for die in dice:
+            idx_str = die.NAME[0].lower()
+            valid_inputs.append(idx_str)
+            print('    %s: ($%i) %s' % (idx_str, die.UPGRADE_COST, die.NAME))
+        raw_input = self.get_raw_input('Select a die to Upgrade >> ')
+        validated_input = self.validate_response(
+            raw_input,
+            valid_inputs,
+            cancel_effect,
+            self.prompt_die_upgrade,
+            *[dice, cancel_effect]
+        )
+        return validated_input
+
     def prompt_set_die(self, die, cancel_effect=None):
         raw_input = self.get_raw_input('\nSet %s die to any value >> ' % die.NAME)
         validated_input = self.validate_response(
@@ -477,6 +494,23 @@ class UserInterface:
         )
         return validated_input
 
+    def prompt_purchase(self, actions, cancel_effect=None):
+        print('\nAvailable Purchase options:')
+        valid_inputs = []
+        for action in actions:
+            idx_str = action.NAME[0].lower()
+            valid_inputs.append(idx_str)
+            print('    %s: %s' % (idx_str, action.text))
+        raw_input = self.get_raw_input('Select an info option >> ')
+        validated_input = self.validate_response(
+            raw_input,
+            valid_inputs,
+            cancel_effect,
+            self.prompt_purchase,
+            *[actions, cancel_effect]
+        )
+        return validated_input
+
     def validate_response(self, user_input, valid_inputs, cancel_effect=None,
                           calling_fn=None, *args):
         """
@@ -489,10 +523,13 @@ class UserInterface:
         """
 
         try:
-            assert(int(user_input) in valid_inputs)
+            # For valid selections, return the user selection.
+            if user_input in valid_inputs:  # for string inputs
+                validated_input = valid_inputs.index(user_input)
+            else:  # for int inputs
+                assert(int(user_input) in valid_inputs)
+                validated_input = int(user_input)
 
-            # Valid selection. Return the user selection.
-            validated_input = int(user_input)
         except (ValueError, AssertionError):
             if self.is_info_request(user_input):
                 self.prompt_info_request()

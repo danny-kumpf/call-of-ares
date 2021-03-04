@@ -6,6 +6,7 @@ class YellowDie(Die):
         super().__init__(player)
         self.NAME = 'YELLOW'
         self.PURCHASE_COST = 5
+        self.UPGRADE_COST = 5
         self.FAIL_MONEY = 3
         self.SUCCESS_MONEY = 0
         self.set_text()
