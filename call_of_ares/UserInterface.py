@@ -478,7 +478,6 @@ class UserInterface:
         validated_input = self.prompt_info_choice()
         if validated_input is not None:
             self.INFO_OPTIONS[validated_input][1]()
-            #print(self.INFO_OPTIONS[validated_input])
 
     def prompt_info_choice(self, cancel_effect=None):
         print('\nAvailable INFO options:')
@@ -653,7 +652,6 @@ class UserInterface:
 
     def display_purchase_phase(self, player):
         print('\nMONEY remaining: %i' % player.money)
-        print('BUYS remaining: %i' % player.buys)
 
     def display_bow_of_power(self, hero):
         if hero.moved_this_turn:

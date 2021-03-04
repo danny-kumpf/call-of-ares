@@ -18,7 +18,7 @@ class PurchaseDice(Action):
         validated_input = self.ui.prompt_confirm_permanent_effect(self)
         if validated_input == 1:
             self.player.enter_purchase_phase()
-            while self.player.money > 0 and self.player.buys > 0:
+            while self.player.money > 0:
                 self.ui.display_purchase_phase(self.player)
                 purchase_actions = self.player.get_valid_actions(self.validity_fn)
                 validated_input = self.ui.prompt_purchase(purchase_actions,
@@ -32,6 +32,7 @@ class PurchaseDice(Action):
 
     def validity_fn(self, action):
         return (action.PHASE == 'PURCHASE_ACTION'
+                and not action.is_restricted
                 and (action.get_cost() is None
                      or action.get_cost() <= self.player.money))
 
@@ -40,17 +41,17 @@ class PurchaseAction(Action):
     """
     Abstract base class for all purchase actions
     """
-    def __init__(self, player):
+    def __init__(self, player, restricted=False):
         super().__init__(player)
         self.PHASE = 'PURCHASE_ACTION'
         self.die = None
         self.text = None
         self.NAME = None
+        self.is_restricted = restricted
 
     def use(self):
         self.player.add_die(copy.copy(self.die))
         self.player.money -= self.die.PURCHASE_COST
-        self.player.buys -= 1
 
     def set_text(self):
         self.text = ('($%i) Purchase a %s die'
@@ -61,54 +62,54 @@ class PurchaseAction(Action):
         if self.die is not None:
             return self.die.PURCHASE_COST
         else:
-            return None#self.master.UPGRADE_COST
+            return None
 
 
 class PurchaseWhiteDie(PurchaseAction):
-    def __init__(self, player):
-        super().__init__(player)
+    def __init__(self, player, restricted=False):
+        super().__init__(player, restricted)
         self.die = WhiteDie(None)
         self.set_text()
 
 
 class PurchaseBlueDie(PurchaseAction):
-    def __init__(self, player):
-        super().__init__(player)
+    def __init__(self, player, restricted=False):
+        super().__init__(player, restricted)
         self.die = BlueDie(None)
         self.set_text()
 
 
 class PurchaseRedDie(PurchaseAction):
-    def __init__(self, player):
-        super().__init__(player)
+    def __init__(self, player, restricted=False):
+        super().__init__(player, restricted)
         self.die = RedDie(None)
         self.set_text()
 
 
 class PurchaseYellowDie(PurchaseAction):
-    def __init__(self, player):
-        super().__init__(player)
+    def __init__(self, player, restricted=False):
+        super().__init__(player, restricted)
         self.die = YellowDie(None)
         self.set_text()
 
 
 class PurchaseGreenDie(PurchaseAction):
-    def __init__(self, player):
-        super().__init__(player)
+    def __init__(self, player, restricted=False):
+        super().__init__(player, restricted)
         self.die = GreenDie(None)
         self.set_text()
 
 
 class PurchasePinkDie(PurchaseAction):
-    def __init__(self, player):
-        super().__init__(player)
+    def __init__(self, player, restricted=False):
+        super().__init__(player, restricted)
         self.die = PinkDie(None)
         self.set_text()
 
 
 class UpgradeDie(PurchaseAction):
-    def __init__(self, player):
-        super().__init__(player)
+    def __init__(self, player, restricted=False):
+        super().__init__(player, restricted)
         self.text = 'Upgrade a die'
         self.NAME = 'UPGRADE'
 
@@ -119,8 +120,7 @@ class UpgradeDie(PurchaseAction):
                                              cancel_effect=None)
         if die_to_upgrade is not None:
             self.player.money -= die_to_upgrade.UPGRADE_COST
-            self.player.buys -= 1
-            new_die = copy.copy(self.master.upgrades[die_to_upgrade.NAME][0])
+            new_die = copy.copy(self.master.upgrades[die_to_upgrade.NAME])
             self.player.add_die(new_die)
             self.player.remove_die(die_to_upgrade)  # deletes old die
 
@@ -130,4 +130,5 @@ class UpgradeDie(PurchaseAction):
              or die in self.player.purchase_pool_success
              or die in self.player.spent_pool)
             and die.NAME in self.master.upgrades
+            and die.UPGRADE_COST <= self.player.money
         )

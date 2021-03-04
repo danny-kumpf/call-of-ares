@@ -41,8 +41,8 @@ class Player:
             PurchaseBlueDie(self),
             PurchaseRedDie(self),
             PurchaseYellowDie(self),
-            PurchaseGreenDie(self),
-            PurchasePinkDie(self),
+            PurchaseGreenDie(self, restricted=True),
+            PurchasePinkDie(self, restricted=True),
             UpgradeDie(self),
         ]
         self.tokens = [RerollToken(self, 2)]
@@ -66,7 +66,6 @@ class Player:
         self.death_tokens = 0
         self.successful_hits = 0
         self.money = 0
-        self.buys = 2
 
         # Player bools
         self.is_turn = False
@@ -350,7 +349,6 @@ class Player:
         self.is_turn = True
         self.blessing_this_turn = False
         self.money = 0
-        self.buys = 2
 
     def end_turn(self):
         """
@@ -379,6 +377,11 @@ class Player:
 
         # Cash in hits for Major Rewards, if applicable
         self.cash_in_hits()
+
+        # Greens and pinks start out restricted; un-restrict them after turn 1
+        for action in self.purchase_actions:
+            if action.is_restricted:
+                action.is_restricted = False
 
         self.is_turn = False
 

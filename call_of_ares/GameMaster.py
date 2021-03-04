@@ -152,11 +152,11 @@ class GameMaster:
             PinkDie(None),
         ]
         self.upgrades = {
-            'WHITE': [BlueDie(None), 3],
-            'BLUE': [RedDie(None), 2],
-            'RED': [YellowDie(None), 4],
-            'YELLOW': [GreenDie(None), 5],
-            'GREEN': [PinkDie(None), 2],
+            'WHITE': BlueDie(None),
+            'BLUE': RedDie(None),
+            'RED': YellowDie(None),
+            'YELLOW': GreenDie(None),
+            'GREEN': PinkDie(None),
         }
         self.UPGRADE_COST = 4
 
