@@ -27,7 +27,7 @@ if __name__ == '__main__':
     else:
         load_name = None
 
-    test = True
+    test = False
 
     # Start pygame
     pygame.init()

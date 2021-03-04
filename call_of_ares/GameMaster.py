@@ -366,6 +366,9 @@ class GameMaster:
         Execute a single round, in which every player takes a turn. This
         function is called in a loop by main() until the game ends.
         """
+        if self.round > 2:
+            self.cycle_oldest_blessing()
+
         self.ui.display_round_start()
         round_num_now = self.round
         while self.round == round_num_now:
@@ -437,6 +440,11 @@ class GameMaster:
             self.available_blessings.append(self.blessing_deck.pop(idx))
         self.ui.display_available_blessings()
         # TODO: what if we're out?
+
+    def cycle_oldest_blessing(self):
+        # New blessings are APPENDED, so the earliest one is the first one
+        self.available_blessings.pop(0)
+        self.refresh_blessings()
 
     def get_action(self, player, validity_fn, cancel_effect=None, actions=None):
         """
