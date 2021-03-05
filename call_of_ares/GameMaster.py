@@ -56,7 +56,8 @@ class GameMaster:
     def __init__(self, *args):
 
         # Handles socket comms
-        self.comms_master = CommsMaster(self)
+        server_ip = None if len(args) < 2 else args[1]
+        self.comms_master = CommsMaster(self, server_ip)
         self.mode = self.comms_master.connect()
         self.is_our_turn = True  # Default to True for singleplayer mode
 

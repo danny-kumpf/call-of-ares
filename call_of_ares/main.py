@@ -22,10 +22,15 @@ def main_game_thread(game, test):
 
 if __name__ == '__main__':
     args = sys.argv
-    if len(args) > 1:
+    if len(args) > 1 and '.txt' in args[1]:
         load_name = args[1]
     else:
         load_name = None
+
+    if len(args) > 2:
+        server_ip = args[2]
+    else:
+        server_ip = None
 
     test = False
 
@@ -33,7 +38,7 @@ if __name__ == '__main__':
     pygame.init()
     pygame.display.set_caption('Call of Ares')
 
-    game = GameMaster(load_name)  # connects to server here
+    game = GameMaster(load_name, server_ip)  # connects to server here
 
     if test:
         # Create four players

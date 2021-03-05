@@ -6,8 +6,17 @@ class CommsMaster:
     This class handles all socket communication with the server.
     """
 
-    def __init__(self, master):
+    def __init__(self, master, ip=None):
         self.master = master
+
+        if ip is not None:
+            self.SERVER = ip
+        else:
+            # self.SERVER = "192.168.1.183"  # desktop ip at home
+            self.SERVER = '192.168.1.199'  # laptop ip at 63 monroe
+            # self.SERVER = '73.33.133.175'  # laptop public ip at home?
+            # self.SERVER = '96.248.86.254'  # public, desktop
+
         #self.ui = self.master.ui
         
         # Server constants
@@ -15,9 +24,7 @@ class CommsMaster:
         self.PORT = 5050
         self.FORMAT = 'utf-8'
         self.DISCONNECT_MESSAGE = '!DISCONNECT'
-        #self.SERVER = "192.168.1.183"  # desktop ip at home
-        self.SERVER = '192.168.1.199'  # laptop ip at 63 monroe
-        #self.SERVER = '73.33.133.175'  # laptop public ip at home?
+
         self.ADDR = (self.SERVER, self.PORT)
         self.GAME_START_MESSAGE = '\n[SERVER] All players connected! Starting game!'
 
