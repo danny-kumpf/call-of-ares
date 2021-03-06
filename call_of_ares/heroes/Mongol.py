@@ -8,7 +8,7 @@ class Mongol(Hero):
         self.NAME = 'MONGOL'  # need to call before super()
         super().__init__(player, position)
         self.BASE_HEALTH = 6
-        self.MOVES = (1, 2, 3, 4, 4, 5)
+        self.MOVES = (1, 2, 3, 3, 4, 5)
         self.RED = 4
         self.BLUE = 3
         self.minor_power = SkyShakingThunder(self)

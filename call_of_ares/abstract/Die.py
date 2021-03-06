@@ -61,8 +61,8 @@ class Die(Consumable):
         elif result == -1:
             self.player.spent_pool.append(self)
 
-    def perform_roll(self, roll_type, required_roll=None, allow_fail=False,
-                     allow_mods=False):
+    def perform_roll(self, roll_type, required_roll=None, allow_fail=None,
+                     allow_mods=None):
         """
         1. Roll this die (or just use its set value)
         2. Allow the user to fail (for non-thresholded rolls)
@@ -73,8 +73,13 @@ class Die(Consumable):
         self.roll_type = roll_type
         self.get_value()
         if required_roll is None:
-            success = self.determine_non_thresholded_result()
+            allow_fail = True if allow_fail is None else allow_fail
+            allow_mods = True if allow_mods is None else allow_mods
+            success = self.determine_non_thresholded_result(allow_fail,
+                                                            allow_mods)
         else:
+            allow_fail = False if allow_fail is None else allow_fail
+            allow_mods = False if allow_mods is None else allow_mods
             success = self.determine_thresholded_result(required_roll,
                                                         allow_fail,
                                                         allow_mods)
@@ -122,17 +127,18 @@ class Die(Consumable):
 
         return success
 
-    def determine_non_thresholded_result(self):
+    def determine_non_thresholded_result(self, allow_fail, allow_mods):
         """
         Allow the user to accept their roll, fail the die, or use FAILED_ROLL
         actions. Return the result once the user is satisfied.
         :return:
         """
         # Non-thresholded roll
-        validated_input = self.allow_dice_modification(allow_fail=True,
-                                                       allow_mods=True)
+        validated_input = self.allow_dice_modification(allow_fail=allow_fail,
+                                                       allow_mods=allow_mods)
         if validated_input not in [0, 1]:
-            success = self.determine_non_thresholded_result()
+            success = self.determine_non_thresholded_result(allow_fail,
+                                                            allow_mods)
         else:
             success = validated_input
         return success

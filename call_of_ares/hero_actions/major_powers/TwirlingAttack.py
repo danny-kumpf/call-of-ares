@@ -5,7 +5,8 @@ from call_of_ares.abstract.MajorPower import MajorPower
 class TwirlingAttack(MajorPower):
     def __init__(self, hero):
         super().__init__(hero)
-        self.required_roll = [3, 4]
+        #self.required_roll = [3, 4]
+        self.required_roll = 4
         self.NAME = 'TWIRLING ATTACK'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
@@ -26,15 +27,15 @@ class TwirlingAttack(MajorPower):
                                                     cancel_effect)
             if validated_input is not None:
                 tile, target_hero = targets.pop(validated_input)
-                dist = self.master.board.cube_distance(self.hero.position, tile)
 
-                # Hit for different values depending on range
-                required = (self.required_roll[0] if dist == 1
-                            else self.required_roll[1])
+                # # Hit for different values depending on range
+                # dist = self.master.board.cube_distance(self.hero.position, tile)
+                # required = (self.required_roll[0] if dist == 1
+                #             else self.required_roll[1])
 
                 this_res = self.hero.attack.use(die,
                                                 target_hero=target_hero,
-                                                required_roll=required,
+                                                required_roll=self.required_roll,
                                                 roll_type=self.roll_type)
                 result = int(result or this_res)
 
