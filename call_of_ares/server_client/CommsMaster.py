@@ -13,15 +13,13 @@ class CommsMaster:
             self.SERVER = ip
         else:
             # self.SERVER = "192.168.1.183"  # desktop ip at home
-            self.SERVER = '192.168.1.199'  # laptop ip at 63 monroe
+            # self.SERVER = '192.168.1.199'  # laptop ip at 63 monroe
             # self.SERVER = '73.33.133.175'  # laptop public ip at home?
-            # self.SERVER = '96.248.86.254'  # public, desktop
-
-        #self.ui = self.master.ui
+            self.SERVER = '96.248.86.254'  # public, desktop at home
         
         # Server constants
         self.HEADER = 64
-        self.PORT = 5050
+        self.PORT = 62714
         self.FORMAT = 'utf-8'
         self.DISCONNECT_MESSAGE = '!DISCONNECT'
 
