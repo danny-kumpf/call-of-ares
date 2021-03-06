@@ -24,6 +24,13 @@ class AdeptAttack(MinorPower):
                                       roll_type=self.roll_type,
                                       cancel_effect=None,
                                       allow_fail=True)
+
+        if result == -1:
+            # No targets or user cancelled
+            validated_input = self.ui.prompt_fail_adept_attack()
+            if validated_input == 0:
+                result = 0
+
         if result >= 0:
             # Always spend for fail value
             die.consume_for = 0

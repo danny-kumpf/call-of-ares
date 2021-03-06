@@ -510,6 +510,21 @@ class UserInterface:
         )
         return validated_input
 
+    def prompt_fail_adept_attack(self, cancel_effect=None):
+        print('\nChoices for ADEPT ATTACK cancel:')
+        print('    0: Fail the die')
+        print('    1: Put the die back in Ready Pool (any other action'
+              ' defacults to 1)')
+        raw_input = self.get_raw_input('Select an option >> ')
+        validated_input = self.validate_response(
+            raw_input,
+            [0, 1],
+            cancel_effect,
+            self.prompt_fail_adept_attack,
+            *[cancel_effect]
+        )
+        return validated_input
+
     def validate_response(self, user_input, valid_inputs, cancel_effect=None,
                           calling_fn=None, *args):
         """

@@ -42,7 +42,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     parser.print_help()
 
-    test = True
+    test = False
 
     # Start pygame
     pygame.init()
@@ -58,7 +58,7 @@ if __name__ == '__main__':
         game.add_player('Dennis')
 
         # Create a bunch of living heroes with defined positions
-        a1 = Assyrian(game.players['Alice'], position=(0, 1, -1))
+        a1 = Viking(game.players['Alice'], position=(0, 1, -1))
         a1.is_alive = True
         a2 = Samurai(game.players['Alice'], position=(-1, 2, -1))
         a2.is_alive = True
