@@ -58,8 +58,11 @@ class Player:
         self.minor_rewards = []
         self.crowns = []
 
-        # Things can give us functions we'll execute at end of turn
-        self.end_turn_functions = []
+        # Things can give us functions we'll execute at start/end of turn
+        # If we ever need more of these, might need "temp" and "permanent"
+        # versions for both these lists
+        self.end_turn_functions = []  # these are temporary
+        self.start_turn_functions = []  # these are permanent
 
         # Player counters
         self.victory_points = 0
@@ -88,6 +91,8 @@ class Player:
         afct.set_player(self)
         self.altars.append(altr)
         self.artifacts.append(afct)
+        self.artifacts.append(afct)
+        self.artifacts.append(afct)
         self.blessings.append(RerollSearchOrAttack(self))
         self.blessings.append(WhiteAsSearch(self))
         self.tokens.append(MovementToken(self, 25))
@@ -96,8 +101,8 @@ class Player:
                            + [BlueDie(self) for i in range(3)]
                            + [RedDie(self) for i in range(1)]
                            + [YellowDie(self) for i in range(2)]
-                           + [GreenDie(self) for i in range(0)]
-                           + [PinkDie(self) for i in range(20)])
+                           + [GreenDie(self) for i in range(20)]
+                           + [PinkDie(self) for i in range(0)])
         # self.major_rewards.append(Reward('MAJOR'))
         # self.major_rewards.append(Reward('MAJOR'))
         # self.major_rewards.append(Reward('MAJOR'))
@@ -339,6 +344,10 @@ class Player:
         for hero in self.heroes:
             hero.moved_this_turn = False
             hero.un_restrict_all()
+
+        # Run any start-turn functions we've been given
+        for fn in self.start_turn_functions:
+            fn()
 
         # Reset turn-based info
         self.used_wild_move = False
