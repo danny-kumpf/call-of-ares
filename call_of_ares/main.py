@@ -12,6 +12,7 @@ from call_of_ares.heroes.Mongol import Mongol
 import threading
 import sys
 import os
+import argparse
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
 
@@ -21,16 +22,25 @@ def main_game_thread(game, test):
 
 
 if __name__ == '__main__':
-    args = sys.argv
-    if len(args) > 1 and '.txt' in args[1]:
-        load_name = args[1]
-    else:
-        load_name = None
-
-    if len(args) > 2:
-        server_ip = args[2]
-    else:
-        server_ip = None
+    parser = argparse.ArgumentParser(description='Start Call of Ares')
+    parser.add_argument(
+        '--load',
+        metavar='<file>',
+        type=str,
+        help='Load the game log with the fiven file name (see saved_games'
+             ' directory). No effect in multiplayer mode.')
+    parser.add_argument(
+        '--ip',
+        metavar='<ip>',
+        type=str,
+        help='Connect to a non-default public ip address')
+    parser.add_argument(
+        '--singleplayer',
+        dest='singleplayer',
+        action='store_true',
+        help='Force singleplayer mode; do not try to connect to the server')
+    args = parser.parse_args()
+    parser.print_help()
 
     test = False
 
@@ -38,7 +48,7 @@ if __name__ == '__main__':
     pygame.init()
     pygame.display.set_caption('Call of Ares')
 
-    game = GameMaster(load_name, server_ip)  # connects to server here
+    game = GameMaster(args)  # connects to server here
 
     if test:
         # Create four players

@@ -34,7 +34,9 @@ class CommsMaster:
         self.input_log = None
         self.player_number = None
 
-    def connect(self):
+    def connect(self, singleplayer=False):
+        if singleplayer:
+            return 'SINGLEPLAYER'
         try:
             self.client.settimeout(2)
             self.client.connect(self.ADDR)

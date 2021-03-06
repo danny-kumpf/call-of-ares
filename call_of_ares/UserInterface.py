@@ -16,7 +16,7 @@ class UserInterface:
     def __init__(self, master):
         self.master = master
         self.START_MESSAGE = (
-            'Welcome to Call of Ares!\n\n'
+            '\nWelcome to Call of Ares!\n\n'
             'All user inputs to the game are text-based. Whenever you see a \n'
             '>> symbol, the game is requesting an input. The first few \n'
             'inputs define the four players\' names. On any other prompt after\n'
