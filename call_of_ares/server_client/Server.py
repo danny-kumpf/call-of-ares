@@ -3,22 +3,21 @@ import threading
 from datetime import datetime
 import sys
 import os
+import argparse
 
 
 class Server:
     """
-    This class handles all socket communication with the server.
+    This class is the server that forwards other users' inputs to the clients
     """
 
-    def __init__(self, *args):
+    def __init__(self, args):
         # Server constants
+        self.SERVER = socket.gethostbyname(socket.gethostname())
         self.HEADER = 64
-        self.PORT = 5050
+        self.PORT = 62714
         self.FORMAT = 'utf-8'
         self.DISCONNECT_MESSAGE = '!DISCONNECT'
-        #self.SERVER = "192.168.1.183"
-        self.SERVER = '192.168.1.199'
-        #self.SERVER = '73.33.133.175'
         self.ADDR = (self.SERVER, self.PORT)
         self.GAME_START_MESSAGE = '\n[SERVER] All players connected! Starting game!'
         self.SAVED_GAME_DIR = 'server_game_logs'
@@ -42,7 +41,8 @@ class Server:
                                       'game_log_%s.txt' % time_str)
 
         # This overwrites save_name, seed, and input log if necessary
-        self.load_game_log(args)
+        if args.load is not None:
+            self.load_game_log(args)
 
     def receive_message(self, client):
         """
@@ -239,17 +239,26 @@ class Server:
         f.close()
 
     def load_game_log(self, args):
-        if len(args) > 1:
-            self.save_name = os.path.join(self.SAVED_GAME_DIR, args[1])
-            f = open(self.save_name, 'r')
-            lines = f.readlines()
-            f.close()
-            self.seed = float(lines[0].split()[1])
-            self.input_log = lines[1].split(',')
-            self.input_idx = len(self.input_log) - 1
+        file_name = args.load if '.txt' in args.load else '%s.txt' % args.load
+        self.save_name = os.path.join(self.SAVED_GAME_DIR, file_name)
+        f = open(self.save_name, 'r')
+        lines = f.readlines()
+        f.close()
+        self.seed = float(lines[0].split()[1])
+        self.input_log = lines[1].split(',')
+        self.input_idx = len(self.input_log) - 1
 
 
 if __name__ == '__main__':
-    args = sys.argv
-    s = Server(*args)
+    parser = argparse.ArgumentParser(description='Start Call of Ares Server')
+    parser.add_argument(
+        '--load',
+        metavar='<file>',
+        type=str,
+        help='Load the game log with the given file name (from server_game_logs'
+             ' directory). All newly-connecting players will load the game.')
+    args = parser.parse_args()
+    parser.print_help()
+
+    s = Server(args)
     s.start()

@@ -16,7 +16,7 @@ class UserInterface:
     def __init__(self, master):
         self.master = master
         self.START_MESSAGE = (
-            'Welcome to Call of Ares!\n\n'
+            '\nWelcome to Call of Ares!\n\n'
             'All user inputs to the game are text-based. Whenever you see a \n'
             '>> symbol, the game is requesting an input. The first few \n'
             'inputs define the four players\' names. On any other prompt after\n'
@@ -84,12 +84,12 @@ class UserInterface:
         if self.master.playback_mode == 'LIVE':
             if self.master.mode == 'SINGLEPLAYER':
                 self.flush_input()
-                raw_input = input(prompt_str)
+                raw_input = input(prompt_str).replace(',', '')
                 self.master.input_log.append(raw_input)
             else:
                 if self.master.is_our_turn:
                     self.flush_input()
-                    raw_input = input(prompt_str)
+                    raw_input = input(prompt_str).replace(',', '')
                     self.master.comms_master.send_message(raw_input)
                 else:
                     player_str = (

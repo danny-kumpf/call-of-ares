@@ -6,18 +6,23 @@ class CommsMaster:
     This class handles all socket communication with the server.
     """
 
-    def __init__(self, master):
+    def __init__(self, master, ip=None):
         self.master = master
-        #self.ui = self.master.ui
+
+        if ip is not None:
+            self.SERVER = ip
+        else:
+            # self.SERVER = "192.168.1.183"  # desktop ip at home
+            # self.SERVER = '192.168.1.199'  # laptop ip at 63 monroe
+            # self.SERVER = '73.33.133.175'  # laptop public ip at home?
+            self.SERVER = '96.248.86.254'  # public, desktop at home
         
         # Server constants
         self.HEADER = 64
-        self.PORT = 5050
+        self.PORT = 62714
         self.FORMAT = 'utf-8'
         self.DISCONNECT_MESSAGE = '!DISCONNECT'
-        #self.SERVER = "192.168.1.183"  # desktop ip at home
-        self.SERVER = '192.168.1.199'  # laptop ip at 63 monroe
-        #self.SERVER = '73.33.133.175'  # laptop public ip at home?
+
         self.ADDR = (self.SERVER, self.PORT)
         self.GAME_START_MESSAGE = '\n[SERVER] All players connected! Starting game!'
 
@@ -29,7 +34,9 @@ class CommsMaster:
         self.input_log = None
         self.player_number = None
 
-    def connect(self):
+    def connect(self, singleplayer=False):
+        if singleplayer:
+            return 'SINGLEPLAYER'
         try:
             self.client.settimeout(2)
             self.client.connect(self.ADDR)

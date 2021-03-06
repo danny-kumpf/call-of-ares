@@ -53,11 +53,11 @@ class GameMaster:
     Handles the overall flow of the game
     """
 
-    def __init__(self, *args):
+    def __init__(self, args):
 
         # Handles socket comms
-        self.comms_master = CommsMaster(self)
-        self.mode = self.comms_master.connect()
+        self.comms_master = CommsMaster(self, args.ip)
+        self.mode = self.comms_master.connect(args.singleplayer)
         self.is_our_turn = True  # Default to True for singleplayer mode
 
         # Handle members used for game logging and save/load
@@ -135,14 +135,6 @@ class GameMaster:
         self.players = {}
         self.player_list = []
         self.active_player = None
-        self.num_dice_left = {
-            'WHITE': 10,
-            'BLUE': 10,
-            'RED': 10,
-            'YELLOW': 10,
-            'GREEN': 10,
-            'PINK': 10,
-        }
         self.dice_store = [
             WhiteDie(None),
             BlueDie(None),
@@ -158,7 +150,6 @@ class GameMaster:
             'YELLOW': GreenDie(None),
             'GREEN': PinkDie(None),
         }
-        self.UPGRADE_COST = 4
 
         self.player_idx = -1  # increments to zero in next_player()
         self.round = 1
@@ -179,12 +170,12 @@ class GameMaster:
         # Maps [min path distance from the players' two start zones] to [the
         # number of points that crown is worth]
         self.CROWN_POINTS = {
-            5: 3,
-            6: 4,
-            7: 5,
-            8: 6,
+            5: 4,
+            6: 5,
+            7: 6,
+            8: 7,
             11: 9,
-            12: 9,
+            12: 10,
         }
 
     def set_playback_mode(self, args):
@@ -203,8 +194,8 @@ class GameMaster:
             else:
                 self.playback_mode = 'LIVE'
         else:
-            if args[0] is not None:
-                self.load(args[0])
+            if args.load is not None:
+                self.load(args.load)
             else:
                 self.seed = self.start_time.timestamp()
                 self.playback_mode = 'LIVE'
@@ -229,7 +220,8 @@ class GameMaster:
         f.close()
 
     def load(self, load_name):
-        self.save_name = os.path.join(self.SAVED_GAME_DIR, load_name)
+        load_file = load_name if '.txt' in load_name else '%s.txt' % load_name
+        self.save_name = os.path.join(self.SAVED_GAME_DIR, load_file)
         f = open(self.save_name, 'r')
         lines = f.readlines()
         f.close()
