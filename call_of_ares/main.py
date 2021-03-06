@@ -22,18 +22,18 @@ def main_game_thread(game, test):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Start Call of Ares')
+    parser = argparse.ArgumentParser(description='Start Call of Ares Client')
     parser.add_argument(
         '--load',
         metavar='<file>',
         type=str,
-        help='Load the game log with the fiven file name (see saved_games'
+        help='Load the game log with the given file name (from saved_games'
              ' directory). No effect in multiplayer mode.')
     parser.add_argument(
         '--ip',
         metavar='<ip>',
         type=str,
-        help='Connect to a non-default public ip address')
+        help='Connect to a non-default public ip address (port 62714)')
     parser.add_argument(
         '--singleplayer',
         dest='singleplayer',

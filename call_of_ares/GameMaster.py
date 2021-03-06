@@ -220,7 +220,8 @@ class GameMaster:
         f.close()
 
     def load(self, load_name):
-        self.save_name = os.path.join(self.SAVED_GAME_DIR, load_name)
+        load_file = load_name if '.txt' in load_name else '%s.txt' % load_name
+        self.save_name = os.path.join(self.SAVED_GAME_DIR, load_file)
         f = open(self.save_name, 'r')
         lines = f.readlines()
         f.close()

@@ -84,12 +84,12 @@ class UserInterface:
         if self.master.playback_mode == 'LIVE':
             if self.master.mode == 'SINGLEPLAYER':
                 self.flush_input()
-                raw_input = input(prompt_str)
+                raw_input = input(prompt_str).replace(',', '')
                 self.master.input_log.append(raw_input)
             else:
                 if self.master.is_our_turn:
                     self.flush_input()
-                    raw_input = input(prompt_str)
+                    raw_input = input(prompt_str).replace(',', '')
                     self.master.comms_master.send_message(raw_input)
                 else:
                     player_str = (
