@@ -22,4 +22,4 @@ class SpurOn(MajorPower):
             mt.add_tokens(n_tokens)
         self.ui.display_gain_tokens(self.player, n_tokens, 'MOVEMENT TOKENS')
 
-        return True  # can't fail
+        return 1  # can't fail

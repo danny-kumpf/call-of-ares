@@ -24,4 +24,4 @@ class EfficientSkills(MajorPower):
                                     n_tokens,
                                     'DIE ROLL PLUS ONE TOKENS')
 
-        return True  # can't fail this
+        return 1  # can't fail this
