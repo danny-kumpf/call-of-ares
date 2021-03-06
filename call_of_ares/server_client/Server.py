@@ -7,24 +7,16 @@ import os
 
 class Server:
     """
-    This class handles all socket communication with the server.
+    This class is the server that forwards other users' inputs to the clients
     """
 
     def __init__(self, *args):
-        if len(args) > 2:
-            self.SERVER = args[2]
-        else:
-            # self.SERVER = "192.168.1.183"
-            # self.SERVER = '73.33.133.175'  # public, laptop
-            # self.SERVER = '96.248.86.254'  # public, desktop
-            self.SERVER = '192.168.1.199'
-
         # Server constants
+        self.SERVER = socket.gethostbyname(socket.gethostname())
         self.HEADER = 64
-        self.PORT = 5050
+        self.PORT = 62714
         self.FORMAT = 'utf-8'
         self.DISCONNECT_MESSAGE = '!DISCONNECT'
-
         self.ADDR = (self.SERVER, self.PORT)
         self.GAME_START_MESSAGE = '\n[SERVER] All players connected! Starting game!'
         self.SAVED_GAME_DIR = 'server_game_logs'
