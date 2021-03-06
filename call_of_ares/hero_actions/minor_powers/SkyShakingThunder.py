@@ -6,7 +6,8 @@ from call_of_ares.abstract.Hero import Hero
 class SkyShakingThunder(MinorPower):
     def __init__(self, hero):
         super().__init__(hero)
-        self.required_roll = [3, 4]
+        #self.required_roll = [3, 4]
+        self.required_roll = 4
         self.NAME = 'SKY-SHAKING THUNDER'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
@@ -44,7 +45,7 @@ class SkyShakingThunder(MinorPower):
         if len(targets) == 0:
             return -1
 
-        origin_tile = origin_tiles[validated_input]
+        # origin_tile = origin_tiles[validated_input]
         result = 0
         first_roll = True
         while len(targets) > 0:
@@ -54,16 +55,16 @@ class SkyShakingThunder(MinorPower):
             if validated_input is not None:
                 tile, target_hero = targets.pop(validated_input)
 
-                # Hit for different values depending on range from origin
-                dist = self.master.board.cube_distance(origin_tile,
-                                                       tile)
-                required = (self.required_roll[0] if dist == 0
-                            else self.required_roll[1])
+                # # Hit for different values depending on range from origin
+                # dist = self.master.board.cube_distance(origin_tile,
+                #                                        tile)
+                # required = (self.required_roll[0] if dist == 0
+                #             else self.required_roll[1])
 
                 this_res = self.hero.attack.use(
                     die,
                     target_hero=target_hero,
-                    required_roll=required,
+                    required_roll=self.required_roll,
                     roll_type=self.roll_type)
                 result = int(result or this_res)
 

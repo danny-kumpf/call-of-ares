@@ -9,17 +9,36 @@ class VersatileSkills(MajorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
     def use(self, die):
-        if len(self.hero.all_minor_powers) == 0:
-            self.hero.compile_minor_powers()
+        die.modifier -= 1  # Subtract one from the die roll
 
-        minor_power = self.master.get_action(None, None, None,
-                                             actions=self.hero.all_minor_powers)
+        result = 0
+        completed_mp = 0
+        while completed_mp < 2:
+            self.ui.display_versatile_skills(completed_mp)
+            cancel_effect = None if completed_mp == 0 else 'END'
+            minor_power = self.master.get_action(None, None,
+                                                 cancel_effect=cancel_effect,
+                                                 actions=self.hero.all_minor_powers)
 
-        die.modifier += 1  # Add one to the die roll
-        if minor_power is not None:
-            result = minor_power.use(die)
-        else:
-            result = -1
-        die.modifier -= 1  # reset the die's modifier
+            if minor_power is not None:
+                this_res = minor_power.use(die)
+                if this_res >= 0:
+                    # Minor power was used and either failed or succeeded
+                    completed_mp += 1
+                    result = int(result or this_res)
+                    self.hero.all_minor_powers.remove(minor_power)
+                else:
+                    # User cancelled after selecting a minor power
+                    continue
+            else:
+                # User failed to select a minor power
+                if completed_mp == 0:
+                    result = -1
+                    break
+                else:
+                    # if the second mP is cancelled outright, we need to just
+                    # return whatever the result of the first roll was. No-op.
+                    pass
 
+        die.modifier += 1  # reset the die's modifier
         return result

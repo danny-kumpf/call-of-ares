@@ -8,7 +8,7 @@ class Aztec(Hero):
         self.NAME = 'AZTEC'  # need to call before super()
         super().__init__(player, position)
         self.BASE_HEALTH = 5
-        self.MOVES = (1, 2, 3, 3, 3, 4)
+        self.MOVES = (1, 2, 3, 4, 4, 5)
         self.RED = 4
         self.BLUE = 2
         self.minor_power = Atlatl(self)

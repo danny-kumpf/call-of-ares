@@ -22,7 +22,7 @@ class SearchArtifact(DiceAction):
             # User cancelled this search
             result = -1
         else:
-            roll, result = die.perform_roll('SEARCH ARTIFACT', self.hero.BLUE)
+            roll, result = die.perform_roll('SEARCH_ARTIFACT', self.hero.BLUE)
             if result == 1:
                 self.player.add_artifact(artifact)
 

@@ -1,5 +1,4 @@
 from call_of_ares.abstract.Token import Token
-from call_of_ares.hero_actions.Move import Move
 
 
 class MovementToken(Token):
@@ -10,14 +9,13 @@ class MovementToken(Token):
         self.set_text()
 
     def use(self):
-        action = self.master.get_action(self.player,
-                                        self.action_validity,
-                                        cancel_effect=None)
-        if action is not None:
-            result = action.use(max_move=1, cancel_effect=None)
-            if result >= 0:
+        hero = self.master.get_hero(self.player,
+                                    self.hero_validity,
+                                    cancel_effect=None)
+        if hero is not None:
+            result = hero.move.use(max_move=1, cancel_effect=None)
+            if result == 1:
                 self.consume()
 
-    def action_validity(self, action):
-        return (isinstance(action, Move)
-                and not action.is_restricted)
+    def hero_validity(self, hero):
+        return hero.is_alive and not hero.move.is_restricted

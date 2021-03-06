@@ -18,6 +18,7 @@ class Spartan(Hero):
 
         # For Versatile Skills
         self.all_minor_powers = []
+        self.player.start_turn_functions.append(self.compile_minor_powers)
 
     def compile_minor_powers(self):
         """

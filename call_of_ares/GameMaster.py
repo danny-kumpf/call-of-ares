@@ -16,6 +16,7 @@ from call_of_ares.blessings.ModifyMajorPowerRoll import ModifyMajorPowerRoll
 from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
 from call_of_ares.blessings.ModifyYellow import ModifyYellow
 from call_of_ares.blessings.RerollRedOrBlue import RerollRedOrBlue
+from call_of_ares.blessings.RerollSearchOrAttack import RerollSearchOrAttack
 from call_of_ares.blessings.WhiteAsAttack import WhiteAsAttack
 from call_of_ares.blessings.WhiteAsSearch import WhiteAsSearch
 from call_of_ares.dice.WhiteDie import WhiteDie
@@ -117,7 +118,8 @@ class GameMaster:
                 + [ModifyMajorPowerRoll(None) for i in range(2)]
                 + [ModifyMinorPowerRoll(None) for i in range(2)]
                 + [ModifyYellow(None) for i in range(3)]
-                + [RerollRedOrBlue(None) for i in range(5)]
+                + [RerollRedOrBlue(None) for i in range(3)]
+                + [RerollSearchOrAttack(None) for i in range(2)]
                 + [WhiteAsAttack(None) for i in range(5)]
         )
         self.available_blessings = []

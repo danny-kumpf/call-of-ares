@@ -510,6 +510,21 @@ class UserInterface:
         )
         return validated_input
 
+    def prompt_fail_adept_attack(self, cancel_effect=None):
+        print('\nChoices for ADEPT ATTACK cancel:')
+        print('    0: Fail the die')
+        print('    1: Put the die back in Ready Pool (any other action'
+              ' defacults to 1)')
+        raw_input = self.get_raw_input('Select an option >> ')
+        validated_input = self.validate_response(
+            raw_input,
+            [0, 1],
+            cancel_effect,
+            self.prompt_fail_adept_attack,
+            *[cancel_effect]
+        )
+        return validated_input
+
     def validate_response(self, user_input, valid_inputs, cancel_effect=None,
                           calling_fn=None, *args):
         """
@@ -588,7 +603,12 @@ class UserInterface:
         self.master.graphics_master.update_board()
 
     def display_roll(self, die, required, success):
-        modifier_str = ' (+%i)' % die.modifier if die.modifier != 0 else ''
+        modifier_str = ''
+        if die.modifier > 0:
+            modifier_str = ' (+%i)' % die.modifier
+        elif die.modifier < 0:
+            modifier_str = ' (%i)' % die.modifier
+
         if required is not None:
             success_str = 'SUCCESS' if success else 'FAIL'
             result_str = ' (Required: %i; %s)' % (required, success_str)
@@ -653,13 +673,12 @@ class UserInterface:
     def display_purchase_phase(self, player):
         print('\nMONEY remaining: %i' % player.money)
 
-    def display_bow_of_power(self, hero):
+    def display_bow_of_power(self, hero, i):
         if hero.moved_this_turn:
-            print('\n%s has moved this turn. '
-                  'BOW OF POWER will be a single attack' % hero.NAME)
+            mod_str = '%s has moved this turn. Die modifier = +2' % hero.NAME
         else:
-            print('\n%s has NOT moved this turn. '
-                  'BOW OF POWER will be a double attack' % hero.NAME)
+            mod_str = '%s has NOT moved this turn. Die modifier = 0' % hero.NAME
+        print('\nBOW OF POWER (%i/%i): %s' % (i + 1, 3, mod_str))
 
     def display_influence_text(self):
         print('\nChoose one die, and set it to any value '
@@ -699,6 +718,11 @@ class UserInterface:
 
     def display_fortitude_text(self):
         print('\nChoose one die, and set it to any value')
+
+    def display_versatile_skills(self, i):
+        print('\nVERSATILE SKILLS (%i of 2): Use the minor power of any\n'
+              'hero drafted this game. You may not use the same minor power \n'
+              'more than once per turn. Subtract 1 from all die rolls.' % (i+1))
 
     def display_revive_hero(self, hero):
         print('\nHero %s has spawned at position %s!'
@@ -894,3 +918,6 @@ class UserInterface:
 
     def display_determined_attack(self):
         print('\nYou may use any of your blessings to move the TEMPLAR one space')
+
+    def display_arcane_volley(self, i, n_hits):
+        print('\nARCANE VOLLEY (%i/%i)' % (i+1, n_hits))

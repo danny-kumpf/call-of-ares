@@ -5,49 +5,60 @@ from call_of_ares.misc.TargetingInfo import TargetingInfo
 class BowOfPower(MajorPower):
     def __init__(self, hero):
         super().__init__(hero)
-        self.required_roll = 3
+        self.required_roll = 6
         self.NAME = 'BOW OF POWER'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
+        self.already_targeted = []
 
     def use(self, die):
         """
-        Range 4 attack. If this hero has not moved, you may attack a second
-        time. If you do, this hero may not move this turn.
+        Range 2-4 triple attack on unique targets. If this hero has moved this
+        turn, you may add 2 to the die roll.
         :param die:
         :return:
         """
-        self.ui.display_bow_of_power(self.hero)
+        self.already_targeted = []
+
+        did_mod = False
+        if self.hero.moved_this_turn:
+            die.modifier += 2
+            did_mod = True
+
         target_info = TargetingInfo(self.hero.position,
-                                    [1, 2, 3, 4],
-                                    self.hero.attack.target_validity,
+                                    [2, 3, 4],
+                                    self.target_validity,
                                     linear=False,
-                                    los=True,
-                                    wrap=False)
-
-        # First attack (we can always do this)
-        result = self.hero.attack.use(die,
-                                      target_info=target_info,
-                                      required_roll=self.required_roll,
-                                      roll_type=self.roll_type,
-                                      cancel_effect=None)
-        if result == -1:
-            # User cancelled first attack. Exit.
-            return result
-
-        # Second attack (only if Assyrian has not moved)
-        if not self.hero.moved_this_turn:
-            result2 = self.hero.attack.use(die,
-                                           target_info=target_info,
-                                           required_roll=self.required_roll,
-                                           roll_type='MAJOR_POWER',
-                                           cancel_effect='END')
-            if result2 >= 0:
-                # User did not cancel the attack
-                result = int(result2 or result)
-                self.hero.move.is_restricted = True
+                                    los=False,
+                                    wrap=True)
+        result = 0
+        for i in range(3):
+            self.ui.display_bow_of_power(self.hero, i)
+            cancel_effect = None if i == 0 else 'END'
+            this_res = self.hero.attack.use(die,
+                                            target_info=target_info,
+                                            required_roll=self.required_roll,
+                                            roll_type=self.roll_type,
+                                            cancel_effect=cancel_effect)
+            if this_res >= 0:
+                self.already_targeted.append(self.hero.attack.last_hero_targeted)
+                result = int(result or this_res)
+            elif i == 0:
+                # first attack was canceled
+                result = -1
+                break
             else:
-                # if the second roll is cancelled (-1), we need to just return
-                # whatever the result of the first roll was. So, no-op.
-                pass
+                # if later rolls are cancelled (-1), we need to just return
+                # whatever the result of the earlier rolls were
+                break
+
+        if did_mod:
+            die.modifier -= 2
 
         return result
+
+    def target_validity(self, entities):
+        valid, target = self.hero.attack.target_validity(entities)
+        if target is not None and target in self.already_targeted:
+            target = None
+            valid = False
+        return valid, target

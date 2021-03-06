@@ -1,6 +1,6 @@
 from call_of_ares.abstract.Hero import Hero
 from call_of_ares.hero_actions.minor_powers.GiftOfTheNile import GiftOfTheNile
-from call_of_ares.hero_actions.major_powers.SturdyBow import SturdyBow
+from call_of_ares.hero_actions.major_powers.ArcaneVolley import ArcaneVolley
 
 
 class Egyptian(Hero):
@@ -12,7 +12,7 @@ class Egyptian(Hero):
         self.RED = 5
         self.BLUE = 3
         self.minor_power = GiftOfTheNile(self)
-        self.major_power = SturdyBow(self)
+        self.major_power = ArcaneVolley(self)
         self.health = self.BASE_HEALTH
         self.link_graphic()
 
