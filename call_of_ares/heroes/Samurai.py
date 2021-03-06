@@ -1,6 +1,6 @@
 from call_of_ares.abstract.Hero import Hero
-from call_of_ares.hero_actions.minor_powers.EfficientSkills import EfficientSkills
-from call_of_ares.hero_actions.major_powers.TwirlingAttack import TwirlingAttack
+from call_of_ares.hero_actions.major_powers.EfficientSkills import EfficientSkills
+from call_of_ares.hero_actions.minor_powers.TwirlingAttack import TwirlingAttack
 
 
 class Samurai(Hero):
@@ -11,7 +11,7 @@ class Samurai(Hero):
         self.MOVES = (1, 2, 3, 4, 5, 6)
         self.RED = 4
         self.BLUE = 3
-        self.minor_power = EfficientSkills(self)
-        self.major_power = TwirlingAttack(self)
+        self.minor_power = TwirlingAttack(self)
+        self.major_power = EfficientSkills(self)
         self.health = self.BASE_HEALTH
         self.link_graphic()

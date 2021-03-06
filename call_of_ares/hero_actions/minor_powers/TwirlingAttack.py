@@ -1,8 +1,8 @@
 from call_of_ares.misc.TargetingInfo import TargetingInfo
-from call_of_ares.abstract.MajorPower import MajorPower
+from call_of_ares.abstract.MinorPower import MinorPower
 
 
-class TwirlingAttack(MajorPower):
+class TwirlingAttack(MinorPower):
     def __init__(self, hero):
         super().__init__(hero)
         #self.required_roll = [3, 4]
