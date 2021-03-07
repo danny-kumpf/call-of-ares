@@ -15,6 +15,3 @@ class Egyptian(Hero):
         self.major_power = ArcaneVolley(self)
         self.health = self.BASE_HEALTH
         self.link_graphic()
-
-
-

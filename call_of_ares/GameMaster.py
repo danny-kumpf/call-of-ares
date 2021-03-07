@@ -82,10 +82,10 @@ class GameMaster:
         self.N_PLAYERS = 4
         self.PLAYER_COLORS = ['BLACK', 'RED', 'GREEN', 'BLUE']
         self.START_ZONES = (
-            ((-2, -4, 6), (-1, -5, 6)),
-            ((6, -5, -1), (6, -4, -2)),
-            ((2, 4, -6), (1, 5, -6)),
-            ((-6, 5, 1), (-6, 4, 2))
+            ((-2, -4), (-1, -5)),
+            ((6, -5), (6, -4)),
+            ((2, 4), (1, 5)),
+            ((-6, 5), (-6, 4))
         )
 
         # Create the board
