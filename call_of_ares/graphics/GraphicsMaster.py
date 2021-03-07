@@ -12,23 +12,31 @@ class GraphicsMaster:
 
     def __init__(self, master):
         self.master = master
-        self.board_img = pygame.image.load(os.path.join('graphics',
-                                                        'board.png'))
-        self.board_dims = self.board_img.get_rect()[2:4]
 
         # Some constants
-        self.SCREEN_SIZE_PX = self.board_dims  # in real units
+        self.SCREEN_SIZE_PX = (829, 863)  # in real units
         self.BKGD_CLR = (255, 255, 255)  # white
-        self.WALL_CLR = (8, 8, 8)  # slate gray
+        self.WALL_CLR = (20, 20, 20)  # slate gray
         self.PPH = 71.5  # pixels per hex from flat to flat
         self.BOARD_SPRITE_WIDTH = 65  # in pixels
+        self.PLAYER_COLORS = (
+            (0, 0, 0),
+            (255, 0, 0),
+            (11, 102, 35),
+            (0, 0, 255)
+        )
 
-        self.screen_size_m = tuple([dim / self.PPH for dim in self.board_dims])
+        self.screen_size_m = tuple([dim / self.PPH
+                                    for dim in self.SCREEN_SIZE_PX])
         self.target_font = pygame.font.Font(None, 36)
         self.screen = pygame.display.set_mode(self.SCREEN_SIZE_PX)
 
         self.WALL_SEGMENT_DISP_COORDS = []
         self.get_wall_segment_disp_coords()
+
+        self.board_img = pygame.Surface(self.SCREEN_SIZE_PX)
+        self.populate_board_img()
+
         self.save_idx = 0
 
     def save_board_image(self):
@@ -53,9 +61,7 @@ class GraphicsMaster:
         pygame.display.update()
 
     def draw_board(self):
-        self.screen.fill(self.BKGD_CLR)
         self.screen.blit(self.board_img, (0, 0))
-        self.draw_all_walls()
 
     def display_targets(self, targets):
         for idx, target in enumerate(targets):
@@ -124,19 +130,19 @@ class GraphicsMaster:
     def draw_all_walls(self):
         for wall_segment in self.WALL_SEGMENT_DISP_COORDS:
             pygame.draw.line(
-                self.screen,
+                self.board_img,
                 self.WALL_CLR,
                 wall_segment[0],
                 wall_segment[1],
-                7  # width
+                9  # width
             )
-            pygame.draw.line(
-                self.screen,
-                (0, 255, 255),
-                wall_segment[0],
-                wall_segment[1],
-                2  # width
-            )
+            # pygame.draw.line(
+            #     self.screen,
+            #     (0, 255, 255),
+            #     wall_segment[0],
+            #     wall_segment[1],
+            #     2  # width
+            # )
 
     def get_wall_segment_disp_coords(self):
         for wall_segment in self.master.board.WALL_SEGMENTS:
@@ -148,3 +154,39 @@ class GraphicsMaster:
                     self.PPH,
                 ))
             self.WALL_SEGMENT_DISP_COORDS.append(disp_segment)
+
+    def draw_board_tiles(self):
+        for tile in self.master.board.ARTIFACT_COORDS:
+            self.draw_hexagon(tile, (200, 200, 200), 0)
+
+        for tile in self.master.board.MAJOR_ALTAR_COORDS:
+            self.draw_hexagon(tile, (255, 255, 191), 0)
+
+        for tile in self.master.board.MINOR_ALTAR_COORDS:
+            self.draw_hexagon(tile, (255, 255, 191), 0)
+
+        for tile in self.master.board.STATUE_COORDS:
+            self.draw_hexagon(tile, (60, 60, 60), 0)
+
+        for idx, tile_pair in enumerate(self.master.START_ZONES):
+            for tile in tile_pair:
+                self.draw_hexagon(tile, self.PLAYER_COLORS[idx], 0)
+
+        for tile in self.master.board.tiles:
+            self.draw_hexagon(tile, (150, 150, 150), 2)
+
+    def populate_board_img(self):
+        self.board_img.fill(self.BKGD_CLR)
+        self.draw_board_tiles()
+        self.draw_all_walls()
+
+    def draw_hexagon(self, cube_coord, clr, width):
+        cartesian_center = conv.cube_coords_to_cartesian(cube_coord)
+        verts = conv.all_vertices(cartesian_center, flat_to_flat=1)
+        pix_verts = [
+            conv.real_coords_to_disp_coords(vert,
+                                            self.screen_size_m,
+                                            self.PPH)
+            for vert in verts
+        ]
+        pygame.draw.polygon(self.board_img, clr, pix_verts, width=width)
