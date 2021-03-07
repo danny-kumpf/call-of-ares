@@ -21,6 +21,8 @@ def real_coords_to_disp_coords(coords, screen_size_m, ppm, camera_pos=(0,0), obj
     corner is 0,0 with x increasing rightward and y increasing downward.
 
     :param coords: (Nx2 ndarray)
+        Cartesian coords, but units "meters". ppm transfers from those
+        units into pixel units
     :param camera_pos:(2x1)
     :param screen_size_m :(2x1)
     :param ppm: (1x1)
@@ -89,6 +91,7 @@ def all_vertices(center, flat_to_flat):
     Return a len-6 list of all vertex locations for a hexagon located at center,
     with a given flat-to-flat size
     :param center:
+        cartesian, in non-pixel units
     :param flat_to_flat:
     :return:
     """
