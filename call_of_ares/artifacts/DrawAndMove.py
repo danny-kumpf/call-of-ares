@@ -22,10 +22,13 @@ class DrawAndMove(Artifact):
         :return:
         """
         self.ui.display_dice_move(self.player)
-        die = self.master.get_die(self.player,
-                                  self.validity_fn,
-                                  cancel_effect='FORCE')
-        if die is not None:
+        valid_dice = self.player.get_valid_dice(self.validity_fn)
+        if len(valid_dice) > 0:
+            die = self.master.get_die(None, None,
+                                      dice=valid_dice,
+                                      cancel_effect='FORCE')
+            if die is None:  # turn timed out
+                die = valid_dice[0]
             self.player.ready_pool.append(die)
             self.player.spent_pool.remove(die)
             self.ui.display_dice_draw(self.player, [die])

@@ -18,6 +18,8 @@ class DrawAndGain(Artifact):
         self.player.draw_dice(1)
         choice = self.ui.prompt_consumable_choice(self.choices,
                                                   cancel_effect='FORCE')
+        if choice is None:  # turn timed out
+            choice = 0
         if choice == 0:
             self.player.add_die(RedDie(None))
         else:

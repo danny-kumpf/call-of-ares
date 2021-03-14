@@ -76,22 +76,22 @@ class Player:
         self.used_wild_move = False
 
         # # ----------------------------- TESTING --------------------------------
-        # from call_of_ares.blessings.RerollSearchOrAttack import RerollSearchOrAttack
+        # from call_of_ares.blessings.CycleDie import CycleDie
         # from call_of_ares.blessings.WhiteAsSearch import WhiteAsSearch
-        # from call_of_ares.altars.DrawTwoAltar import DrawTwoAltar
+        # from call_of_ares.altars.BlessingAndArtifactAltar import BlessingAndArtifactAltar
         # from call_of_ares.misc.MovementToken import MovementToken
-        # from call_of_ares.artifacts.Flipper import Flipper
+        # from call_of_ares.artifacts.DrawAndSet import DrawAndSet
         # from call_of_ares.dice.YellowDie import YellowDie
         # from call_of_ares.dice.GreenDie import GreenDie
         # from call_of_ares.dice.PinkDie import PinkDie
         # from call_of_ares.misc.DieRollPlusOneToken import DieRollPlusOneToken
-        # altr = DrawTwoAltar(self.master, None)
+        # altr = BlessingAndArtifactAltar(self.master, None)
         # altr.set_player(self)
-        # afct = Flipper(self.master)
+        # afct = DrawAndSet(self.master)
         # afct.set_player(self)
         # self.altars.append(altr)
         # self.artifacts.append(afct)
-        # self.blessings.append(RerollSearchOrAttack(self))
+        # self.blessings.append(CycleDie(self))
         # self.blessings.append(WhiteAsSearch(self))
         # self.tokens.append(MovementToken(self, 25))
         # self.tokens.append(DieRollPlusOneToken(self, 25))
@@ -359,6 +359,8 @@ class Player:
         :return:
         """
         # Move purchase pool dice to spent pool
+        while len(self.ready_pool) > 0:
+            self.ready_pool[0].consume(-1)
         while len(self.purchase_pool_fail) > 0:
             self.spent_pool.append(self.purchase_pool_fail.pop(0))
         while len(self.purchase_pool_success) > 0:
@@ -407,6 +409,8 @@ class Player:
                     targets,
                     hero,
                     cancel_effect='FORCE')
+                if validated_input is None:  # turn timed out
+                    validated_input = 0
                 hero.position = targets[validated_input][0]
                 self.master.board.add(targets[validated_input][0], hero)
 

@@ -26,6 +26,15 @@ class GraphicsMaster:
             (0, 0, 255)
         )
 
+        self.BORDER_WIDTH = 5/2
+        self.FOUR_CORNERS = (
+            (self.BORDER_WIDTH, self.BORDER_WIDTH),
+            (self.SCREEN_SIZE_PX[0] - self.BORDER_WIDTH, self.BORDER_WIDTH),
+            (self.SCREEN_SIZE_PX[0] - self.BORDER_WIDTH,
+             self.SCREEN_SIZE_PX[1] - self.BORDER_WIDTH),
+            (self.BORDER_WIDTH, self.SCREEN_SIZE_PX[1] - self.BORDER_WIDTH),
+        )
+
         self.screen_size_m = tuple([dim / self.PPH
                                     for dim in self.SCREEN_SIZE_PX])
         self.target_font = pygame.font.Font(None, 36)
@@ -58,6 +67,7 @@ class GraphicsMaster:
         for tile in entities:
             self.draw_obj_list(entities[tile])
         #self.save_board_image()
+        self.draw_active_player_outline()
         pygame.display.update()
 
     def draw_board(self):
@@ -190,3 +200,9 @@ class GraphicsMaster:
             for vert in verts
         ]
         pygame.draw.polygon(self.board_img, clr, pix_verts, width=width)
+
+    def draw_active_player_outline(self):
+        pygame.draw.polygon(self.screen,
+                            self.PLAYER_COLORS[self.master.player_idx],
+                            self.FOUR_CORNERS,
+                            width=int(2*self.BORDER_WIDTH))
