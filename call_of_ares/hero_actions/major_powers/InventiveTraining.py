@@ -30,6 +30,8 @@ class InventiveTraining(MajorPower):
             rmv_die = self.master.get_die(self.player,
                                           self.validity_fn,
                                           cancel_effect='FORCE')
+            if rmv_die is None:  # turn timed out
+                rmv_die = self.drawn_dice[0]
             rmv_die.consume(-1)
 
             # Drawn dice should always consume for their (lower) success value

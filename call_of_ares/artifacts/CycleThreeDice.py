@@ -14,6 +14,8 @@ class CycleThreeDice(Artifact):
             die = self.master.get_die(self.player,
                                       self.validity_fn,
                                       cancel_effect='FORCE')
+            if die is None:  # turn timed out
+                die = self.player.ready_pool[0]
             die.consume(-1)
         self.consume()
 

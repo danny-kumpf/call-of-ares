@@ -1,5 +1,6 @@
 import call_of_ares.misc.slugify as slugify
 import random
+import time
 import sys
 try:
     import termios
@@ -10,6 +11,7 @@ except ImportError:
         SYS = 'WINDOWS'
     except ImportError:
         SYS = 'UNKNOWN'
+
 
 
 class UserInterface:
@@ -84,12 +86,12 @@ class UserInterface:
         if self.master.playback_mode == 'LIVE':
             if self.master.mode == 'SINGLEPLAYER':
                 self.flush_input()
-                raw_input = input(prompt_str).replace(',', '')
+                raw_input = self.input_with_timeout(prompt_str).replace(',', '')
                 self.master.input_log.append(raw_input)
             else:
                 if self.master.is_our_turn:
                     self.flush_input()
-                    raw_input = input(prompt_str).replace(',', '')
+                    raw_input = self.input_with_timeout(prompt_str).replace(',', '')
                     self.master.comms_master.send_message(raw_input)
                 else:
                     player_str = (
@@ -111,6 +113,34 @@ class UserInterface:
                 raw_input = self.get_raw_input(prompt_str)
 
         return raw_input
+
+    def input_with_timeout(self, prompt_str):
+        """
+        Can probably replace this with pygame down the road.
+        Only works on WINDOWS
+        :param prompt_str:
+        :return:
+        """
+        sys.stdout.write('%s' % (prompt_str))
+        sys.stdout.flush()
+        user_input = ''
+        while True:
+
+            if msvcrt.kbhit():
+                byte_arr = msvcrt.getche()
+                if ord(byte_arr) == 13:  # enter_key
+                    print('')  # needed to move to next line
+                    break
+                elif ord(byte_arr) >= 32:  # space_char
+                    user_input += "".join(map(chr, byte_arr))
+
+            if (self.master.turn_start is not None
+                    and (time.time() - self.master.turn_start) > self.master.TURN_TIMER):
+                print("\n\n** TURN TIMEOUT **")
+                user_input = '!TIMEOUT'
+                break
+
+        return user_input
 
     def prompt_action(self, valid_actions, cancel_effect=None):
         """
@@ -534,6 +564,8 @@ class UserInterface:
         :param user_input:
         :param cancel_effect:
         :return:
+            None if the action is cancelled or times out
+            Otherwise, its an integer index into the valid_inputs list
         """
 
         try:
@@ -545,6 +577,9 @@ class UserInterface:
                 validated_input = int(user_input)
 
         except (ValueError, AssertionError):
+            if user_input == '!TIMEOUT':
+                return None
+
             if self.is_info_request(user_input):
                 self.prompt_info_request()
                 return calling_fn(*args)
@@ -554,7 +589,7 @@ class UserInterface:
 
             if cancel_effect is not None:
                 if cancel_effect == 'FORCE':
-                    selected = 0
+                    selected = 0  # 0 means "dont cancel"
                     self.display_forced_redo(valid_inputs)
                 else:
                     selected = self.prompt_consequential_cancel(cancel_effect)

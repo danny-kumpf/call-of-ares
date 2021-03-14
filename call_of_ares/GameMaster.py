@@ -47,6 +47,7 @@ from call_of_ares.server_client.CommsMaster import CommsMaster
 import random
 from datetime import datetime
 import os
+import time
 
 
 class GameMaster:
@@ -179,6 +180,9 @@ class GameMaster:
             11: 9,
             12: 10,
         }
+
+        self.TURN_TIMER = 10
+        self.turn_start = None
 
     def set_playback_mode(self, args):
         """
@@ -323,6 +327,8 @@ class GameMaster:
             player = self.player_list[self.player_idx]
             validated_input = self.ui.prompt_hero_draft(
                 player, hero_names, cancel_effect='FORCE')
+            if validated_input is None:  # turn timed out
+                validated_input = 0
             hero_name = hero_names[validated_input]
             hero = self.hero_dict.pop(hero_name)(player)
             player.add_hero(hero)
@@ -354,6 +360,7 @@ class GameMaster:
 
         if self.mode == 'MULTIPLAYER':
             self.is_our_turn = self.player_idx == (self.player_number - 1)
+        self.graphics_master.update_board()
 
     def execute_one_round(self):
         """
@@ -382,11 +389,15 @@ class GameMaster:
         while self.active_player.is_turn:
             action = self.get_action(self.active_player,
                                      self.action_validity,
-                                     cancel_effect=None)
-            if action is not None:
-                action.use()
-                if self.playback_mode == 'LIVE':
-                    self.save()
+                                     cancel_effect='FORCE')
+            if action is None:  # turn timed out
+                print('Ok timed out')
+                self.active_player.end_turn()
+                break
+
+            action.use()
+            if self.playback_mode == 'LIVE':
+                self.save()
 
         # Increment to next player
         self.activate_next_player()
@@ -394,6 +405,7 @@ class GameMaster:
     def activate_next_player(self):
         self.select_next_player(incr_round=True)
         self.active_player = self.player_list[self.player_idx]
+        self.turn_start = time.time()
 
     def create_artifact(self, tile):
         idx = random.randrange(len(self.artifact_deck))
@@ -510,6 +522,8 @@ class GameMaster:
         successful hit
         :param palyer:
         :return:
+            Die object, or None. Returns None if the user cancels, the turn
+            times out, or there are no valid dice to select from
         """
         validated_input = self.ui.prompt_reward(self.available_blessings)
         if validated_input is None or validated_input == 0:
@@ -519,8 +533,13 @@ class GameMaster:
 
         return reward
 
-    def get_die(self, player, validity_fn, upgrade=False, cancel_effect=None):
-        valid_dice = player.get_valid_dice(validity_fn)
+    def get_die(self, player, validity_fn, upgrade=False, cancel_effect=None,
+                dice=None):
+        if dice is None:
+            valid_dice = player.get_valid_dice(validity_fn)
+        else:
+            valid_dice = dice
+
         if len(valid_dice) == 0:
             die = None
             self.ui.display_no_targets()

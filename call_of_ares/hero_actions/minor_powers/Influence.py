@@ -26,7 +26,11 @@ class Influence(MinorPower):
             die_to_set = self.master.get_die(self.player,
                                              self.validity_fn,
                                              cancel_effect='FORCE')
+            if die_to_set is None:  # turn timed out
+                die_to_set = self.drawn_dice[0]
             value = self.ui.prompt_set_die(die_to_set, cancel_effect='FORCE')
+            if value is None:  # turn timed out
+                value = 6
             die_to_set.set_value(value)
             #die_to_set.consume_for = 1  # always consume for lower amount
 
