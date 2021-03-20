@@ -215,7 +215,6 @@ class GraphicsMaster:
             text_surface = self.target_font.render(
                 timer_str, True, (0, 0, 0), self.BKGD_CLR)
 
-            #self.update_board()  # refreshes background
             self.screen.blit(self.text_bg, (10, 10))
             self.screen.blit(text_surface, (10, 10))
             pygame.display.update()
