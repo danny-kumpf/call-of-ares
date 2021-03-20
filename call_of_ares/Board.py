@@ -228,7 +228,7 @@ class Board:
 
         linear_condition = (True if not rules.linear
                             else any([rules.position[idx] == tile[idx]
-                                      for idx in range(3)]))
+                                      for idx in range(len(tile))]))
         if not linear_condition:
             return False, target
 

@@ -58,21 +58,22 @@ if __name__ == '__main__':
         game.add_player('Dennis')
 
         # Create a bunch of living heroes with defined positions
-        a1 = Viking(game.players['Alice'], position=(0, 1, -1))
+        a1 = Viking(game.players['Alice'], position=(0, 1))
         a1.is_alive = True
-        a2 = Samurai(game.players['Alice'], position=(-1, 2, -1))
+        a2 = Samurai(game.players['Alice'], position=(-1, 2))
         a2.is_alive = True
-        b1 = Celt(game.players['Bob'], position=(-1, 3, -2))
+        b1 = Celt(game.players['Bob'], position=(-1, 3))
         b1.is_alive = True
-        b2 = Viking(game.players['Bob'], position=(0, 0, 0))
+        b2 = Viking(game.players['Bob'], position=(0, 0))
         b2.is_alive = True
-        c1 = Mongol(game.players['Charles'], position=(0, -1, 1))
+        b2.health = 1
+        c1 = Mongol(game.players['Charles'], position=(0, -1))
         c1.is_alive = True
-        c2 = Spartan(game.players['Charles'], position=(-1, 1, 0))
+        c2 = Spartan(game.players['Charles'], position=(-1, 1))
         c2.is_alive = True
-        d1 = Templar(game.players['Dennis'], position=(-1, 0, 1))
+        d1 = Templar(game.players['Dennis'], position=(-1, 0))
         d1.is_alive = True
-        d2 = Aztec(game.players['Dennis'], position=(-2, 2, 0))
+        d2 = Aztec(game.players['Dennis'], position=(-2, 2))
         d2.is_alive = True
 
         # Add the heroes to the game directly
@@ -88,7 +89,9 @@ if __name__ == '__main__':
     game_thread = threading.Thread(target=main_game_thread, args=(game, test))
     game_thread.start()
     exited = False
+
     while not exited:
+        game.graphics_master.update_turn_timer()
         # Run the event loop so pygame doesnt crash
         for event in pygame.event.get():
             if event.type == pygame.QUIT:

@@ -33,6 +33,8 @@ class Fortitude(MajorPower):
                 # Choose whether to draw or take from spent
                 validated_input = self.ui.prompt_fortitude(
                     self.player, cancel_effect='FORCE')
+                if validated_input is None:  # turn timed out.
+                    return 0  # we can fail here, since we didnt draw any dice
 
                 if validated_input == 0:
                     # Draw two dice
@@ -59,7 +61,11 @@ class Fortitude(MajorPower):
             die_to_set = self.master.get_die(self.player,
                                              self.set_validity_fn,
                                              cancel_effect='FORCE')
+            if die_to_set is None:  # turn timed out
+                die_to_set = self.drawn_dice[0]
             value = self.ui.prompt_set_die(die_to_set, cancel_effect='FORCE')
+            if value is None:  # turn timed out
+                value = 6
             die_to_set.set_value(value)
 
             # Drawn dice should always consume for their (lower) success value

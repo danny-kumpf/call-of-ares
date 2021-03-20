@@ -41,6 +41,8 @@ class BlessingAndArtifactAltar(Altar):
                 self.master.available_blessings,
                 cancel_effect='FORCE'
             )
+            if validated_input is None:  # turn timed out
+                validated_input = 0
             blessing = self.master.available_blessings[validated_input]
             self.player.add_blessing(blessing)
 

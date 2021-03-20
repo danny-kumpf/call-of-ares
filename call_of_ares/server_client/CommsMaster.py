@@ -27,7 +27,11 @@ class CommsMaster:
         self.GAME_START_MESSAGE = '\n[SERVER] All players connected! Starting game!'
 
         self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        
+
+        # Game options
+        self.turn_timer = None
+        self.n_players = None
+
         # For loading from the server
         self.log_name = None
         self.seed = None
@@ -105,15 +109,18 @@ class CommsMaster:
 
     def parse_intro_message(self, intro_message):
         """
-        The intro message tells us our player number and the random seed
+        The intro message tells us our player number, the random seed, and
+        other game settings
         :param intro_message:
         :return:
         """
         split_msg = intro_message.split('|')
         self.player_number = int(split_msg[0])
         self.seed = float(split_msg[1])
+        self.n_players = int(split_msg[2])
+        self.turn_timer = None if split_msg[3] == 'None' else float(split_msg[3])
 
-        if len(split_msg) > 2:
+        if len(split_msg) > 4:
             # We were given an input log to load
-            self.input_log = split_msg[2].split(',')
+            self.input_log = split_msg[-1].split(',')
 

@@ -160,6 +160,9 @@ class Die(Consumable):
 
         validated_input = self.ui.prompt_dice_modification(
             self, required, success, fail_actions, allow_fail, cancel_effect='FORCE')
+        if validated_input is None:  # timeout; just accept the die
+            validated_input = 1
+            
         if validated_input not in [0, 1]:  # 0 and 1 for raw fail and accept
             fail_actions[validated_input - 2].use(self)
         return validated_input

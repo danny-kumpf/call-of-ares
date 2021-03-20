@@ -26,6 +26,15 @@ class GraphicsMaster:
             (0, 0, 255)
         )
 
+        self.BORDER_WIDTH = 5/2
+        self.FOUR_CORNERS = (
+            (self.BORDER_WIDTH, self.BORDER_WIDTH),
+            (self.SCREEN_SIZE_PX[0] - self.BORDER_WIDTH, self.BORDER_WIDTH),
+            (self.SCREEN_SIZE_PX[0] - self.BORDER_WIDTH,
+             self.SCREEN_SIZE_PX[1] - self.BORDER_WIDTH),
+            (self.BORDER_WIDTH, self.SCREEN_SIZE_PX[1] - self.BORDER_WIDTH),
+        )
+
         self.screen_size_m = tuple([dim / self.PPH
                                     for dim in self.SCREEN_SIZE_PX])
         self.target_font = pygame.font.Font(None, 36)
@@ -38,6 +47,10 @@ class GraphicsMaster:
         self.populate_board_img()
 
         self.save_idx = 0
+
+        self.last_timer_str = '00:00'
+        self.text_bg = pygame.Surface((80, 80))
+        self.text_bg.fill(self.BKGD_CLR)
 
     def save_board_image(self):
         save_name = os.path.join('graphics',
@@ -58,6 +71,7 @@ class GraphicsMaster:
         for tile in entities:
             self.draw_obj_list(entities[tile])
         #self.save_board_image()
+        self.draw_active_player_outline()
         pygame.display.update()
 
     def draw_board(self):
@@ -67,7 +81,7 @@ class GraphicsMaster:
         for idx, target in enumerate(targets):
             text_color = (0, 0, 0)
             text_bg = (255, 255, 255)  # white
-            text_surface = self.target_font.render("%i" % idx, 1, text_color,
+            text_surface = self.target_font.render("%i" % idx, True, text_color,
                                                    text_bg)
             text_dims = text_surface.get_rect()[2:4]
 
@@ -136,13 +150,6 @@ class GraphicsMaster:
                 wall_segment[1],
                 9  # width
             )
-            # pygame.draw.line(
-            #     self.screen,
-            #     (0, 255, 255),
-            #     wall_segment[0],
-            #     wall_segment[1],
-            #     2  # width
-            # )
 
     def get_wall_segment_disp_coords(self):
         for wall_segment in self.master.board.WALL_SEGMENTS:
@@ -190,3 +197,40 @@ class GraphicsMaster:
             for vert in verts
         ]
         pygame.draw.polygon(self.board_img, clr, pix_verts, width=width)
+
+    def draw_active_player_outline(self):
+        pygame.draw.polygon(self.screen,
+                            self.PLAYER_COLORS[self.master.player_idx],
+                            self.FOUR_CORNERS,
+                            width=int(2*self.BORDER_WIDTH))
+
+    def update_turn_timer(self):
+        """
+        Update the turn timer display on the screen
+        :return:
+        """
+        timer_str = self.turn_timer_to_str()
+        if timer_str is not None and timer_str != self.last_timer_str:
+            self.last_timer_str = timer_str
+            text_surface = self.target_font.render(
+                timer_str, True, (0, 0, 0), self.BKGD_CLR)
+
+            #self.update_board()  # refreshes background
+            self.screen.blit(self.text_bg, (10, 10))
+            self.screen.blit(text_surface, (10, 10))
+            pygame.display.update()
+
+    def turn_timer_to_str(self):
+        """
+        Return a string representation of time remaining for the turn
+        :return:
+        """
+        remaining = self.master.turn_time_remaining()
+        if remaining is None:
+            return None
+        else:
+            remaining = int(remaining) + 1
+            remaining = max(remaining, 0)
+            minutes = remaining//60
+            seconds = remaining - 60*minutes
+            return '%02d:%02d' % (minutes, seconds)

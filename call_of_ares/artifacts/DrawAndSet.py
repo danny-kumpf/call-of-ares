@@ -12,6 +12,8 @@ class DrawAndSet(Artifact):
         for die in drawn:
             # User cannot cancel the set action once he's seen the die
             value = self.ui.prompt_set_die(die, cancel_effect='FORCE')
+            if value is None:  # turn timed out
+                value = 6
             die.set_value(value)
         self.consume()
 
