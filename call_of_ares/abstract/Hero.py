@@ -47,7 +47,6 @@ class Hero:
 
     def link_graphic(self):
         sprite_path = os.path.join(
-            'dist',
             'graphics',
             'hero_headshots',
             '%s_%s.png' % (self.NAME.lower(), self.player.color.lower()))

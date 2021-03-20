@@ -53,8 +53,7 @@ class GraphicsMaster:
         self.text_bg.fill(self.BKGD_CLR)
 
     def save_board_image(self):
-        save_name = os.path.join('dist',
-                                 'graphics',
+        save_name = os.path.join('graphics',
                                  'board_images',
                                  'board_image_%i.png' % self.save_idx)
         pygame.image.save(self.screen, save_name)

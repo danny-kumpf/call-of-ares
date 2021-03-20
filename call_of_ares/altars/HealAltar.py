@@ -12,7 +12,7 @@ class HealAltar(Altar):
 
         # Create and link the graphic
         self.sprite_path = os.path.join(
-            'dist', 'graphics', 'board_objects', 'heal_altar.png')
+            'graphics', 'board_objects', 'heal_altar.png')
         self.link_graphic()
 
     def use(self):

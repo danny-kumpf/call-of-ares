@@ -26,5 +26,5 @@ class Artifact(Consumable):
 
     def link_graphic(self):
         sprite_path = os.path.join(
-            'dist', 'graphics', 'board_objects', 'artifact.png')
+            'graphics', 'board_objects', 'artifact.png')
         self.graphic = BoardGraphic(self, sprite_path)
