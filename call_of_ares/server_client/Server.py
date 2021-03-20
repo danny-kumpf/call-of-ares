@@ -27,7 +27,7 @@ class Server:
 
         self.player_numbers = {}  # maps client address to player number
         self.currently_connected = set()  # set of client addresses
-        self.n_players = 0
+        self.n_connected = 0
         self.clients = []
         self.dced_player = None
 
@@ -39,6 +39,9 @@ class Server:
         time_str = self.start_time.strftime('%Y_%m_%d_%H_%M_%S')
         self.save_name = os.path.join(self.SAVED_GAME_DIR,
                                       'game_log_%s.txt' % time_str)
+
+        self.n_players = 4 if args.num_players is None else args.num_players
+        self.turn_timer = args.timer
 
         # This overwrites save_name, seed, and input log if necessary
         if args.load is not None:
@@ -140,7 +143,7 @@ class Server:
         :return:
         """
         print('[WAITING FOR PLAYERS]')
-        while self.n_players < 4:
+        while self.n_connected < self.n_players:
             client, client_addr = self.server.accept()
             self.connect_player(client, client_addr)
 
@@ -148,8 +151,8 @@ class Server:
                                       args=(client, client_addr))
             thread.start()
 
-            self.send_all('\n[SERVER] Waiting for players. Connected: %i/4 ...'
-                          % self.n_players)
+            self.send_all('\n[SERVER] Waiting for players. Connected: %i/%i ...'
+                          % (self.n_connected, self.n_players))
 
             print(f'[NEW THREAD] {client_addr} connected.')
             print('[N THREADS] %i' % (threading.active_count()))
@@ -169,23 +172,23 @@ class Server:
             self.start_player_thread_loop(client, client_addr)
 
     def connect_player(self, client, client_addr, re_connect=False):
-        self.n_players += 1
+        self.n_connected += 1
         self.clients.append(client)
         if not re_connect:
             # First time connections
-            self.player_numbers[client_addr] = self.n_players
+            self.player_numbers[client_addr] = self.n_connected
         else:
             # Re-connect after D/C
             self.player_numbers[client_addr] = self.dced_player
         self.send_player_info(client, client_addr)
-        print('[CONNECTED PLAYERS] %i' % self.n_players)
+        print('[CONNECTED PLAYERS] %i' % self.n_connected)
 
     def disconnect_player(self, client, client_addr):
         print('[DISCONNECT] Client has disconnected')
         if self.dced_player is not None:
             raise Exception('Cant handle more than one D/C at a time')
         self.dced_player = self.player_numbers[client_addr]
-        self.n_players -= 1
+        self.n_connected -= 1
         client.close()
         self.clients.remove(client)
         self.restore_connection()
@@ -217,7 +220,10 @@ class Server:
         print('[SENDING PLAYER INFO]')
 
         # Always send these
-        message_list = [str(self.player_numbers[client_addr]), str(self.seed)]
+        message_list = [str(self.player_numbers[client_addr]),
+                        str(self.seed),
+                        str(self.n_players),
+                        str(self.turn_timer)]
 
         if len(self.input_log) > 0:
             # The game is in progress and we're connecting a player. We need
@@ -257,6 +263,16 @@ if __name__ == '__main__':
         type=str,
         help='Load the game log with the given file name (from server_game_logs'
              ' directory). All newly-connecting players will load the game.')
+    parser.add_argument(
+        '--timer',
+        metavar='<float>',
+        type=float,
+        help='Set the turn timer to this number of seconds.')
+    parser.add_argument(
+        '--num-players',
+        metavar='<int>',
+        type=int,
+        help='Set the number of players (3 [NOT SUPPORTED] or 4)')
     args = parser.parse_args()
     parser.print_help()
 

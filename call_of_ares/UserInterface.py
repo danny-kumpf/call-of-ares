@@ -134,8 +134,8 @@ class UserInterface:
                 elif ord(byte_arr) >= 32:  # space_char
                     user_input += "".join(map(chr, byte_arr))
 
-            if (self.master.turn_start is not None
-                    and (time.time() - self.master.turn_start) > self.master.TURN_TIMER):
+            remaining = self.master.turn_time_remaining()
+            if remaining is not None and remaining < 0:
                 print("\n\n** TURN TIMEOUT **")
                 user_input = '!TIMEOUT'
                 break

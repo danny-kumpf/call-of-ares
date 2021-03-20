@@ -89,7 +89,9 @@ if __name__ == '__main__':
     game_thread = threading.Thread(target=main_game_thread, args=(game, test))
     game_thread.start()
     exited = False
+
     while not exited:
+        game.graphics_master.update_turn_timer()
         # Run the event loop so pygame doesnt crash
         for event in pygame.event.get():
             if event.type == pygame.QUIT:

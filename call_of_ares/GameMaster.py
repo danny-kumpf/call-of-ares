@@ -68,11 +68,14 @@ class GameMaster:
         self.input_idx = 0  # used in playback mode. index into input_log.
 
         # Set these defaults. set_playback_mode changes them.
+        # TODO: game settings object? This function is doing too much
         self.save_name = None
         self.player_number = None
         self.input_log = []
         self.playback_mode = None
         self.seed = None
+        self.TURN_TIMER = None
+        self.N_PLAYERS = 4
         self.set_playback_mode(args)
 
         random.seed(self.seed)  # sets globally.
@@ -80,7 +83,6 @@ class GameMaster:
         self.ui = UserInterface(self)
 
         # Player board colors and start zones
-        self.N_PLAYERS = 4
         self.PLAYER_COLORS = ['BLACK', 'RED', 'GREEN', 'BLUE']
         self.START_ZONES = (
             ((-2, -4), (-1, -5)),
@@ -181,7 +183,6 @@ class GameMaster:
             12: 10,
         }
 
-        self.TURN_TIMER = 10
         self.turn_start = None
 
     def set_playback_mode(self, args):
@@ -194,6 +195,8 @@ class GameMaster:
         if self.mode == 'MULTIPLAYER':
             self.player_number = self.comms_master.player_number
             self.seed = self.comms_master.seed
+            self.TURN_TIMER = self.comms_master.turn_timer
+            self.N_PLAYERS = self.comms_master.n_players
             if self.comms_master.input_log is not None:
                 self.input_log = self.comms_master.input_log
                 self.playback_mode = 'PLAYBACK'
@@ -391,7 +394,6 @@ class GameMaster:
                                      self.action_validity,
                                      cancel_effect='FORCE')
             if action is None:  # turn timed out
-                print('Ok timed out')
                 self.active_player.end_turn()
                 break
 
@@ -588,3 +590,14 @@ class GameMaster:
     def items_are_hidden_for(self, player):
         return (self.mode == 'MULTIPLAYER'
                 and player is not self.player_list[self.player_number-1])
+
+    def turn_time_remaining(self):
+        """
+        Return the time remaining in the current turn, in seconds. A negative
+        value indicates that the turn has elapsed.
+        :return:
+        """
+        if self.TURN_TIMER is not None and self.turn_start is not None:
+            return self.TURN_TIMER - (time.time() - self.turn_start)
+        else:
+            return None
