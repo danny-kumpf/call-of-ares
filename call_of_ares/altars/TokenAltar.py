@@ -15,7 +15,7 @@ class TokenAltar(Altar):
 
         # Create and link the graphic
         self.sprite_path = os.path.join(
-            'graphics', 'board_objects', 'major_altar.png')
+            'dist', 'graphics', 'board_objects', 'major_altar.png')
         self.link_graphic()
 
     def use(self):

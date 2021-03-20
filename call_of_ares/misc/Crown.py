@@ -24,6 +24,7 @@ class Crown:
 
     def link_graphic(self):
         sprite_path = os.path.join(
+            'dist',
             'graphics',
             'board_objects',
             'crown_%s.png' % (self.player.color.lower()))
