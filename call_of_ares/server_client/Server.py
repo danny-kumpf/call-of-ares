@@ -38,7 +38,7 @@ class Server:
         self.save_name = os.path.join(self.SAVED_GAME_DIR,
                                       'game_log_%s.txt' % time_str)
 
-        self.n_players = 4 if args.num_players is None else args.num_players
+        self.n_players = 4 if args.players is None else args.players
         self.turn_timer = args.timer
 
         # This overwrites save_name, seed, and input log if necessary

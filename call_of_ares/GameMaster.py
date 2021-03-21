@@ -63,7 +63,7 @@ class GameMaster:
         self.is_our_turn = True  # Default to True for singleplayer mode
 
         # Handle members used for game logging and save/load
-        self.SAVED_GAME_DIR = 'saved_games'
+        self.SAVED_GAME_DIR = 'game_logs'
         self.start_time = datetime.now()
         self.input_idx = 0  # used in playback mode. index into input_log.
 
@@ -74,8 +74,8 @@ class GameMaster:
         self.input_log = []
         self.playback_mode = None
         self.seed = None
-        self.TURN_TIMER = None
-        self.N_PLAYERS = 4
+        self.TURN_TIMER = args.timer
+        self.N_PLAYERS = 4 if args.players is None else args.players
         self.set_playback_mode(args)
 
         random.seed(self.seed)  # sets globally.
@@ -83,13 +83,7 @@ class GameMaster:
         self.ui = UserInterface(self)
 
         # Player board colors and start zones
-        self.PLAYER_COLORS = ['BLACK', 'RED', 'GREEN', 'BLUE']
-        self.START_ZONES = (
-            ((-2, -4), (-1, -5)),
-            ((6, -5), (6, -4)),
-            ((2, 4), (1, 5)),
-            ((-6, 5), (-6, 4))
-        )
+        self.PLAYER_COLORS = ['RED', 'GREEN', 'BLUE', 'BLACK']
 
         # Create the board
         self.board = Board(self)
@@ -175,12 +169,27 @@ class GameMaster:
         # Maps [min path distance from the players' two start zones] to [the
         # number of points that crown is worth]
         self.CROWN_POINTS = {
-            5: 4,
-            6: 5,
-            7: 6,
-            8: 7,
-            11: 9,
-            12: 10,
+            4:{
+                5: 4,
+                6: 5,
+                7: 6,
+                8: 7,
+                11: 9,
+                12: 10,
+            },
+            3: {
+                2: 4,
+                3: 4,
+                4: 4,
+                5: 4,
+                6: 5,
+                7: 6,
+                8: 7,
+                9: 7,
+                10: 8,
+                11: 9,
+                12: 10,
+            }
         }
 
         self.turn_start = None
@@ -212,13 +221,10 @@ class GameMaster:
     def save(self):
         if self.save_name is None:
             time_str = self.start_time.strftime('%Y_%m_%d_%H_%M_%S')
+            names_str = '_'.join([p.NAME for p in self.player_list])
             self.save_name = os.path.join(
                 self.SAVED_GAME_DIR,
-                '%s_%s_%s_%s_%s.txt' % (self.player_list[0].NAME,
-                                        self.player_list[1].NAME,
-                                        self.player_list[2].NAME,
-                                        self.player_list[3].NAME,
-                                        time_str)
+                '%s_%s.txt' % (names_str, time_str)
             )
 
         if not os.path.isdir(self.SAVED_GAME_DIR):
@@ -250,7 +256,7 @@ class GameMaster:
             ui=self.ui,
             master=self,
             color=self.PLAYER_COLORS[n_players_so_far],
-            start_zone=self.START_ZONES[n_players_so_far])
+            start_zone=self.board.START_ZONES[self.N_PLAYERS][n_players_so_far])
         self.player_list.append(self.players[name])
 
     def add_hero(self, player, hero):
@@ -425,8 +431,8 @@ class GameMaster:
         crowns = []
         for pdx in range(self.N_PLAYERS):
             player = self.player_list[pdx]
-            start_zone = self.START_ZONES[pdx]
-            points = self.CROWN_POINTS[
+            start_zone = self.board.START_ZONES[self.N_PLAYERS][pdx]
+            points = self.CROWN_POINTS[self.N_PLAYERS][
                 min(self.board.wrap_distance(start_zone[0], tile),
                     self.board.wrap_distance(start_zone[1], tile))
             ]

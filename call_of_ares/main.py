@@ -24,12 +24,6 @@ def main_game_thread(game, test):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Start Call of Ares Client')
     parser.add_argument(
-        '--load',
-        metavar='<file>',
-        type=str,
-        help='Load the game log with the given file name (from saved_games'
-             ' directory). No effect in multiplayer mode.')
-    parser.add_argument(
         '--ip',
         metavar='<ip>',
         type=str,
@@ -39,6 +33,24 @@ if __name__ == '__main__':
         dest='singleplayer',
         action='store_true',
         help='Force singleplayer mode; do not try to connect to the server')
+    parser.add_argument(
+        '--load',
+        metavar='<file>',
+        type=str,
+        help='(Single player only) Load the game log with the given file name'
+             ' (from game_logs directory).')
+    parser.add_argument(
+        '--timer',
+        metavar='<float>',
+        type=float,
+        help='(Single player only) Turn timer duration in seconds. Default is '
+             'no timer. For multiplayer, turn timer is controlled by the server')
+    parser.add_argument(
+        '--players',
+        metavar='<int>',
+        type=int,
+        help='(Single player only) Number of players in the game. Default 4. '
+             'For multiplayer, number of players is controlled by the server.')
     args = parser.parse_args()
     parser.print_help()
 
@@ -51,30 +63,25 @@ if __name__ == '__main__':
     game = GameMaster(args)  # connects to server here
 
     if test:
-        # Create four players
+        # Create players
         game.add_player('Alice')
         game.add_player('Bob')
         game.add_player('Charles')
-        game.add_player('Dennis')
 
         # Create a bunch of living heroes with defined positions
-        a1 = Viking(game.players['Alice'], position=(0, 1))
+        a1 = Mongol(game.players['Alice'], position=(0, 1))
         a1.is_alive = True
         a2 = Samurai(game.players['Alice'], position=(-1, 2))
         a2.is_alive = True
         b1 = Celt(game.players['Bob'], position=(-1, 3))
         b1.is_alive = True
-        b2 = Viking(game.players['Bob'], position=(0, 0))
+        b2 = Viking(game.players['Bob'], position=(1, 0))
         b2.is_alive = True
         b2.health = 1
         c1 = Mongol(game.players['Charles'], position=(0, -1))
         c1.is_alive = True
         c2 = Spartan(game.players['Charles'], position=(-1, 1))
         c2.is_alive = True
-        d1 = Templar(game.players['Dennis'], position=(-1, 0))
-        d1.is_alive = True
-        d2 = Aztec(game.players['Dennis'], position=(-2, 2))
-        d2.is_alive = True
 
         # Add the heroes to the game directly
         game.add_hero('Alice', a1)
@@ -83,8 +90,16 @@ if __name__ == '__main__':
         game.add_hero('Bob', b2)
         game.add_hero('Charles', c1)
         game.add_hero('Charles', c2)
-        game.add_hero('Dennis', d1)
-        game.add_hero('Dennis', d2)
+
+        # Add a fourth player if necessary
+        if args.players != 3:
+            game.add_player('Dennis')
+            d1 = Templar(game.players['Dennis'], position=(-1, 0))
+            d1.is_alive = True
+            d2 = Aztec(game.players['Dennis'], position=(-2, 2))
+            d2.is_alive = True
+            game.add_hero('Dennis', d1)
+            game.add_hero('Dennis', d2)
 
     game_thread = threading.Thread(target=main_game_thread, args=(game, test))
     game_thread.start()

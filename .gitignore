@@ -13,5 +13,7 @@ call_of_ares.egg-info
 call_of_ares/server_client/server_game_logs/
 call_of_ares/coa_dist*
 call_of_ares/dist/server_game_logs
-call_of_ares/dist/saved_games
+call_of_ares/dist/game_logs
+call_of_ares/server_game_logs
+call_of_ares/game_logs
 call_of_ares/main.exe
