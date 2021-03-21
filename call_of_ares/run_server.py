@@ -16,7 +16,7 @@ if __name__ == '__main__':
         type=float,
         help='Set the turn timer to this number of seconds.')
     parser.add_argument(
-        '--num-players',
+        '--players',
         metavar='<int>',
         type=int,
         help='Set the number of players (3 [NOT SUPPORTED] or 4)')

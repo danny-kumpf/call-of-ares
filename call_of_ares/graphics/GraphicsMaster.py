@@ -20,10 +20,10 @@ class GraphicsMaster:
         self.PPH = 71.5  # pixels per hex from flat to flat
         self.BOARD_SPRITE_WIDTH = 65  # in pixels
         self.PLAYER_COLORS = (
-            (0, 0, 0),
             (255, 0, 0),
             (11, 102, 35),
-            (0, 0, 255)
+            (0, 0, 255),
+            (0, 0, 0)
         )
 
         self.BORDER_WIDTH = 5/2
@@ -163,19 +163,19 @@ class GraphicsMaster:
             self.WALL_SEGMENT_DISP_COORDS.append(disp_segment)
 
     def draw_board_tiles(self):
-        for tile in self.master.board.ARTIFACT_COORDS:
+        for tile in self.master.board.ARTIFACT_COORDS[self.master.N_PLAYERS]:
             self.draw_hexagon(tile, (200, 200, 200), 0)
 
-        for tile in self.master.board.MAJOR_ALTAR_COORDS:
+        for tile in self.master.board.MAJOR_ALTAR_COORDS[self.master.N_PLAYERS]:
             self.draw_hexagon(tile, (255, 255, 191), 0)
 
-        for tile in self.master.board.MINOR_ALTAR_COORDS:
+        for tile in self.master.board.MINOR_ALTAR_COORDS[self.master.N_PLAYERS]:
             self.draw_hexagon(tile, (255, 255, 191), 0)
 
-        for tile in self.master.board.STATUE_COORDS:
+        for tile in self.master.board.STATUE_COORDS[self.master.N_PLAYERS]:
             self.draw_hexagon(tile, (60, 60, 60), 0)
 
-        for idx, tile_pair in enumerate(self.master.START_ZONES):
+        for idx, tile_pair in enumerate(self.master.board.START_ZONES[self.master.N_PLAYERS]):
             for tile in tile_pair:
                 self.draw_hexagon(tile, self.PLAYER_COLORS[idx], 0)
 

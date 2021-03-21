@@ -14,73 +14,73 @@ class Board:
 
     def __init__(self, master):
         self.master = master
-        self.tiles = self.construct_board(6)  # board is size 6
+        if self.master.N_PLAYERS == 4:
+            self.tiles = self.construct_board(6)
+        elif self.master.N_PLAYERS == 3:
+            self.tiles = self.construct_board(5)  # 3p board is smaller
+
+        self.START_ZONES = {
+            4: (
+                ((6, -5), (6, -4)),
+                ((2, 4), (1, 5)),
+                ((-6, 5), (-6, 4)),
+                ((-2, -4), (-1, -5))
+            ),
+            3: (
+                ((1, -5), (2, -5)),
+                ((3, 2), (4, 1)),
+                ((-5, 4), (-5, 3)),
+            )
+        }
+
         self.walls = []
-        self.ARTIFACT_COORDS = [
-            (-5, 5),
-            (-5, 6),
-            (-4, 6),
-            (-2, 6),
-            (-1, 6),
-            (0, 5),
-            (3, 3),
-            (4, 2),
-            (5, 1),
-            (4, 0),
-            (6, -1),
-            (6, -2),
-            (6, -3),
-            (5, -5),
-            (5, -6),
-            (4, -6),
-            (2, -6),
-            (1, -6),
-            (0, -5),
-            (-3, -3),
-            (-4, -2),
-            (-5, -1),
-            (-4, 0),
-            (-6, 1),
-            (-6, 2),
-            (-6, 3),
-            (-3, 3),
-            (0, 3),
-            (-1, 2),
-            (-2, 2),
-            (-1, 1),
-            (1, 1),
-            (1, 0),
-            (-1, 0),
-            (-1, -1),
-            (1, -1),
-            (1, -2),
-            (2, -2),
-            (3, -3),
-            (0, -3),
-        ]
-        self.STATUE_COORDS = [
-            (5, 0),
-            (2, -1),
-            (0, -2),
-            (-2, 1),
-            (3, -6),
-            (-5, 0),
-            (0, 2),
-            (-3, 6)
-        ]
-        self.MINOR_ALTAR_COORDS = [
-            (-5, 2),
-            (-3, -2),
-            (5, -2),
-            (3, 2),
-            (0, 0)
-        ]
-        self.MAJOR_ALTAR_COORDS = [
-            (-2, 4),
-            (-3, 0),
-            (2, -4),
-            (3, 0)
-        ]
+        self.ARTIFACT_COORDS = {
+            4: [
+                (-5, 5),  (-5, 6),  (-4, 6),  (-2, 6),  (-1, 6),   (0, 5),   (3, 3),
+                (4, 2),    (5, 1),   (4, 0),  (6, -1),  (6, -2),  (6, -3),  (5, -5),
+                (5, -6),  (4, -6),  (2, -6),  (1, -6),  (0, -5), (-3, -3), (-4, -2),
+                (-5, -1), (-4, 0),  (-6, 1),  (-6, 2),  (-6, 3),  (-3, 3),   (0, 3),
+                (-1, 2),  (-2, 2),  (-1, 1),   (1, 1),   (1, 0),  (-1, 0), (-1, -1),
+                (1, -1),  (1, -2),  (2, -2),  (3, -3),  (0, -3),
+            ],
+            3: [
+                (0, 2), (1, 1), (2, 0), (2, -1), (1, -2), (0, -2), (-1, -1),
+                (-2, 1), (-2, 0), (-2, -2), (-1, 2), (-2, 2), (2, -2), (-4, 4),
+                (-3, 5), (-2, 5),  (0, 4), (1, 4), (5, -2), (2, 3), (4, 0),
+                (5, -3), (4, -4), (-3, -2), (4, -5), (3, -5), (0, -4), (-2, -3),
+                (-5, 2), (4, -2), (-2, 4), (-4, 0), (-5, 1),
+            ],
+
+        }
+
+        self.STATUE_COORDS = {
+            4: [
+                (5, 0), (2, -1), (0, -2), (-2, 1), (3, -6), (-5, 0), (0, 2),
+                (-3, 6)
+            ],
+            3: [
+                (0, 0), (-3, 1), (1, 2), (2, -3), (-1, 5), (5, -4),
+                (-4, -1)
+            ]
+        }
+
+        self.MINOR_ALTAR_COORDS = {
+            4: [
+                (-5, 2), (-3, -2), (5, -2), (3, 2), (0, 0)
+            ],
+            3: [
+                (0, -1), (-1, 1), (1, 0), (-1, -4), (-4, 5), (5,-1)
+            ],
+        }
+
+        self.MAJOR_ALTAR_COORDS = {
+            4: [
+                (-2, 4), (-3, 0), (2, -4), (3, 0)
+            ],
+            3: [
+                (-2, -1), (3, -2), (-1, 3)
+            ],
+        }
         self.entities = {tile: list() for tile in self.tiles}
         self.add_static_entities()
 
@@ -93,70 +93,120 @@ class Board:
             (-1, 1),
         )
 
-        self.WALL_PAIRS = {  # set of tuple
-            ((-5, 5), (-5, 4)),
-            ((-5, 5), (-4, 4)),
-            ((-5, 5), (-6, 5)),
-            ((-2, 4), (-2, 5)),
-            ((-2, 4), (-3, 5)),
-            ((-3, 6), (-3, 5)),
-            ((-3, 6), (-2, 5)),
-            ((0, 5), (1, 5)),
-            ((0, 5), (1, 4)),
-            ((0, 5), (0, 4)),
-            ((3, 3), (2, 4)),
-            ((3, 3), (2, 3)),
-            ((3, 2), (2, 3)),
-            ((3, 2), (2, 2)),
-            ((5, 0), (4, 1)),
-            ((5, 0), (4, 0)),
-            ((5, 0), (5, -1)),
-            ((5, -2), (4, -2)),
-            ((5, -2), (5, -3)),
-            ((6, -3), (5, -3)),
-            ((6, -3), (6, -4)),
-            ((5, -5), (6, -5)),
-            ((5, -5), (5, -4)),
-            ((5, -5), (4, -4)),
-            ((2, -4), (2, -5)),
-            ((2, -4), (3, -5)),
-            ((3, -6), (2, -5)),
-            ((3, -6), (3, -5)),
-            ((0, -5), (-1, -5)),
-            ((0, -5), (-1, -4)),
-            ((0, -5), (0, -4)),
-            ((-3, -3), (-2, -4)),
-            ((-3, -3), (-2, -3)),
-            ((-3, -2), (-2, -3)),
-            ((-3, -2), (-2, -2)),
-            ((-5, 0), (-4, -1)),
-            ((-5, 0), (-4, 0)),
-            ((-5, 0), (-5, 1)),
-            ((-6, 3), (-6, 4)),
-            ((-6, 3), (-5, 3)),
-            ((-5, 2), (-5, 3)),
-            ((-5, 2), (-4, 2)),
-            #((-3, 2), (-2, 2)),  # rmv
-            ((-3, 2), (-2, 1)),
-            ((-3, 1), (-2, 1)),
-            #((-3, 1, 2), (-2, 0, 2)),  # rmv
-            ((0, 2), (-1, 3)),  # rmv then put back
-            ((0, 2), (0, 3)),
-            ((0, 2), (1, 2)),
-            ((0, 2), (1, 1)),   # rmv (then put back?)
-            #((3, -1, -2), (2, 0, -2)), # rmv
-            ((3, -1), (2, -1)),
-            ((3, -2), (2, -1)),
-            #((3, -2, -1), (2, -2, 0)), # rmv
-            ((0, -2), (-1, -1)),  # rmv (then put back?)
-            ((0, -2), (-1, -2)),
-            ((0, -2), (0, -3)),
-            ((0, -2), (1, -3)),   # rmv then put back
-            ((-2, 1), (-2, 0)),   # added
-            ((2, 0), (2, -1)),  # added
-            ((2, -2), (2, -1)),  # added
-            ((-2, 2), (-2, 1)),   # added
+        self.WALL_PAIRS = {
+            4: {  # set of tuple
+                ((-5, 5), (-5, 4)),
+                ((-5, 5), (-4, 4)),
+                ((-5, 5), (-6, 5)),
+                ((-2, 4), (-2, 5)),
+                ((-2, 4), (-3, 5)),
+                ((-3, 6), (-3, 5)),
+                ((-3, 6), (-2, 5)),
+                ((0, 5), (1, 5)),
+                ((0, 5), (1, 4)),
+                ((0, 5), (0, 4)),
+                ((3, 3), (2, 4)),
+                ((3, 3), (2, 3)),
+                ((3, 2), (2, 3)),
+                ((3, 2), (2, 2)),
+                ((5, 0), (4, 1)),
+                ((5, 0), (4, 0)),
+                ((5, 0), (5, -1)),
+                ((5, -2), (4, -2)),
+                ((5, -2), (5, -3)),
+                ((6, -3), (5, -3)),
+                ((6, -3), (6, -4)),
+                ((5, -5), (6, -5)),
+                ((5, -5), (5, -4)),
+                ((5, -5), (4, -4)),
+                ((2, -4), (2, -5)),
+                ((2, -4), (3, -5)),
+                ((3, -6), (2, -5)),
+                ((3, -6), (3, -5)),
+                ((0, -5), (-1, -5)),
+                ((0, -5), (-1, -4)),
+                ((0, -5), (0, -4)),
+                ((-3, -3), (-2, -4)),
+                ((-3, -3), (-2, -3)),
+                ((-3, -2), (-2, -3)),
+                ((-3, -2), (-2, -2)),
+                ((-5, 0), (-4, -1)),
+                ((-5, 0), (-4, 0)),
+                ((-5, 0), (-5, 1)),
+                ((-6, 3), (-6, 4)),
+                ((-6, 3), (-5, 3)),
+                ((-5, 2), (-5, 3)),
+                ((-5, 2), (-4, 2)),
+                ((-3, 2), (-2, 1)),
+                ((-3, 1), (-2, 1)),
+                ((0, 2), (-1, 3)),
+                ((0, 2), (0, 3)),
+                ((0, 2), (1, 2)),
+                ((0, 2), (1, 1)),
+                ((3, -1), (2, -1)),
+                ((3, -2), (2, -1)),
+                ((0, -2), (-1, -1)),
+                ((0, -2), (-1, -2)),
+                ((0, -2), (0, -3)),
+                ((0, -2), (1, -3)),
+                ((-2, 1), (-2, 0)),   # added
+                ((2, 0), (2, -1)),  # added
+                ((2, -2), (2, -1)),  # added
+                ((-2, 2), (-2, 1)),   # added
+            },
+            3: {
+                ((-2, 2), (-2, 3)),
+                ((-1, 2), (-2, 3)),
+                ((0, 2), (0, 3)),
+                ((1, 2), (0, 3)),
+                ((1, 2), (1, 3)),
+                ((1, 2), (2, 2)),
+                ((1, 2), (2, 1)),
+                ((1, 1), (2, 1)),
+                ((3, -1), (2, 0)),
+                ((3, -1), (2, -1)),
+                ((2, -2), (3, -3)),
+                ((2, -3), (3, -3)),
+                ((2, -3), (3, -4)),
+                ((2, -3), (2, -4)),
+                ((2, -3), (1, -3)),
+                ((1, -2), (1, -3)),
+                ((-1, -2), (-1, -1)),
+                ((-1, -2), (0, -2)),
+                ((-2, 0), (-3, 0)),
+                ((-3, 1), (-3, 0)),
+                ((-3, 1), (-4, 1)),
+                ((-3, 1), (-4, 2)),
+                ((-3, 1), (-3, 2)),
+                ((-2, 1), (-3, 2)),
+                ((0,-4),(1,-5)),
+                ((3,-5), (2,-5)),
+                ((4,1), (4,0)),
+                ((3,2), (2,3)),
+                ((-5,4), (-4,4)),
+                ((-5,3), (-5,2)),
+                ((-4,4), (-4,3)),
+                ((3,1), (4,0)),
+                ((0,-4), (1,-4)),
+                ((-1,4), (-2,5)),
+                ((-1,4), (-1,5)),
+                ((-1,4), (0,4)),
+                ((4,-3), (4,-4)),
+                ((4,-3), (5,-4)),
+                ((4,-3), (5,-3)),
+                ((-3,-1), (-4,0)),
+                ((-3,-1), (-4,-1)),
+                ((-3,-1), (-3,-2)),
+                ((0,0), (0,-1)),
+                ((0,0), (-1,1)),
+                ((0,0), (1,0)),
+                ((-1,-4), (-1,-3)),
+                ((-4,5), (-3,4)),
+                ((5,-1), (4,-1)),
+            }
         }
+
+
 
         self.WALL_SEGMENTS = []
         self.generate_cartesian_wall_segments()
@@ -211,6 +261,12 @@ class Board:
         else:
             return self.heroless_graph_distances[start][end]
 
+    def is_linear(self, tile1, tile2):
+        cube_1 = (tile1[0], tile1[1], -(tile1[0] + tile1[1]))
+        cube_2 = (tile2[0], tile2[1], -(tile2[0] + tile2[1]))
+        return any([cube_1[idx] == cube_2[idx]
+                    for idx in range(len(cube_2))])
+
     def is_valid_target(self, tile, rules, cartesian_position=None):
         """
         Determine if tile 'target' contains a valid target, given the rules.
@@ -227,8 +283,7 @@ class Board:
             return False, target
 
         linear_condition = (True if not rules.linear
-                            else any([rules.position[idx] == tile[idx]
-                                      for idx in range(len(tile))]))
+                            else self.is_linear(rules.position, tile))
         if not linear_condition:
             return False, target
 
@@ -356,36 +411,36 @@ class Board:
     def add_static_entities(self):
         # Add the string '<color>_START_ZONE' to each start zone tile. This
         # prevents other players from moving into there
-        for idx in range(len(self.master.START_ZONES)):
+        for idx in range(len(self.START_ZONES[self.master.N_PLAYERS])):
             color = self.master.PLAYER_COLORS[idx]
-            for tile in self.master.START_ZONES[idx]:
+            for tile in self.START_ZONES[self.master.N_PLAYERS][idx]:
                 self.entities[tile].append('%s_START_ZONE' % color)
 
         # Add the string 'STATUE' to statue tiles. This prevents movement onto
         # statue tiles.
-        for tile in self.STATUE_COORDS:
+        for tile in self.STATUE_COORDS[self.master.N_PLAYERS]:
             self.entities[tile].append('STATUE')
 
     def add_all_artifacts(self):
         # Create artifacts and other entities
-        for tile in self.ARTIFACT_COORDS:
+        for tile in self.ARTIFACT_COORDS[self.master.N_PLAYERS]:
             self.add(tile, self.master.create_artifact(tile))
 
     def add_all_crowns(self):
-        for tile in self.STATUE_COORDS:
+        for tile in self.STATUE_COORDS[self.master.N_PLAYERS]:
             crowns = self.master.create_crowns(tile)
             for crown in crowns:
                 self.add(tile, crown)
 
     def add_all_altars(self):
-        for tile in self.MINOR_ALTAR_COORDS:
+        for tile in self.MINOR_ALTAR_COORDS[self.master.N_PLAYERS]:
             self.add(tile, self.master.create_minor_altar(tile))
 
-        for tile in self.MAJOR_ALTAR_COORDS:
+        for tile in self.MAJOR_ALTAR_COORDS[self.master.N_PLAYERS]:
             self.add(tile, self.master.create_major_altar(tile))
 
     def generate_cartesian_wall_segments(self):
-        for wall_pair in self.WALL_PAIRS:
+        for wall_pair in self.WALL_PAIRS[self.master.N_PLAYERS]:
             cartesian_segment = conv.wall_pair_to_wall_points(wall_pair)
             self.WALL_SEGMENTS.append(cartesian_segment)
 
@@ -416,8 +471,8 @@ class Board:
                                        for idx in range(len(uv))])
             blocked = (possible_neighbor not in self.tiles
                        or has_obstruction(possible_neighbor, hero)
-                       or (tile, possible_neighbor) in self.WALL_PAIRS
-                       or (possible_neighbor, tile) in self.WALL_PAIRS)
+                       or (tile, possible_neighbor) in self.WALL_PAIRS[self.master.N_PLAYERS]
+                       or (possible_neighbor, tile) in self.WALL_PAIRS[self.master.N_PLAYERS])
             if not blocked:
                 neighbors.add(possible_neighbor)
         return neighbors

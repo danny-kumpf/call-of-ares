@@ -39,7 +39,7 @@ class UserInterface:
             '\nOther useful info:\n'
             '- Games auto-save after every player action (eg, using a die or\n'
             '  artifact)\n'
-            '- Saved games are stored as text files in the saved_games directory\n'
+            '- Saved games are stored as text files in the game_logs directory\n'
             '- You can load a saved game by passing its file name as a \n'
             '  command-line argument when you run the executable. Use just \n'
             '  the file name (with extension); not the full path.'
