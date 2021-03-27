@@ -12,9 +12,16 @@ class BoardGraphic:
         self.game_obj = game_obj
 
         self.image = pygame.image.load(img_path)
-        self.image_dims = self.image.get_rect()[2:4]
+        if self.image.get_alpha():
+            self.image = self.image.convert_alpha()
+        else:
+            self.image = self.image.convert()
+            self.image.set_colorkey((255, 0, 255))
 
-    def draw(self, area=None, alpha=None):
+        self.image_dims = self.image.get_rect()[2:4]
+        self.disp_coords = []
+
+    def draw(self, area=None, alpha=None, moved=True):
         """
 
         :param area:
@@ -41,15 +48,33 @@ class BoardGraphic:
         else:
             image = self.image
 
-        disp_coords = list(self.disp_coords())
+        self.update_disp_coords()
+        upper_left = self.disp_coords
         if area is not None:
-            disp_coords[0] += area[0]
-            disp_coords[1] += area[1]
-        self.graphics_master.screen.blit(image, tuple(disp_coords), area)
+            upper_left[0] += area[0]
+            upper_left[1] += area[1]
+        self.graphics_master.screen.blit(image, tuple(upper_left), area)
 
-    def disp_coords(self):
-        return conv.cube_to_disp(
+        if moved:
+            self.update_pixel_map()
+
+    def update_disp_coords(self):
+        self.disp_coords = list(conv.cube_to_disp(
             self.game_obj.position,
             self.graphics_master.screen_size_m,
             self.graphics_master.PPH,
-            obj_dim=self.image_dims)
+            obj_dim=self.image_dims))
+
+    def update_pixel_map(self):
+        """
+        Add all of this object's non-transparent pixels to the pixel map,
+        pointing back to this object
+        :return:
+        """
+        for idx in range(self.image_dims[0]):
+            for jdx in range(self.image_dims[1]):
+                #if self.image.get_at((idx, jdx))[3] < 255:
+                abs_pos = (idx + int(self.disp_coords[0]),
+                           jdx + int(self.disp_coords[1]))
+                if self not in self.graphics_master.pixel_map[abs_pos]:
+                    self.graphics_master.pixel_map[abs_pos].append(self)

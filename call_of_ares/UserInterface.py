@@ -11,7 +11,7 @@ except ImportError:
         SYS = 'WINDOWS'
     except ImportError:
         SYS = 'UNKNOWN'
-
+import pygame
 
 
 class UserInterface:
@@ -80,7 +80,8 @@ class UserInterface:
     def get_raw_input(self, prompt_str=None):
         """
         In live mode, get an input from the user. In playback mode, retrieve the
-        next input from the stored list.
+        next input from the stored list. In multiplayer, get the next input
+        from the server.
         :return:
         """
         if self.master.playback_mode == 'LIVE':
@@ -125,6 +126,12 @@ class UserInterface:
         sys.stdout.flush()
         user_input = ''
         while True:
+
+            for event in pygame.fastevent.get():
+                obj_list = self.master.graphics_master.pixel_map[event.pos]
+                print(event.pos)
+                print(', '.join([obj.game_obj.NAME for obj in obj_list]))
+
 
             if msvcrt.kbhit():
                 byte_arr = msvcrt.getche()

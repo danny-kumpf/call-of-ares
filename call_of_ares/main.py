@@ -58,6 +58,7 @@ if __name__ == '__main__':
 
     # Start pygame
     pygame.init()
+    pygame.fastevent.init()
     pygame.display.set_caption('Call of Ares')
 
     game = GameMaster(args)  # connects to server here
@@ -111,5 +112,15 @@ if __name__ == '__main__':
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 exited = True
+
+            # if event.type == pygame.MOUSEMOTION:
+            #     mouse_position = pygame.mouse.get_pos()
+            #     obj_list = game.graphics_master.pixel_map[mouse_position]
+            #     if len(obj_list) > 0:
+            #         print(obj_list)
+
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                pygame.fastevent.post(event)
+
     pygame.quit()
     #sys.exit()

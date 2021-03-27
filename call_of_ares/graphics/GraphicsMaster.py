@@ -52,6 +52,8 @@ class GraphicsMaster:
         self.text_bg = pygame.Surface((80, 80))
         self.text_bg.fill(self.BKGD_CLR)
 
+        self.pixel_map = self.create_pixel_map()
+
     def save_board_image(self):
         save_name = os.path.join('graphics',
                                  'board_images',
@@ -233,3 +235,10 @@ class GraphicsMaster:
             minutes = remaining//60
             seconds = remaining - 60*minutes
             return '%02d:%02d' % (minutes, seconds)
+
+    def create_pixel_map(self):
+        pixel_map = {}
+        for idx in range(self.SCREEN_SIZE_PX[0]):
+            for jdx in range(self.SCREEN_SIZE_PX[1]):
+                pixel_map[(idx, jdx)] = []
+        return pixel_map
