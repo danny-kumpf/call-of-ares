@@ -544,7 +544,7 @@ class UserInterface:
         print('\nChoices for ADEPT ATTACK cancel:')
         print('    0: Fail the die')
         print('    1: Put the die back in Ready Pool (any other action'
-              ' defacults to 1)')
+              ' defaults to 1)')
         raw_input = self.get_raw_input('Select an option >> ')
         validated_input = self.validate_response(
             raw_input,
@@ -757,7 +757,7 @@ class UserInterface:
     def display_versatile_skills(self, i):
         print('\nVERSATILE SKILLS (%i of 2): Use the minor power of any\n'
               'hero drafted this game. You may not use the same minor power \n'
-              'more than once per turn. Subtract 1 from all die rolls.' % (i+1))
+              'more than once per turn.' % (i+1))# Subtract 1 from all die rolls.' % (i+1))
 
     def display_revive_hero(self, hero):
         print('\nHero %s has spawned at position %s!'

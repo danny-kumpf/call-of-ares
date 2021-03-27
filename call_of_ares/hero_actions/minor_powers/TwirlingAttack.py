@@ -1,5 +1,6 @@
 from call_of_ares.misc.TargetingInfo import TargetingInfo
 from call_of_ares.abstract.MinorPower import MinorPower
+from call_of_ares.abstract.Hero import Hero
 
 
 class TwirlingAttack(MinorPower):
@@ -13,7 +14,7 @@ class TwirlingAttack(MinorPower):
     def use(self, die):
         target_info = TargetingInfo(self.hero.position,
                                     [1, 2],
-                                    self.hero.attack.target_validity,
+                                    self.target_validity,
                                     linear=False,
                                     los=True,
                                     wrap=False)
@@ -50,3 +51,14 @@ class TwirlingAttack(MinorPower):
             i += 1
 
         return result
+
+    def target_validity(self, entities):
+        """
+        Cant use hero.attack.target_validity, because we want to target allies
+        :param entities:
+        :return:
+        """
+        hero = next((item for item in entities
+                     if isinstance(item, Hero)), None)
+        valid = hero is not None
+        return valid, hero

@@ -9,7 +9,7 @@ class VersatileSkills(MajorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
     def use(self, die):
-        die.modifier -= 1  # Subtract one from the die roll
+        #die.modifier -= 1  # Subtract one from the die roll?
 
         result = 0
         completed_mp = 0
@@ -40,5 +40,5 @@ class VersatileSkills(MajorPower):
                     # return whatever the result of the first roll was. No-op.
                     pass
 
-        die.modifier += 1  # reset the die's modifier
+        #die.modifier += 1  # reset the die's modifier
         return result

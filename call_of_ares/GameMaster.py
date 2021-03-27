@@ -169,7 +169,7 @@ class GameMaster:
         # Maps [min path distance from the players' two start zones] to [the
         # number of points that crown is worth]
         self.CROWN_POINTS = {
-            4:{
+            4: {
                 5: 4,
                 6: 5,
                 7: 6,
@@ -178,17 +178,11 @@ class GameMaster:
                 12: 10,
             },
             3: {
-                2: 4,
-                3: 4,
                 4: 4,
                 5: 4,
                 6: 5,
-                7: 6,
                 8: 7,
-                9: 7,
-                10: 8,
-                11: 9,
-                12: 10,
+                11: 10,
             }
         }
 
