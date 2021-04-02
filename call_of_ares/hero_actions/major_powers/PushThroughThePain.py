@@ -46,17 +46,20 @@ class PushThroughThePain(MajorPower):
                     self.player.purchase_pool_success.remove(die)
                 elif die in self.player.purchase_pool_fail:
                     self.player.purchase_pool_fail.remove(die)
+                elif die in self.player.purchase_pool_zero:
+                    self.player.purchase_pool_zero.remove(die)
                 self.player.ready_pool.append(die)
 
                 # Force this die to consume for its success value
-                die.consume_for = 1
+                die.consume_result = 1
 
         return result
 
     def validity_fn(self, die):
         return (die.NAME not in {'GREEN', 'PINK'}
                 and (die in self.player.purchase_pool_success
-                     or die in self.player.purchase_pool_fail))
+                     or die in self.player.purchase_pool_fail
+                     or die in self.player.purchase_pool_zero))
 
 
 def temp_dice_action_validity(self, action):

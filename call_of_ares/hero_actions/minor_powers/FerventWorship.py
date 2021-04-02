@@ -11,7 +11,7 @@ class FerventWorship(MinorPower):
 
     def use(self, die):
         """
-        Take an available blessing card. You may move this hero one space.
+        Take an available blessing card. You may move this hero two spaces.
         :param die:
         :return:
         """
@@ -27,8 +27,8 @@ class FerventWorship(MinorPower):
             blessing = self.master.available_blessings[validated_input]
             self.player.add_blessing(blessing)
 
-            # Move 1
-            self.hero.move.use(max_move=1)
+            # Move 2
+            self.hero.move.use(max_move=2)
 
         return result
 

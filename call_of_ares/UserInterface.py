@@ -125,14 +125,19 @@ class UserInterface:
         sys.stdout.flush()
         user_input = ''
         while True:
-
             if msvcrt.kbhit():
-                byte_arr = msvcrt.getche()
-                if ord(byte_arr) == 13:  # enter_key
+                byte_arr = msvcrt.getch()  # no echo (getche); print manually
+                if ord(byte_arr) == 8:  # backspace key
+                    if len(user_input) > 0:
+                        print('\b \b', end='')
+                        user_input = user_input[:-1]
+                elif ord(byte_arr) == 13:  # enter_key
                     print('')  # needed to move to next line
                     break
                 elif ord(byte_arr) >= 32:  # space_char
-                    user_input += "".join(map(chr, byte_arr))
+                    new_chars = "".join(map(chr, byte_arr))
+                    user_input += new_chars
+                    print(new_chars, end='')
 
             remaining = self.master.turn_time_remaining()
             if remaining is not None and remaining < 0:
@@ -271,7 +276,7 @@ class UserInterface:
         print('Available Dice:')
         for idx, die in enumerate(dice_store):
             print('    %i: %s ($%i, %i remaining)'
-                  % (idx, die.NAME, die.PURCHASE_COST,
+                  % (idx, die.text, die.PURCHASE_COST,
                      self.master.num_dice_left[die.NAME]))
         raw_input = self.get_raw_input('Select a die to buy >> ')
         validated_input = self.validate_response(
@@ -287,7 +292,7 @@ class UserInterface:
     def prompt_die(self, dice, cancel_effect=None):
         print('\nAvailable Dice:')
         for idx, die in enumerate(dice):
-            print('    %i: %s' % (idx, die.NAME))
+            print('    %i: %s' % (idx, die.text))
         raw_input = self.get_raw_input('Select a die >> ')
         validated_input = self.validate_response(
             raw_input,
@@ -816,6 +821,9 @@ class UserInterface:
             print('    %s' % die.text)
         print('Purchase Pool (Fail):')
         for die in player.purchase_pool_fail:
+            print('    %s' % die.text)
+        print('Purchase Pool (Zero):')
+        for die in player.purchase_pool_zero:
             print('    %s' % die.text)
         print('Spent Pool:')
         for die in player.spent_pool:

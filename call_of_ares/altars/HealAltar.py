@@ -16,7 +16,7 @@ class HealAltar(Altar):
         self.link_graphic()
 
     def use(self):
-        hero = self.master.get_hero(self, self.validity_fn)
+        hero = self.master.get_hero(self.player, self.validity_fn)
         if hero is not None:
             hero.heal()
             self.consume()
