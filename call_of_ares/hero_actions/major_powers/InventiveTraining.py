@@ -34,10 +34,10 @@ class InventiveTraining(MajorPower):
                 rmv_die = self.drawn_dice[0]
             rmv_die.consume(-1)
 
-            # Drawn dice should always consume for their (lower) success value
+            # Mark the dice as drawn
             for die in self.drawn_dice:
                 if die is not rmv_die:
-                    die.consume_for = 1
+                    die.set_is_drawn(True)
 
         self.drawn_dice = []  # reset this. doesn't really matter
         return result

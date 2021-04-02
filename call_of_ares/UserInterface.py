@@ -125,14 +125,19 @@ class UserInterface:
         sys.stdout.flush()
         user_input = ''
         while True:
-
             if msvcrt.kbhit():
-                byte_arr = msvcrt.getche()
-                if ord(byte_arr) == 13:  # enter_key
+                byte_arr = msvcrt.getch()  # no echo (getche); print manually
+                if ord(byte_arr) == 8:  # backspace key
+                    if len(user_input) > 0:
+                        print('\b \b', end='', flush=True)
+                        user_input = user_input[:-1]
+                elif ord(byte_arr) == 13:  # enter_key
                     print('')  # needed to move to next line
                     break
                 elif ord(byte_arr) >= 32:  # space_char
-                    user_input += "".join(map(chr, byte_arr))
+                    new_chars = "".join(map(chr, byte_arr))
+                    user_input += new_chars
+                    print(new_chars, end='', flush=True)
 
             remaining = self.master.turn_time_remaining()
             if remaining is not None and remaining < 0:
@@ -271,7 +276,7 @@ class UserInterface:
         print('Available Dice:')
         for idx, die in enumerate(dice_store):
             print('    %i: %s ($%i, %i remaining)'
-                  % (idx, die.NAME, die.PURCHASE_COST,
+                  % (idx, die.text, die.PURCHASE_COST,
                      self.master.num_dice_left[die.NAME]))
         raw_input = self.get_raw_input('Select a die to buy >> ')
         validated_input = self.validate_response(
@@ -287,7 +292,7 @@ class UserInterface:
     def prompt_die(self, dice, cancel_effect=None):
         print('\nAvailable Dice:')
         for idx, die in enumerate(dice):
-            print('    %i: %s' % (idx, die.NAME))
+            print('    %i: %s' % (idx, die.text))
         raw_input = self.get_raw_input('Select a die >> ')
         validated_input = self.validate_response(
             raw_input,
@@ -323,6 +328,37 @@ class UserInterface:
             cancel_effect,
             self.prompt_set_die,
             *[die, cancel_effect]
+        )
+        return validated_input
+
+    def prompt_in_place_upgrade(self, dice, player, cancel_effect=None):
+        """
+        Separate prompt for this guy, because we need to know where the die
+        comes from. Sigh, lol.
+        """
+        print('\nAvailable Dice (Ready Pool):')
+        for idx, die in enumerate(dice):
+            if die in player.ready_pool:
+                print('    %i: %s' % (idx, die.text))
+        print('Available Dice (Purchase Pool Success):')
+        for idx, die in enumerate(dice):
+            if die in player.purchase_pool_success:
+                print('    %i: %s' % (idx, die.text))
+        print('Available Dice (Purchase Pool Fail):')
+        for idx, die in enumerate(dice):
+            if die in player.purchase_pool_fail:
+                print('    %i: %s' % (idx, die.text))
+        print('Available Dice (Purchase Pool Zero):')
+        for idx, die in enumerate(dice):
+            if die in player.purchase_pool_zero:
+                print('    %i: %s' % (idx, die.text))
+        raw_input = self.get_raw_input('Select a die to upgrade >> ')
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(dice)),
+            cancel_effect,
+            self.prompt_in_place_upgrade,
+            *[dice, player, cancel_effect]
         )
         return validated_input
 
@@ -530,7 +566,7 @@ class UserInterface:
             idx_str = action.NAME[0].lower()
             valid_inputs.append(idx_str)
             print('    %s: %s' % (idx_str, action.text))
-        raw_input = self.get_raw_input('Select an info option >> ')
+        raw_input = self.get_raw_input('Select an option >> ')
         validated_input = self.validate_response(
             raw_input,
             valid_inputs,
@@ -708,12 +744,11 @@ class UserInterface:
     def display_purchase_phase(self, player):
         print('\nMONEY remaining: %i' % player.money)
 
-    def display_bow_of_power(self, hero, i):
-        if hero.moved_this_turn:
-            mod_str = '%s has moved this turn. Die modifier = +2' % hero.NAME
+    def display_bow_of_power(self, i):
+        if i == 0:
+            print('\nBOW OF POWER: Move up to the number shown on the die')
         else:
-            mod_str = '%s has NOT moved this turn. Die modifier = 0' % hero.NAME
-        print('\nBOW OF POWER (%i/%i): %s' % (i + 1, 3, mod_str))
+            print('\nBOW OF POWER: Ranged attack (%i/%i)' % (i, 2))
 
     def display_influence_text(self):
         print('\nChoose one die, and set it to any value '
@@ -816,6 +851,9 @@ class UserInterface:
             print('    %s' % die.text)
         print('Purchase Pool (Fail):')
         for die in player.purchase_pool_fail:
+            print('    %s' % die.text)
+        print('Purchase Pool (Zero):')
+        for die in player.purchase_pool_zero:
             print('    %s' % die.text)
         print('Spent Pool:')
         for die in player.spent_pool:

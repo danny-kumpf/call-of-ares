@@ -68,9 +68,9 @@ class Fortitude(MajorPower):
                 value = 6
             die_to_set.set_value(value)
 
-            # Drawn dice should always consume for their (lower) success value
+            # Mark the dice as drawn
             for die in self.drawn_dice:
-                die.consume_for = 1
+                die.set_is_drawn(True)
 
         self.drawn_dice = []  # reset this. doesn't really matter
         return result

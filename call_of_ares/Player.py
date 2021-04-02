@@ -3,7 +3,7 @@ from call_of_ares.misc.Reward import Reward
 from call_of_ares.dice.WhiteDie import WhiteDie
 from call_of_ares.dice.BlueDie import BlueDie
 from call_of_ares.dice.RedDie import RedDie
-from call_of_ares.misc.RerollToken import RerollToken
+from call_of_ares.tokens.RerollToken import RerollToken
 from call_of_ares.misc.DicePurchasing import PurchaseDice
 from call_of_ares.misc.DicePurchasing import PurchaseWhiteDie
 from call_of_ares.misc.DicePurchasing import PurchaseBlueDie
@@ -12,7 +12,7 @@ from call_of_ares.misc.DicePurchasing import PurchaseYellowDie
 from call_of_ares.misc.DicePurchasing import PurchaseGreenDie
 from call_of_ares.misc.DicePurchasing import PurchasePinkDie
 from call_of_ares.misc.DicePurchasing import UpgradeDie
-from call_of_ares.misc.EfficientSkillsToken import EfficientSkillsToken
+from call_of_ares.tokens.EfficientSkillsToken import EfficientSkillsToken
 
 
 class Player:
@@ -32,6 +32,7 @@ class Player:
         self.ready_pool = []
         self.purchase_pool_fail = []
         self.purchase_pool_success = []
+        self.purchase_pool_zero = []
         self.spent_pool = ([WhiteDie(self) for i in range(5)]
                            + [BlueDie(self) for i in range(2)]
                            + [RedDie(self) for i in range(1)])
@@ -78,16 +79,18 @@ class Player:
         # # ----------------------------- TESTING --------------------------------
         # from call_of_ares.blessings.CycleDie import CycleDie
         # from call_of_ares.blessings.WhiteAsSearch import WhiteAsSearch
-        # from call_of_ares.altars.BlessingAndArtifactAltar import BlessingAndArtifactAltar
-        # from call_of_ares.misc.MovementToken import MovementToken
-        # from call_of_ares.artifacts.DrawAndSet import DrawAndSet
+        # from call_of_ares.altars.TokenAltar import TokenAltar
+        # from call_of_ares.altars.HealAltar import HealAltar
+        # from call_of_ares.artifacts.UpgradeWhiteBlueOrRed import UpgradeWhiteBlueOrRed
+        # from call_of_ares.tokens.MovementToken import MovementToken
+        # from call_of_ares.tokens.DieRollPlusOneToken import DieRollPlusOneToken
+        # from call_of_ares.tokens.CycleDieToken import CycleDieToken
         # from call_of_ares.dice.YellowDie import YellowDie
         # from call_of_ares.dice.GreenDie import GreenDie
         # from call_of_ares.dice.PinkDie import PinkDie
-        # from call_of_ares.misc.DieRollPlusOneToken import DieRollPlusOneToken
-        # altr = BlessingAndArtifactAltar(self.master, None)
+        # altr = TokenAltar(self.master, None)
         # altr.set_player(self)
-        # afct = DrawAndSet(self.master)
+        # afct = UpgradeWhiteBlueOrRed(self.master)
         # afct.set_player(self)
         # self.altars.append(altr)
         # self.artifacts.append(afct)
@@ -95,6 +98,7 @@ class Player:
         # self.blessings.append(WhiteAsSearch(self))
         # self.tokens.append(MovementToken(self, 25))
         # self.tokens.append(DieRollPlusOneToken(self, 25))
+        # self.tokens.append(CycleDieToken(self, 25))
         # self.spent_pool = ([WhiteDie(self) for i in range(5)]
         #                    + [BlueDie(self) for i in range(3)]
         #                    + [RedDie(self) for i in range(1)]
@@ -139,6 +143,7 @@ class Player:
             self.ready_pool
             + self.purchase_pool_success
             + self.purchase_pool_fail
+            + self.purchase_pool_zero
             + self.spent_pool
             + self.dice_bag
         )
@@ -200,15 +205,37 @@ class Player:
                 token.consume(token.num_left)
 
     def calculate_money(self):
-        money = sum([die.FAIL_MONEY for die in self.purchase_pool_fail])
-        money += sum([die.SUCCESS_MONEY
-                           for die in self.purchase_pool_success])
+        money = sum([(die.FAIL_MONEY if die.spend_for is None else die.spend_for)
+                     for die in self.purchase_pool_fail])
+        money += sum([(die.SUCCESS_MONEY if die.spend_for is None else die.spend_for)
+                     for die in self.purchase_pool_success])
+        money += sum([(0 if die.spend_for is None else die.spend_for)
+                      for die in self.purchase_pool_zero])
         return money
 
     def add_die(self, die):
         die.set_player(self)
         self.spent_pool.append(die)
         self.ui.display_add_die(self, die)
+
+    def find_die(self, die):
+        """
+        Return the location where this die is, for this player
+        :param die:
+        :return:
+        """
+        if die in self.ready_pool:
+            return self.ready_pool
+        elif die in self.spent_pool:
+            return self.spent_pool
+        elif die in self.purchase_pool_fail:
+            return self.purchase_pool_fail
+        elif die in self.purchase_pool_success:
+            return self.purchase_pool_success
+        elif die in self.purchase_pool_zero:
+            return self.purchase_pool_zero
+        elif die in self.dice_bag:
+            return self.dice_bag
 
     def remove_die(self, die):
         """
@@ -217,20 +244,30 @@ class Player:
         :return:
         """
         # Remove the die from wherever it might be
-        if die in self.ready_pool:
-            self.ready_pool.remove(die)
-        elif die in self.spent_pool:
-            self.spent_pool.remove(die)
-        elif die in self.purchase_pool_fail:
-            self.purchase_pool_fail.remove(die)
-        elif die in self.purchase_pool_success:
-            self.purchase_pool_success.remove(die)
-        elif die in self.dice_bag:
-            self.dice_bag.remove(die)
+        loc = self.find_die(die)
+        loc.remove(die)
         self.ui.display_remove_die(self, die)
 
         # We don't need the die object floating around anymore
         del die
+
+    def replace_die(self, rmv_die, add_die):
+        """
+        Find rmv_die, wherever it is in the player's inventory, and replace it
+        with add_die. Any dice modifications are removed... is that intended?
+        :param rmv_die:
+        :param add_die:
+        :return:
+        """
+        add_die.set_player(self)
+        loc = self.find_die(rmv_die)
+        loc.remove(rmv_die)
+        loc.append(add_die)
+        self.ui.display_remove_die(self, rmv_die)
+        self.ui.display_add_die(self, add_die)
+
+        # We don't need the die object floating around anymore
+        del rmv_die
 
     def add_blessing(self, blessing):
         blessing.set_player(self)
@@ -272,7 +309,7 @@ class Player:
         if self.master.items_are_hidden_for(self) and altar.NAME == 'MAJOR ALTAR':
             altar.is_hidden = True
         altar.set_player(self)
-        altar.is_restricted = True
+        #altar.is_restricted = True
         self.altars.append(altar)
         self.master.board.remove(altar.position, altar)
         self.ui.display_add_altar(self, altar)
@@ -362,9 +399,11 @@ class Player:
         while len(self.ready_pool) > 0:
             self.ready_pool[0].consume(-1)
         while len(self.purchase_pool_fail) > 0:
-            self.spent_pool.append(self.purchase_pool_fail.pop(0))
+            self.purchase_pool_fail[0].consume(-1)
         while len(self.purchase_pool_success) > 0:
-            self.spent_pool.append(self.purchase_pool_success.pop(0))
+            self.purchase_pool_success[0].consume(-1)
+        while len(self.purchase_pool_zero) > 0:
+            self.purchase_pool_zero[0].consume(-1)
 
         # Execute any "end of turn" actions we've been given (right now just
         # the DrawAndMove artifact)

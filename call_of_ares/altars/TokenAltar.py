@@ -1,6 +1,6 @@
 from call_of_ares.abstract.Altar import Altar
-from call_of_ares.misc.MovementToken import MovementToken
-from call_of_ares.misc.DieRollPlusOneToken import DieRollPlusOneToken
+from call_of_ares.tokens.MovementToken import MovementToken
+from call_of_ares.tokens.DieRollPlusOneToken import DieRollPlusOneToken
 import os
 
 

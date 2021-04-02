@@ -4,7 +4,7 @@ from call_of_ares.abstract.Artifact import Artifact
 class MoveBothHeroes(Artifact):
     def __init__(self, master):
         super().__init__(master)
-        self.text = 'Artifact: Move each of your heroes up to 2 spaces.'
+        self.text = 'Artifact: Move each of your heroes up to 3 spaces.'
         self.PHASE = 'PLAYER_ACTION'
         self.moved_already = set()
 

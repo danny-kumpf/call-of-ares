@@ -1,4 +1,4 @@
-from call_of_ares.misc.DieRollPlusOneToken import DieRollPlusOneToken
+from call_of_ares.tokens.DieRollPlusOneToken import DieRollPlusOneToken
 from call_of_ares.abstract.MajorPower import MajorPower
 
 
@@ -10,7 +10,8 @@ class EfficientSkills(MajorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
     def use(self, die):
-        self.player.draw_dice(1)
+        drawn = self.player.draw_dice(1)
+        drawn[0].set_is_drawn(True)
         roll, unused = die.perform_roll(self.roll_type, allow_fail=False)
         n_tokens = roll + 1
         est = next((x for x in self.player.tokens

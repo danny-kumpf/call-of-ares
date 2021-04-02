@@ -134,6 +134,7 @@ class UpgradeDie(PurchaseAction):
         return (
             (die in self.player.purchase_pool_fail
              or die in self.player.purchase_pool_success
+             or die in self.player.purchase_pool_zero
              or die in self.player.spent_pool)
             and die.NAME in self.master.upgrades
             and die.NAME not in self.get_restricted_upgrades()

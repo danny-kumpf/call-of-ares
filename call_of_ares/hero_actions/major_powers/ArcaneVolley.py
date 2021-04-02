@@ -16,8 +16,9 @@ class ArcaneVolley(MajorPower):
                                     linear=False,
                                     los=False,
                                     wrap=True)
-        result = 0
-        n_hits = 1 + len(self.player.artifacts) + len(self.player.used_artifacts)
+
+        n_hits = min(6, len(self.player.artifacts) + len(self.player.used_artifacts))
+        result = 0 if n_hits > 0 else -1
         for i in range(n_hits):
             self.ui.display_arcane_volley(i, n_hits)
             cancel_effect = None if i == 0 else 'END'
