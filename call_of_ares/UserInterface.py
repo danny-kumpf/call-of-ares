@@ -744,12 +744,11 @@ class UserInterface:
     def display_purchase_phase(self, player):
         print('\nMONEY remaining: %i' % player.money)
 
-    def display_bow_of_power(self, hero, i):
-        if hero.moved_this_turn:
-            mod_str = '%s has moved this turn. Die modifier = +2' % hero.NAME
+    def display_bow_of_power(self, i):
+        if i == 0:
+            print('\nBOW OF POWER: Move up to the number shown on the die')
         else:
-            mod_str = '%s has NOT moved this turn. Die modifier = 0' % hero.NAME
-        print('\nBOW OF POWER (%i/%i): %s' % (i + 1, 3, mod_str))
+            print('\nBOW OF POWER: Ranged attack (%i/%i)' % (i, 2))
 
     def display_influence_text(self):
         print('\nChoose one die, and set it to any value '

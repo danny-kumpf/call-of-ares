@@ -1,12 +1,12 @@
 from call_of_ares.UserInterface import UserInterface
 from call_of_ares.Player import Player
 from call_of_ares.Board import Board
-# from call_of_ares.artifacts.CycleThreeDice import CycleThreeDice
-# from call_of_ares.artifacts.DrawAndMove import DrawAndMove
-# from call_of_ares.artifacts.DrawAndMinorPower import DrawAndMinorPower
-# from call_of_ares.artifacts.DrawAndSet import DrawAndSet
+from call_of_ares.artifacts.GainCycleTokens import GainCycleTokens
+from call_of_ares.artifacts.GainRerollTokens import GainRerollTokens
+from call_of_ares.artifacts.GainMovementTokens import GainMovementTokens
+from call_of_ares.artifacts.UpgradeWhiteBlueOrRed import UpgradeWhiteBlueOrRed
 from call_of_ares.artifacts.Flipper import Flipper
-# from call_of_ares.artifacts.MoveBothHeroes import MoveBothHeroes
+from call_of_ares.artifacts.SprintOneHero import SprintOneHero
 from call_of_ares.artifacts.YellowGreenWild import YellowGreenWild
 from call_of_ares.artifacts.GainDieRollTokens import GainDieRollTokens
 from call_of_ares.blessings.AddOneAnyRoll import AddOneAnyRoll
@@ -95,12 +95,12 @@ class GameMaster:
 
         # Add artifacts to the board
         self.artifact_deck = (
-            #[CycleThreeDice(self) for i in range(5)]
-            #+ [DrawAndMinorPower(self) for i in range(5)]
-            #+ [DrawAndMove(self) for i in range(5)]
-            #+ [DrawAndSet(self) for i in range(5)]
-            [Flipper(self) for i in range(35)]
-            #+ [MoveBothHeroes(self) for i in range(5)]
+            [GainMovementTokens(self) for i in range(5)]
+            + [UpgradeWhiteBlueOrRed(self) for i in range(5)]
+            + [GainRerollTokens(self) for i in range(5)]
+            + [GainCycleTokens(self) for i in range(5)]
+            + [Flipper(self) for i in range(5)]
+            + [SprintOneHero(self) for i in range(5)]
             + [YellowGreenWild(self) for i in range(5)]
             + [GainDieRollTokens(self) for i in range(5)]
         )
