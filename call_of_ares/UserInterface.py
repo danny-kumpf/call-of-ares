@@ -129,7 +129,7 @@ class UserInterface:
                 byte_arr = msvcrt.getch()  # no echo (getche); print manually
                 if ord(byte_arr) == 8:  # backspace key
                     if len(user_input) > 0:
-                        print('\b \b', end='')
+                        print('\b \b', end='', flush=True)
                         user_input = user_input[:-1]
                 elif ord(byte_arr) == 13:  # enter_key
                     print('')  # needed to move to next line
@@ -137,7 +137,7 @@ class UserInterface:
                 elif ord(byte_arr) >= 32:  # space_char
                     new_chars = "".join(map(chr, byte_arr))
                     user_input += new_chars
-                    print(new_chars, end='')
+                    print(new_chars, end='', flush=True)
 
             remaining = self.master.turn_time_remaining()
             if remaining is not None and remaining < 0:
@@ -332,6 +332,10 @@ class UserInterface:
         return validated_input
 
     def prompt_in_place_upgrade(self, dice, player, cancel_effect=None):
+        """
+        Separate prompt for this guy, because we need to know where the die
+        comes from. Sigh, lol.
+        """
         print('\nAvailable Dice (Ready Pool):')
         for idx, die in enumerate(dice):
             if die in player.ready_pool:
@@ -348,13 +352,13 @@ class UserInterface:
         for idx, die in enumerate(dice):
             if die in player.purchase_pool_zero:
                 print('    %i: %s' % (idx, die.text))
-        raw_input = self.get_raw_input('Select a die >> ')
+        raw_input = self.get_raw_input('Select a die to upgrade >> ')
         validated_input = self.validate_response(
             raw_input,
             range(len(dice)),
             cancel_effect,
-            self.prompt_die,
-            *[dice, cancel_effect]
+            self.prompt_in_place_upgrade,
+            *[dice, player, cancel_effect]
         )
         return validated_input
 
@@ -562,7 +566,7 @@ class UserInterface:
             idx_str = action.NAME[0].lower()
             valid_inputs.append(idx_str)
             print('    %s: %s' % (idx_str, action.text))
-        raw_input = self.get_raw_input('Select an info option >> ')
+        raw_input = self.get_raw_input('Select an option >> ')
         validated_input = self.validate_response(
             raw_input,
             valid_inputs,

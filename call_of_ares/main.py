@@ -54,7 +54,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     parser.print_help()
 
-    test = True
+    test = False
 
     # Start pygame
     pygame.init()

@@ -185,6 +185,7 @@ class GameMaster:
                 11: 10,
             }
         }
+        self.CENTER_CROWN_3P_POINTS = 7  # yay, hardcoded
 
         self.turn_start = None
 
@@ -430,6 +431,8 @@ class GameMaster:
                 min(self.board.wrap_distance(start_zone[0], tile),
                     self.board.wrap_distance(start_zone[1], tile))
             ]
+            if tile == (0, 0) and self.N_PLAYERS == 3:  # TODO, kinda hacky
+                points = self.CENTER_CROWN_3P_POINTS
             crowns.append(Crown(player, points, tile))
         return crowns
 
