@@ -331,6 +331,33 @@ class UserInterface:
         )
         return validated_input
 
+    def prompt_in_place_upgrade(self, dice, player, cancel_effect=None):
+        print('\nAvailable Dice (Ready Pool):')
+        for idx, die in enumerate(dice):
+            if die in player.ready_pool:
+                print('    %i: %s' % (idx, die.text))
+        print('Available Dice (Purchase Pool Success):')
+        for idx, die in enumerate(dice):
+            if die in player.purchase_pool_success:
+                print('    %i: %s' % (idx, die.text))
+        print('Available Dice (Purchase Pool Fail):')
+        for idx, die in enumerate(dice):
+            if die in player.purchase_pool_fail:
+                print('    %i: %s' % (idx, die.text))
+        print('Available Dice (Purchase Pool Zero):')
+        for idx, die in enumerate(dice):
+            if die in player.purchase_pool_zero:
+                print('    %i: %s' % (idx, die.text))
+        raw_input = self.get_raw_input('Select a die >> ')
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(dice)),
+            cancel_effect,
+            self.prompt_die,
+            *[dice, cancel_effect]
+        )
+        return validated_input
+
     def prompt_consumable_choice(self, choices, cancel_effect=None):
         print('\nChoices for this action:')
         for idx in choices:
