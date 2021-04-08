@@ -17,8 +17,8 @@ from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
 from call_of_ares.blessings.ModifyYellow import ModifyYellow
 from call_of_ares.blessings.RerollRedOrBlue import RerollRedOrBlue
 from call_of_ares.blessings.RerollSearchOrAttack import RerollSearchOrAttack
-from call_of_ares.blessings.WhiteAsAttack import WhiteAsAttack
-from call_of_ares.blessings.WhiteAsSearch import WhiteAsSearch
+from call_of_ares.blessings.AnyDieAsAttack import AnyDieAsAttack
+from call_of_ares.blessings.AnyDieAsSearch import AnyDieAsSearch
 from call_of_ares.dice.WhiteDie import WhiteDie
 from call_of_ares.dice.BlueDie import BlueDie
 from call_of_ares.dice.RedDie import RedDie
@@ -108,7 +108,7 @@ class GameMaster:
 
         # Compile the blessing deck and display available blessings
         self.blessing_deck = (
-                [WhiteAsSearch(None) for i in range(5)]
+                [AnyDieAsSearch(None) for i in range(5)]
                 + [AddOneAnyRoll(None) for i in range(5)]
                 + [CycleDie(None) for i in range(5)]
                 + [ModifyGreenOrPink(None) for i in range(3)]
@@ -117,7 +117,7 @@ class GameMaster:
                 + [ModifyYellow(None) for i in range(3)]
                 + [RerollRedOrBlue(None) for i in range(3)]
                 + [RerollSearchOrAttack(None) for i in range(2)]
-                + [WhiteAsAttack(None) for i in range(5)]
+                + [AnyDieAsAttack(None) for i in range(5)]
         )
         self.available_blessings = []
 

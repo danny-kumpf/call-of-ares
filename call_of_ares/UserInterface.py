@@ -249,7 +249,7 @@ class UserInterface:
 
         return validated_input
 
-    def prompt_blessing(self, blessings, cancel_effect=None):
+    def prompt_blessing(self, blessings, cancel_effect=None):   # default
         """
         Ask the player if they want a blessing or a Minor Reward
         :return:
@@ -268,28 +268,7 @@ class UserInterface:
 
         return validated_input
 
-    def prompt_spend(self, dice_store, money, buys, cancel_effect=None):
-        """
-        """
-        print('\n-- Purchasing Phase --')
-        print('Money available: %i (%i buys remaining)' % (money, buys))
-        print('Available Dice:')
-        for idx, die in enumerate(dice_store):
-            print('    %i: %s ($%i, %i remaining)'
-                  % (idx, die.text, die.PURCHASE_COST,
-                     self.master.num_dice_left[die.NAME]))
-        raw_input = self.get_raw_input('Select a die to buy >> ')
-        validated_input = self.validate_response(
-            raw_input,
-            range(len(dice_store)),
-            cancel_effect,
-            self.prompt_spend,
-            *[dice_store, money, buys, cancel_effect]
-        )
-
-        return validated_input
-
-    def prompt_die(self, dice, cancel_effect=None):
+    def prompt_die(self, dice, cancel_effect=None):   # default
         print('\nAvailable Dice:')
         for idx, die in enumerate(dice):
             print('    %i: %s' % (idx, die.text))
@@ -362,7 +341,7 @@ class UserInterface:
         )
         return validated_input
 
-    def prompt_consumable_choice(self, choices, cancel_effect=None):
+    def prompt_consumable_choice(self, choices, cancel_effect=None):   # default
         print('\nChoices for this action:')
         for idx in choices:
             print('    %i: %s' % (idx, choices[idx]))
@@ -501,7 +480,7 @@ class UserInterface:
         )
         return validated_input
 
-    def prompt_flip_blessings(self, blessings, cancel_effect=None):
+    def prompt_flip_blessings(self, blessings, cancel_effect=None):  # default
         print('\nAvailable Blessings:')
         for idx, b in enumerate(blessings):
             print('    %i: %s' % (idx, b.text))
@@ -525,7 +504,7 @@ class UserInterface:
         raw_input = self.get_raw_input('\nName of Player %i >> ' % n)
         return slugify.slugify(raw_input)
 
-    def prompt_hero_draft(self, player, hero_names, cancel_effect=None):
+    def prompt_hero_draft(self, player, hero_names, cancel_effect=None):  # default
 
         print('\nPlayer %s: Draft a hero.\nAvailable heroes:' % player.NAME)
         for idx, hero_name in enumerate(hero_names):
@@ -545,7 +524,7 @@ class UserInterface:
         if validated_input is not None:
             self.INFO_OPTIONS[validated_input][1]()
 
-    def prompt_info_choice(self, cancel_effect=None):
+    def prompt_info_choice(self, cancel_effect=None):  # default
         print('\nAvailable INFO options:')
         for idx, option in enumerate(self.INFO_OPTIONS):
             print('    %i: %s' % (idx, option[0]))
@@ -588,6 +567,35 @@ class UserInterface:
             cancel_effect,
             self.prompt_fail_adept_attack,
             *[cancel_effect]
+        )
+        return validated_input
+
+    def prompt_from_list(self, items, header_str, prompt_str, to_string=None, cancel_effect=None):
+        """
+        Prompt from a generic list of objects. The prompt prints like this:
+
+        header_str:
+            0: to_string(items[0])
+            1: to_string(items[1])
+            ...
+        prompt_str >>
+
+        default to_string is just item.text, which is valid for most objects in
+        this project
+        """
+        if to_string is None:
+            to_string = lambda x: x.text
+
+        print('\n%s' % header_str)
+        for idx, item in enumerate(items):
+            print('    %i: %s' % (idx, to_string(item)))
+        raw_input = self.get_raw_input('%s >> ' % prompt_str)
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(self.INFO_OPTIONS)),
+            cancel_effect,
+            self.prompt_info_choice,
+            *[items, header_str, prompt_str, to_string, cancel_effect]
         )
         return validated_input
 
@@ -641,7 +649,6 @@ class UserInterface:
                     validated_input = calling_fn(*args)
             else:
                 # Invalid selection, but no effect of cancelling
-                # self.display_cancel()
                 validated_input = None
         return validated_input
 

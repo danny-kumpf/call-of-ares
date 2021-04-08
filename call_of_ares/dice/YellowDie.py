@@ -11,3 +11,4 @@ class YellowDie(Die):
         self.SUCCESS_MONEY = 0
         self.set_text()
         self.modifier = 0
+        self.BASE_VALID_ROLL_TYPES = {'SEARCH_ALTAR', 'MINOR_POWER'}

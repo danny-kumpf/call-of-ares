@@ -10,3 +10,7 @@ class PinkDie(Die):
         self.SUCCESS_MONEY = 0
         self.set_text()
         self.modifier = 1
+        self.BASE_VALID_ROLL_TYPES = {
+            'MOVE', 'SEARCH_CROWN', 'SEARCH_ARTIFACT', 'ATTACK', 'SEARCH_ALTAR',
+            'MINOR_POWER', 'MAJOR_POWER'
+        }

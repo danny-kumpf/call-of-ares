@@ -30,7 +30,7 @@ class PushThroughThePain(MajorPower):
             self.hero.take_damage()
 
             # You may only use dice on the Celt for the rest of the turn
-            self.player.temp_dice_action_validity = temp_dice_action_validity
+            self.player.temp_dice_action_restriction = temp_dice_action_restriction
 
             # Draw three dice from purchase pool
             for i in range(3):
@@ -62,8 +62,5 @@ class PushThroughThePain(MajorPower):
                      or die in self.player.purchase_pool_zero))
 
 
-def temp_dice_action_validity(self, action):
-    return (action.PHASE == 'DICE_ACTION'
-            and self.NAME in action.get_valid_dice()
-            and not action.is_restricted
-            and (not hasattr(action, 'hero') or action.hero.NAME == 'CELT'))
+def temp_dice_action_restriction(action):
+    return hasattr(action, 'hero') and action.hero.NAME != 'CELT'

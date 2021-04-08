@@ -8,7 +8,7 @@ class Move(DiceAction):
         super().__init__(hero.player)
         self.hero = hero
         self.text = '%s: MOVE' % self.hero.NAME
-        self.wild_move = {'BLUE', 'RED', 'YELLOW', 'GREEN'}
+        self.roll_type = 'MOVE'
 
     def use(self, die=None, max_move=None, cancel_effect='FAIL'):
         """
@@ -23,7 +23,7 @@ class Move(DiceAction):
                     # User cancelled
                     return -1
 
-            roll, success = die.perform_roll('MOVE')
+            roll, success = die.perform_roll(self.roll_type)
             max_move = self.hero.MOVES[min(roll, 6) - 1]
             if success == 0:
                 return 0  # fail immediately and return
@@ -49,17 +49,15 @@ class Move(DiceAction):
             self.master.board.remove(origin, self.hero)
             self.master.board.add(destination, self.hero)
             self.ui.display_move(self.hero, origin, destination)
-            if die is not None and die.NAME in self.wild_move:
+            if (
+                die is not None
+                and self.roll_type not in die.BASE_VALID_ROLL_TYPES
+                and self.roll_type in die.get_valid_roll_types()
+            ):
                 self.player.used_wild_move = True
             result = 1
 
         return result
-
-    def get_valid_dice(self):
-        valid = {'WHITE', 'PINK'}
-        if not self.player.used_wild_move:
-            valid.update(self.wild_move)
-        return valid
 
     def target_validity(self, entities):
         """
