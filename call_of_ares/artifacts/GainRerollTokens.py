@@ -20,3 +20,4 @@ class GainRerollTokens(Artifact):
         self.ui.display_gain_tokens(self.player, self.N_TOKENS,
                                     'REROLL TOKENS')
         self.consume()
+        return 1

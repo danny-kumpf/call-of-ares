@@ -592,9 +592,9 @@ class UserInterface:
         raw_input = self.get_raw_input('%s >> ' % prompt_str)
         validated_input = self.validate_response(
             raw_input,
-            range(len(self.INFO_OPTIONS)),
+            range(len(items)),
             cancel_effect,
-            self.prompt_info_choice,
+            self.prompt_from_list,
             *[items, header_str, prompt_str, to_string, cancel_effect]
         )
         return validated_input
@@ -1001,3 +1001,9 @@ class UserInterface:
 
     def display_arcane_volley(self, i, n_hits):
         print('\nARCANE VOLLEY (%i/%i)' % (i+1, n_hits))
+
+    def display_fervent_worship(self, i, n_blessings):
+        print('\nFERVENT WORSHIP: Take a blessing (%i/%i)' % (i+1, n_blessings))
+
+    def display_adept_attack(self):
+        print('\nADEPT ATTACK: Re-use an artifact you\'ve used this game')

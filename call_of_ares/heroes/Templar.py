@@ -11,7 +11,7 @@ class Templar(Hero):
         self.BASE_HEALTH = 7
         self.MOVES = (1, 2, 2, 3, 4, 4)
         self.RED = 3
-        self.BLUE = 4
+        self.BLUE = 5
         self.minor_power = FerventWorship(self)
         self.major_power = DeterminedAttack(self)
         self.health = self.BASE_HEALTH

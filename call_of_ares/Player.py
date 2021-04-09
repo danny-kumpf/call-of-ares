@@ -93,7 +93,7 @@ class Player:
         afct = YellowGreenWild(self.master)
         afct.set_player(self)
         self.altars.append(altr)
-        self.artifacts.append(afct)
+        self.used_artifacts.append(afct)
         self.blessings.append(CycleDie(self))
         self.blessings.append(AnyDieAsSearch(self))
         self.tokens.append(MovementToken(self, 25))

@@ -14,12 +14,15 @@ class UpgradeWhiteBlueOrRed(Artifact):
         validated_input = self.ui.prompt_in_place_upgrade(dice,
                                                           self.player,
                                                           cancel_effect=None)
+        result = -1
         if validated_input is not None:
             die_to_upgrade = dice[validated_input]
             new_die = copy.copy(self.master.upgrades[die_to_upgrade.NAME])
             die_to_upgrade.copy_mods_onto(new_die)
             self.player.replace_die(die_to_upgrade, new_die)
+            result = 1
             self.consume()
+        return result
 
     def validity_fn(self, die):
         return (

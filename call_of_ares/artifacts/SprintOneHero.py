@@ -13,11 +13,13 @@ class SprintOneHero(Artifact):
         hero = self.master.get_hero(self.player,
                                     self.validity_fn,
                                     cancel_effect=cancel_effect)
+        result = -1
         if hero is not None:
             result = hero.move.use(max_move=self.MAX_MOVE,
                                    cancel_effect=cancel_effect)
             if result > 0:
                 self.consume()
+        return result
 
     def validity_fn(self, hero):
         return (hero.is_alive

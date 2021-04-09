@@ -20,3 +20,4 @@ class GainMovementTokens(Artifact):
         self.ui.display_gain_tokens(self.player, self.N_TOKENS,
                                     'MOVEMENT TOKENS')
         self.consume()
+        return 1

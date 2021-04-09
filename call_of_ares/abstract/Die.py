@@ -23,8 +23,11 @@ class Die(Consumable):
         self.spend_for = None
         self.BASE_VALID_ROLL_TYPES = None
         self.this_roll_valid_types = None
+        self.is_being_used = False
 
     def use(self, roll_types=None):
+        self.is_being_used = True
+
         if roll_types is None:
             self.this_roll_valid_types = self.get_valid_roll_types()
         else:
@@ -39,6 +42,7 @@ class Die(Consumable):
             if result >= 0:
                 self.consume(result)
 
+        self.is_being_used = False
         return result
 
     def consume(self, result):

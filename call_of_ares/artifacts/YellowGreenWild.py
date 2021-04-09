@@ -12,6 +12,7 @@ class YellowGreenWild(Artifact):
         die = self.master.get_die(self.player,
                                   self.dice_validity,
                                   cancel_effect=None)
+        result = -1
         if die is not None:
             result = die.use(roll_types={
                 'MOVE', 'SEARCH_CROWN', 'SEARCH_ARTIFACT', 'ATTACK',
@@ -19,7 +20,10 @@ class YellowGreenWild(Artifact):
             })
             if result >= 0:
                 self.consume()
+        return result
 
     def dice_validity(self, die):
-        return die in self.player.ready_pool and die.NAME in self.valid_dice
+        return (die in self.player.ready_pool
+                and die.NAME in self.valid_dice
+                and not die.is_being_used)
 
