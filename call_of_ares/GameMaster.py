@@ -11,6 +11,7 @@ from call_of_ares.artifacts.YellowGreenWild import YellowGreenWild
 from call_of_ares.artifacts.GainDieRollTokens import GainDieRollTokens
 from call_of_ares.blessings.AddOneAnyRoll import AddOneAnyRoll
 from call_of_ares.blessings.CycleDie import CycleDie
+from call_of_ares.blessings.GainMoney import GainMoney
 from call_of_ares.blessings.ModifyGreenOrPink import ModifyGreenOrPink
 from call_of_ares.blessings.ModifyMajorPowerRoll import ModifyMajorPowerRoll
 from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
@@ -108,9 +109,9 @@ class GameMaster:
 
         # Compile the blessing deck and display available blessings
         self.blessing_deck = (
-                [AnyDieAsSearch(None) for i in range(2)]
-                + [AddOneAnyRoll(None) for i in range(5)]
+                [AddOneAnyRoll(None) for i in range(5)]
                 + [CycleDie(None) for i in range(5)]
+                + [GainMoney(None) for i in range(50)]
                 + [ModifyGreenOrPink(None) for i in range(2)]
                 + [ModifyMajorPowerRoll(None) for i in range(2)]
                 + [ModifyMinorPowerRoll(None) for i in range(2)]
@@ -118,6 +119,7 @@ class GameMaster:
                 + [RerollRedOrBlue(None) for i in range(2)]
                 + [RerollSearchOrAttack(None) for i in range(2)]
                 + [AnyDieAsAttack(None) for i in range(2)]
+                + [AnyDieAsSearch(None) for i in range(2)]
         )
         self.available_blessings = []
 

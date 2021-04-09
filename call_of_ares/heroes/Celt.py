@@ -15,3 +15,7 @@ class Celt(Hero):
         self.major_power = PushThroughThePain(self)
         self.health = self.BASE_HEALTH
         self.link_graphic()
+
+    def un_restrict_all(self):
+        super().un_restrict_all()
+        self.major_power.dice_used_this_turn = []

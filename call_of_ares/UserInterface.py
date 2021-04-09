@@ -978,7 +978,8 @@ class UserInterface:
 
     def display_money(self):
         player = self.master.player_list[self.master.player_idx]
-        print('\nPlayer %s money: %i' % (player.NAME, player.calculate_money()))
+        print('\nPlayer %s money: %i'
+              % (player.NAME, player.money + player.calculate_money()))
 
     def display_all_players_dice(self):
         for player in self.master.player_list:
@@ -1007,3 +1008,7 @@ class UserInterface:
 
     def display_adept_attack(self):
         print('\nADEPT ATTACK: Re-use an artifact you\'ve used this game')
+
+    def display_gain_money(self, n, player):
+        print('\nPlayer %s gained $%i! Money: %i'
+              % (player.NAME, n, player.money+player.calculate_money()))

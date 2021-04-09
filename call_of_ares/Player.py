@@ -33,8 +33,8 @@ class Player:
         self.purchase_pool_fail = []
         self.purchase_pool_success = []
         self.purchase_pool_zero = []
-        self.spent_pool = ([WhiteDie(self) for i in range(5)]
-                           + [BlueDie(self) for i in range(2)]
+        self.spent_pool = ([WhiteDie(self) for i in range(4)]
+                           + [BlueDie(self) for i in range(1)]
                            + [RedDie(self) for i in range(1)])
         self.player_actions = [PurchaseDice(self)]
         self.purchase_actions = [
@@ -78,7 +78,7 @@ class Player:
 
         # ----------------------------- TESTING --------------------------------
         from call_of_ares.blessings.CycleDie import CycleDie
-        from call_of_ares.blessings.AnyDieAsSearch import AnyDieAsSearch
+        from call_of_ares.blessings.GainMoney import GainMoney
         from call_of_ares.altars.WildDieAltar import WildDieAltar
         from call_of_ares.altars.HealAltar import HealAltar
         from call_of_ares.artifacts.YellowGreenWild import YellowGreenWild
@@ -95,7 +95,7 @@ class Player:
         self.altars.append(altr)
         self.used_artifacts.append(afct)
         self.blessings.append(CycleDie(self))
-        self.blessings.append(AnyDieAsSearch(self))
+        self.blessings.append(GainMoney(self))
         self.tokens.append(MovementToken(self, 25))
         self.tokens.append(DieRollPlusOneToken(self, 25))
         self.tokens.append(CycleDieToken(self, 25))
@@ -103,7 +103,7 @@ class Player:
                            + [BlueDie(self) for i in range(3)]
                            + [RedDie(self) for i in range(1)]
                            + [YellowDie(self) for i in range(20)]
-                           + [GreenDie(self) for i in range(5)]
+                           + [GreenDie(self) for i in range(25)]
                            + [PinkDie(self) for i in range(0)])
         # self.major_rewards.append(Reward('MAJOR'))
         # self.major_rewards.append(Reward('MAJOR'))
@@ -388,7 +388,7 @@ class Player:
         self.used_wild_move = False
         self.is_turn = True
         self.blessing_this_turn = False
-        self.money = 0
+
 
     def end_turn(self):
         """
@@ -426,6 +426,8 @@ class Player:
         for action in self.purchase_actions:
             if action.is_restricted:
                 action.is_restricted = False
+
+        self.money = min(2, self.money)
 
         self.is_turn = False
 

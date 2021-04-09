@@ -7,7 +7,7 @@ class PushThroughThePain(MajorPower):
         self.required_roll = 3
         self.NAME = 'PUSH THROUGH THE PAIN'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
-        self.uses_this_turn = 0
+        self.dice_used_this_turn = []
 
     def use(self, die):
         """
@@ -22,9 +22,7 @@ class PushThroughThePain(MajorPower):
 
         roll, result = die.perform_roll(self.roll_type, self.required_roll)
         if result:
-            self.uses_this_turn += 1
-            if self.uses_this_turn >= 2:
-                self.is_restricted = True
+            self.dice_used_this_turn.append(die)
 
             # Celt takes one damage
             self.hero.take_damage()
@@ -34,6 +32,7 @@ class PushThroughThePain(MajorPower):
 
             # Draw three dice from purchase pool
             for i in range(3):
+                print(self.dice_used_this_turn)
                 die = self.master.get_die(self.player,
                                           self.validity_fn,
                                           cancel_effect='END')
@@ -56,11 +55,17 @@ class PushThroughThePain(MajorPower):
         return result
 
     def validity_fn(self, die):
-        return (die.NAME not in {'GREEN', 'PINK'}
+        return (die not in self.dice_used_this_turn
                 and (die in self.player.purchase_pool_success
                      or die in self.player.purchase_pool_fail
                      or die in self.player.purchase_pool_zero))
 
 
 def temp_dice_action_restriction(action):
+    """
+    This function tells you whether an action is restricted. Restrict all dice
+    actions for heroes that are not the Celt.
+    :param action:
+    :return:
+    """
     return hasattr(action, 'hero') and action.hero.NAME != 'CELT'
