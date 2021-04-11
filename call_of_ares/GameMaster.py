@@ -111,7 +111,7 @@ class GameMaster:
         self.blessing_deck = (
                 [AddOneAnyRoll(None) for i in range(5)]
                 + [CycleDie(None) for i in range(5)]
-                + [GainMoney(None) for i in range(50)]
+                + [GainMoney(None) for i in range(5)]
                 + [ModifyGreenOrPink(None) for i in range(2)]
                 + [ModifyMajorPowerRoll(None) for i in range(2)]
                 + [ModifyMinorPowerRoll(None) for i in range(2)]
@@ -188,6 +188,8 @@ class GameMaster:
             }
         }
         self.CENTER_CROWN_3P_POINTS = 7  # yay, hardcoded
+
+        self.VICTORY_TOKENS_TO_END = 6
 
         self.turn_start = None
 

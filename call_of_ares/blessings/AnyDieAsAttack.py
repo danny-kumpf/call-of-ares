@@ -19,5 +19,3 @@ class AnyDieAsAttack(Blessing):
 
     def dice_validity(self, die):
         return die in self.player.ready_pool and die.NAME in self.valid_dice
-
-

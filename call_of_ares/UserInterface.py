@@ -282,20 +282,22 @@ class UserInterface:
         )
         return validated_input
 
-    def prompt_die_upgrade(self, dice, cancel_effect=None):
-        print('\nAvailable Dice to Upgrade:')
+    def prompt_upgrade(self, upgrades, cancel_effect=None):
+        print('\nAvailable Upgrades:')
         valid_inputs = []
-        for die in dice:
-            idx_str = die.NAME[0].lower()
+        for ug in upgrades:
+            idx_str = '%s%s' % (ug.die.NAME[0].lower(),
+                                ug.upgrades_into.NAME[0].lower())
             valid_inputs.append(idx_str)
-            print('    %s: ($%i) %s' % (idx_str, die.UPGRADE_COST, die.NAME))
-        raw_input = self.get_raw_input('Select a die to Upgrade >> ')
+            print('    %s: %s'
+                  % (idx_str, ug.get_text()))
+        raw_input = self.get_raw_input('Select an Upgrade Action >> ')
         validated_input = self.validate_response(
             raw_input,
             valid_inputs,
             cancel_effect,
-            self.prompt_die_upgrade,
-            *[dice, cancel_effect]
+            self.prompt_upgrade,
+            *[upgrades, cancel_effect]
         )
         return validated_input
 
@@ -663,6 +665,10 @@ class UserInterface:
     def display_add_die(self, player, die):
         print('\n%s received a %s die!' % (player.NAME, die.NAME))
 
+    def display_add_victory_token(self, player):
+        print('\n%s received a Victory Token! Number of tokens: %i/%i'
+              % (player.NAME, player.victory_tokens, self.master.VICTORY_TOKENS_TO_END))
+
     def display_remove_die(self, player, die):
         print('\n%s lost a %s die' % (player.NAME, die.NAME))
 
@@ -824,6 +830,8 @@ class UserInterface:
                   % (player.successful_hits, player.successful_hits))
             print('    Death tokens (points):  %i (%i)'
                   % (player.death_tokens, -2*player.death_tokens))
+            print('    Victory tokens:         %i/%i'
+                  % (player.victory_tokens, self.master.VICTORY_TOKENS_TO_END))
 
     def display_discard_die(self, i=None, tot=None):
         progress_str = ' (%i/%i)' % (i, tot) if i is not None else ''
@@ -900,6 +908,8 @@ class UserInterface:
                   % (player.successful_hits, player.successful_hits))
             print('    Death tokens (points):       %i (%i)'
                   % (player.death_tokens, -2 * player.death_tokens))
+            print('    Victory tokens:              %i/%i'
+                  % (player.victory_tokens, self.master.VICTORY_TOKENS_TO_END))
 
         will_end = True in [player.ends_game()
                             for player in self.master.player_list]

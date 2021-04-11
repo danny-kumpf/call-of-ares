@@ -24,6 +24,17 @@ class Die(Consumable):
         self.BASE_VALID_ROLL_TYPES = None
         self.this_roll_valid_types = None
         self.is_being_used = False
+        self.upgrades = []
+
+    # def set_player(self, player):
+    #     super().set_player(player)
+    #     for ug in self.upgrades:
+    #         print(ug.player)
+    #         print(ug.master)
+    #         print(ug.ui)
+    #         ug.player = player
+    #         ug.master = self.master
+    #         ug.ui = self.ui
 
     def use(self, roll_types=None):
         self.is_being_used = True

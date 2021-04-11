@@ -5,6 +5,8 @@ from call_of_ares.dice.BlueDie import BlueDie
 from call_of_ares.dice.RedDie import RedDie
 from call_of_ares.tokens.RerollToken import RerollToken
 from call_of_ares.tokens.CycleDieToken import CycleDieToken
+from call_of_ares.tokens.DieRollPlusOneToken import DieRollPlusOneToken
+from call_of_ares.tokens.MovementToken import MovementToken
 from call_of_ares.misc.DicePurchasing import PurchaseDice
 from call_of_ares.misc.DicePurchasing import PurchaseWhiteDie
 from call_of_ares.misc.DicePurchasing import PurchaseBlueDie
@@ -46,7 +48,10 @@ class Player:
             PurchasePinkDie(self, restricted=True),
             UpgradeDie(self),
         ]
-        self.tokens = [RerollToken(self, 2), CycleDieToken(self, 1)]
+        self.tokens = [RerollToken(self, 1),
+                       DieRollPlusOneToken(self, 1),
+                       CycleDieToken(self, 1),
+                       MovementToken(self, 1)]
         self.artifacts = []
         self.used_artifacts = []
         self.blessings = []
@@ -67,6 +72,7 @@ class Player:
 
         # Player counters
         self.victory_points = 0
+        self.victory_tokens = 0
         self.death_tokens = 0
         self.successful_hits = 0
         self.money = 0
@@ -82,8 +88,6 @@ class Player:
         from call_of_ares.altars.TokenAltar import TokenAltar
         from call_of_ares.altars.HealAltar import HealAltar
         from call_of_ares.artifacts.GainCycleTokens import GainCycleTokens
-        from call_of_ares.tokens.MovementToken import MovementToken
-        from call_of_ares.tokens.DieRollPlusOneToken import DieRollPlusOneToken
         from call_of_ares.dice.YellowDie import YellowDie
         from call_of_ares.dice.GreenDie import GreenDie
         from call_of_ares.dice.PinkDie import PinkDie
@@ -99,11 +103,11 @@ class Player:
         self.tokens.append(MovementToken(self, 25))
         self.tokens.append(DieRollPlusOneToken(self, 25))
         self.tokens.append(CycleDieToken(self, 25))
-        self.spent_pool = ([WhiteDie(self) for i in range(5)]
-                           + [BlueDie(self) for i in range(3)]
-                           + [RedDie(self) for i in range(1)]
-                           + [YellowDie(self) for i in range(20)]
-                           + [GreenDie(self) for i in range(25)]
+        self.spent_pool = ([WhiteDie(self) for i in range(0)]
+                           + [BlueDie(self) for i in range(5)]
+                           + [RedDie(self) for i in range(0)]
+                           + [YellowDie(self) for i in range(5)]
+                           + [GreenDie(self) for i in range(0)]
                            + [PinkDie(self) for i in range(0)])
         # self.major_rewards.append(Reward('MAJOR'))
         # self.major_rewards.append(Reward('MAJOR'))
@@ -297,6 +301,8 @@ class Player:
 
     def add_crown(self, crown):
         self.crowns.append(crown)
+        if len(self.crowns) > 2:
+            self.add_victory_token()
         self.master.board.remove(crown.position, crown)
         self.victory_points += crown.points
         self.ui.display_add_crown(self, crown)
@@ -333,8 +339,7 @@ class Player:
         target.take_damage()
         
         if target not in self.heroes:
-            self.successful_hits += 1
-            self.victory_points += 1  # for the hit token; removed when we cash in
+            self.add_successful_hit()
         
             # Handle the reward for this attack
             if not self.blessing_this_turn:
@@ -348,6 +353,12 @@ class Player:
                 self.blessing_this_turn = True
                 self.add_blessing(reward)
 
+    def add_successful_hit(self):
+        self.successful_hits += 1
+        self.victory_points += 1  # for the hit token; removed when we cash in
+        if self.successful_hits >= 4:
+            self.cash_in_hits()
+
     def cash_in_hits(self):
         """
         Cash in four hit tokens for a Major Reward, as many times as necessary
@@ -357,6 +368,25 @@ class Player:
             self.successful_hits -= 4
             self.victory_points -= 4
             self.add_major_reward(Reward('MAJOR'))
+            self.add_victory_token()
+
+    def add_victory_token(self):
+        if self.victory_tokens == 0:
+            self.allow_greens()
+        self.victory_tokens += 1
+        self.ui.display_add_victory_token(self)
+
+    def allow_greens(self):
+        """
+        Un-restrict the actions that allow purchasing of and upgrading into
+        green/pink dice
+        :return:
+        """
+        for die in self.get_valid_dice(lambda die: True):
+            for ug in die.upgrades:
+                ug.is_restricted = False
+        for action in self.purchase_actions:
+            action.is_restricted = False
 
     def start_turn(self):
         """
@@ -422,9 +452,6 @@ class Player:
         if hasattr(self, 'temp_dice_action_restriction'):
             del self.temp_dice_action_restriction
 
-        # Cash in hits for Major Rewards, if applicable
-        self.cash_in_hits()
-
         # Greens and pinks start out restricted; un-restrict them after turn 1
         for action in self.purchase_actions:
             if action.is_restricted:
@@ -472,6 +499,4 @@ class Player:
         Check if this player has enough to end the game
         :return:
         """
-        return (max(0, len(self.crowns)-3)
-                + len(self.major_rewards)
-                + (self.successful_hits//4) >= 5)
+        return self.victory_tokens >= self.master.VICTORY_TOKENS_TO_END

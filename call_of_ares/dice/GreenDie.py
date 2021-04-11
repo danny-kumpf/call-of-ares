@@ -1,4 +1,5 @@
 from call_of_ares.abstract.Die import Die
+import call_of_ares.misc.DicePurchasing as dp
 
 
 class GreenDie(Die):
@@ -6,8 +7,8 @@ class GreenDie(Die):
         super().__init__(player)
         self.NAME = 'GREEN'
         self.PURCHASE_COST = 10
-        self.UPGRADE_COST = 3
         self.MONEY = 0
         self.set_text()
         self.modifier = 0
         self.BASE_VALID_ROLL_TYPES = {'MAJOR_POWER'}
+        self.upgrades = [dp.GreenIntoPink(self)]
