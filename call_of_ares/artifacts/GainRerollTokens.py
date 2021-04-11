@@ -10,14 +10,6 @@ class GainRerollTokens(Artifact):
         self.text = 'Artifact: Gain %i REROLL TOKENS' % self.N_TOKENS
 
     def use(self):
-        tkn = next((x for x in self.player.tokens
-                    if isinstance(x, RerollToken)), None)
-        if tkn is None:
-            self.player.tokens.append(
-                RerollToken(self.player, self.N_TOKENS))
-        else:
-            tkn.add_tokens(self.N_TOKENS)
-        self.ui.display_gain_tokens(self.player, self.N_TOKENS,
-                                    'REROLL TOKENS')
+        self.player.add_token(RerollToken, self.N_TOKENS)
         self.consume()
         return 1

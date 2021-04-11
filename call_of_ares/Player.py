@@ -4,6 +4,7 @@ from call_of_ares.dice.WhiteDie import WhiteDie
 from call_of_ares.dice.BlueDie import BlueDie
 from call_of_ares.dice.RedDie import RedDie
 from call_of_ares.tokens.RerollToken import RerollToken
+from call_of_ares.tokens.CycleDieToken import CycleDieToken
 from call_of_ares.misc.DicePurchasing import PurchaseDice
 from call_of_ares.misc.DicePurchasing import PurchaseWhiteDie
 from call_of_ares.misc.DicePurchasing import PurchaseBlueDie
@@ -30,8 +31,7 @@ class Player:
         self.heroes = []
         self.dice_bag = []
         self.ready_pool = []
-        self.purchase_pool_fail = []
-        self.purchase_pool_success = []
+        self.purchase_pool = []
         self.purchase_pool_zero = []
         self.spent_pool = ([WhiteDie(self) for i in range(4)]
                            + [BlueDie(self) for i in range(1)]
@@ -46,7 +46,7 @@ class Player:
             PurchasePinkDie(self, restricted=True),
             UpgradeDie(self),
         ]
-        self.tokens = [RerollToken(self, 2)]
+        self.tokens = [RerollToken(self, 2), CycleDieToken(self, 1)]
         self.artifacts = []
         self.used_artifacts = []
         self.blessings = []
@@ -79,21 +79,21 @@ class Player:
         # ----------------------------- TESTING --------------------------------
         from call_of_ares.blessings.CycleDie import CycleDie
         from call_of_ares.blessings.GainMoney import GainMoney
-        from call_of_ares.altars.WildDieAltar import WildDieAltar
+        from call_of_ares.altars.TokenAltar import TokenAltar
         from call_of_ares.altars.HealAltar import HealAltar
-        from call_of_ares.artifacts.YellowGreenWild import YellowGreenWild
+        from call_of_ares.artifacts.GainCycleTokens import GainCycleTokens
         from call_of_ares.tokens.MovementToken import MovementToken
         from call_of_ares.tokens.DieRollPlusOneToken import DieRollPlusOneToken
-        from call_of_ares.tokens.CycleDieToken import CycleDieToken
         from call_of_ares.dice.YellowDie import YellowDie
         from call_of_ares.dice.GreenDie import GreenDie
         from call_of_ares.dice.PinkDie import PinkDie
-        altr = WildDieAltar(self.master, None)
+        altr = TokenAltar(self.master, None)
         altr.set_player(self)
-        afct = YellowGreenWild(self.master)
+        afct = GainCycleTokens(self.master)
+        afct.set_player(self)
         afct.set_player(self)
         self.altars.append(altr)
-        self.used_artifacts.append(afct)
+        self.artifacts.append(afct)
         self.blessings.append(CycleDie(self))
         self.blessings.append(GainMoney(self))
         self.tokens.append(MovementToken(self, 25))
@@ -141,8 +141,7 @@ class Player:
     def get_valid_dice(self, validity_fn):
         all_dice = (
             self.ready_pool
-            + self.purchase_pool_success
-            + self.purchase_pool_fail
+            + self.purchase_pool
             + self.purchase_pool_zero
             + self.spent_pool
             + self.dice_bag
@@ -194,6 +193,7 @@ class Player:
         # We're in the purchase phase. Fail any dice remaining.
         while len(self.ready_pool) > 0:
             self.ready_pool[0].consume(0)  # removes itself from list
+            self.add_token(RerollToken, 1)
 
         # Calculate how much money we have
         self.money = self.calculate_money()
@@ -205,10 +205,8 @@ class Player:
                 token.consume(token.num_left)
 
     def calculate_money(self):
-        money = sum([(die.FAIL_MONEY if die.spend_for is None else die.spend_for)
-                     for die in self.purchase_pool_fail])
-        money += sum([(die.SUCCESS_MONEY if die.spend_for is None else die.spend_for)
-                     for die in self.purchase_pool_success])
+        money = sum([(die.MONEY if die.spend_for is None else die.spend_for)
+                     for die in self.purchase_pool])
         money += sum([(0 if die.spend_for is None else die.spend_for)
                       for die in self.purchase_pool_zero])
         return money
@@ -228,10 +226,8 @@ class Player:
             return self.ready_pool
         elif die in self.spent_pool:
             return self.spent_pool
-        elif die in self.purchase_pool_fail:
-            return self.purchase_pool_fail
-        elif die in self.purchase_pool_success:
-            return self.purchase_pool_success
+        elif die in self.purchase_pool:
+            return self.purchase_pool
         elif die in self.purchase_pool_zero:
             return self.purchase_pool_zero
         elif die in self.dice_bag:
@@ -315,6 +311,16 @@ class Player:
         self.ui.display_add_altar(self, altar)
         self.add_minor_reward(Reward('MINOR'))
 
+    def add_token(self, TokenClass, n):
+        tkn = next((x for x in self.tokens
+                    if isinstance(x, TokenClass)), None)
+        if tkn is None:
+            tkn = TokenClass(self, n)
+            self.tokens.append(tkn)
+        else:
+            tkn.add_tokens(n)
+        self.ui.display_gain_tokens(self, n, tkn.NAME)
+
     def hit(self, target):
         """
         Perform a successful hit on the target hero. Only gives any reward
@@ -389,7 +395,6 @@ class Player:
         self.is_turn = True
         self.blessing_this_turn = False
 
-
     def end_turn(self):
         """
         Do everything that happens at the end of a turn
@@ -398,10 +403,8 @@ class Player:
         # Move purchase pool dice to spent pool
         while len(self.ready_pool) > 0:
             self.ready_pool[0].consume(-1)
-        while len(self.purchase_pool_fail) > 0:
-            self.purchase_pool_fail[0].consume(-1)
-        while len(self.purchase_pool_success) > 0:
-            self.purchase_pool_success[0].consume(-1)
+        while len(self.purchase_pool) > 0:
+            self.purchase_pool[0].consume(-1)
         while len(self.purchase_pool_zero) > 0:
             self.purchase_pool_zero[0].consume(-1)
 

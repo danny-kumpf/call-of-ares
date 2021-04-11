@@ -132,11 +132,17 @@ class UpgradeDie(PurchaseAction):
 
     def validity_fn(self, die):
         return (
-            (die in self.player.purchase_pool_fail
-             or die in self.player.purchase_pool_success
+            (die in self.player.purchase_pool
              or die in self.player.purchase_pool_zero
              or die in self.player.spent_pool)
             and die.NAME in self.master.upgrades
             and die.NAME not in self.get_restricted_upgrades()
             and die.UPGRADE_COST <= self.player.money
         )
+
+# class WhiteIntoBlue(UpgradeAction):
+#     def __init__(self, player, restricted=False):
+#         super().__init__(player, restricted)
+#         self.die = BlueDie(None)
+#         self.set_text()
+#         self.requires = WhiteDie

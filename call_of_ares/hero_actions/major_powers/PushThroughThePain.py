@@ -41,23 +41,14 @@ class PushThroughThePain(MajorPower):
                     break
 
                 # Remove the die from purchase pool, place in ready pool
-                if die in self.player.purchase_pool_success:
-                    self.player.purchase_pool_success.remove(die)
-                elif die in self.player.purchase_pool_fail:
-                    self.player.purchase_pool_fail.remove(die)
-                elif die in self.player.purchase_pool_zero:
-                    self.player.purchase_pool_zero.remove(die)
+                self.player.find_die(die).remove(die)
                 self.player.ready_pool.append(die)
-
-                # Force this die to consume for its success value
-                die.consume_result = 1
 
         return result
 
     def validity_fn(self, die):
         return (die not in self.dice_used_this_turn
-                and (die in self.player.purchase_pool_success
-                     or die in self.player.purchase_pool_fail
+                and (die in self.player.purchase_pool
                      or die in self.player.purchase_pool_zero))
 
 

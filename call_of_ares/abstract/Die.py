@@ -66,16 +66,11 @@ class Die(Consumable):
         self.set_value(None)
         loc = self.player.find_die(self)
         loc.remove(self)
-        if result == 1:  # succes
+        if result in [0, 1]:  # succes
             if not self.is_drawn:
-                self.player.purchase_pool_success.append(self)
+                self.player.purchase_pool.append(self)
             else:
                 self.player.purchase_pool_zero.append(self)
-        elif result == 0:  # fail
-            if not self.is_drawn:
-                self.player.purchase_pool_fail.append(self)
-            else:
-                self.player.purchase_pool_success.append(self)
         elif result == 2:  # zero
             # I dont think this ever happens? Things only go into the zero pool
             # by succeeding on a drawn die

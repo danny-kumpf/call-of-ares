@@ -319,13 +319,9 @@ class UserInterface:
         for idx, die in enumerate(dice):
             if die in player.ready_pool:
                 print('    %i: %s' % (idx, die.text))
-        print('Available Dice (Purchase Pool Success):')
+        print('Available Dice (Purchase Pool):')
         for idx, die in enumerate(dice):
-            if die in player.purchase_pool_success:
-                print('    %i: %s' % (idx, die.text))
-        print('Available Dice (Purchase Pool Fail):')
-        for idx, die in enumerate(dice):
-            if die in player.purchase_pool_fail:
+            if die in player.purchase_pool:
                 print('    %i: %s' % (idx, die.text))
         print('Available Dice (Purchase Pool Zero):')
         for idx, die in enumerate(dice):
@@ -853,11 +849,8 @@ class UserInterface:
         print('Ready Pool:')
         for die in player.ready_pool:
             print('    %s' % die.text)
-        print('Purchase Pool (Success):')
-        for die in player.purchase_pool_success:
-            print('    %s' % die.text)
-        print('Purchase Pool (Fail):')
-        for die in player.purchase_pool_fail:
+        print('Purchase Pool:')
+        for die in player.purchase_pool:
             print('    %s' % die.text)
         print('Purchase Pool (Zero):')
         for die in player.purchase_pool_zero:
