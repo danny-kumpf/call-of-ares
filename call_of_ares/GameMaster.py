@@ -20,6 +20,8 @@ from call_of_ares.blessings.RerollRedOrBlue import RerollRedOrBlue
 from call_of_ares.blessings.RerollSearchOrAttack import RerollSearchOrAttack
 from call_of_ares.blessings.AnyDieAsAttack import AnyDieAsAttack
 from call_of_ares.blessings.AnyDieAsSearch import AnyDieAsSearch
+from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
+from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
 from call_of_ares.dice.WhiteDie import WhiteDie
 from call_of_ares.dice.BlueDie import BlueDie
 from call_of_ares.dice.RedDie import RedDie
@@ -109,17 +111,19 @@ class GameMaster:
 
         # Compile the blessing deck and display available blessings
         self.blessing_deck = (
-                [AddOneAnyRoll(None) for i in range(5)]
-                + [CycleDie(None) for i in range(5)]
-                + [GainMoney(None) for i in range(5)]
+                [AddOneAnyRoll(None) for i in range(10)]
+                + [CycleDie(None) for i in range(10)]
+                + [GainMoney(None) for i in range(8)]
                 + [ModifyGreenOrPink(None) for i in range(2)]
                 + [ModifyMajorPowerRoll(None) for i in range(2)]
                 + [ModifyMinorPowerRoll(None) for i in range(2)]
                 + [ModifyYellow(None) for i in range(2)]
                 + [RerollRedOrBlue(None) for i in range(2)]
                 + [RerollSearchOrAttack(None) for i in range(2)]
-                + [AnyDieAsAttack(None) for i in range(2)]
-                + [AnyDieAsSearch(None) for i in range(2)]
+                + [AnyDieAsAttack(None) for i in range(6)]
+                + [AnyDieAsSearch(None) for i in range(6)]
+                + [UpgradeDiscount(None) for i in range(8)]
+                + [DicePurchaseDiscount(None) for i in range(8)]
         )
         self.available_blessings = []
 
@@ -190,6 +194,7 @@ class GameMaster:
         self.CENTER_CROWN_3P_POINTS = 7  # yay, hardcoded
 
         self.VICTORY_TOKENS_TO_END = 6
+        self.CENTER_MONEY_RADIUS = 3
 
         self.turn_start = None
 

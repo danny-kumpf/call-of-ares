@@ -51,16 +51,14 @@ class PurchaseAction(Action):
 
     def use(self):
         self.player.add_die(copy.deepcopy(self.die))
-        self.player.money -= self.die.PURCHASE_COST
+        self.player.money -= self.get_cost()
 
-    def set_text(self):
-        self.text = ('($%i) Purchase a %s die'
-                     % (self.die.PURCHASE_COST, self.die.NAME))
-        self.NAME = self.die.NAME
+    def get_text(self):
+        return '($%i) Purchase a %s die' % (self.get_cost(), self.die.NAME)
 
     def get_cost(self):
         if self.die is not None:
-            return self.die.PURCHASE_COST
+            return max(0, self.die.PURCHASE_COST - self.player.purchase_discount)
         else:
             return None
 
@@ -69,42 +67,42 @@ class PurchaseWhiteDie(PurchaseAction):
     def __init__(self, player, restricted=False):
         super().__init__(player, restricted)
         self.die = WhiteDie.WhiteDie(None)
-        self.set_text()
+        self.NAME = self.die.NAME
 
 
 class PurchaseBlueDie(PurchaseAction):
     def __init__(self, player, restricted=False):
         super().__init__(player, restricted)
         self.die = BlueDie.BlueDie(None)
-        self.set_text()
+        self.NAME = self.die.NAME
 
 
 class PurchaseRedDie(PurchaseAction):
     def __init__(self, player, restricted=False):
         super().__init__(player, restricted)
         self.die = RedDie.RedDie(None)
-        self.set_text()
+        self.NAME = self.die.NAME
 
 
 class PurchaseYellowDie(PurchaseAction):
     def __init__(self, player, restricted=False):
         super().__init__(player, restricted)
         self.die = YellowDie.YellowDie(None)
-        self.set_text()
+        self.NAME = self.die.NAME
 
 
 class PurchaseGreenDie(PurchaseAction):
     def __init__(self, player, restricted=False):
         super().__init__(player, restricted)
         self.die = GreenDie.GreenDie(None)
-        self.set_text()
+        self.NAME = self.die.NAME
 
 
 class PurchasePinkDie(PurchaseAction):
     def __init__(self, player, restricted=False):
         super().__init__(player, restricted)
         self.die = PinkDie.PinkDie(None)
-        self.set_text()
+        self.NAME = self.die.NAME
 
 
 class UpgradeDie(PurchaseAction):
@@ -112,6 +110,9 @@ class UpgradeDie(PurchaseAction):
         super().__init__(player, restricted)
         self.text = 'Upgrade a die'
         self.NAME = 'UPGRADE'
+
+    def get_text(self):
+        return self.text
 
     def use(self):
         """
@@ -151,6 +152,7 @@ class UpgradeDie(PurchaseAction):
         )
 
 
+# TODO: make this a subclass of Action? Set the player/master/ui when the die's are set?
 class UpgradeAction:
     def __init__(self, die, restricted=False):
         self.text = 'Upgrade a die'  # not used?
@@ -164,14 +166,22 @@ class UpgradeAction:
 
     def use(self, apply_cost=True):
         if apply_cost:
-            self.die.player.money -= self.COST
+            self.die.player.money -= self.get_cost()
         new_die = copy.deepcopy(self.upgrades_into)
         self.die.player.add_die(new_die)
         self.die.player.remove_die(self.die)  # deletes old die
 
     def get_text(self, disp_cost=True):
-        cost_str = '' if not disp_cost else '($%i) ' % self.COST
+        cost_str = '' if not disp_cost else '($%i) ' % self.get_cost()
         return '%s%s -> %s' % (cost_str, self.die.NAME, self.upgrades_into.NAME)
+
+    def get_cost(self):
+        """
+        Sometimes the player may have a permanent upgrade discount, so the cost
+        check must be done dynamically
+        :return:
+        """
+        return max(0, self.COST - self.die.player.upgrade_discount)
 
 
 class WhiteIntoBlue(UpgradeAction):

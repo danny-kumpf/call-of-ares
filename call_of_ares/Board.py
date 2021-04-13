@@ -206,8 +206,6 @@ class Board:
             }
         }
 
-
-
         self.WALL_SEGMENTS = []
         self.generate_cartesian_wall_segments()
 
@@ -498,6 +496,17 @@ class Board:
             self.heroless_graph_distances[tile] = djikstra.calculate_distances(
                 heroless_graph, tile)
 
+    def money_for_standing_on(self, tile):
+        """
+        Some tiles give you money when you stand on them.
+        :param tile:
+        :return:
+        """
+        if self.cube_distance((0, 0), tile) <= self.master.CENTER_MONEY_RADIUS:
+            money = 1
+        else:
+            money = 0
+        return money
 
     @staticmethod
     def construct_board(size):

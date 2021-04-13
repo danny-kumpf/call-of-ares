@@ -542,7 +542,7 @@ class UserInterface:
         for action in actions:
             idx_str = action.NAME[0].lower()
             valid_inputs.append(idx_str)
-            print('    %s: %s' % (idx_str, action.text))
+            print('    %s: %s' % (idx_str, action.get_text()))
         raw_input = self.get_raw_input('Select an option >> ')
         validated_input = self.validate_response(
             raw_input,

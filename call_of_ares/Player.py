@@ -77,6 +77,10 @@ class Player:
         self.successful_hits = 0
         self.money = 0
 
+        # Blessings can give these
+        self.upgrade_discount = 0
+        self.purchase_discount = 0
+
         # Player bools
         self.is_turn = False
         self.blessing_this_turn = False
@@ -84,7 +88,7 @@ class Player:
 
         # ----------------------------- TESTING --------------------------------
         from call_of_ares.blessings.CycleDie import CycleDie
-        from call_of_ares.blessings.GainMoney import GainMoney
+        from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
         from call_of_ares.altars.TokenAltar import TokenAltar
         from call_of_ares.altars.HealAltar import HealAltar
         from call_of_ares.artifacts.GainCycleTokens import GainCycleTokens
@@ -99,7 +103,8 @@ class Player:
         self.altars.append(altr)
         self.artifacts.append(afct)
         self.blessings.append(CycleDie(self))
-        self.blessings.append(GainMoney(self))
+        #self.add_blessing(UpgradeDiscount(None))
+        #self.blessings.append(UpgradeDiscount(self))
         self.tokens.append(MovementToken(self, 25))
         self.tokens.append(DieRollPlusOneToken(self, 25))
         self.tokens.append(CycleDieToken(self, 25))
@@ -213,6 +218,8 @@ class Player:
                      for die in self.purchase_pool])
         money += sum([(0 if die.spend_for is None else die.spend_for)
                       for die in self.purchase_pool_zero])
+        money += sum([self.master.board.money_for_standing_on(hero.position)
+                      for hero in self.heroes])
         return money
 
     def add_die(self, die):
@@ -274,6 +281,8 @@ class Player:
         self.blessings.append(blessing)
         self.master.available_blessings.remove(blessing)
         self.ui.display_add_blessing(self, blessing)
+        if blessing.PERMANENT:
+            blessing.use()
         self.master.refresh_blessings()
 
     def add_minor_reward(self, reward):
@@ -439,7 +448,7 @@ class Player:
             self.purchase_pool_zero[0].consume(-1)
 
         # Execute any "end of turn" actions we've been given (right now just
-        # the DrawAndMove artifact)
+        # the DrawAndMove artifact [RETIRED])
         for function_handle in self.end_turn_functions:
             function_handle()
         self.end_turn_functions = []  # clear this
@@ -452,11 +461,7 @@ class Player:
         if hasattr(self, 'temp_dice_action_restriction'):
             del self.temp_dice_action_restriction
 
-        # Greens and pinks start out restricted; un-restrict them after turn 1
-        for action in self.purchase_actions:
-            if action.is_restricted:
-                action.is_restricted = False
-
+        # Limit carry-over money to 2
         self.money = min(2, self.money)
 
         self.is_turn = False
