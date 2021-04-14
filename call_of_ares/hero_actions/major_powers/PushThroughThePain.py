@@ -48,8 +48,7 @@ class PushThroughThePain(MajorPower):
 
     def validity_fn(self, die):
         return (die not in self.dice_used_this_turn
-                and (die in self.player.purchase_pool
-                     or die in self.player.purchase_pool_zero))
+                and die in self.player.purchase_pool)
 
 
 def temp_dice_action_restriction(action):

@@ -78,15 +78,7 @@ class Die(Consumable):
         loc = self.player.find_die(self)
         loc.remove(self)
         if result in [0, 1]:  # succes
-            if not self.is_drawn:
-                self.player.purchase_pool.append(self)
-            else:
-                self.player.purchase_pool_zero.append(self)
-        elif result == 2:  # zero
-            # I dont think this ever happens? Things only go into the zero pool
-            # by succeeding on a drawn die
-            print('TELL DANNY IF YOU SEE THIS MESSAGE')
-            self.player.purchase_pool_zero.append(self)
+            self.player.purchase_pool.append(self)
         elif result == -1:
             # When we consume for -1, we're going into spent pool. We can only
             # remove "spend_for" and "drawn" modifications here

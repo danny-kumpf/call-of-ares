@@ -141,7 +141,6 @@ class UpgradeDie(PurchaseAction):
     def dice_validity(self, die):
         return (
             die in self.player.purchase_pool
-            or die in self.player.purchase_pool_zero
             or die in self.player.spent_pool
         )
 
@@ -168,8 +167,9 @@ class UpgradeAction:
         if apply_cost:
             self.die.player.money -= self.get_cost()
         new_die = copy.deepcopy(self.upgrades_into)
-        self.die.player.add_die(new_die)
-        self.die.player.remove_die(self.die)  # deletes old die
+        self.die.copy_mods_onto(new_die)
+        self.die.player.replace_die(self.die, new_die)  # deletes old die
+        del self  # goodbye cruel world
 
     def get_text(self, disp_cost=True):
         cost_str = '' if not disp_cost else '($%i) ' % self.get_cost()

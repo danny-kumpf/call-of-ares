@@ -282,7 +282,7 @@ class UserInterface:
         )
         return validated_input
 
-    def prompt_upgrade(self, upgrades, cancel_effect=None):
+    def prompt_upgrade(self, upgrades, cancel_effect=None, apply_cost=True):
         print('\nAvailable Upgrades:')
         valid_inputs = []
         for ug in upgrades:
@@ -290,7 +290,7 @@ class UserInterface:
                                 ug.upgrades_into.NAME[0].lower())
             valid_inputs.append(idx_str)
             print('    %s: %s'
-                  % (idx_str, ug.get_text()))
+                  % (idx_str, ug.get_text(disp_cost=apply_cost)))
         raw_input = self.get_raw_input('Select an Upgrade Action >> ')
         validated_input = self.validate_response(
             raw_input,
@@ -324,10 +324,6 @@ class UserInterface:
         print('Available Dice (Purchase Pool):')
         for idx, die in enumerate(dice):
             if die in player.purchase_pool:
-                print('    %i: %s' % (idx, die.text))
-        print('Available Dice (Purchase Pool Zero):')
-        for idx, die in enumerate(dice):
-            if die in player.purchase_pool_zero:
                 print('    %i: %s' % (idx, die.text))
         raw_input = self.get_raw_input('Select a die to upgrade >> ')
         validated_input = self.validate_response(
@@ -859,9 +855,6 @@ class UserInterface:
             print('    %s' % die.text)
         print('Purchase Pool:')
         for die in player.purchase_pool:
-            print('    %s' % die.text)
-        print('Purchase Pool (Zero):')
-        for die in player.purchase_pool_zero:
             print('    %s' % die.text)
         print('Spent Pool:')
         for die in player.spent_pool:

@@ -11,25 +11,36 @@ class UpgradeWhiteBlueOrRed(Artifact):
 
     def use(self):
         dice = self.player.get_valid_dice(self.validity_fn)
-        validated_input = self.ui.prompt_in_place_upgrade(dice,
-                                                          self.player,
-                                                          cancel_effect=None)
+        upgrade_actions = []
+        for die in dice:
+            for ug in die.upgrades:
+                if self.upgrade_validity(ug):
+                    upgrade_actions.append(ug)
+
+        if len(upgrade_actions) == 0:
+            upgrade = None
+        else:
+            validated_input = self.ui.prompt_upgrade(upgrade_actions,
+                                                     cancel_effect=None,
+                                                     apply_cost=False)
+            upgrade = (None if validated_input is None
+                       else upgrade_actions[validated_input])
+
         result = -1
-        if validated_input is not None:
-            die_to_upgrade = dice[validated_input]
-            new_die = copy.copy(self.master.upgrades[die_to_upgrade.NAME])
-            die_to_upgrade.copy_mods_onto(new_die)
-            self.player.replace_die(die_to_upgrade, new_die)
+        if upgrade is not None:
+            upgrade.use(apply_cost=False)
             result = 1
             self.consume()
+
         return result
 
     def validity_fn(self, die):
         return (
                 (die in self.player.ready_pool
                  or die in self.player.purchase_pool
-                 or die in self.player.purchase_pool_zero
                  or die in self.player.spent_pool)
-                and die.NAME in self.master.upgrades
                 and die.NAME in {'RED', 'WHITE', 'BLUE'}
         )
+
+    def upgrade_validity(self, upgrade):
+        return not upgrade.is_restricted

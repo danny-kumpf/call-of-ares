@@ -34,7 +34,6 @@ class Player:
         self.dice_bag = []
         self.ready_pool = []
         self.purchase_pool = []
-        self.purchase_pool_zero = []
         self.spent_pool = ([WhiteDie(self) for i in range(4)]
                            + [BlueDie(self) for i in range(1)]
                            + [RedDie(self) for i in range(1)])
@@ -91,20 +90,18 @@ class Player:
         from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
         from call_of_ares.altars.TokenAltar import TokenAltar
         from call_of_ares.altars.HealAltar import HealAltar
-        from call_of_ares.artifacts.GainCycleTokens import GainCycleTokens
+        from call_of_ares.artifacts.UpgradeWhiteBlueOrRed import UpgradeWhiteBlueOrRed
         from call_of_ares.dice.YellowDie import YellowDie
         from call_of_ares.dice.GreenDie import GreenDie
         from call_of_ares.dice.PinkDie import PinkDie
         altr = TokenAltar(self.master, None)
         altr.set_player(self)
-        afct = GainCycleTokens(self.master)
+        afct = UpgradeWhiteBlueOrRed(self.master)
         afct.set_player(self)
         afct.set_player(self)
         self.altars.append(altr)
         self.artifacts.append(afct)
         self.blessings.append(CycleDie(self))
-        #self.add_blessing(UpgradeDiscount(None))
-        #self.blessings.append(UpgradeDiscount(self))
         self.tokens.append(MovementToken(self, 25))
         self.tokens.append(DieRollPlusOneToken(self, 25))
         self.tokens.append(CycleDieToken(self, 25))
@@ -151,7 +148,6 @@ class Player:
         all_dice = (
             self.ready_pool
             + self.purchase_pool
-            + self.purchase_pool_zero
             + self.spent_pool
             + self.dice_bag
         )
@@ -214,13 +210,20 @@ class Player:
                 token.consume(token.num_left)
 
     def calculate_money(self):
-        money = sum([(die.MONEY if die.spend_for is None else die.spend_for)
-                     for die in self.purchase_pool])
-        money += sum([(0 if die.spend_for is None else die.spend_for)
-                      for die in self.purchase_pool_zero])
-        money += sum([self.master.board.money_for_standing_on(hero.position)
+        best_four = []
+        for die in (self.purchase_pool + self.ready_pool):
+            spend = die.MONEY if die.spend_for is None else die.spend_for
+            if len(best_four) < 4:
+                best_four.append(spend)
+            elif spend > min(best_four):
+                # Better than the worse die we included so far
+                best_four[best_four.index(min(best_four))] = spend
+
+        addl_money = sum(best_four)
+        addl_money += sum([self.master.board.money_for_standing_on(hero.position)
                       for hero in self.heroes])
-        return money
+
+        return addl_money
 
     def add_die(self, die):
         die.set_player(self)
@@ -239,8 +242,6 @@ class Player:
             return self.spent_pool
         elif die in self.purchase_pool:
             return self.purchase_pool
-        elif die in self.purchase_pool_zero:
-            return self.purchase_pool_zero
         elif die in self.dice_bag:
             return self.dice_bag
 
@@ -261,7 +262,7 @@ class Player:
     def replace_die(self, rmv_die, add_die):
         """
         Find rmv_die, wherever it is in the player's inventory, and replace it
-        with add_die. Any dice modifications are removed... is that intended?
+        with add_die.
         :param rmv_die:
         :param add_die:
         :return:
@@ -444,8 +445,6 @@ class Player:
             self.ready_pool[0].consume(-1)
         while len(self.purchase_pool) > 0:
             self.purchase_pool[0].consume(-1)
-        while len(self.purchase_pool_zero) > 0:
-            self.purchase_pool_zero[0].consume(-1)
 
         # Execute any "end of turn" actions we've been given (right now just
         # the DrawAndMove artifact [RETIRED])
