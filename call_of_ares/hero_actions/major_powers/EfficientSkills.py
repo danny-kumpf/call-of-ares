@@ -14,15 +14,6 @@ class EfficientSkills(MajorPower):
         drawn[0].set_is_drawn(True)
         roll, unused = die.perform_roll(self.roll_type, allow_fail=False)
         n_tokens = roll + 1
-        est = next((x for x in self.player.tokens
-                    if isinstance(x, DieRollPlusOneToken)), None)
-        if est is None:
-            self.hero.player.tokens.append(
-                DieRollPlusOneToken(self.player, n_tokens))
-        else:
-            est.add_tokens(n_tokens)
-        self.ui.display_gain_tokens(self.player,
-                                    n_tokens,
-                                    'DIE ROLL PLUS ONE TOKENS')
+        self.player.add_token(DieRollPlusOneToken, n_tokens)
 
         return 1  # can't fail this

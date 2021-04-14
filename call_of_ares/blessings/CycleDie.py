@@ -25,5 +25,3 @@ class CycleDie(Blessing):
         :return:
         """
         return die in self.player.ready_pool
-
-

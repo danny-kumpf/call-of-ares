@@ -9,8 +9,9 @@ class Attack(DiceAction):
         self.hero = hero
         self.text = '%s: ATTACK' % self.hero.NAME
         self.last_hero_targeted = None
+        self.roll_type = 'ATTACK'
 
-    def use(self, die, target_info=None, required_roll=None, roll_type='ATTACK',
+    def use(self, die, target_info=None, required_roll=None, roll_type=None,
             cancel_effect=None, target_hero=None, allow_fail=False, allow_mods=None):
         """
         Perform a single attack roll, given the input targeting schema and
@@ -37,6 +38,9 @@ class Attack(DiceAction):
         if required_roll is None:
             required_roll = self.hero.RED
 
+        if roll_type is None:
+            roll_type = self.roll_type
+
         if target_hero is None:
             tile, target_hero = self.master.get_target(target_info,
                                                        cancel_effect)
@@ -58,9 +62,6 @@ class Attack(DiceAction):
             self.last_hero_targeted = target_hero  # just for Sacrifice
 
         return result
-
-    def get_valid_dice(self):
-        return {'RED', 'PINK'}
 
     def target_validity(self, entities):
         """

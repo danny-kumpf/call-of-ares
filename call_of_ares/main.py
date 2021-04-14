@@ -71,7 +71,7 @@ if __name__ == '__main__':
         # Create a bunch of living heroes with defined positions
         a1 = Assyrian(game.players['Alice'], position=(0, 1))
         a1.is_alive = True
-        a2 = Centurion(game.players['Alice'], position=(-1, 2))
+        a2 = Samurai(game.players['Alice'], position=(-1, 2))
         a2.is_alive = True
         b1 = Celt(game.players['Bob'], position=(-1, 3))
         b1.is_alive = True

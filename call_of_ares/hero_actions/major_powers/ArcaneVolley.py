@@ -5,7 +5,7 @@ from call_of_ares.abstract.MajorPower import MajorPower
 class ArcaneVolley(MajorPower):
     def __init__(self, hero):
         super().__init__(hero)
-        self.required_roll = 5
+        self.required_roll = 6
         self.NAME = 'ARCANE VOLLEY'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
@@ -17,7 +17,7 @@ class ArcaneVolley(MajorPower):
                                     los=False,
                                     wrap=True)
 
-        n_hits = min(6, len(self.player.artifacts) + len(self.player.used_artifacts))
+        n_hits = 1 + len(self.player.artifacts) + len(self.player.used_artifacts)
         result = 0 if n_hits > 0 else -1
         for i in range(n_hits):
             self.ui.display_arcane_volley(i, n_hits)

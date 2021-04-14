@@ -8,6 +8,7 @@ class SearchStatue(DiceAction):
         super().__init__(hero.player)
         self.hero = hero
         self.text = '%s: SEARCH CROWN' % self.hero.NAME
+        self.roll_type = 'SEARCH_CROWN'
 
     def use(self, die):
         target_info = TargetingInfo(self.hero.position,
@@ -21,14 +22,11 @@ class SearchStatue(DiceAction):
             # User cancelled this search
             result = -1
         else:
-            roll, result = die.perform_roll('SEARCH_CROWN', crown.REQUIRED_ROLL)
+            roll, result = die.perform_roll(self.roll_type, crown.REQUIRED_ROLL)
             if result == 1:
                 self.player.add_crown(crown)
 
         return result
-
-    def get_valid_dice(self):
-        return {'BLUE', 'PINK'}
 
     def target_validity(self, entities):
         """

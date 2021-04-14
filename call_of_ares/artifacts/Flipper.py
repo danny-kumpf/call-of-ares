@@ -53,6 +53,8 @@ class Flipper(Artifact):
         if result >= 0:
             self.consume()
 
+        return result
+
     def validity_fn(self, hero):
         return hero.is_alive and not hero.attack.is_restricted
 

@@ -4,6 +4,9 @@ from call_of_ares.dice.WhiteDie import WhiteDie
 from call_of_ares.dice.BlueDie import BlueDie
 from call_of_ares.dice.RedDie import RedDie
 from call_of_ares.tokens.RerollToken import RerollToken
+from call_of_ares.tokens.CycleDieToken import CycleDieToken
+from call_of_ares.tokens.DieRollPlusOneToken import DieRollPlusOneToken
+from call_of_ares.tokens.MovementToken import MovementToken
 from call_of_ares.misc.DicePurchasing import PurchaseDice
 from call_of_ares.misc.DicePurchasing import PurchaseWhiteDie
 from call_of_ares.misc.DicePurchasing import PurchaseBlueDie
@@ -30,11 +33,9 @@ class Player:
         self.heroes = []
         self.dice_bag = []
         self.ready_pool = []
-        self.purchase_pool_fail = []
-        self.purchase_pool_success = []
-        self.purchase_pool_zero = []
-        self.spent_pool = ([WhiteDie(self) for i in range(5)]
-                           + [BlueDie(self) for i in range(2)]
+        self.purchase_pool = []
+        self.spent_pool = ([WhiteDie(self) for i in range(4)]
+                           + [BlueDie(self) for i in range(1)]
                            + [RedDie(self) for i in range(1)])
         self.player_actions = [PurchaseDice(self)]
         self.purchase_actions = [
@@ -46,7 +47,10 @@ class Player:
             PurchasePinkDie(self, restricted=True),
             UpgradeDie(self),
         ]
-        self.tokens = [RerollToken(self, 2)]
+        self.tokens = [RerollToken(self, 1),
+                       DieRollPlusOneToken(self, 1),
+                       CycleDieToken(self, 1),
+                       MovementToken(self, 1)]
         self.artifacts = []
         self.used_artifacts = []
         self.blessings = []
@@ -67,9 +71,14 @@ class Player:
 
         # Player counters
         self.victory_points = 0
+        self.victory_tokens = 0
         self.death_tokens = 0
         self.successful_hits = 0
         self.money = 0
+
+        # Blessings can give these
+        self.upgrade_discount = 0
+        self.purchase_discount = 0
 
         # Player bools
         self.is_turn = False
@@ -78,13 +87,10 @@ class Player:
 
         # # ----------------------------- TESTING --------------------------------
         # from call_of_ares.blessings.CycleDie import CycleDie
-        # from call_of_ares.blessings.WhiteAsSearch import WhiteAsSearch
+        # from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
         # from call_of_ares.altars.TokenAltar import TokenAltar
         # from call_of_ares.altars.HealAltar import HealAltar
         # from call_of_ares.artifacts.UpgradeWhiteBlueOrRed import UpgradeWhiteBlueOrRed
-        # from call_of_ares.tokens.MovementToken import MovementToken
-        # from call_of_ares.tokens.DieRollPlusOneToken import DieRollPlusOneToken
-        # from call_of_ares.tokens.CycleDieToken import CycleDieToken
         # from call_of_ares.dice.YellowDie import YellowDie
         # from call_of_ares.dice.GreenDie import GreenDie
         # from call_of_ares.dice.PinkDie import PinkDie
@@ -92,19 +98,19 @@ class Player:
         # altr.set_player(self)
         # afct = UpgradeWhiteBlueOrRed(self.master)
         # afct.set_player(self)
+        # afct.set_player(self)
         # self.altars.append(altr)
         # self.artifacts.append(afct)
         # self.blessings.append(CycleDie(self))
-        # self.blessings.append(WhiteAsSearch(self))
         # self.tokens.append(MovementToken(self, 25))
         # self.tokens.append(DieRollPlusOneToken(self, 25))
         # self.tokens.append(CycleDieToken(self, 25))
-        # self.spent_pool = ([WhiteDie(self) for i in range(5)]
-        #                    + [BlueDie(self) for i in range(3)]
-        #                    + [RedDie(self) for i in range(1)]
-        #                    + [YellowDie(self) for i in range(2)]
+        # self.spent_pool = ([WhiteDie(self) for i in range(0)]
+        #                    + [BlueDie(self) for i in range(5)]
+        #                    + [RedDie(self) for i in range(0)]
+        #                    + [YellowDie(self) for i in range(5)]
         #                    + [GreenDie(self) for i in range(0)]
-        #                    + [PinkDie(self) for i in range(20)])
+        #                    + [PinkDie(self) for i in range(0)])
         # # self.major_rewards.append(Reward('MAJOR'))
         # # self.major_rewards.append(Reward('MAJOR'))
         # # self.major_rewards.append(Reward('MAJOR'))
@@ -141,9 +147,7 @@ class Player:
     def get_valid_dice(self, validity_fn):
         all_dice = (
             self.ready_pool
-            + self.purchase_pool_success
-            + self.purchase_pool_fail
-            + self.purchase_pool_zero
+            + self.purchase_pool
             + self.spent_pool
             + self.dice_bag
         )
@@ -194,6 +198,7 @@ class Player:
         # We're in the purchase phase. Fail any dice remaining.
         while len(self.ready_pool) > 0:
             self.ready_pool[0].consume(0)  # removes itself from list
+            self.add_token(RerollToken, 1)
 
         # Calculate how much money we have
         self.money = self.calculate_money()
@@ -205,13 +210,20 @@ class Player:
                 token.consume(token.num_left)
 
     def calculate_money(self):
-        money = sum([(die.FAIL_MONEY if die.spend_for is None else die.spend_for)
-                     for die in self.purchase_pool_fail])
-        money += sum([(die.SUCCESS_MONEY if die.spend_for is None else die.spend_for)
-                     for die in self.purchase_pool_success])
-        money += sum([(0 if die.spend_for is None else die.spend_for)
-                      for die in self.purchase_pool_zero])
-        return money
+        best_four = []
+        for die in (self.purchase_pool + self.ready_pool):
+            spend = die.MONEY if die.spend_for is None else die.spend_for
+            if len(best_four) < 4:
+                best_four.append(spend)
+            elif spend > min(best_four):
+                # Better than the worse die we included so far
+                best_four[best_four.index(min(best_four))] = spend
+
+        addl_money = sum(best_four)
+        addl_money += sum([self.master.board.money_for_standing_on(hero.position)
+                      for hero in self.heroes])
+
+        return addl_money
 
     def add_die(self, die):
         die.set_player(self)
@@ -228,12 +240,8 @@ class Player:
             return self.ready_pool
         elif die in self.spent_pool:
             return self.spent_pool
-        elif die in self.purchase_pool_fail:
-            return self.purchase_pool_fail
-        elif die in self.purchase_pool_success:
-            return self.purchase_pool_success
-        elif die in self.purchase_pool_zero:
-            return self.purchase_pool_zero
+        elif die in self.purchase_pool:
+            return self.purchase_pool
         elif die in self.dice_bag:
             return self.dice_bag
 
@@ -254,7 +262,7 @@ class Player:
     def replace_die(self, rmv_die, add_die):
         """
         Find rmv_die, wherever it is in the player's inventory, and replace it
-        with add_die. Any dice modifications are removed... is that intended?
+        with add_die.
         :param rmv_die:
         :param add_die:
         :return:
@@ -274,6 +282,8 @@ class Player:
         self.blessings.append(blessing)
         self.master.available_blessings.remove(blessing)
         self.ui.display_add_blessing(self, blessing)
+        if blessing.PERMANENT:
+            blessing.use()
         self.master.refresh_blessings()
 
     def add_minor_reward(self, reward):
@@ -301,6 +311,8 @@ class Player:
 
     def add_crown(self, crown):
         self.crowns.append(crown)
+        if len(self.crowns) > 2:
+            self.add_victory_token()
         self.master.board.remove(crown.position, crown)
         self.victory_points += crown.points
         self.ui.display_add_crown(self, crown)
@@ -315,6 +327,16 @@ class Player:
         self.ui.display_add_altar(self, altar)
         self.add_minor_reward(Reward('MINOR'))
 
+    def add_token(self, TokenClass, n):
+        tkn = next((x for x in self.tokens
+                    if isinstance(x, TokenClass)), None)
+        if tkn is None:
+            tkn = TokenClass(self, n)
+            self.tokens.append(tkn)
+        else:
+            tkn.add_tokens(n)
+        self.ui.display_gain_tokens(self, n, tkn.NAME)
+
     def hit(self, target):
         """
         Perform a successful hit on the target hero. Only gives any reward
@@ -327,8 +349,7 @@ class Player:
         target.take_damage()
         
         if target not in self.heroes:
-            self.successful_hits += 1
-            self.victory_points += 1  # for the hit token; removed when we cash in
+            self.add_successful_hit()
         
             # Handle the reward for this attack
             if not self.blessing_this_turn:
@@ -342,6 +363,12 @@ class Player:
                 self.blessing_this_turn = True
                 self.add_blessing(reward)
 
+    def add_successful_hit(self):
+        self.successful_hits += 1
+        self.victory_points += 1  # for the hit token; removed when we cash in
+        if self.successful_hits >= 4:
+            self.cash_in_hits()
+
     def cash_in_hits(self):
         """
         Cash in four hit tokens for a Major Reward, as many times as necessary
@@ -351,6 +378,25 @@ class Player:
             self.successful_hits -= 4
             self.victory_points -= 4
             self.add_major_reward(Reward('MAJOR'))
+            self.add_victory_token()
+
+    def add_victory_token(self):
+        if self.victory_tokens == 0:
+            self.allow_greens()
+        self.victory_tokens += 1
+        self.ui.display_add_victory_token(self)
+
+    def allow_greens(self):
+        """
+        Un-restrict the actions that allow purchasing of and upgrading into
+        green/pink dice
+        :return:
+        """
+        for die in self.get_valid_dice(lambda die: True):
+            for ug in die.upgrades:
+                ug.is_restricted = False
+        for action in self.purchase_actions:
+            action.is_restricted = False
 
     def start_turn(self):
         """
@@ -388,7 +434,6 @@ class Player:
         self.used_wild_move = False
         self.is_turn = True
         self.blessing_this_turn = False
-        self.money = 0
 
     def end_turn(self):
         """
@@ -398,15 +443,11 @@ class Player:
         # Move purchase pool dice to spent pool
         while len(self.ready_pool) > 0:
             self.ready_pool[0].consume(-1)
-        while len(self.purchase_pool_fail) > 0:
-            self.purchase_pool_fail[0].consume(-1)
-        while len(self.purchase_pool_success) > 0:
-            self.purchase_pool_success[0].consume(-1)
-        while len(self.purchase_pool_zero) > 0:
-            self.purchase_pool_zero[0].consume(-1)
+        while len(self.purchase_pool) > 0:
+            self.purchase_pool[0].consume(-1)
 
         # Execute any "end of turn" actions we've been given (right now just
-        # the DrawAndMove artifact)
+        # the DrawAndMove artifact [RETIRED])
         for function_handle in self.end_turn_functions:
             function_handle()
         self.end_turn_functions = []  # clear this
@@ -414,18 +455,13 @@ class Player:
         # Draw a new set of dice (visible right when turn ends)
         self.draw_dice(4)
 
-        # If we were given a temporary dice action validity function (which only
+        # If we were given a temporary dice action restriction function (which only
         # the Celt does right now), clear it. It only applies for one turn.
-        if hasattr(self, 'temp_dice_action_validity'):
-            del self.temp_dice_action_validity
+        if hasattr(self, 'temp_dice_action_restriction'):
+            del self.temp_dice_action_restriction
 
-        # Cash in hits for Major Rewards, if applicable
-        self.cash_in_hits()
-
-        # Greens and pinks start out restricted; un-restrict them after turn 1
-        for action in self.purchase_actions:
-            if action.is_restricted:
-                action.is_restricted = False
+        # Limit carry-over money to 2
+        self.money = min(2, self.money)
 
         self.is_turn = False
 
@@ -467,6 +503,4 @@ class Player:
         Check if this player has enough to end the game
         :return:
         """
-        return (max(0, len(self.crowns)-3)
-                + len(self.major_rewards)
-                + (self.successful_hits//4) >= 5)
+        return self.victory_tokens >= self.master.VICTORY_TOKENS_TO_END

@@ -1,28 +1,29 @@
 from call_of_ares.abstract.Artifact import Artifact
-from call_of_ares.abstract.DiceAction import DiceAction
 
 
-class YellowGreenWild(DiceAction, Artifact):
+class YellowGreenWild(Artifact):
     def __init__(self, player):
         super().__init__(player)
-        self.PHASE = 'DICE_ACTION'
+        self.PHASE = 'PLAYER_ACTION'
         self.text = 'Artifact: Use a YELLOW or GREEN die for any action'
+        self.valid_dice = {'YELLOW', 'GREEN'}
 
-    def use(self, die):
-        action = self.master.get_action(self.player,
-                                        self.action_validity,
-                                        cancel_effect=None)
-        if action is None:
-            result = -1
-        else:
-            result = action.use(die)
+    def use(self):
+        die = self.master.get_die(self.player,
+                                  self.dice_validity,
+                                  cancel_effect=None)
+        result = -1
+        if die is not None:
+            result = die.use(roll_types={
+                'MOVE', 'SEARCH_CROWN', 'SEARCH_ARTIFACT', 'ATTACK',
+                'SEARCH_ALTAR', 'MINOR_POWER', 'MAJOR_POWER'
+            })
             if result >= 0:
                 self.consume()
         return result
 
-    def get_valid_dice(self):
-        return {'YELLOW', 'GREEN'}
-
-    def action_validity(self, action):
-        return hasattr(action, 'hero') and not action.is_restricted
+    def dice_validity(self, die):
+        return (die in self.player.ready_pool
+                and die.NAME in self.valid_dice
+                and not die.is_being_used)
 

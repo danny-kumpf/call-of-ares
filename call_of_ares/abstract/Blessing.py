@@ -5,6 +5,7 @@ class Blessing(Consumable):
 
     def __init__(self, player):
         super().__init__(player)
+        self.PERMANENT = False
 
     def use(self, *args):
         pass
