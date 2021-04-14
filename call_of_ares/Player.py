@@ -85,38 +85,38 @@ class Player:
         self.blessing_this_turn = False
         self.used_wild_move = False
 
-        # ----------------------------- TESTING --------------------------------
-        from call_of_ares.blessings.CycleDie import CycleDie
-        from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
-        from call_of_ares.altars.TokenAltar import TokenAltar
-        from call_of_ares.altars.HealAltar import HealAltar
-        from call_of_ares.artifacts.UpgradeWhiteBlueOrRed import UpgradeWhiteBlueOrRed
-        from call_of_ares.dice.YellowDie import YellowDie
-        from call_of_ares.dice.GreenDie import GreenDie
-        from call_of_ares.dice.PinkDie import PinkDie
-        altr = TokenAltar(self.master, None)
-        altr.set_player(self)
-        afct = UpgradeWhiteBlueOrRed(self.master)
-        afct.set_player(self)
-        afct.set_player(self)
-        self.altars.append(altr)
-        self.artifacts.append(afct)
-        self.blessings.append(CycleDie(self))
-        self.tokens.append(MovementToken(self, 25))
-        self.tokens.append(DieRollPlusOneToken(self, 25))
-        self.tokens.append(CycleDieToken(self, 25))
-        self.spent_pool = ([WhiteDie(self) for i in range(0)]
-                           + [BlueDie(self) for i in range(5)]
-                           + [RedDie(self) for i in range(0)]
-                           + [YellowDie(self) for i in range(5)]
-                           + [GreenDie(self) for i in range(0)]
-                           + [PinkDie(self) for i in range(0)])
-        # self.major_rewards.append(Reward('MAJOR'))
-        # self.major_rewards.append(Reward('MAJOR'))
-        # self.major_rewards.append(Reward('MAJOR'))
-        # self.major_rewards.append(Reward('MAJOR'))
-        # self.successful_hits = 4
-        # ----------------------------------------------------------------------
+        # # ----------------------------- TESTING --------------------------------
+        # from call_of_ares.blessings.CycleDie import CycleDie
+        # from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
+        # from call_of_ares.altars.TokenAltar import TokenAltar
+        # from call_of_ares.altars.HealAltar import HealAltar
+        # from call_of_ares.artifacts.UpgradeWhiteBlueOrRed import UpgradeWhiteBlueOrRed
+        # from call_of_ares.dice.YellowDie import YellowDie
+        # from call_of_ares.dice.GreenDie import GreenDie
+        # from call_of_ares.dice.PinkDie import PinkDie
+        # altr = TokenAltar(self.master, None)
+        # altr.set_player(self)
+        # afct = UpgradeWhiteBlueOrRed(self.master)
+        # afct.set_player(self)
+        # afct.set_player(self)
+        # self.altars.append(altr)
+        # self.artifacts.append(afct)
+        # self.blessings.append(CycleDie(self))
+        # self.tokens.append(MovementToken(self, 25))
+        # self.tokens.append(DieRollPlusOneToken(self, 25))
+        # self.tokens.append(CycleDieToken(self, 25))
+        # self.spent_pool = ([WhiteDie(self) for i in range(0)]
+        #                    + [BlueDie(self) for i in range(5)]
+        #                    + [RedDie(self) for i in range(0)]
+        #                    + [YellowDie(self) for i in range(5)]
+        #                    + [GreenDie(self) for i in range(0)]
+        #                    + [PinkDie(self) for i in range(0)])
+        # # self.major_rewards.append(Reward('MAJOR'))
+        # # self.major_rewards.append(Reward('MAJOR'))
+        # # self.major_rewards.append(Reward('MAJOR'))
+        # # self.major_rewards.append(Reward('MAJOR'))
+        # # self.successful_hits = 4
+        # # ----------------------------------------------------------------------
 
     def get_actions(self):
         """
