@@ -102,9 +102,9 @@ class Player:
         # self.altars.append(altr)
         # self.artifacts.append(afct)
         # self.blessings.append(CycleDie(self))
-        # self.tokens.append(MovementToken(self, 25))
-        # self.tokens.append(DieRollPlusOneToken(self, 25))
-        # self.tokens.append(CycleDieToken(self, 25))
+        # self.add_token(MovementToken, 25)
+        # self.add_token(DieRollPlusOneToken, 25)
+        # self.add_token(CycleDieToken, 25)
         # self.spent_pool = ([WhiteDie(self) for i in range(0)]
         #                    + [BlueDie(self) for i in range(5)]
         #                    + [RedDie(self) for i in range(0)]
