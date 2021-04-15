@@ -84,6 +84,7 @@ class Player:
         self.is_turn = False
         self.blessing_this_turn = False
         self.used_wild_move = False
+        self.in_purchase_phase = False
 
         # # ----------------------------- TESTING --------------------------------
         # from call_of_ares.blessings.CycleDie import CycleDie
@@ -195,21 +196,24 @@ class Player:
 
     def enter_purchase_phase(self):
 
+        self.in_purchase_phase = True
+
         # We're in the purchase phase. Fail any dice remaining.
         while len(self.ready_pool) > 0:
             self.ready_pool[0].consume(0)  # removes itself from list
             self.add_token(RerollToken, 1)
 
         # Calculate how much money we have
-        self.money = self.calculate_money()
+        self.money += self.calculate_money()
 
-        # Leftover efficient skills tokens spend for money
+        # Leftover efficient skills tokens spend for money (OBSOLETE)
         for token in self.tokens:
             if isinstance(token, EfficientSkillsToken):
                 self.money += token.num_left
                 token.consume(token.num_left)
 
     def calculate_money(self):
+
         best_four = []
         for die in (self.purchase_pool + self.ready_pool):
             spend = die.MONEY if die.spend_for is None else die.spend_for
@@ -221,7 +225,7 @@ class Player:
 
         addl_money = sum(best_four)
         addl_money += sum([self.master.board.money_for_standing_on(hero.position)
-                      for hero in self.heroes])
+                           for hero in self.heroes])
 
         return addl_money
 
@@ -440,6 +444,8 @@ class Player:
         Do everything that happens at the end of a turn
         :return:
         """
+        self.in_purchase_phase = False
+
         # Move purchase pool dice to spent pool
         while len(self.ready_pool) > 0:
             self.ready_pool[0].consume(-1)

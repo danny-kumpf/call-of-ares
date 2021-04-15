@@ -146,7 +146,7 @@ class UpgradeDie(PurchaseAction):
 
     def upgrade_validity(self, upgrade):
         return (
-            upgrade.COST <= self.player.money
+            upgrade.get_cost() <= self.player.money
             and not upgrade.is_restricted
         )
 

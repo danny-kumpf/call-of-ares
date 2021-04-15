@@ -974,8 +974,11 @@ class UserInterface:
 
     def display_money(self):
         player = self.master.player_list[self.master.player_idx]
+        money_theyll_have = player.money
+        if not player.in_purchase_phase:
+            money_theyll_have += player.calculate_money()
         print('\nPlayer %s money: %i'
-              % (player.NAME, player.money + player.calculate_money()))
+              % (player.NAME, money_theyll_have))
 
     def display_all_players_dice(self):
         for player in self.master.player_list:
