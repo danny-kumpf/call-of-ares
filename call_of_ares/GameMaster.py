@@ -4,7 +4,7 @@ from call_of_ares.Board import Board
 from call_of_ares.artifacts.GainCycleTokens import GainCycleTokens
 from call_of_ares.artifacts.GainRerollTokens import GainRerollTokens
 from call_of_ares.artifacts.GainMovementTokens import GainMovementTokens
-from call_of_ares.artifacts.UpgradeWhiteBlueOrRed import UpgradeWhiteBlueOrRed
+from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
 from call_of_ares.artifacts.Flipper import Flipper
 from call_of_ares.artifacts.SprintOneHero import SprintOneHero
 from call_of_ares.artifacts.YellowGreenWild import YellowGreenWild
@@ -99,7 +99,7 @@ class GameMaster:
         # Add artifacts to the board
         self.artifact_deck = (
             [GainMovementTokens(self) for i in range(5)]
-            + [UpgradeWhiteBlueOrRed(self) for i in range(5)]
+            + [GainMoneyArtifact(self) for i in range(5)]
             + [GainRerollTokens(self) for i in range(5)]
             + [GainCycleTokens(self) for i in range(5)]
             + [Flipper(self) for i in range(5)]
@@ -120,7 +120,7 @@ class GameMaster:
                 + [ModifyYellow(None) for i in range(2)]
                 + [RerollRedOrBlue(None) for i in range(2)]
                 + [RerollSearchOrAttack(None) for i in range(2)]
-                + [AnyDieAsAttack(None) for i in range(3)]
+                + [AnyDieAsAttack(None) for i in range(2)]
                 + [AnyDieAsSearch(None) for i in range(3)]
                 + [UpgradeDiscount(None) for i in range(3)]
                 + [DicePurchaseDiscount(None) for i in range(3)]

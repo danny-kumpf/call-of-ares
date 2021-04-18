@@ -1,4 +1,5 @@
 from call_of_ares.abstract.MinorPower import MinorPower
+from call_of_ares.tokens.CycleDieToken import CycleDieToken
 
 
 class AdeptAttack(MinorPower):
@@ -10,7 +11,7 @@ class AdeptAttack(MinorPower):
 
     def use(self, die):
         """
-        Re-use an artifact you've used this game
+        Re-use an artifact you've used this game. Gain a Cycle Die Token.
         :param die:
         :return:
         """
@@ -34,5 +35,8 @@ class AdeptAttack(MinorPower):
                 else:
                     artifact_to_use = self.player.used_artifacts[validated_input]
                 artifact_result = artifact_to_use.use()
+
+        if result >= 0:  # if not cancelled
+            self.player.add_token(CycleDieToken, 1)
 
         return result

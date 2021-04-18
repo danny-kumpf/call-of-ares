@@ -91,13 +91,13 @@ class Player:
         # from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
         # from call_of_ares.altars.TokenAltar import TokenAltar
         # from call_of_ares.altars.HealAltar import HealAltar
-        # from call_of_ares.artifacts.UpgradeWhiteBlueOrRed import UpgradeWhiteBlueOrRed
+        # from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
         # from call_of_ares.dice.YellowDie import YellowDie
         # from call_of_ares.dice.GreenDie import GreenDie
         # from call_of_ares.dice.PinkDie import PinkDie
         # altr = TokenAltar(self.master, None)
         # altr.set_player(self)
-        # afct = UpgradeWhiteBlueOrRed(self.master)
+        # afct = GainMoneyArtifact(self.master)
         # afct.set_player(self)
         # afct.set_player(self)
         # self.altars.append(altr)
@@ -106,12 +106,13 @@ class Player:
         # self.add_token(MovementToken, 25)
         # self.add_token(DieRollPlusOneToken, 25)
         # self.add_token(CycleDieToken, 25)
+        # self.add_token(RerollToken, 50)
         # self.spent_pool = ([WhiteDie(self) for i in range(0)]
-        #                    + [BlueDie(self) for i in range(5)]
+        #                    + [BlueDie(self) for i in range(3)]
         #                    + [RedDie(self) for i in range(0)]
-        #                    + [YellowDie(self) for i in range(5)]
+        #                    + [YellowDie(self) for i in range(3)]
         #                    + [GreenDie(self) for i in range(0)]
-        #                    + [PinkDie(self) for i in range(0)])
+        #                    + [PinkDie(self) for i in range(5)])
         # # self.major_rewards.append(Reward('MAJOR'))
         # # self.major_rewards.append(Reward('MAJOR'))
         # # self.major_rewards.append(Reward('MAJOR'))
@@ -308,7 +309,7 @@ class Player:
         if self.master.items_are_hidden_for(self):
             artifact.is_hidden = True
         artifact.set_player(self)
-        artifact.is_restricted = True
+        #artifact.is_restricted = True
         self.artifacts.append(artifact)
         self.master.board.remove(artifact.position, artifact)
         self.ui.display_add_artifact(self, artifact)
@@ -364,7 +365,8 @@ class Player:
             if isinstance(reward, Reward):
                 self.add_minor_reward(reward)
             else:
-                self.blessing_this_turn = True
+                # NOTE: Removing one blessing per turn restrictino for now.
+                # self.blessing_this_turn = True
                 self.add_blessing(reward)
 
     def add_successful_hit(self):
@@ -417,7 +419,7 @@ class Player:
         while len(self.used_blessings) > 0:
             self.blessings.append(self.used_blessings.pop(0))
 
-        # Allow any artifacts or altars picked up last turn to be used
+        # Allow any artifacts or altars picked up last turn to be used (OSBOLETE)
         for artifact in self.artifacts:
             if artifact.is_restricted:
                 artifact.is_restricted = False
