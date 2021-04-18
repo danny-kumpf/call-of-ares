@@ -466,8 +466,8 @@ class Player:
         if hasattr(self, 'temp_dice_action_restriction'):
             del self.temp_dice_action_restriction
 
-        # Limit carry-over money to 2
-        self.money = min(2, self.money)
+        # Limit carry-over money
+        self.money = min(self.master.MONEY_CARRYOVER, self.money)
 
         self.is_turn = False
 

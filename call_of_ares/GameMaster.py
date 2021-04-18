@@ -111,19 +111,19 @@ class GameMaster:
 
         # Compile the blessing deck and display available blessings
         self.blessing_deck = (
-                [AddOneAnyRoll(None) for i in range(10)]
-                + [CycleDie(None) for i in range(10)]
-                + [GainMoney(None) for i in range(8)]
+                [AddOneAnyRoll(None) for i in range(3)]
+                + [CycleDie(None) for i in range(3)]
+                + [GainMoney(None) for i in range(3)]
                 + [ModifyGreenOrPink(None) for i in range(2)]
                 + [ModifyMajorPowerRoll(None) for i in range(2)]
                 + [ModifyMinorPowerRoll(None) for i in range(2)]
                 + [ModifyYellow(None) for i in range(2)]
                 + [RerollRedOrBlue(None) for i in range(2)]
                 + [RerollSearchOrAttack(None) for i in range(2)]
-                + [AnyDieAsAttack(None) for i in range(6)]
-                + [AnyDieAsSearch(None) for i in range(6)]
-                + [UpgradeDiscount(None) for i in range(8)]
-                + [DicePurchaseDiscount(None) for i in range(8)]
+                + [AnyDieAsAttack(None) for i in range(3)]
+                + [AnyDieAsSearch(None) for i in range(3)]
+                + [UpgradeDiscount(None) for i in range(3)]
+                + [DicePurchaseDiscount(None) for i in range(3)]
         )
         self.available_blessings = []
 
@@ -195,6 +195,7 @@ class GameMaster:
 
         self.VICTORY_TOKENS_TO_END = 6
         self.CENTER_MONEY_RADIUS = 3
+        self.MONEY_CARRYOVER = 999
 
         self.turn_start = None
 

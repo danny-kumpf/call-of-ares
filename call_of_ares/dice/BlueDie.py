@@ -7,7 +7,7 @@ class BlueDie(Die):
         super().__init__(player)
         self.NAME = 'BLUE'
         self.PURCHASE_COST = 2
-        self.MONEY = 2
+        self.MONEY = 1
         self.set_text()
         self.modifier = 0
         self.BASE_VALID_ROLL_TYPES = {'SEARCH_CROWN', 'SEARCH_ARTIFACT'}
