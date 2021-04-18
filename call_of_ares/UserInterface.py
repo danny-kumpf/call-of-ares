@@ -785,7 +785,13 @@ class UserInterface:
         print('\nSWIFT ATTACK: Move %i of 3. Hit used? %s' % (i+1, has_hit))
 
     def display_hero_to_hit(self):
-        print('\nSelect a hero to hit. Any other selection cancels this hit')
+        print('\nSelect a hero to hit. Any other selection postpones this hit')
+
+    def display_swift_search(self, i, has_hit):
+        print('\nSWIFT SAERCH: Move %i of 3. Collect used? %s' % (i+1, has_hit))
+
+    def display_artifact_to_collect(self):
+        print('\nSelect an artifact to collect. Any other selection postpones this collection')
 
     def display_gift_of_the_nile(self, i):
         print('\nGIFT OF THE NILE: Up to two times, move a hero one space'

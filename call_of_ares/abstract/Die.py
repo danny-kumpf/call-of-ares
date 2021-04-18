@@ -25,16 +25,19 @@ class Die(Consumable):
         self.this_roll_valid_types = None
         self.is_being_used = False
         self.upgrades = []
+        self.temp_roll_type_restriction = {}
 
-    # def set_player(self, player):
-    #     super().set_player(player)
-    #     for ug in self.upgrades:
-    #         print(ug.player)
-    #         print(ug.master)
-    #         print(ug.ui)
-    #         ug.player = player
-    #         ug.master = self.master
-    #         ug.ui = self.ui
+    def set_player(self, player):
+        super().set_player(player)
+        for ug in self.upgrades:  # feels hacky. oh well.
+            if ug.is_restricted and self.player.victory_tokens > 0:
+                ug.is_restricted = False
+            # print(ug.player)
+            # print(ug.master)
+            # print(ug.ui)
+            # ug.player = player
+            # ug.master = self.master
+            # ug.ui = self.ui
 
     def use(self, roll_types=None):
         self.is_being_used = True
@@ -75,6 +78,8 @@ class Die(Consumable):
         :return:
         """
         self.set_value(None)
+        self.temp_roll_type_restriction = {}
+
         loc = self.player.find_die(self)
         loc.remove(self)
         if result in [0, 1]:  # succes
@@ -224,10 +229,13 @@ class Die(Consumable):
         other.spend_for = self.spend_for
 
     def get_valid_roll_types(self):
-        base_roll_types = copy.copy(self.BASE_VALID_ROLL_TYPES)
+        roll_types = copy.copy(self.BASE_VALID_ROLL_TYPES)
         if not self.player.used_wild_move:
-            base_roll_types.add('MOVE')
-        return base_roll_types
+            roll_types.add('MOVE')
+        for item in self.temp_roll_type_restriction:
+            if item in roll_types:
+                roll_types.remove(item)
+        return roll_types
 
     def dice_action_validity(self, action):
         """

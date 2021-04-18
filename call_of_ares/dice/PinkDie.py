@@ -5,7 +5,7 @@ class PinkDie(Die):
     def __init__(self, player):
         super().__init__(player)
         self.NAME = 'PINK'
-        self.PURCHASE_COST = 12
+        self.PURCHASE_COST = 13
         self.MONEY = 0
         self.set_text()
         self.modifier = 1

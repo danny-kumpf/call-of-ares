@@ -7,7 +7,8 @@ class PushThroughThePain(MajorPower):
         self.required_roll = 3
         self.NAME = 'PUSH THROUGH THE PAIN'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
-        self.dice_used_this_turn = []
+        #self.dice_used_this_turn = []
+        #self.drawn = []
 
     def use(self, die):
         """
@@ -22,7 +23,7 @@ class PushThroughThePain(MajorPower):
 
         roll, result = die.perform_roll(self.roll_type, self.required_roll)
         if result:
-            self.dice_used_this_turn.append(die)
+            #self.dice_used_this_turn.append(die)
 
             # Celt takes one damage
             self.hero.take_damage()
@@ -32,7 +33,7 @@ class PushThroughThePain(MajorPower):
 
             # Draw three dice from purchase pool
             for i in range(3):
-                print(self.dice_used_this_turn)
+                # print(self.dice_used_this_turn)
                 die = self.master.get_die(self.player,
                                           self.validity_fn,
                                           cancel_effect='END')
@@ -44,11 +45,20 @@ class PushThroughThePain(MajorPower):
                 self.player.find_die(die).remove(die)
                 self.player.ready_pool.append(die)
 
+                # Cant use dice drawn by PTTP to use PTTP
+                die.temp_roll_type_restriction = {'MAJOR_POWER'}
+
         return result
 
     def validity_fn(self, die):
-        return (die not in self.dice_used_this_turn
-                and die in self.player.purchase_pool)
+        """
+        Which dice can we bring back from the dead?
+        :param die:
+        :return:
+        """
+        # return (die not in self.dice_used_this_turn
+        #         and die in self.player.purchase_pool)
+        return die in self.player.purchase_pool
 
 
 def temp_dice_action_restriction(action):
