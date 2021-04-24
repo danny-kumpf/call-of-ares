@@ -111,9 +111,9 @@ class GameMaster:
 
         # Compile the blessing deck and display available blessings
         self.blessing_deck = (
-                [AddOneAnyRoll(None) for i in range(3)]
-                + [CycleDie(None) for i in range(3)]
-                + [GainMoney(None) for i in range(3)]
+                [AddOneAnyRoll(None) for i in range(2)]
+                + [CycleDie(None) for i in range(2)]
+                + [GainMoney(None) for i in range(2)]
                 + [ModifyGreenOrPink(None) for i in range(2)]
                 + [ModifyMajorPowerRoll(None) for i in range(2)]
                 + [ModifyMinorPowerRoll(None) for i in range(2)]
@@ -121,9 +121,9 @@ class GameMaster:
                 + [RerollRedOrBlue(None) for i in range(2)]
                 + [RerollSearchOrAttack(None) for i in range(2)]
                 + [AnyDieAsAttack(None) for i in range(2)]
-                + [AnyDieAsSearch(None) for i in range(3)]
-                + [UpgradeDiscount(None) for i in range(3)]
-                + [DicePurchaseDiscount(None) for i in range(3)]
+                + [AnyDieAsSearch(None) for i in range(2)]
+                + [UpgradeDiscount(None) for i in range(2)]
+                + [DicePurchaseDiscount(None) for i in range(2)]
         )
         self.available_blessings = []
 
