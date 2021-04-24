@@ -999,8 +999,9 @@ class UserInterface:
     def display_singleplayer(self):
         print('\n[SERVER] No server found. Mode: SINGLEPLAYER')
 
-    def display_consume(self, obj):
-        print('\nPlayer %s used up %s' % (obj.player.NAME, obj.text))
+    def display_consume(self, obj, n=None):
+        n_str = '' if n is None else '%i ' % n
+        print('\nPlayer %s used up %s%s' % (obj.player.NAME, n_str, obj.text))
 
     def display_determined_attack(self):
         print('\nYou may use any of your blessings to move the TEMPLAR one space')

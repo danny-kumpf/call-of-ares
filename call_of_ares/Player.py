@@ -16,6 +16,7 @@ from call_of_ares.misc.DicePurchasing import PurchaseGreenDie
 from call_of_ares.misc.DicePurchasing import PurchasePinkDie
 from call_of_ares.misc.DicePurchasing import UpgradeDie
 from call_of_ares.tokens.EfficientSkillsToken import EfficientSkillsToken
+from call_of_ares.blessings.GainMoney import GainMoney
 
 
 class Player:
@@ -88,7 +89,7 @@ class Player:
 
         # # ----------------------------- TESTING --------------------------------
         # from call_of_ares.blessings.CycleDie import CycleDie
-        # from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
+        # from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
         # from call_of_ares.altars.TokenAltar import TokenAltar
         # from call_of_ares.altars.HealAltar import HealAltar
         # from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
@@ -102,7 +103,7 @@ class Player:
         # afct.set_player(self)
         # self.altars.append(altr)
         # self.artifacts.append(afct)
-        # self.blessings.append(CycleDie(self))
+        # self.blessings.append(DicePurchaseDiscount(self))
         # self.add_token(MovementToken, 25)
         # self.add_token(DieRollPlusOneToken, 25)
         # self.add_token(CycleDieToken, 25)
@@ -199,21 +200,26 @@ class Player:
 
         self.in_purchase_phase = True
 
+        # Use any spend blessings automatically
+        for blessing in self.blessings:
+            if blessing.PURCHASER:
+                blessing.use()
+
         # We're in the purchase phase. Fail any dice remaining.
         while len(self.ready_pool) > 0:
             self.ready_pool[0].consume(0)  # removes itself from list
             self.add_token(RerollToken, 1)
 
-        # Calculate how much money we have
+        # Calculate how much money we have. AFTER doing all of the above, or else
+        # we'd double count.
         self.money += self.calculate_money()
 
-        # Leftover efficient skills tokens spend for money (OBSOLETE)
-        for token in self.tokens:
-            if isinstance(token, EfficientSkillsToken):
-                self.money += token.num_left
-                token.consume(token.num_left)
-
     def calculate_money(self):
+        addl_money = 0
+
+        for blessing in self.blessings:
+            if isinstance(blessing, GainMoney):
+                addl_money += 1
 
         best_four = []
         for die in (self.purchase_pool + self.ready_pool):
@@ -224,7 +230,7 @@ class Player:
                 # Better than the worse die we included so far
                 best_four[best_four.index(min(best_four))] = spend
 
-        addl_money = sum(best_four)
+        addl_money += sum(best_four)
         addl_money += sum([self.master.board.money_for_standing_on(hero.position)
                            for hero in self.heroes])
 
@@ -287,8 +293,6 @@ class Player:
         self.blessings.append(blessing)
         self.master.available_blessings.remove(blessing)
         self.ui.display_add_blessing(self, blessing)
-        if blessing.PERMANENT:
-            blessing.use()
         self.master.refresh_blessings()
 
     def add_minor_reward(self, reward):
@@ -365,8 +369,8 @@ class Player:
             if isinstance(reward, Reward):
                 self.add_minor_reward(reward)
             else:
-                # NOTE: Removing one blessing per turn restrictino for now.
-                # self.blessing_this_turn = True
+                # NOTE: Adding one blessing per turn restrictino for now.
+                self.blessing_this_turn = True
                 self.add_blessing(reward)
 
     def add_successful_hit(self):
@@ -418,6 +422,10 @@ class Player:
         # Make any used blessings available again
         while len(self.used_blessings) > 0:
             self.blessings.append(self.used_blessings.pop(0))
+
+        # Reset spend modifiers
+        self.purchase_discount = 0
+        self.upgrade_discount = 0
 
         # Allow any artifacts or altars picked up last turn to be used (OSBOLETE)
         for artifact in self.artifacts:

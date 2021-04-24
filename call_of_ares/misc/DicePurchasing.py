@@ -220,7 +220,7 @@ class YellowIntoGreen(UpgradeAction):
     def __init__(self, die, restricted=False):
         super().__init__(die, restricted)
         self.die = die
-        self.COST = 6
+        self.COST = 7
         self.upgrades_into = GreenDie.GreenDie(None)
 
 
@@ -228,5 +228,5 @@ class GreenIntoPink(UpgradeAction):
     def __init__(self, die, restricted=False):
         super().__init__(die, restricted)
         self.die = die
-        self.COST = 3
+        self.COST = 4
         self.upgrades_into = PinkDie.PinkDie(None)
