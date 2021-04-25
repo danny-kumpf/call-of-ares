@@ -89,6 +89,7 @@ class Player:
 
         # # ----------------------------- TESTING --------------------------------
         # from call_of_ares.blessings.CycleDie import CycleDie
+        # from call_of_ares.artifacts.GainMiscTokens import GainMiscTokens
         # from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
         # from call_of_ares.altars.TokenAltar import TokenAltar
         # from call_of_ares.altars.HealAltar import HealAltar
@@ -98,8 +99,7 @@ class Player:
         # from call_of_ares.dice.PinkDie import PinkDie
         # altr = TokenAltar(self.master, None)
         # altr.set_player(self)
-        # afct = GainMoneyArtifact(self.master)
-        # afct.set_player(self)
+        # afct = GainMiscTokens(self.master)
         # afct.set_player(self)
         # self.altars.append(altr)
         # self.artifacts.append(afct)
@@ -320,7 +320,7 @@ class Player:
 
     def add_crown(self, crown):
         self.crowns.append(crown)
-        if len(self.crowns) > 2:
+        if len(self.crowns) > self.master.N_CROWNS_BEFORE_VT:
             self.add_victory_token()
         self.master.board.remove(crown.position, crown)
         self.victory_points += crown.points

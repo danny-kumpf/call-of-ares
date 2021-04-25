@@ -8,6 +8,7 @@ class AdeptAttack(MinorPower):
         self.required_roll = 2
         self.NAME = 'ADEPT ATTACK'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
+        self.N_MONEY = 2
 
     def use(self, die):
         """
@@ -37,6 +38,8 @@ class AdeptAttack(MinorPower):
                 artifact_result = artifact_to_use.use()
 
         if result >= 0:  # if not cancelled
-            self.player.add_token(CycleDieToken, 1)
+            self.player.money += self.N_MONEY
+            self.ui.display_gain_money(self.N_MONEY, self.player)
+            #self.player.add_token(CycleDieToken, 1)
 
         return result

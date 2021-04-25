@@ -9,6 +9,7 @@ from call_of_ares.artifacts.Flipper import Flipper
 from call_of_ares.artifacts.SprintOneHero import SprintOneHero
 from call_of_ares.artifacts.YellowGreenWild import YellowGreenWild
 from call_of_ares.artifacts.GainDieRollTokens import GainDieRollTokens
+from call_of_ares.artifacts.GainMiscTokens import GainMiscTokens
 from call_of_ares.blessings.AddOneAnyRoll import AddOneAnyRoll
 from call_of_ares.blessings.CycleDie import CycleDie
 from call_of_ares.blessings.GainMoney import GainMoney
@@ -99,13 +100,14 @@ class GameMaster:
         # Add artifacts to the board
         self.artifact_deck = (
             [GainMovementTokens(self) for i in range(5)]
-            + [GainMoneyArtifact(self) for i in range(5)]
+            + [GainMoneyArtifact(self) for i in range(4)]
             + [GainRerollTokens(self) for i in range(5)]
-            + [GainCycleTokens(self) for i in range(5)]
+            + [GainCycleTokens(self) for i in range(4)]
             + [Flipper(self) for i in range(5)]
-            + [SprintOneHero(self) for i in range(5)]
-            + [YellowGreenWild(self) for i in range(5)]
+            + [SprintOneHero(self) for i in range(4)]
+            + [YellowGreenWild(self) for i in range(4)]
             + [GainDieRollTokens(self) for i in range(5)]
+            + [GainMiscTokens(self) for i in range(5)]
         )
         self.board.add_all_artifacts()
 
@@ -187,13 +189,14 @@ class GameMaster:
                 4: 4,
                 5: 4,
                 6: 5,
-                8: 7,
-                11: 10,
+                8: 6,
+                11: 9,
             }
         }
         self.CENTER_CROWN_3P_POINTS = 7  # yay, hardcoded
 
         self.VICTORY_TOKENS_TO_END = 6
+        self.N_CROWNS_BEFORE_VT = 4
         self.CENTER_MONEY_RADIUS = 3
         self.MONEY_CARRYOVER = 999
 
