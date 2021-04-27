@@ -101,15 +101,15 @@ class GameMaster:
         # Add artifacts to the board
         self.artifact_deck = (
             [GainMovementTokens(self) for i in range(5)]
-            + [GainMoneyArtifact(self) for i in range(4)]
+            + [GainMoneyArtifact(self) for i in range(5)]
             + [GainRerollTokens(self) for i in range(5)]
-            + [GainCycleTokens(self) for i in range(4)]
+            + [GainCycleTokens(self) for i in range(5)]
             + [Flipper(self) for i in range(5)]
-            + [SprintOneHero(self) for i in range(4)]
-            + [AnyDieAsYellow(self) for i in range(4)]
+            + [SprintOneHero(self) for i in range(5)]
+            + [AnyDieAsYellow(self) for i in range(5)]
             + [GainDieRollTokens(self) for i in range(5)]
-            + [GainMiscTokens(self) for i in range(2)]
-            + [GainMiscTokens2(self) for i in range(2)]
+            + [GainMiscTokens(self) for i in range(3)]
+            + [GainMiscTokens2(self) for i in range(3)]
         )
         self.board.add_all_artifacts()
 
