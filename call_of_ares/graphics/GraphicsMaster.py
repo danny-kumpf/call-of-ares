@@ -257,13 +257,16 @@ class GraphicsMaster:
         pygame.mixer.Sound.play(self.death_sound)
 
     def play_move(self):
-        pygame.mixer.Sound.play(self.move_sound)
+        if self.master.playback_mode == 'LIVE':
+            pygame.mixer.Sound.play(self.move_sound)
 
     def play_victory_token(self):
-        pygame.mixer.Sound.play(self.victory_token_sound)
+        if self.master.playback_mode == 'LIVE':
+            pygame.mixer.Sound.play(self.victory_token_sound)
 
     def play_cancel(self):
-        pygame.mixer.Sound.play(self.cancel_sound)
+        if self.master.playback_mode == 'LIVE':
+            pygame.mixer.Sound.play(self.cancel_sound)
 
     def play_game_over(self):
         pygame.mixer.Sound.play(self.game_over_sound)
