@@ -461,7 +461,7 @@ class GameMaster:
         return HealAltar(self, tile)
 
     def refresh_blessings(self):
-        while len(self.available_blessings) < 4:
+        while len(self.available_blessings) < 4 and len(self.blessing_deck) > 0:
             idx = random.randrange(len(self.blessing_deck))
             self.available_blessings.append(self.blessing_deck.pop(idx))
         self.ui.display_available_blessings()
