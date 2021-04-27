@@ -1,11 +1,11 @@
 from call_of_ares.abstract.Blessing import Blessing
 
 
-class AnyDieAsSearch(Blessing):
+class AnyDieAsAttackOrSearch(Blessing):
     def __init__(self, player):
         super().__init__(player)
         self.PHASE = 'PLAYER_ACTION'
-        self.text = 'Blessing: Use any die to SEARCH'
+        self.text = 'Blessing: Use any die to ATTACK or SEARCH'
         self.valid_dice = {'WHITE', 'BLUE', 'RED', 'YELLOW', 'GREEN', 'PINK'}
 
     def use(self):
@@ -13,7 +13,8 @@ class AnyDieAsSearch(Blessing):
                                   self.dice_validity,
                                   cancel_effect=None)
         if die is not None:
-            result = die.use(roll_types={'SEARCH_ARTIFACT', 'SEARCH_CROWN'})
+            result = die.use(
+                roll_types={'ATTACK', 'SEARCH_ARTIFACT', 'SEARCH_CROWN'})
             if result >= 0:
                 self.consume()
 

@@ -23,9 +23,9 @@ class Flipper(Artifact):
                 this_res = -1
             else:
                 target_info = TargetingInfo(hero.position,
-                                            [1, 2, 3, 4],
+                                            [1, 2, 3],
                                             hero.attack.target_validity,
-                                            linear=False,
+                                            linear=True,
                                             los=False,
                                             wrap=False)
                 target = self.master.get_target(target_info,

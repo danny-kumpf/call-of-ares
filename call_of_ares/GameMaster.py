@@ -7,9 +7,10 @@ from call_of_ares.artifacts.GainMovementTokens import GainMovementTokens
 from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
 from call_of_ares.artifacts.Flipper import Flipper
 from call_of_ares.artifacts.SprintOneHero import SprintOneHero
-from call_of_ares.artifacts.YellowGreenWild import YellowGreenWild
+from call_of_ares.artifacts.AnyDieAsYellow import AnyDieAsYellow
 from call_of_ares.artifacts.GainDieRollTokens import GainDieRollTokens
 from call_of_ares.artifacts.GainMiscTokens import GainMiscTokens
+from call_of_ares.artifacts.GainMiscTokens2 import GainMiscTokens2
 from call_of_ares.blessings.AddOneAnyRoll import AddOneAnyRoll
 from call_of_ares.blessings.CycleDie import CycleDie
 from call_of_ares.blessings.GainMoney import GainMoney
@@ -17,12 +18,12 @@ from call_of_ares.blessings.ModifyGreenOrPink import ModifyGreenOrPink
 from call_of_ares.blessings.ModifyMajorPowerRoll import ModifyMajorPowerRoll
 from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
 from call_of_ares.blessings.ModifyYellow import ModifyYellow
-from call_of_ares.blessings.RerollRedOrBlue import RerollRedOrBlue
-from call_of_ares.blessings.RerollSearchOrAttack import RerollSearchOrAttack
-from call_of_ares.blessings.AnyDieAsAttack import AnyDieAsAttack
-from call_of_ares.blessings.AnyDieAsSearch import AnyDieAsSearch
+from call_of_ares.blessings.ModifyRedOrBlue import ModifyRedOrBlue
+from call_of_ares.blessings.ModifySearchOrAttack import ModifySearchOrAttack
+from call_of_ares.blessings.AnyDieAsAttackOrSearch import AnyDieAsAttackOrSearch
 from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
 from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
+from call_of_ares.blessings.RerollAnyDie import RerollAnyDie
 from call_of_ares.dice.WhiteDie import WhiteDie
 from call_of_ares.dice.BlueDie import BlueDie
 from call_of_ares.dice.RedDie import RedDie
@@ -105,9 +106,10 @@ class GameMaster:
             + [GainCycleTokens(self) for i in range(4)]
             + [Flipper(self) for i in range(5)]
             + [SprintOneHero(self) for i in range(4)]
-            + [YellowGreenWild(self) for i in range(4)]
+            + [AnyDieAsYellow(self) for i in range(4)]
             + [GainDieRollTokens(self) for i in range(5)]
-            + [GainMiscTokens(self) for i in range(5)]
+            + [GainMiscTokens(self) for i in range(2)]
+            + [GainMiscTokens2(self) for i in range(2)]
         )
         self.board.add_all_artifacts()
 
@@ -120,12 +122,12 @@ class GameMaster:
                 + [ModifyMajorPowerRoll(None) for i in range(2)]
                 + [ModifyMinorPowerRoll(None) for i in range(2)]
                 + [ModifyYellow(None) for i in range(2)]
-                + [RerollRedOrBlue(None) for i in range(2)]
-                + [RerollSearchOrAttack(None) for i in range(2)]
-                + [AnyDieAsAttack(None) for i in range(2)]
-                + [AnyDieAsSearch(None) for i in range(2)]
+                + [ModifyRedOrBlue(None) for i in range(2)]
+                + [ModifySearchOrAttack(None) for i in range(2)]
+                + [AnyDieAsAttackOrSearch(None) for i in range(2)]
                 + [UpgradeDiscount(None) for i in range(2)]
                 + [DicePurchaseDiscount(None) for i in range(2)]
+                + [RerollAnyDie(None) for i in range(2)]
         )
         self.available_blessings = []
 

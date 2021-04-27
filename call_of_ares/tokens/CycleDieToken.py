@@ -11,13 +11,14 @@ class CycleDieToken(Token):
     def use(self):
         self.player.draw_dice(1)
         self.ui.display_discard_die()
-        die = self.master.get_die(self.player,
-                                  self.validity_fn,
-                                  cancel_effect='FORCE')
-        if die is None:  # turn timed out
-            die = self.player.ready_pool[0]
+        validated_input = self.ui.prompt_from_list(
+            self.player.ready_pool,
+            'Your dice (to DISCARD):',
+            'Select a die to DISCARD',
+            cancel_effect='FORCE'
+        )
+        if validated_input is None:
+            validated_input = 0
+        die = self.player.ready_pool[validated_input]
         die.consume(-1)
         self.consume()
-
-    def validity_fn(self, die):
-        return die in self.player.ready_pool

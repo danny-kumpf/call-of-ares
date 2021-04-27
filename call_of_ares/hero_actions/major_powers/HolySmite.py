@@ -1,0 +1,72 @@
+from call_of_ares.abstract.MajorPower import MajorPower
+from call_of_ares.misc.TargetingInfo import TargetingInfo
+
+
+class HolySmite(MajorPower):
+    def __init__(self, hero):
+        super().__init__(hero)
+        self.required_roll = 4
+        self.NAME = 'HOLY SMITE'
+        self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
+        self.N_ATTACKS = 3
+        self.BLESSING_LIMIT = 7
+
+    def use(self, die):
+        """
+        Range 1 triple attack. If you have >=7 blessings, you may flip over
+        unused blessings in between attacks to move one space each.
+        :param die:
+        :return:
+        """
+        target_info = TargetingInfo(self.hero.position,
+                                    [1],
+                                    self.hero.attack.target_validity,
+                                    linear=False,
+                                    los=True,
+                                    wrap=False)
+        result = -1
+        for i in range(self.N_ATTACKS):
+            if (
+                (len(self.player.blessings)
+                 + len(self.player.used_blessings)) >= self.BLESSING_LIMIT
+            ):
+                moved = self.move_with_blessings()
+                if moved and result < 0:
+                    # If we move, the attack can no longer be cancelled.
+                    result = 0
+
+            cancel_effect = None if result < 0 else 'END'
+            this_res = self.hero.attack.use(die,
+                                            target_info=target_info,
+                                            required_roll=self.required_roll,
+                                            roll_type=self.roll_type,
+                                            cancel_effect=cancel_effect)
+            if this_res >= 0:
+                result = int(result or this_res)
+            else:
+                # if attacks are cancelled (-1), we need to just return
+                # whatever the result of the earlier rolls/moves were
+                break
+
+        return result
+
+    def move_with_blessings(self):
+        # You may use any blessing to move the TEMPLAR one space
+        moved = False
+        while len(self.player.blessings) > 0:
+            # flip over a blessing to move
+            self.ui.display_determined_attack()
+            validated_input = self.ui.prompt_from_list(
+                self.player.blessings,
+                'Your unused blessings:',
+                'Use a blessing to MOVE (any other input continues attack)',
+                cancel_effect=None)
+            if validated_input is not None:
+                move_res = self.hero.move.use(max_move=1, cancel_effect=None)
+                if move_res == 1:
+                    self.player.blessings[validated_input].consume()
+                    moved = True
+            else:
+                break
+        return moved
+

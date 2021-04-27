@@ -27,11 +27,15 @@ class InventiveTraining(MajorPower):
 
             # Moev one die to spent pool
             self.ui.display_discard_die()
-            rmv_die = self.master.get_die(self.player,
-                                          self.validity_fn,
-                                          cancel_effect='FORCE')
-            if rmv_die is None:  # turn timed out
-                rmv_die = self.drawn_dice[0]
+            validated_input = self.ui.prompt_from_list(
+                self.drawn_dice,
+                'Drawn dice (to DISCARD)',
+                'Select a drawn die to DISCARD',
+                cancel_effect='FORCE'
+            )
+            if validated_input is None:  # turn timed out
+                validated_input = 0
+            rmv_die = self.drawn_dice[validated_input]
             rmv_die.consume(-1)
 
             # Mark the dice as drawn
@@ -41,11 +45,3 @@ class InventiveTraining(MajorPower):
 
         self.drawn_dice = []  # reset this. doesn't really matter
         return result
-
-    def validity_fn(self, die):
-        """
-        Return True only for those dice we just drew
-        :param die:
-        :return:
-        """
-        return die in self.drawn_dice

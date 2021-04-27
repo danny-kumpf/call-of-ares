@@ -1,5 +1,5 @@
 from call_of_ares.abstract.Hero import Hero
-from call_of_ares.hero_actions.minor_powers.SwiftSearch import SwiftSearch
+from call_of_ares.hero_actions.minor_powers.SwiftAttack import SwiftAttack
 from call_of_ares.hero_actions.major_powers.VersatileSkills import VersatileSkills
 
 
@@ -11,7 +11,7 @@ class Spartan(Hero):
         self.MOVES = (1, 2, 2, 3, 4, 6)
         self.RED = 3
         self.BLUE = 5
-        self.minor_power = SwiftSearch(self)
+        self.minor_power = SwiftAttack(self)
         self.major_power = VersatileSkills(self)
         self.health = self.BASE_HEALTH
         self.link_graphic()

@@ -1,5 +1,5 @@
 from call_of_ares.abstract.Hero import Hero
-from call_of_ares.hero_actions.minor_powers.AdeptAttack import AdeptAttack
+from call_of_ares.hero_actions.minor_powers.Pillage import Pillage
 from call_of_ares.hero_actions.major_powers.ValiantCharge import ValiantCharge
 
 
@@ -11,7 +11,7 @@ class Viking(Hero):
         self.MOVES = (1, 3, 3, 3, 3, 4)
         self.RED = 2
         self.BLUE = 3
-        self.minor_power = AdeptAttack(self)
+        self.minor_power = Pillage(self)
         self.major_power = ValiantCharge(self)
         self.health = self.BASE_HEALTH
         self.link_graphic()
