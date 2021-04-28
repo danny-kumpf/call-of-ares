@@ -469,8 +469,9 @@ class GameMaster:
 
     def cycle_oldest_blessing(self):
         # New blessings are APPENDED, so the earliest one is the first one
-        self.available_blessings.pop(0)
-        self.refresh_blessings()
+        if len(self.available_blessings) > 0:
+            self.available_blessings.pop(0)
+            self.refresh_blessings()
 
     def get_action(self, player, validity_fn, cancel_effect=None, actions=None):
         """
