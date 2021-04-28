@@ -18,12 +18,7 @@ class HolySmite(MajorPower):
         :param die:
         :return:
         """
-        target_info = TargetingInfo(self.hero.position,
-                                    [1],
-                                    self.hero.attack.target_validity,
-                                    linear=False,
-                                    los=True,
-                                    wrap=False)
+
         result = -1
         for i in range(self.N_ATTACKS):
             if (
@@ -35,6 +30,12 @@ class HolySmite(MajorPower):
                     # If we move, the attack can no longer be cancelled.
                     result = 0
 
+            target_info = TargetingInfo(self.hero.position,
+                                        [1],
+                                        self.hero.attack.target_validity,
+                                        linear=False,
+                                        los=True,
+                                        wrap=False)
             cancel_effect = None if result < 0 else 'END'
             this_res = self.hero.attack.use(die,
                                             target_info=target_info,
