@@ -7,8 +7,10 @@ from call_of_ares.artifacts.GainMovementTokens import GainMovementTokens
 from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
 from call_of_ares.artifacts.Flipper import Flipper
 from call_of_ares.artifacts.SprintOneHero import SprintOneHero
-from call_of_ares.artifacts.YellowGreenWild import YellowGreenWild
+from call_of_ares.artifacts.AnyDieAsYellow import AnyDieAsYellow
 from call_of_ares.artifacts.GainDieRollTokens import GainDieRollTokens
+from call_of_ares.artifacts.GainMiscTokens import GainMiscTokens
+from call_of_ares.artifacts.GainMiscTokens2 import GainMiscTokens2
 from call_of_ares.blessings.AddOneAnyRoll import AddOneAnyRoll
 from call_of_ares.blessings.CycleDie import CycleDie
 from call_of_ares.blessings.GainMoney import GainMoney
@@ -16,12 +18,11 @@ from call_of_ares.blessings.ModifyGreenOrPink import ModifyGreenOrPink
 from call_of_ares.blessings.ModifyMajorPowerRoll import ModifyMajorPowerRoll
 from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
 from call_of_ares.blessings.ModifyYellow import ModifyYellow
-from call_of_ares.blessings.RerollRedOrBlue import RerollRedOrBlue
-from call_of_ares.blessings.RerollSearchOrAttack import RerollSearchOrAttack
-from call_of_ares.blessings.AnyDieAsAttack import AnyDieAsAttack
-from call_of_ares.blessings.AnyDieAsSearch import AnyDieAsSearch
-from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
+from call_of_ares.blessings.ModifyRedOrBlue import ModifyRedOrBlue
+from call_of_ares.blessings.ModifySearchOrAttack import ModifySearchOrAttack
+from call_of_ares.blessings.AnyDieAsAttackOrSearch import AnyDieAsAttackOrSearch
 from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
+from call_of_ares.blessings.RerollAnyDie import RerollAnyDie
 from call_of_ares.dice.WhiteDie import WhiteDie
 from call_of_ares.dice.BlueDie import BlueDie
 from call_of_ares.dice.RedDie import RedDie
@@ -33,7 +34,7 @@ from call_of_ares.altars.HealAltar import HealAltar
 from call_of_ares.altars.TokenAltar import TokenAltar
 from call_of_ares.altars.WildDieAltar import WildDieAltar
 from call_of_ares.altars.DrawTwoAltar import DrawTwoAltar
-from call_of_ares.altars.BlessingAndArtifactAltar import BlessingAndArtifactAltar
+from call_of_ares.altars.DoubleFlipper import DoubleFlipper
 from call_of_ares.misc.Reward import Reward
 from call_of_ares.graphics.GraphicsMaster import GraphicsMaster
 from call_of_ares.heroes.Aztec import Aztec
@@ -104,8 +105,10 @@ class GameMaster:
             + [GainCycleTokens(self) for i in range(5)]
             + [Flipper(self) for i in range(5)]
             + [SprintOneHero(self) for i in range(5)]
-            + [YellowGreenWild(self) for i in range(5)]
+            + [AnyDieAsYellow(self) for i in range(5)]
             + [GainDieRollTokens(self) for i in range(5)]
+            + [GainMiscTokens(self) for i in range(3)]
+            + [GainMiscTokens2(self) for i in range(3)]
         )
         self.board.add_all_artifacts()
 
@@ -118,19 +121,18 @@ class GameMaster:
                 + [ModifyMajorPowerRoll(None) for i in range(2)]
                 + [ModifyMinorPowerRoll(None) for i in range(2)]
                 + [ModifyYellow(None) for i in range(2)]
-                + [RerollRedOrBlue(None) for i in range(2)]
-                + [RerollSearchOrAttack(None) for i in range(2)]
-                + [AnyDieAsAttack(None) for i in range(2)]
-                + [AnyDieAsSearch(None) for i in range(2)]
-                + [UpgradeDiscount(None) for i in range(2)]
+                + [ModifyRedOrBlue(None) for i in range(2)]
+                + [ModifySearchOrAttack(None) for i in range(2)]
+                + [AnyDieAsAttackOrSearch(None) for i in range(2)]
                 + [DicePurchaseDiscount(None) for i in range(2)]
+                + [RerollAnyDie(None) for i in range(2)]
         )
         self.available_blessings = []
 
         # Add altars to the board. Dont need a minor altar deck, as there's only
         # one type of minor altar
         self.major_altar_deck = [
-            BlessingAndArtifactAltar(self, None),
+            DoubleFlipper(self, None),
             DrawTwoAltar(self, None),
             TokenAltar(self, None),
             WildDieAltar(self, None)
@@ -187,13 +189,14 @@ class GameMaster:
                 4: 4,
                 5: 4,
                 6: 5,
-                8: 7,
-                11: 10,
+                8: 6,
+                11: 9,
             }
         }
         self.CENTER_CROWN_3P_POINTS = 7  # yay, hardcoded
 
         self.VICTORY_TOKENS_TO_END = 6
+        self.N_CROWNS_BEFORE_VT = 4
         self.CENTER_MONEY_RADIUS = 3
         self.MONEY_CARRYOVER = 999
 
@@ -456,7 +459,7 @@ class GameMaster:
         return HealAltar(self, tile)
 
     def refresh_blessings(self):
-        while len(self.available_blessings) < 4:
+        while len(self.available_blessings) < 4 and len(self.blessing_deck) > 0:
             idx = random.randrange(len(self.blessing_deck))
             self.available_blessings.append(self.blessing_deck.pop(idx))
         self.ui.display_available_blessings()
@@ -464,8 +467,9 @@ class GameMaster:
 
     def cycle_oldest_blessing(self):
         # New blessings are APPENDED, so the earliest one is the first one
-        self.available_blessings.pop(0)
-        self.refresh_blessings()
+        if len(self.available_blessings) > 0:
+            self.available_blessings.pop(0)
+            self.refresh_blessings()
 
     def get_action(self, player, validity_fn, cancel_effect=None, actions=None):
         """

@@ -1,42 +1,38 @@
+from call_of_ares.misc.TargetingInfo import TargetingInfo
 from call_of_ares.abstract.MinorPower import MinorPower
-from call_of_ares.tokens.CycleDieToken import CycleDieToken
+from call_of_ares.tokens.DieRollPlusOneToken import DieRollPlusOneToken
 
 
 class AdeptAttack(MinorPower):
     def __init__(self, hero):
         super().__init__(hero)
-        self.required_roll = 2
+        self.required_roll = 4
         self.NAME = 'ADEPT ATTACK'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
+        self.N_DRP1 = 2
 
     def use(self, die):
-        """
-        Re-use an artifact you've used this game. Gain a Cycle Die Token.
-        :param die:
-        :return:
-        """
-        if len(self.player.used_artifacts) == 0:
-            self.ui.display_no_targets()
-            return -1
+        target_info = TargetingInfo(self.hero.position,
+                                    [1],
+                                    self.hero.attack.target_validity,
+                                    linear=False,
+                                    los=True,
+                                    wrap=False)
 
-        roll, result = die.perform_roll(self.roll_type, self.required_roll)
-        if result:
-            artifact_result = -1
-            while artifact_result < 0:
-                self.ui.display_adept_attack()
-                validated_input = self.ui.prompt_from_list(
-                    self.player.used_artifacts,
-                    'Artifacts you\'ve used:',
-                    'Select an artifact to re-use',
-                    cancel_effect='FORCE'
-                )
-                if validated_input is None:  # timeout
-                    artifact_to_use = self.player.used_artifacts[0]
-                else:
-                    artifact_to_use = self.player.used_artifacts[validated_input]
-                artifact_result = artifact_to_use.use()
+        # Attack a hero
+        result = self.hero.attack.use(die,
+                                      target_info=target_info,
+                                      required_roll=self.required_roll,
+                                      roll_type=self.roll_type,
+                                      cancel_effect=None)
 
-        if result >= 0:  # if not cancelled
-            self.player.add_token(CycleDieToken, 1)
+        if result == -1:
+            # No targets or user cancelled
+            validated_input = self.ui.prompt_fail_adept_attack()
+            if validated_input == 0:
+                result = 0
+
+        if result >= 0:
+            self.player.add_token(DieRollPlusOneToken, self.N_DRP1)
 
         return result

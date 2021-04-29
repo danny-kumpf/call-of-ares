@@ -34,12 +34,16 @@ class PushThroughThePain(MajorPower):
             # Draw three dice from purchase pool
             for i in range(3):
                 # print(self.dice_used_this_turn)
-                die = self.master.get_die(self.player,
-                                          self.validity_fn,
-                                          cancel_effect='END')
-                if die is None:
+                validated_input = self.ui.prompt_from_list(
+                    self.player.purchase_pool,
+                    'Dice used this turn (PUSH THROUGH THE PAIN):',
+                    'Select a die to bring back (%i/3)' % (i+1),
+                    cancel_effect='FORCE'
+                )
+                if validated_input is None:
                     # no valid dice, or user cancelled. we're done here.
                     break
+                die = self.player.purchase_pool[validated_input]
 
                 # Remove the die from purchase pool, place in ready pool
                 self.player.find_die(die).remove(die)
@@ -49,16 +53,6 @@ class PushThroughThePain(MajorPower):
                 die.temp_roll_type_restriction = {'MAJOR_POWER'}
 
         return result
-
-    def validity_fn(self, die):
-        """
-        Which dice can we bring back from the dead?
-        :param die:
-        :return:
-        """
-        # return (die not in self.dice_used_this_turn
-        #         and die in self.player.purchase_pool)
-        return die in self.player.purchase_pool
 
 
 def temp_dice_action_restriction(action):

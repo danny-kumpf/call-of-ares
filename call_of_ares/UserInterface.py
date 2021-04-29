@@ -376,6 +376,7 @@ class UserInterface:
         return validated_input
 
     def prompt_consequential_cancel(self, effect):
+        self.master.graphics_master.play_cancel()
         print('Invalid selection. Action will be cancelled.')
         print('Cancelling this action will cause it to %s.'
               ' Do you want to cancel?' % effect)
@@ -393,6 +394,7 @@ class UserInterface:
         return validated_input
 
     def prompt_confirm_permanent_effect(self, action):
+        self.master.graphics_master.play_cancel()
         print('\nThis action has permanent consequences and requires'
               ' confirmation.')
         print('    0: No, bring me back to the previous selection\n'
@@ -656,12 +658,14 @@ class UserInterface:
         print('Canceled action: Invalid selection.')
 
     def display_forced_redo(self, options):
+        #self.master.graphics_master.play_cancel()
         print('Invalid selection. Select from: %s' % list(options))
 
     def display_add_die(self, player, die):
         print('\n%s received a %s die!' % (player.NAME, die.NAME))
 
     def display_add_victory_token(self, player):
+        self.master.graphics_master.play_victory_token()
         print('\n%s received a Victory Token! Number of tokens: %i/%i'
               % (player.NAME, player.victory_tokens, self.master.VICTORY_TOKENS_TO_END))
 
@@ -675,6 +679,7 @@ class UserInterface:
         print('\n--- CURRENT ROUND: %i ---' % self.master.round)
 
     def display_move(self, hero, origin, destination):
+        self.master.graphics_master.play_move()
         print('\nMoved %s from %s to %s' % (hero.NAME, origin, destination))
         self.master.graphics_master.update_board()
 
@@ -688,12 +693,15 @@ class UserInterface:
         if required is not None:
             success_str = 'SUCCESS' if success else 'FAIL'
             result_str = ' (Required: %i; %s)' % (required, success_str)
+            if not success:
+                self.master.graphics_master.play_fail()
         else:
             result_str = ''
         print('\n%s roll: %s%s%s'
               % (die.roll_type, die.value, modifier_str, result_str))
 
     def display_take_damage(self, hero):
+        self.master.graphics_master.play_hitmarker()
         print('\nHero %s was hit! Health remaining: %i -> %i'
               % (hero.NAME, hero.health+1, hero.health))
 
@@ -702,6 +710,7 @@ class UserInterface:
               % (hero.NAME, orig_hp, hero.health))
 
     def display_hero_death(self, hero):
+        self.master.graphics_master.play_death()
         print('\nHero was killed: %s' % hero.NAME)
         self.master.graphics_master.update_board()  # remove dead hero
 
@@ -811,7 +820,9 @@ class UserInterface:
         self.master.graphics_master.update_board()  # show hero
 
     def display_game_end(self, show_winner=True):
+
         if show_winner:
+            self.master.graphics_master.play_game_over()
             print('\n------ GAME OVER ------')
             print('Winner:           %s' % self.master.winner.NAME)
             print('Completed Rounds: %i' % (self.master.round - 1))
@@ -850,6 +861,8 @@ class UserInterface:
     def display_flipper_result(self, result):
         success_str = '\nFlip SUCCESS. You are an Amazing flipper.'
         fail_str = '\nFlip FAILED. You need to practice your flipping.'
+        if not result:
+            self.master.graphics_master.play_fail()
         print(success_str if result else fail_str)
 
     def display_player_dice(self, player=None):
@@ -980,11 +993,10 @@ class UserInterface:
 
     def display_money(self):
         player = self.master.player_list[self.master.player_idx]
-        money_theyll_have = player.money
-        if not player.in_purchase_phase:
-            money_theyll_have += player.calculate_money()
-        print('\nPlayer %s money: %i'
-              % (player.NAME, money_theyll_have))
+        addl_str = (' (+%i)' % player.calculate_money()
+                    if not player.in_purchase_phase else '')
+        print('\nPlayer %s money: %i%s'
+              % (player.NAME, player.money, addl_str))
 
     def display_all_players_dice(self):
         for player in self.master.player_list:
@@ -1016,5 +1028,6 @@ class UserInterface:
         print('\nADEPT ATTACK: Re-use an artifact you\'ve used this game')
 
     def display_gain_money(self, n, player):
-        print('\nPlayer %s gained $%i! Money: %i'
-              % (player.NAME, n, player.money+player.calculate_money()))
+        print('\nPlayer %s gained $%i!' % (player.NAME, n))
+        # print('\nPlayer %s gained $%i! Money: %i'i
+        #       % (player.NAME, n, player.money+player.calculate_money()))

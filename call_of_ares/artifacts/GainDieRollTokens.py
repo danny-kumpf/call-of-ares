@@ -6,7 +6,7 @@ class GainDieRollTokens(Artifact):
     def __init__(self, player):
         super().__init__(player)
         self.PHASE = 'PLAYER_ACTION'
-        self.N_TOKENS = 3
+        self.N_TOKENS = 2
         self.text = 'Artifact: Gain %i DIE ROLL PLUS ONE TOKENS' % self.N_TOKENS
 
     def use(self):

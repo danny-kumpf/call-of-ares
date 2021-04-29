@@ -54,7 +54,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     parser.print_help()
 
-    test = False
+    test = True
 
     # Start pygame
     pygame.init()
@@ -69,16 +69,16 @@ if __name__ == '__main__':
         game.add_player('Charles')
 
         # Create a bunch of living heroes with defined positions
-        a1 = Egyptian(game.players['Alice'], position=(0, 1))
+        a1 = Templar(game.players['Alice'], position=(0, 1))
         a1.is_alive = True
         a2 = Centurion(game.players['Alice'], position=(-1, 2))
         a2.is_alive = True
-        b1 = Celt(game.players['Bob'], position=(-1, 3))
+        b1 = Aztec(game.players['Bob'], position=(-1, 3))
         b1.is_alive = True
-        b2 = Viking(game.players['Bob'], position=(1, 0))
+        b2 = Samurai(game.players['Bob'], position=(1, 0))
         b2.is_alive = True
         b2.health = 1
-        c1 = Mongol(game.players['Charles'], position=(0, -1))
+        c1 = Egyptian(game.players['Charles'], position=(0, -1))
         c1.is_alive = True
         c2 = Assyrian(game.players['Charles'], position=(-1, 1))
         c2.is_alive = True

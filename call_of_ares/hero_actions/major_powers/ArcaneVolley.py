@@ -8,6 +8,7 @@ class ArcaneVolley(MajorPower):
         self.required_roll = 6
         self.NAME = 'ARCANE VOLLEY'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
+        self.MAX_HITS = 10
 
     def use(self, die):
         target_info = TargetingInfo(self.hero.position,
@@ -17,7 +18,8 @@ class ArcaneVolley(MajorPower):
                                     los=False,
                                     wrap=True)
 
-        n_hits = min(12, len(self.player.artifacts) + len(self.player.used_artifacts))
+        n_hits = min(self.MAX_HITS, (len(self.player.artifacts)
+                                     + len(self.player.used_artifacts)))
         result = 0 if n_hits > 0 else -1
         for i in range(n_hits):
             self.ui.display_arcane_volley(i, n_hits)

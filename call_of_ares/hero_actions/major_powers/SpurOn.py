@@ -11,7 +11,8 @@ class SpurOn(MajorPower):
 
     def use(self, die):
         drawn = self.player.draw_dice(1)
-        drawn[0].set_is_drawn(True)
+        if len(drawn) > 0:
+            drawn[0].set_is_drawn(True)
         roll, unused = die.perform_roll(self.roll_type, allow_fail=False)
         n_tokens = roll + 1
         self.player.add_token(MovementToken, n_tokens)

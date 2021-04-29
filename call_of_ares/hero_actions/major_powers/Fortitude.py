@@ -43,12 +43,18 @@ class Fortitude(MajorPower):
                 elif validated_input == 1:
                     # Twice, get a die from the spent pool
                     for i in range(2):
-                        die = self.master.get_die(self.player,
-                                                  self.spent_validity_fn)
-                        if die is None:
+                        valid_dice = [d for d in self.player.spent_pool
+                                      if self.spent_validity_fn(d)]
+                        validated_input = self.ui.prompt_from_list(
+                            valid_dice,
+                            'Spent pool (for FORTITUDE):',
+                            'Select a die to bring back (%i/2)' % (i+1),
+                            cancel_effect='FORCE'
+                        )
+                        if validated_input is None:
                             break
                         else:
-                            self.drawn_dice.append(die)
+                            self.drawn_dice.append(valid_dice[validated_input])
 
                     if len(self.drawn_dice) == 2:
                         for die in self.drawn_dice:
@@ -58,19 +64,25 @@ class Fortitude(MajorPower):
 
             # Set one die to any value
             self.ui.display_fortitude_text()
-            die_to_set = self.master.get_die(self.player,
-                                             self.set_validity_fn,
-                                             cancel_effect='FORCE')
-            if die_to_set is None:  # turn timed out
-                die_to_set = self.drawn_dice[0]
-            value = self.ui.prompt_set_die(die_to_set, cancel_effect='FORCE')
-            if value is None:  # turn timed out
-                value = 6
-            die_to_set.set_value(value)
+            if len(self.drawn_dice) > 0:
+                validated_input = self.ui.prompt_from_list(
+                    self.drawn_dice,
+                    'Drawn dice (to SET):',
+                    'Select a drawn die to SET',
+                    cancel_effect='FORCE'
+                )
+                if validated_input is None:  # turn timed out
+                    validated_input = 0
+                die_to_set = self.drawn_dice[validated_input]
 
-            # Mark the dice as drawn
-            for die in self.drawn_dice:
-                die.set_is_drawn(True)
+                value = self.ui.prompt_set_die(die_to_set, cancel_effect='FORCE')
+                if value is None:  # turn timed out
+                    value = 6
+                die_to_set.set_value(value)
+
+                # Mark the dice as drawn
+                for die in self.drawn_dice:
+                    die.set_is_drawn(True)
 
         self.drawn_dice = []  # reset this. doesn't really matter
         return result

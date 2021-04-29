@@ -19,7 +19,8 @@ class GiftOfTheNile(MinorPower):
         if result:
             # Draw a die
             dice = self.player.draw_dice(1)
-            dice[0].set_is_drawn(True)  # draws always spend for less
+            if len(dice) > 0:
+                dice[0].set_is_drawn(True)  # draws always spend for less
 
             # Up to 2 times, move a hero one space
             for i in range(2):

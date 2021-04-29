@@ -36,15 +36,19 @@ class Sacrifice(MinorPower):
             elif this_res == 0:
                 # The player may sacrifice a die to make the attack hit
                 self.ui.display_sacrifice_fail()
-                sac_die = self.master.get_die(self.player,
-                                              self.validity_fn,
-                                              cancel_effect='FAIL')
-                if sac_die is not None:
+                sacable = [d for d in self.player.ready_pool
+                           if d is not self.active_die]
+                validated_input = self.ui.prompt_from_list(
+                    sacable,
+                    'Dice to SACRIFICE:',
+                    'Choose a die to SACRIFICE (or any other input to continue)',
+                    cancel_effect=None)
+                if validated_input is not None:
                     # Hit the hero
                     self.player.hit(self.hero.attack.last_hero_targeted)
 
                     # Discard the die into success pool
-                    sac_die.consume(1)
+                    sacable[validated_input].consume(1)
 
                     # Attack was successful
                     this_res = 1

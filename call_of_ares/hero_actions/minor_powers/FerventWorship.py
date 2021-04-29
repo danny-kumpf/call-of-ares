@@ -22,13 +22,14 @@ class FerventWorship(MinorPower):
                 self.ui.display_fervent_worship(i, self.N_BLESSINGS)
 
                 # Take a blessing
-                validated_input = self.ui.prompt_blessing(
-                    self.master.available_blessings,
-                    cancel_effect='FORCE'
-                )
-                if validated_input is None:  # turn timed out
-                    validated_input = 0
-                blessing = self.master.available_blessings[validated_input]
-                self.player.add_blessing(blessing)
+                if len(self.master.available_blessings) > 0:
+                    validated_input = self.ui.prompt_blessing(
+                        self.master.available_blessings,
+                        cancel_effect='FORCE'
+                    )
+                    if validated_input is None:  # turn timed out
+                        validated_input = 0
+                    blessing = self.master.available_blessings[validated_input]
+                    self.player.add_blessing(blessing)
 
         return result
