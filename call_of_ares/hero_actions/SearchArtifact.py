@@ -9,6 +9,7 @@ class SearchArtifact(DiceAction):
         super().__init__(hero.player)
         self.hero = hero
         self.text = '%s: SEARCH ARTIFACT' % self.hero.NAME
+        self.roll_type = 'SEARCH_ARTIFACT'
 
     def use(self, die):
         target_info = TargetingInfo(self.hero.position,
@@ -22,14 +23,11 @@ class SearchArtifact(DiceAction):
             # User cancelled this search
             result = -1
         else:
-            roll, result = die.perform_roll('SEARCH_ARTIFACT', self.hero.BLUE)
+            roll, result = die.perform_roll(self.roll_type, self.hero.BLUE)
             if result == 1:
                 self.player.add_artifact(artifact)
 
         return int(result)
-
-    def get_valid_dice(self):
-        return {'BLUE', 'PINK'}
 
     def target_validity(self, entities):
         """

@@ -1,10 +1,10 @@
 from call_of_ares.abstract.Action import Action
-from call_of_ares.dice.WhiteDie import WhiteDie
-from call_of_ares.dice.BlueDie import BlueDie
-from call_of_ares.dice.RedDie import RedDie
-from call_of_ares.dice.YellowDie import YellowDie
-from call_of_ares.dice.GreenDie import GreenDie
-from call_of_ares.dice.PinkDie import PinkDie
+import call_of_ares.dice.WhiteDie as WhiteDie
+import call_of_ares.dice.BlueDie as BlueDie
+import call_of_ares.dice.RedDie as RedDie
+import call_of_ares.dice.YellowDie as YellowDie
+import call_of_ares.dice.GreenDie as GreenDie
+import call_of_ares.dice.PinkDie as PinkDie
 import copy
 
 
@@ -50,17 +50,15 @@ class PurchaseAction(Action):
         self.is_restricted = restricted
 
     def use(self):
-        self.player.add_die(copy.copy(self.die))
-        self.player.money -= self.die.PURCHASE_COST
+        self.player.add_die(copy.deepcopy(self.die))
+        self.player.money -= self.get_cost()
 
-    def set_text(self):
-        self.text = ('($%i) Purchase a %s die'
-                     % (self.die.PURCHASE_COST, self.die.NAME))
-        self.NAME = self.die.NAME
+    def get_text(self):
+        return '($%i) Purchase a %s die' % (self.get_cost(), self.die.NAME)
 
     def get_cost(self):
         if self.die is not None:
-            return self.die.PURCHASE_COST
+            return max(0, self.die.PURCHASE_COST - self.player.purchase_discount)
         else:
             return None
 
@@ -68,43 +66,43 @@ class PurchaseAction(Action):
 class PurchaseWhiteDie(PurchaseAction):
     def __init__(self, player, restricted=False):
         super().__init__(player, restricted)
-        self.die = WhiteDie(None)
-        self.set_text()
+        self.die = WhiteDie.WhiteDie(None)
+        self.NAME = self.die.NAME
 
 
 class PurchaseBlueDie(PurchaseAction):
     def __init__(self, player, restricted=False):
         super().__init__(player, restricted)
-        self.die = BlueDie(None)
-        self.set_text()
+        self.die = BlueDie.BlueDie(None)
+        self.NAME = self.die.NAME
 
 
 class PurchaseRedDie(PurchaseAction):
     def __init__(self, player, restricted=False):
         super().__init__(player, restricted)
-        self.die = RedDie(None)
-        self.set_text()
+        self.die = RedDie.RedDie(None)
+        self.NAME = self.die.NAME
 
 
 class PurchaseYellowDie(PurchaseAction):
     def __init__(self, player, restricted=False):
         super().__init__(player, restricted)
-        self.die = YellowDie(None)
-        self.set_text()
+        self.die = YellowDie.YellowDie(None)
+        self.NAME = self.die.NAME
 
 
 class PurchaseGreenDie(PurchaseAction):
     def __init__(self, player, restricted=False):
         super().__init__(player, restricted)
-        self.die = GreenDie(None)
-        self.set_text()
+        self.die = GreenDie.GreenDie(None)
+        self.NAME = self.die.NAME
 
 
 class PurchasePinkDie(PurchaseAction):
     def __init__(self, player, restricted=False):
         super().__init__(player, restricted)
-        self.die = PinkDie(None)
-        self.set_text()
+        self.die = PinkDie.PinkDie(None)
+        self.NAME = self.die.NAME
 
 
 class UpgradeDie(PurchaseAction):
@@ -113,29 +111,122 @@ class UpgradeDie(PurchaseAction):
         self.text = 'Upgrade a die'
         self.NAME = 'UPGRADE'
 
+    def get_text(self):
+        return self.text
+
     def use(self):
-        die_to_upgrade = self.master.get_die(self.player,
-                                             self.validity_fn,
-                                             upgrade=True,
-                                             cancel_effect=None)
-        if die_to_upgrade is not None:
-            self.player.money -= die_to_upgrade.UPGRADE_COST
-            new_die = copy.copy(self.master.upgrades[die_to_upgrade.NAME])
-            self.player.add_die(new_die)
-            self.player.remove_die(die_to_upgrade)  # deletes old die
+        """
+        Open the "dice upgrade" selection screen and allow the user to upgrade
+        a die.
+        :return:
+        """
+        dice = self.player.get_valid_dice(self.dice_validity)
+        upgrade_actions = []
+        for die in dice:
+            for ug in die.upgrades:
+                if self.upgrade_validity(ug):
+                    upgrade_actions.append(ug)
 
-    def get_restricted_upgrades(self):
-        if self.master.round == 1:
-            return {'YELLOW'}
+        if len(upgrade_actions) == 0:
+            upgrade = None
         else:
-            return set()
+            validated_input = self.ui.prompt_upgrade(upgrade_actions,
+                                                     cancel_effect=None)
+            upgrade = (None if validated_input is None
+                       else upgrade_actions[validated_input])
 
-    def validity_fn(self, die):
+        if upgrade is not None:
+            upgrade.use()
+
+    def dice_validity(self, die):
         return (
-            (die in self.player.purchase_pool_fail
-             or die in self.player.purchase_pool_success
-             or die in self.player.spent_pool)
-            and die.NAME in self.master.upgrades
-            and die.NAME not in self.get_restricted_upgrades()
-            and die.UPGRADE_COST <= self.player.money
+            die in self.player.purchase_pool
+            or die in self.player.spent_pool
         )
+
+    def upgrade_validity(self, upgrade):
+        return (
+            upgrade.get_cost() <= self.player.money
+            and not upgrade.is_restricted
+        )
+
+
+# TODO: make this a subclass of Action? Set the player/master/ui when the die's are set?
+class UpgradeAction:
+    def __init__(self, die, restricted=False):
+        self.text = 'Upgrade a die'  # not used?
+        self.NAME = 'UPGRADE'       # not used?
+        self.die = die
+        self.is_restricted = restricted
+
+        # Subclasses implement these
+        self.COST = None
+        self.upgrades_into = None
+
+    def use(self, apply_cost=True):
+        if apply_cost:
+            self.die.player.money -= self.get_cost()
+        new_die = copy.deepcopy(self.upgrades_into)
+        self.die.copy_mods_onto(new_die)
+        self.die.player.replace_die(self.die, new_die)  # deletes old die
+        del self  # goodbye cruel world
+
+    def get_text(self, disp_cost=True):
+        cost_str = '' if not disp_cost else '($%i) ' % self.get_cost()
+        return '%s%s -> %s' % (cost_str, self.die.NAME, self.upgrades_into.NAME)
+
+    def get_cost(self):
+        """
+        Sometimes the player may have a permanent upgrade discount, so the cost
+        check must be done dynamically
+        :return:
+        """
+        return max(0, self.COST - self.die.player.upgrade_discount)
+
+
+class WhiteIntoBlue(UpgradeAction):
+    def __init__(self, die, restricted=False):
+        super().__init__(die, restricted)
+        self.die = die
+        self.COST = 5
+        self.upgrades_into = BlueDie.BlueDie(None)
+
+
+class WhiteIntoRed(UpgradeAction):
+    def __init__(self, die, restricted=False):
+        super().__init__(die, restricted)
+        self.die = die
+        self.COST = 5
+        self.upgrades_into = RedDie.RedDie(None)
+
+
+class BlueIntoYellow(UpgradeAction):
+    def __init__(self, die, restricted=False):
+        super().__init__(die, restricted)
+        self.die = die
+        self.COST = 6
+        self.upgrades_into = YellowDie.YellowDie(None)
+
+
+class RedIntoYellow(UpgradeAction):
+    def __init__(self, die, restricted=False):
+        super().__init__(die, restricted)
+        self.die = die
+        self.COST = 6
+        self.upgrades_into = YellowDie.YellowDie(None)
+
+
+class YellowIntoGreen(UpgradeAction):
+    def __init__(self, die, restricted=False):
+        super().__init__(die, restricted)
+        self.die = die
+        self.COST = 7
+        self.upgrades_into = GreenDie.GreenDie(None)
+
+
+class GreenIntoPink(UpgradeAction):
+    def __init__(self, die, restricted=False):
+        super().__init__(die, restricted)
+        self.die = die
+        self.COST = 4
+        self.upgrades_into = PinkDie.PinkDie(None)

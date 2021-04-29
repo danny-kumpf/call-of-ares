@@ -1,0 +1,26 @@
+from call_of_ares.abstract.Artifact import Artifact
+
+
+class SprintOneHero(Artifact):
+    def __init__(self, master):
+        super().__init__(master)
+        self.text = 'Artifact: Move one of your heroes up to 5 spaces.'
+        self.PHASE = 'PLAYER_ACTION'
+        self.MAX_MOVE = 5
+
+    def use(self):
+        cancel_effect = None
+        hero = self.master.get_hero(self.player,
+                                    self.validity_fn,
+                                    cancel_effect=cancel_effect)
+        result = -1
+        if hero is not None:
+            result = hero.move.use(max_move=self.MAX_MOVE,
+                                   cancel_effect=cancel_effect)
+            if result > 0:
+                self.consume()
+        return result
+
+    def validity_fn(self, hero):
+        return (hero.is_alive
+                and not hero.move.is_restricted)

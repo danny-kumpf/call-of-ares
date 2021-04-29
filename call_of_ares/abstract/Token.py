@@ -15,6 +15,7 @@ class Token(Consumable):
     def consume(self, n=1):
         self.num_left -= n
         self.set_text()
+        self.ui.display_consume(self, n)
         if self.num_left <= 0:
             self.player.tokens.remove(self)
             del self

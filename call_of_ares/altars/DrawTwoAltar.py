@@ -16,5 +16,7 @@ class DrawTwoAltar(Altar):
         self.link_graphic()
 
     def use(self):
-        self.player.draw_dice(2)
+        dice = self.player.draw_dice(2)
+        for die in dice:
+            die.set_is_drawn(True)
         self.consume()

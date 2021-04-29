@@ -1,6 +1,7 @@
 from call_of_ares.abstract.Consumable import Consumable
 import random
 import types
+import copy
 
 
 class Die(Consumable):
@@ -17,48 +18,77 @@ class Die(Consumable):
         self.SUCCESS_MONEY = None
         self.modifier = None
         self.roll_type = None
-        self.consume_for = None
+        self.consume_result = None
+        self.is_drawn = False
+        self.spend_for = None
+        self.BASE_VALID_ROLL_TYPES = None
+        self.this_roll_valid_types = None
+        self.is_being_used = False
+        self.upgrades = []
+        self.temp_roll_type_restriction = {}
 
-    def use(self):
-        if not hasattr(self.player, 'temp_dice_action_validity'):
-            validity_fn = self.dice_action_validity
+    def set_player(self, player):
+        super().set_player(player)
+        for ug in self.upgrades:  # feels hacky. oh well.
+            if ug.is_restricted and self.player.victory_tokens > 0:
+                ug.is_restricted = False
+            # print(ug.player)
+            # print(ug.master)
+            # print(ug.ui)
+            # ug.player = player
+            # ug.master = self.master
+            # ug.ui = self.ui
+
+    def use(self, roll_types=None):
+        self.is_being_used = True
+
+        if roll_types is None:
+            self.this_roll_valid_types = self.get_valid_roll_types()
         else:
-            # This bit is for the Celt only, so far.
-            # Link the player's temporary function to this object
-            self.temp_dice_action_validity = types.MethodType(
-                self.player.temp_dice_action_validity, self)
-            validity_fn = self.temp_dice_action_validity
+            self.this_roll_valid_types = roll_types
 
-        action = self.master.get_action(self.player, validity_fn)
+        action = self.master.get_action(self.player, self.dice_action_validity)
+        self.this_roll_valid_types = None  # reset this; not really necessary
+
+        result = -1
         if action is not None:
             result = action.use(self)
             if result >= 0:
                 self.consume(result)
+
+        self.is_being_used = False
+        return result
 
     def consume(self, result):
         """
         What happens to dice right after they are used?
         :return:
         """
-
-        # Delete any temporary validity functions when the die is consumed.
-        if hasattr(self, 'temp_dice_action_validity'):
-            del self.temp_dice_action_validity
-
-        if self.consume_for is not None:
-            self._consume(self.consume_for)
-            self.consume_for = None
+        if self.consume_result is not None:
+            self._consume(self.consume_result)
+            self.consume_result = None
         else:
             self._consume(result)
 
     def _consume(self, result):
+        """
+        The only way dice should EVER move into the spent pool is by consume(-1).
+        This guarantees that the die is fully reset.
+        :param result:
+        :return:
+        """
         self.set_value(None)
-        self.player.ready_pool.remove(self)
-        if result == 1:
-            self.player.purchase_pool_success.append(self)
-        elif result == 0:
-            self.player.purchase_pool_fail.append(self)
+        self.temp_roll_type_restriction = {}
+
+        loc = self.player.find_die(self)
+        loc.remove(self)
+        if result in [0, 1]:  # succes
+            self.player.purchase_pool.append(self)
         elif result == -1:
+            # When we consume for -1, we're going into spent pool. We can only
+            # remove "spend_for" and "drawn" modifications here
+            self.set_is_drawn(False)
+            self.spend_for = None
             self.player.spent_pool.append(self)
 
     def perform_roll(self, roll_type, required_roll=None, allow_fail=None,
@@ -178,9 +208,34 @@ class Die(Consumable):
     def roll(self):
         self.value = random.randint(1, 6)
 
+    def set_is_drawn(self, is_drawn):
+        self.is_drawn = is_drawn
+        self.set_text()
+
     def set_text(self):
-        val = '' if self.value is None else '(Value = %i)' % self.value
-        self.text = '%s Die %s' % (self.NAME, val)
+        val_str = '' if self.value is None else ' (Value = %i)' % self.value
+        drawn_str = '' if not self.is_drawn else ' (DRAWN)'
+        self.text = '%s Die%s%s' % (self.NAME, drawn_str, val_str)
+
+    def copy_mods_onto(self, other):
+        """
+        Copy all mutable parameters of this die onto other
+        :param other:
+        :return:
+        """
+        other.consume_result = self.consume_result
+        other.set_is_drawn(self.is_drawn)
+        other.set_value(self.value)
+        other.spend_for = self.spend_for
+
+    def get_valid_roll_types(self):
+        roll_types = copy.copy(self.BASE_VALID_ROLL_TYPES)
+        if not self.player.used_wild_move:
+            roll_types.add('MOVE')
+        for item in self.temp_roll_type_restriction:
+            if item in roll_types:
+                roll_types.remove(item)
+        return roll_types
 
     def dice_action_validity(self, action):
         """
@@ -188,9 +243,15 @@ class Die(Consumable):
         :param action:
         :return:
         """
+        if hasattr(self.player, 'temp_dice_action_restriction'):
+            is_special_restricted = self.player.temp_dice_action_restriction(action)
+        else:
+            is_special_restricted = False
+
         return (action.PHASE == 'DICE_ACTION'
-                and self.NAME in action.get_valid_dice()
-                and not action.is_restricted)
+                and action.roll_type in self.this_roll_valid_types
+                and not action.is_restricted
+                and not is_special_restricted)
 
     def failed_roll_action_validity(self, action):
         """

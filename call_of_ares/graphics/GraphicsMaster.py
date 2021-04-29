@@ -54,6 +54,22 @@ class GraphicsMaster:
 
         self.pixel_map = self.create_pixel_map()
 
+        # Sounds
+        self.hitmarker_sound = pygame.mixer.Sound(
+            os.path.join('graphics', 'sounds', 'hitmarker_sound.wav'))
+        self.death_sound = pygame.mixer.Sound(
+            os.path.join('graphics', 'sounds', 'death_sound.mp3'))
+        self.move_sound = pygame.mixer.Sound(
+            os.path.join('graphics', 'sounds', 'footsteps.mp3'))
+        self.victory_token_sound = pygame.mixer.Sound(
+            os.path.join('graphics', 'sounds', 'victory_token_sound.mp3'))
+        self.cancel_sound = pygame.mixer.Sound(
+            os.path.join('graphics', 'sounds', 'forced_redo.wav'))
+        self.game_over_sound = pygame.mixer.Sound(
+            os.path.join('graphics', 'sounds', 'victory_fanfare.wav'))
+        self.fail_sound = pygame.mixer.Sound(
+            os.path.join('graphics', 'sounds', 'fail.wav'))
+
     def save_board_image(self):
         save_name = os.path.join('graphics',
                                  'board_images',
@@ -242,3 +258,26 @@ class GraphicsMaster:
             for jdx in range(self.SCREEN_SIZE_PX[1]):
                 pixel_map[(idx, jdx)] = []
         return pixel_map
+    def play_hitmarker(self):
+        pygame.mixer.Sound.play(self.hitmarker_sound)
+
+    def play_death(self):
+        pygame.mixer.Sound.play(self.death_sound)
+
+    def play_move(self):
+        if self.master.playback_mode == 'LIVE':
+            pygame.mixer.Sound.play(self.move_sound)
+
+    def play_victory_token(self):
+        if self.master.playback_mode == 'LIVE':
+            pygame.mixer.Sound.play(self.victory_token_sound)
+
+    def play_cancel(self):
+        if self.master.playback_mode == 'LIVE':
+            pygame.mixer.Sound.play(self.cancel_sound)
+
+    def play_game_over(self):
+        pygame.mixer.Sound.play(self.game_over_sound)
+
+    def play_fail(self):
+        pygame.mixer.Sound.play(self.fail_sound)

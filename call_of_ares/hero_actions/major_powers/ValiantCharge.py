@@ -18,21 +18,21 @@ class ValiantCharge(MajorPower):
             self.ui.display_valiant_charge(roll, self.required_roll)
             either_target = TargetingInfo(
                 self.hero.position,
-                [0, 1],
+                [0, 1, 2],
                 self.artifact_or_hero,
                 linear=False,
                 los=True,
                 wrap=False)
             artifact_only = TargetingInfo(
                 self.hero.position,
-                [0, 1],
+                [0, 1, 2],
                 self.hero.search_artifact.target_validity,
                 linear=False,
                 los=True,
                 wrap=False)
             hero_only = TargetingInfo(
                 self.hero.position,
-                [1],
+                [1, 2],
                 self.hero.attack.target_validity,
                 linear=False,
                 los=True,

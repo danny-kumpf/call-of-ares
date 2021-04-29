@@ -134,12 +134,18 @@ class UserInterface:
 
 
             if msvcrt.kbhit():
-                byte_arr = msvcrt.getche()
-                if ord(byte_arr) == 13:  # enter_key
+                byte_arr = msvcrt.getch()  # no echo (getche); print manually
+                if ord(byte_arr) == 8:  # backspace key
+                    if len(user_input) > 0:
+                        print('\b \b', end='', flush=True)
+                        user_input = user_input[:-1]
+                elif ord(byte_arr) == 13:  # enter_key
                     print('')  # needed to move to next line
                     break
                 elif ord(byte_arr) >= 32:  # space_char
-                    user_input += "".join(map(chr, byte_arr))
+                    new_chars = "".join(map(chr, byte_arr))
+                    user_input += new_chars
+                    print(new_chars, end='', flush=True)
 
             remaining = self.master.turn_time_remaining()
             if remaining is not None and remaining < 0:
@@ -251,7 +257,7 @@ class UserInterface:
 
         return validated_input
 
-    def prompt_blessing(self, blessings, cancel_effect=None):
+    def prompt_blessing(self, blessings, cancel_effect=None):   # default
         """
         Ask the player if they want a blessing or a Minor Reward
         :return:
@@ -270,31 +276,10 @@ class UserInterface:
 
         return validated_input
 
-    def prompt_spend(self, dice_store, money, buys, cancel_effect=None):
-        """
-        """
-        print('\n-- Purchasing Phase --')
-        print('Money available: %i (%i buys remaining)' % (money, buys))
-        print('Available Dice:')
-        for idx, die in enumerate(dice_store):
-            print('    %i: %s ($%i, %i remaining)'
-                  % (idx, die.NAME, die.PURCHASE_COST,
-                     self.master.num_dice_left[die.NAME]))
-        raw_input = self.get_raw_input('Select a die to buy >> ')
-        validated_input = self.validate_response(
-            raw_input,
-            range(len(dice_store)),
-            cancel_effect,
-            self.prompt_spend,
-            *[dice_store, money, buys, cancel_effect]
-        )
-
-        return validated_input
-
-    def prompt_die(self, dice, cancel_effect=None):
+    def prompt_die(self, dice, cancel_effect=None):   # default
         print('\nAvailable Dice:')
         for idx, die in enumerate(dice):
-            print('    %i: %s' % (idx, die.NAME))
+            print('    %i: %s' % (idx, die.text))
         raw_input = self.get_raw_input('Select a die >> ')
         validated_input = self.validate_response(
             raw_input,
@@ -305,20 +290,22 @@ class UserInterface:
         )
         return validated_input
 
-    def prompt_die_upgrade(self, dice, cancel_effect=None):
-        print('\nAvailable Dice to Upgrade:')
+    def prompt_upgrade(self, upgrades, cancel_effect=None, apply_cost=True):
+        print('\nAvailable Upgrades:')
         valid_inputs = []
-        for die in dice:
-            idx_str = die.NAME[0].lower()
+        for ug in upgrades:
+            idx_str = '%s%s' % (ug.die.NAME[0].lower(),
+                                ug.upgrades_into.NAME[0].lower())
             valid_inputs.append(idx_str)
-            print('    %s: ($%i) %s' % (idx_str, die.UPGRADE_COST, die.NAME))
-        raw_input = self.get_raw_input('Select a die to Upgrade >> ')
+            print('    %s: %s'
+                  % (idx_str, ug.get_text(disp_cost=apply_cost)))
+        raw_input = self.get_raw_input('Select an Upgrade Action >> ')
         validated_input = self.validate_response(
             raw_input,
             valid_inputs,
             cancel_effect,
-            self.prompt_die_upgrade,
-            *[dice, cancel_effect]
+            self.prompt_upgrade,
+            *[upgrades, cancel_effect]
         )
         return validated_input
 
@@ -333,7 +320,30 @@ class UserInterface:
         )
         return validated_input
 
-    def prompt_consumable_choice(self, choices, cancel_effect=None):
+    def prompt_in_place_upgrade(self, dice, player, cancel_effect=None):
+        """
+        Separate prompt for this guy, because we need to know where the die
+        comes from. Sigh, lol.
+        """
+        print('\nAvailable Dice (Ready Pool):')
+        for idx, die in enumerate(dice):
+            if die in player.ready_pool:
+                print('    %i: %s' % (idx, die.text))
+        print('Available Dice (Purchase Pool):')
+        for idx, die in enumerate(dice):
+            if die in player.purchase_pool:
+                print('    %i: %s' % (idx, die.text))
+        raw_input = self.get_raw_input('Select a die to upgrade >> ')
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(dice)),
+            cancel_effect,
+            self.prompt_in_place_upgrade,
+            *[dice, player, cancel_effect]
+        )
+        return validated_input
+
+    def prompt_consumable_choice(self, choices, cancel_effect=None):   # default
         print('\nChoices for this action:')
         for idx in choices:
             print('    %i: %s' % (idx, choices[idx]))
@@ -374,6 +384,7 @@ class UserInterface:
         return validated_input
 
     def prompt_consequential_cancel(self, effect):
+        self.master.graphics_master.play_cancel()
         print('Invalid selection. Action will be cancelled.')
         print('Cancelling this action will cause it to %s.'
               ' Do you want to cancel?' % effect)
@@ -391,6 +402,7 @@ class UserInterface:
         return validated_input
 
     def prompt_confirm_permanent_effect(self, action):
+        self.master.graphics_master.play_cancel()
         print('\nThis action has permanent consequences and requires'
               ' confirmation.')
         print('    0: No, bring me back to the previous selection\n'
@@ -472,7 +484,7 @@ class UserInterface:
         )
         return validated_input
 
-    def prompt_flip_blessings(self, blessings, cancel_effect=None):
+    def prompt_flip_blessings(self, blessings, cancel_effect=None):  # default
         print('\nAvailable Blessings:')
         for idx, b in enumerate(blessings):
             print('    %i: %s' % (idx, b.text))
@@ -496,7 +508,7 @@ class UserInterface:
         raw_input = self.get_raw_input('\nName of Player %i >> ' % n)
         return slugify.slugify(raw_input)
 
-    def prompt_hero_draft(self, player, hero_names, cancel_effect=None):
+    def prompt_hero_draft(self, player, hero_names, cancel_effect=None):  # default
 
         print('\nPlayer %s: Draft a hero.\nAvailable heroes:' % player.NAME)
         for idx, hero_name in enumerate(hero_names):
@@ -516,7 +528,7 @@ class UserInterface:
         if validated_input is not None:
             self.INFO_OPTIONS[validated_input][1]()
 
-    def prompt_info_choice(self, cancel_effect=None):
+    def prompt_info_choice(self, cancel_effect=None):  # default
         print('\nAvailable INFO options:')
         for idx, option in enumerate(self.INFO_OPTIONS):
             print('    %i: %s' % (idx, option[0]))
@@ -536,8 +548,8 @@ class UserInterface:
         for action in actions:
             idx_str = action.NAME[0].lower()
             valid_inputs.append(idx_str)
-            print('    %s: %s' % (idx_str, action.text))
-        raw_input = self.get_raw_input('Select an info option >> ')
+            print('    %s: %s' % (idx_str, action.get_text()))
+        raw_input = self.get_raw_input('Select an option >> ')
         validated_input = self.validate_response(
             raw_input,
             valid_inputs,
@@ -551,7 +563,7 @@ class UserInterface:
         print('\nChoices for ADEPT ATTACK cancel:')
         print('    0: Fail the die')
         print('    1: Put the die back in Ready Pool (any other action'
-              ' defacults to 1)')
+              ' defaults to 1)')
         raw_input = self.get_raw_input('Select an option >> ')
         validated_input = self.validate_response(
             raw_input,
@@ -559,6 +571,35 @@ class UserInterface:
             cancel_effect,
             self.prompt_fail_adept_attack,
             *[cancel_effect]
+        )
+        return validated_input
+
+    def prompt_from_list(self, items, header_str, prompt_str, to_string=None, cancel_effect=None):
+        """
+        Prompt from a generic list of objects. The prompt prints like this:
+
+        header_str:
+            0: to_string(items[0])
+            1: to_string(items[1])
+            ...
+        prompt_str >>
+
+        default to_string is just item.text, which is valid for most objects in
+        this project
+        """
+        if to_string is None:
+            to_string = lambda x: x.text
+
+        print('\n%s' % header_str)
+        for idx, item in enumerate(items):
+            print('    %i: %s' % (idx, to_string(item)))
+        raw_input = self.get_raw_input('%s >> ' % prompt_str)
+        validated_input = self.validate_response(
+            raw_input,
+            range(len(items)),
+            cancel_effect,
+            self.prompt_from_list,
+            *[items, header_str, prompt_str, to_string, cancel_effect]
         )
         return validated_input
 
@@ -612,7 +653,6 @@ class UserInterface:
                     validated_input = calling_fn(*args)
             else:
                 # Invalid selection, but no effect of cancelling
-                # self.display_cancel()
                 validated_input = None
         return validated_input
 
@@ -626,10 +666,16 @@ class UserInterface:
         print('Canceled action: Invalid selection.')
 
     def display_forced_redo(self, options):
+        #self.master.graphics_master.play_cancel()
         print('Invalid selection. Select from: %s' % list(options))
 
     def display_add_die(self, player, die):
         print('\n%s received a %s die!' % (player.NAME, die.NAME))
+
+    def display_add_victory_token(self, player):
+        self.master.graphics_master.play_victory_token()
+        print('\n%s received a Victory Token! Number of tokens: %i/%i'
+              % (player.NAME, player.victory_tokens, self.master.VICTORY_TOKENS_TO_END))
 
     def display_remove_die(self, player, die):
         print('\n%s lost a %s die' % (player.NAME, die.NAME))
@@ -641,6 +687,7 @@ class UserInterface:
         print('\n--- CURRENT ROUND: %i ---' % self.master.round)
 
     def display_move(self, hero, origin, destination):
+        self.master.graphics_master.play_move()
         print('\nMoved %s from %s to %s' % (hero.NAME, origin, destination))
         self.master.graphics_master.update_board()
 
@@ -654,12 +701,15 @@ class UserInterface:
         if required is not None:
             success_str = 'SUCCESS' if success else 'FAIL'
             result_str = ' (Required: %i; %s)' % (required, success_str)
+            if not success:
+                self.master.graphics_master.play_fail()
         else:
             result_str = ''
         print('\n%s roll: %s%s%s'
               % (die.roll_type, die.value, modifier_str, result_str))
 
     def display_take_damage(self, hero):
+        self.master.graphics_master.play_hitmarker()
         print('\nHero %s was hit! Health remaining: %i -> %i'
               % (hero.NAME, hero.health+1, hero.health))
 
@@ -668,6 +718,7 @@ class UserInterface:
               % (hero.NAME, orig_hp, hero.health))
 
     def display_hero_death(self, hero):
+        self.master.graphics_master.play_death()
         print('\nHero was killed: %s' % hero.NAME)
         self.master.graphics_master.update_board()  # remove dead hero
 
@@ -715,12 +766,11 @@ class UserInterface:
     def display_purchase_phase(self, player):
         print('\nMONEY remaining: %i' % player.money)
 
-    def display_bow_of_power(self, hero, i):
-        if hero.moved_this_turn:
-            mod_str = '%s has moved this turn. Die modifier = +2' % hero.NAME
+    def display_bow_of_power(self, i):
+        if i == 0:
+            print('\nBOW OF POWER: Move up to the number shown on the die')
         else:
-            mod_str = '%s has NOT moved this turn. Die modifier = 0' % hero.NAME
-        print('\nBOW OF POWER (%i/%i): %s' % (i + 1, 3, mod_str))
+            print('\nBOW OF POWER: Ranged attack (%i/%i)' % (i, 2))
 
     def display_influence_text(self):
         print('\nChoose one die, and set it to any value '
@@ -752,7 +802,13 @@ class UserInterface:
         print('\nSWIFT ATTACK: Move %i of 3. Hit used? %s' % (i+1, has_hit))
 
     def display_hero_to_hit(self):
-        print('\nSelect a hero to hit. Any other selection cancels this hit')
+        print('\nSelect a hero to hit. Any other selection postpones this hit')
+
+    def display_swift_search(self, i, has_hit):
+        print('\nSWIFT SAERCH: Move %i of 3. Collect used? %s' % (i+1, has_hit))
+
+    def display_artifact_to_collect(self):
+        print('\nSelect an artifact to collect. Any other selection postpones this collection')
 
     def display_gift_of_the_nile(self, i):
         print('\nGIFT OF THE NILE: Up to two times, move a hero one space'
@@ -764,7 +820,7 @@ class UserInterface:
     def display_versatile_skills(self, i):
         print('\nVERSATILE SKILLS (%i of 2): Use the minor power of any\n'
               'hero drafted this game. You may not use the same minor power \n'
-              'more than once per turn. Subtract 1 from all die rolls.' % (i+1))
+              'more than once per turn.' % (i+1))# Subtract 1 from all die rolls.' % (i+1))
 
     def display_revive_hero(self, hero):
         print('\nHero %s has spawned at position %s!'
@@ -772,7 +828,9 @@ class UserInterface:
         self.master.graphics_master.update_board()  # show hero
 
     def display_game_end(self, show_winner=True):
+
         if show_winner:
+            self.master.graphics_master.play_game_over()
             print('\n------ GAME OVER ------')
             print('Winner:           %s' % self.master.winner.NAME)
             print('Completed Rounds: %i' % (self.master.round - 1))
@@ -793,6 +851,8 @@ class UserInterface:
                   % (player.successful_hits, player.successful_hits))
             print('    Death tokens (points):  %i (%i)'
                   % (player.death_tokens, -2*player.death_tokens))
+            print('    Victory tokens:         %i/%i'
+                  % (player.victory_tokens, self.master.VICTORY_TOKENS_TO_END))
 
     def display_discard_die(self, i=None, tot=None):
         progress_str = ' (%i/%i)' % (i, tot) if i is not None else ''
@@ -809,6 +869,8 @@ class UserInterface:
     def display_flipper_result(self, result):
         success_str = '\nFlip SUCCESS. You are an Amazing flipper.'
         fail_str = '\nFlip FAILED. You need to practice your flipping.'
+        if not result:
+            self.master.graphics_master.play_fail()
         print(success_str if result else fail_str)
 
     def display_player_dice(self, player=None):
@@ -818,11 +880,8 @@ class UserInterface:
         print('Ready Pool:')
         for die in player.ready_pool:
             print('    %s' % die.text)
-        print('Purchase Pool (Success):')
-        for die in player.purchase_pool_success:
-            print('    %s' % die.text)
-        print('Purchase Pool (Fail):')
-        for die in player.purchase_pool_fail:
+        print('Purchase Pool:')
+        for die in player.purchase_pool:
             print('    %s' % die.text)
         print('Spent Pool:')
         for die in player.spent_pool:
@@ -869,6 +928,8 @@ class UserInterface:
                   % (player.successful_hits, player.successful_hits))
             print('    Death tokens (points):       %i (%i)'
                   % (player.death_tokens, -2 * player.death_tokens))
+            print('    Victory tokens:              %i/%i'
+                  % (player.victory_tokens, self.master.VICTORY_TOKENS_TO_END))
 
         will_end = True in [player.ends_game()
                             for player in self.master.player_list]
@@ -940,7 +1001,10 @@ class UserInterface:
 
     def display_money(self):
         player = self.master.player_list[self.master.player_idx]
-        print('\nPlayer %s money: %i' % (player.NAME, player.calculate_money()))
+        addl_str = (' (+%i)' % player.calculate_money()
+                    if not player.in_purchase_phase else '')
+        print('\nPlayer %s money: %i%s'
+              % (player.NAME, player.money, addl_str))
 
     def display_all_players_dice(self):
         for player in self.master.player_list:
@@ -955,11 +1019,23 @@ class UserInterface:
     def display_singleplayer(self):
         print('\n[SERVER] No server found. Mode: SINGLEPLAYER')
 
-    def display_consume(self, obj):
-        print('\nPlayer %s used up %s' % (obj.player.NAME, obj.text))
+    def display_consume(self, obj, n=None):
+        n_str = '' if n is None else '%i ' % n
+        print('\nPlayer %s used up %s%s' % (obj.player.NAME, n_str, obj.text))
 
     def display_determined_attack(self):
         print('\nYou may use any of your blessings to move the TEMPLAR one space')
 
     def display_arcane_volley(self, i, n_hits):
         print('\nARCANE VOLLEY (%i/%i)' % (i+1, n_hits))
+
+    def display_fervent_worship(self, i, n_blessings):
+        print('\nFERVENT WORSHIP: Take a blessing (%i/%i)' % (i+1, n_blessings))
+
+    def display_adept_attack(self):
+        print('\nADEPT ATTACK: Re-use an artifact you\'ve used this game')
+
+    def display_gain_money(self, n, player):
+        print('\nPlayer %s gained $%i!' % (player.NAME, n))
+        # print('\nPlayer %s gained $%i! Money: %i'i
+        #       % (player.NAME, n, player.money+player.calculate_money()))

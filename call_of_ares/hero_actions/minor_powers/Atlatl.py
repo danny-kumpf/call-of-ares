@@ -5,11 +5,12 @@ from call_of_ares.abstract.MinorPower import MinorPower
 class Atlatl(MinorPower):
     def __init__(self, hero):
         super().__init__(hero)
-        self.required_roll = [4, 5]
+        self.required_roll = [4, 4]
         self.NAME = 'ATLATL'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
     def use(self, die):
+
         target_info = TargetingInfo(self.hero.position,
                                     [2, 3, 4, 5],
                                     self.hero.attack.target_validity,
@@ -34,5 +35,8 @@ class Atlatl(MinorPower):
                 # if the second roll is cancelled (-1), we need to just return
                 # whatever the result of the first roll was. So, no-op.
                 pass
+
+        # if result >= 0:  # if not cancelled
+        #     self.player.add_token(CycleDieToken, 1)
 
         return result
