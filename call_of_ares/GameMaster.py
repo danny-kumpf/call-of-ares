@@ -21,7 +21,6 @@ from call_of_ares.blessings.ModifyYellow import ModifyYellow
 from call_of_ares.blessings.ModifyRedOrBlue import ModifyRedOrBlue
 from call_of_ares.blessings.ModifySearchOrAttack import ModifySearchOrAttack
 from call_of_ares.blessings.AnyDieAsAttackOrSearch import AnyDieAsAttackOrSearch
-from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
 from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
 from call_of_ares.blessings.RerollAnyDie import RerollAnyDie
 from call_of_ares.dice.WhiteDie import WhiteDie
@@ -35,7 +34,7 @@ from call_of_ares.altars.HealAltar import HealAltar
 from call_of_ares.altars.TokenAltar import TokenAltar
 from call_of_ares.altars.WildDieAltar import WildDieAltar
 from call_of_ares.altars.DrawTwoAltar import DrawTwoAltar
-from call_of_ares.altars.BlessingAndArtifactAltar import BlessingAndArtifactAltar
+from call_of_ares.altars.DoubleFlipper import DoubleFlipper
 from call_of_ares.misc.Reward import Reward
 from call_of_ares.graphics.GraphicsMaster import GraphicsMaster
 from call_of_ares.heroes.Aztec import Aztec
@@ -125,7 +124,6 @@ class GameMaster:
                 + [ModifyRedOrBlue(None) for i in range(2)]
                 + [ModifySearchOrAttack(None) for i in range(2)]
                 + [AnyDieAsAttackOrSearch(None) for i in range(2)]
-                + [UpgradeDiscount(None) for i in range(2)]
                 + [DicePurchaseDiscount(None) for i in range(2)]
                 + [RerollAnyDie(None) for i in range(2)]
         )
@@ -134,7 +132,7 @@ class GameMaster:
         # Add altars to the board. Dont need a minor altar deck, as there's only
         # one type of minor altar
         self.major_altar_deck = [
-            BlessingAndArtifactAltar(self, None),
+            DoubleFlipper(self, None),
             DrawTwoAltar(self, None),
             TokenAltar(self, None),
             WildDieAltar(self, None)

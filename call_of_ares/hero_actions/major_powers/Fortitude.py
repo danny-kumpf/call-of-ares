@@ -64,24 +64,25 @@ class Fortitude(MajorPower):
 
             # Set one die to any value
             self.ui.display_fortitude_text()
-            validated_input = self.ui.prompt_from_list(
-                self.drawn_dice,
-                'Drawn dice (to SET):',
-                'Select a drawn die to SET',
-                cancel_effect='FORCE'
-            )
-            if validated_input is None:  # turn timed out
-                validated_input = 0
-            die_to_set = self.drawn_dice[validated_input]
+            if len(self.drawn_dice) > 0:
+                validated_input = self.ui.prompt_from_list(
+                    self.drawn_dice,
+                    'Drawn dice (to SET):',
+                    'Select a drawn die to SET',
+                    cancel_effect='FORCE'
+                )
+                if validated_input is None:  # turn timed out
+                    validated_input = 0
+                die_to_set = self.drawn_dice[validated_input]
 
-            value = self.ui.prompt_set_die(die_to_set, cancel_effect='FORCE')
-            if value is None:  # turn timed out
-                value = 6
-            die_to_set.set_value(value)
+                value = self.ui.prompt_set_die(die_to_set, cancel_effect='FORCE')
+                if value is None:  # turn timed out
+                    value = 6
+                die_to_set.set_value(value)
 
-            # Mark the dice as drawn
-            for die in self.drawn_dice:
-                die.set_is_drawn(True)
+                # Mark the dice as drawn
+                for die in self.drawn_dice:
+                    die.set_is_drawn(True)
 
         self.drawn_dice = []  # reset this. doesn't really matter
         return result

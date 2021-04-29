@@ -87,42 +87,42 @@ class Player:
         self.used_wild_move = False
         self.in_purchase_phase = False
 
-        # # ----------------------------- TESTING --------------------------------
-        # from call_of_ares.blessings.AnyDieAsAttackOrSearch import AnyDieAsAttackOrSearch
-        # from call_of_ares.artifacts.AnyDieAsYellow import AnyDieAsYellow
-        # from call_of_ares.blessings.CycleDie import CycleDie
-        # from call_of_ares.altars.TokenAltar import TokenAltar
-        # from call_of_ares.altars.HealAltar import HealAltar
-        # from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
-        # from call_of_ares.dice.YellowDie import YellowDie
-        # from call_of_ares.dice.GreenDie import GreenDie
-        # from call_of_ares.dice.PinkDie import PinkDie
-        # altr = TokenAltar(self.master, None)
-        # altr.set_player(self)
-        # afct = AnyDieAsYellow(self.master)
-        # afct.set_player(self)
-        # self.altars.append(altr)
-        # self.artifacts.append(afct)
-        # self.blessings.append(AnyDieAsAttackOrSearch(self))
-        # self.blessings.append(GainMoney(self))
-        # self.blessings.append(GainMoney(self))
-        # self.blessings.append(GainMoney(self))
-        # self.blessings.append(GainMoney(self))
-        # self.blessings.append(GainMoney(self))
-        # self.blessings.append(GainMoney(self))
-        # self.add_token(MovementToken, 25)
-        # self.add_token(DieRollPlusOneToken, 25)
-        # self.add_token(CycleDieToken, 25)
-        # self.add_token(RerollToken, 50)
-        # self.spent_pool = ([WhiteDie(self) for i in range(0)]
-        #                    + [BlueDie(self) for i in range(3)]
-        #                    + [RedDie(self) for i in range(0)]
-        #                    + [YellowDie(self) for i in range(3)]
-        #                    + [GreenDie(self) for i in range(0)]
-        #                    + [PinkDie(self) for i in range(5)])
-        # self.victory_tokens = 5
-        # self.successful_hits = 3
-        # # ----------------------------------------------------------------------
+        # ----------------------------- TESTING --------------------------------
+        from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
+        from call_of_ares.artifacts.AnyDieAsYellow import AnyDieAsYellow
+        from call_of_ares.blessings.CycleDie import CycleDie
+        from call_of_ares.altars.DoubleFlipper import DoubleFlipper
+        from call_of_ares.altars.HealAltar import HealAltar
+        from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
+        from call_of_ares.dice.YellowDie import YellowDie
+        from call_of_ares.dice.GreenDie import GreenDie
+        from call_of_ares.dice.PinkDie import PinkDie
+        altr = DoubleFlipper(self.master, None)
+        altr.set_player(self)
+        afct = AnyDieAsYellow(self.master)
+        afct.set_player(self)
+        self.altars.append(altr)
+        self.artifacts.append(afct)
+        self.blessings.append(DicePurchaseDiscount(self))
+        self.blessings.append(DicePurchaseDiscount(self))
+        self.blessings.append(GainMoney(self))
+        self.blessings.append(GainMoney(self))
+        self.blessings.append(GainMoney(self))
+        self.blessings.append(GainMoney(self))
+        self.blessings.append(GainMoney(self))
+        self.add_token(MovementToken, 25)
+        self.add_token(DieRollPlusOneToken, 25)
+        self.add_token(CycleDieToken, 25)
+        self.add_token(RerollToken, 50)
+        self.spent_pool = ([WhiteDie(self) for i in range(0)]
+                           + [BlueDie(self) for i in range(0)]
+                           + [RedDie(self) for i in range(0)]
+                           + [YellowDie(self) for i in range(0)]
+                           + [GreenDie(self) for i in range(0)]
+                           + [PinkDie(self) for i in range(4)])
+        self.victory_tokens = 5
+        self.successful_hits = 3
+        # ----------------------------------------------------------------------
 
     def get_actions(self):
         """
@@ -192,18 +192,20 @@ class Player:
         for d in range(n):
             if len(self.dice_bag) == 0:
                 self.refresh_bag()
-            die = self.dice_bag.pop(0)
-            self.ready_pool.append(die)
-            just_drawn.append(die)
+            if len(self.dice_bag) > 0:
+                die = self.dice_bag.pop(0)
+                self.ready_pool.append(die)
+                just_drawn.append(die)
 
         self.ui.display_dice_draw(self, just_drawn)
         return just_drawn
 
     def enter_purchase_phase(self):
-        # Use any spend blessings automatically
-        for blessing in self.blessings:
-            if blessing.PURCHASER:
-                blessing.use()
+        # Use any spend blessings automatically. Dont iterate through self.blessings
+        # directly, because that list gets modified as we consume()
+        purchasers = [b for b in self.blessings if b.PURCHASER]
+        for blessing in purchasers:
+            blessing.use()
 
         # Give re-roll tokens for any unused dice, and fail them.
         while len(self.ready_pool) > 0:

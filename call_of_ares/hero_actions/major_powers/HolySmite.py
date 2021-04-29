@@ -25,7 +25,7 @@ class HolySmite(MajorPower):
                 (len(self.player.blessings)
                  + len(self.player.used_blessings)) >= self.BLESSING_LIMIT
             ):
-                moved = self.move_with_blessings()
+                moved = self.move_with_blessings(i)
                 if moved and result < 0:
                     # If we move, the attack can no longer be cancelled.
                     result = 0
@@ -43,7 +43,10 @@ class HolySmite(MajorPower):
                                             roll_type=self.roll_type,
                                             cancel_effect=cancel_effect)
             if this_res >= 0:
-                result = int(result or this_res)
+                if result < 0:
+                    result = this_res
+                else:
+                    result = int(result or this_res)
             else:
                 # if attacks are cancelled (-1), we need to just return
                 # whatever the result of the earlier rolls/moves were
@@ -51,7 +54,7 @@ class HolySmite(MajorPower):
 
         return result
 
-    def move_with_blessings(self):
+    def move_with_blessings(self, i):
         # You may use any blessing to move the TEMPLAR one space
         moved = False
         while len(self.player.blessings) > 0:
@@ -60,7 +63,8 @@ class HolySmite(MajorPower):
             validated_input = self.ui.prompt_from_list(
                 self.player.blessings,
                 'Your unused blessings:',
-                'Use a blessing to MOVE (any other input continues attack)',
+                ('Use a blessing to MOVE (any other input continues attack)'
+                 ' (%i/%i)' % (i+1, self.N_ATTACKS)),
                 cancel_effect=None)
             if validated_input is not None:
                 move_res = self.hero.move.use(max_move=1, cancel_effect=None)

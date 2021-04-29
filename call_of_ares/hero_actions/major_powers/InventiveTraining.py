@@ -9,6 +9,7 @@ class InventiveTraining(MajorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.drawn_dice = []
         self.uses_this_turn = 0
+        self.N_DICE = 3
 
     def use(self, die):
         """
@@ -23,20 +24,23 @@ class InventiveTraining(MajorPower):
                 self.is_restricted = True
 
             # Draw three dice
-            self.drawn_dice = self.player.draw_dice(3)  # puts in ready_pool
+            self.drawn_dice = self.player.draw_dice(self.N_DICE)  # puts in ready_pool
 
-            # Moev one die to spent pool
-            self.ui.display_discard_die()
-            validated_input = self.ui.prompt_from_list(
-                self.drawn_dice,
-                'Drawn dice (to DISCARD)',
-                'Select a drawn die to DISCARD',
-                cancel_effect='FORCE'
-            )
-            if validated_input is None:  # turn timed out
-                validated_input = 0
-            rmv_die = self.drawn_dice[validated_input]
-            rmv_die.consume(-1)
+            # Move one die to spent pool
+            if len(self.drawn_dice) == self.N_DICE:
+                self.ui.display_discard_die()
+                validated_input = self.ui.prompt_from_list(
+                    self.drawn_dice,
+                    'Drawn dice (to DISCARD)',
+                    'Select a drawn die to DISCARD',
+                    cancel_effect='FORCE'
+                )
+                if validated_input is None:  # turn timed out
+                    validated_input = 0
+                rmv_die = self.drawn_dice[validated_input]
+                rmv_die.consume(-1)
+            else:
+                rmv_die = None
 
             # Mark the dice as drawn
             for die in self.drawn_dice:

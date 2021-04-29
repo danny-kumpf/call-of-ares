@@ -1,0 +1,68 @@
+from call_of_ares.abstract.Altar import Altar
+from call_of_ares.misc.TargetingInfo import TargetingInfo
+import random
+import os
+
+
+class DoubleFlipper(Altar):
+    def __init__(self, master, tile):
+        super().__init__(master, tile)
+        self.NAME = 'MAJOR ALTAR'
+        self.text = 'Major Altar: Double Flipper!'
+        self.PHASE = 'PLAYER_ACTION'
+        self.num_flips = 4
+
+        # Create and link the graphic
+        self.sprite_path = os.path.join(
+            'graphics', 'board_objects', 'major_altar.png')
+        self.link_graphic()
+
+    def use(self):
+        result = 0
+        for i in range(self.num_flips):
+            self.ui.display_flipper(i+1, self.num_flips)
+            cancel_effect = None if i == 0 else 'END'
+            hero = self.master.get_hero(self.player,
+                                        self.validity_fn,
+                                        cancel_effect=cancel_effect)
+            if hero is None:
+                # Cancelled by user
+                this_res = -1
+            else:
+                target_info = TargetingInfo(hero.position,
+                                            [1, 2, 3],
+                                            hero.attack.target_validity,
+                                            linear=True,
+                                            los=False,
+                                            wrap=False)
+                target = self.master.get_target(target_info,
+                                                cancel_effect=cancel_effect)
+                if target[1] is not None:
+                    this_res = random.random() >= 0.5
+                    self.ui.display_flipper_result(this_res)
+                    if this_res:
+                        self.player.hit(target[1])
+                else:
+                    # Cancelled by user
+                    this_res = -1
+
+            if this_res >= 0:
+                result = int(result or this_res)
+            elif i == 0:
+                # first flip was canceled
+                result = -1
+                break
+            else:
+                # if later flips are cancelled (-1), we need to just return
+                # whatever the result of the earlier flips were
+                break
+
+        if result >= 0:
+            self.consume()
+
+        return result
+
+    def validity_fn(self, hero):
+        return hero.is_alive
+
+
