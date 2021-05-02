@@ -1,5 +1,5 @@
 from call_of_ares.abstract.Consumable import Consumable
-from call_of_ares.graphics.BoardGraphic import BoardGraphic
+from call_of_ares.graphics.BoardObjectGraphic import BoardObjectGraphic
 
 
 class Altar(Consumable):
@@ -24,4 +24,4 @@ class Altar(Consumable):
         self.ui.display_consume(self)
 
     def link_graphic(self):
-        self.graphic = BoardGraphic(self, self.sprite_path)
+        self.graphic = BoardObjectGraphic(self, self.sprite_path)

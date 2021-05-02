@@ -107,7 +107,7 @@ if __name__ == '__main__':
     exited = False
 
     while not exited:
-        game.graphics_master.update_turn_timer()
+        game.grm.board.update_turn_timer()
         # Run the event loop so pygame doesnt crash
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -115,7 +115,7 @@ if __name__ == '__main__':
 
             # if event.type == pygame.MOUSEMOTION:
             #     mouse_position = pygame.mouse.get_pos()
-            #     obj_list = game.graphics_master.pixel_map[mouse_position]
+            #     obj_list = game.grm.pixel_map[mouse_position]
             #     if len(obj_list) > 0:
             #         print(obj_list)
 

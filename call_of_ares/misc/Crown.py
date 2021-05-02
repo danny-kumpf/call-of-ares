@@ -1,5 +1,5 @@
 import os
-from call_of_ares.graphics.BoardGraphic import BoardGraphic
+from call_of_ares.graphics.BoardObjectGraphic import BoardObjectGraphic
 
 
 class Crown:
@@ -27,4 +27,4 @@ class Crown:
             'graphics',
             'board_objects',
             'crown_%s.png' % (self.player.color.lower()))
-        self.graphic = BoardGraphic(self, sprite_path)
+        self.graphic = BoardObjectGraphic(self, sprite_path)

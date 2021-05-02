@@ -1,4 +1,5 @@
 from call_of_ares.abstract.Consumable import Consumable
+from call_of_ares.graphics.DieGraphic import DieGraphic
 import random
 import types
 import copy
@@ -26,6 +27,10 @@ class Die(Consumable):
         self.is_being_used = False
         self.upgrades = []
         self.temp_roll_type_restriction = {}
+        self.graphic = None
+
+    def link_graphic(self):
+        self.graphic = DieGraphic(self)
 
     def set_player(self, player):
         super().set_player(player)
@@ -38,6 +43,7 @@ class Die(Consumable):
             # ug.player = player
             # ug.master = self.master
             # ug.ui = self.ui
+        self.link_graphic()
 
     def use(self, roll_types=None):
         self.is_being_used = True
@@ -80,16 +86,15 @@ class Die(Consumable):
         self.set_value(None)
         self.temp_roll_type_restriction = {}
 
-        loc = self.player.find_die(self)
-        loc.remove(self)
         if result in [0, 1]:  # succes
-            self.player.purchase_pool.append(self)
+            mv_to = 'USED'
         elif result == -1:
             # When we consume for -1, we're going into spent pool. We can only
             # remove "spend_for" and "drawn" modifications here
             self.set_is_drawn(False)
             self.spend_for = None
-            self.player.spent_pool.append(self)
+            mv_to = 'SPENT'
+        self.player.move_die_to(self, mv_to)
 
     def perform_roll(self, roll_type, required_roll=None, allow_fail=None,
                      allow_mods=None):

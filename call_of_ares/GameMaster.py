@@ -92,7 +92,7 @@ class GameMaster:
         # Create the board
         self.board = Board(self)
 
-        self.graphics_master = GraphicsMaster(self)
+        self.grm = GraphicsMaster(self)
 
         self.winner = None
         self.game_end = False
@@ -264,7 +264,9 @@ class GameMaster:
             ui=self.ui,
             master=self,
             color=self.PLAYER_COLORS[n_players_so_far],
-            start_zone=self.board.START_ZONES[self.N_PLAYERS][n_players_so_far])
+            start_zone=self.board.START_ZONES[self.N_PLAYERS][n_players_so_far],
+            index=n_players_so_far
+        )
         self.player_list.append(self.players[name])
 
     def add_hero(self, player, hero):
@@ -295,7 +297,7 @@ class GameMaster:
 
             # Create crowns and show the board. Need all players before calling
             self.board.add_all_crowns()
-            self.graphics_master.update_board()
+            self.grm.update()
 
             # Have the players draft heroes
             self.draft_heroes()
@@ -306,7 +308,7 @@ class GameMaster:
         else:
             # This is a test game. Assume all heroes are added already.
             self.board.add_all_crowns()  # need all players before calling
-            self.graphics_master.update_board()
+            self.grm.update()
 
         # Display available blessings
         self.refresh_blessings()
@@ -377,7 +379,7 @@ class GameMaster:
 
         if self.mode == 'MULTIPLAYER':
             self.is_our_turn = self.player_idx == (self.player_number - 1)
-        self.graphics_master.update_board()
+        self.grm.update()
 
     def execute_one_round(self):
         """

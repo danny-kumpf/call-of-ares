@@ -15,3 +15,4 @@ class YellowDie(Die):
         self.upgrades = [
             dp.YellowIntoGreen(self, restricted=restricted)
         ]
+        #self.link_graphic()

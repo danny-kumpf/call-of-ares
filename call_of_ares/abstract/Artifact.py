@@ -1,5 +1,5 @@
 from call_of_ares.abstract.Consumable import Consumable
-from call_of_ares.graphics.BoardGraphic import BoardGraphic
+from call_of_ares.graphics.BoardObjectGraphic import BoardObjectGraphic
 import os
 
 
@@ -28,4 +28,4 @@ class Artifact(Consumable):
     def link_graphic(self):
         sprite_path = os.path.join(
             'graphics', 'board_objects', 'artifact.png')
-        self.graphic = BoardGraphic(self, sprite_path)
+        self.graphic = BoardObjectGraphic(self, sprite_path)

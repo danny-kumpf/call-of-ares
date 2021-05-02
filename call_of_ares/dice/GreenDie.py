@@ -12,3 +12,4 @@ class GreenDie(Die):
         self.modifier = 0
         self.BASE_VALID_ROLL_TYPES = {'MAJOR_POWER'}
         self.upgrades = [dp.GreenIntoPink(self)]
+        #self.link_graphic()

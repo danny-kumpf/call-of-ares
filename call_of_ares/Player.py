@@ -20,12 +20,13 @@ from call_of_ares.blessings.GainMoney import GainMoney
 
 
 class Player:
-    def __init__(self, name, ui, master, color, start_zone):
+    def __init__(self, name, ui, master, color, start_zone, index):
         self.NAME = name
 
         # Game objects
         self.ui = ui
         self.master = master
+        self.index = index  # index in master.player_list of this player
 
         self.color = color
         self.start_zone = start_zone
@@ -35,9 +36,21 @@ class Player:
         self.dice_bag = []
         self.ready_pool = []
         self.purchase_pool = []
-        self.spent_pool = ([WhiteDie(self) for i in range(4)]
-                           + [BlueDie(self) for i in range(1)]
-                           + [RedDie(self) for i in range(1)])
+        self.spent_pool = []
+        self.die_locs = {
+            'READY': self.ready_pool,
+            'USED': self.purchase_pool,
+            'SPENT': self.spent_pool,
+            'BAG': self.dice_bag
+        }
+
+        # Add the starting set of dice
+        spent_pool = ([WhiteDie(None) for i in range(4)]
+                      + [BlueDie(None) for i in range(1)]
+                      + [RedDie(None) for i in range(1)])
+        for d in spent_pool:
+            self.add_die(d)
+
         self.player_actions = [PurchaseDice(self)]
         self.purchase_actions = [
             PurchaseWhiteDie(self),
@@ -87,6 +100,8 @@ class Player:
         self.used_wild_move = False
         self.in_purchase_phase = False
 
+
+
         # ----------------------------- TESTING --------------------------------
         from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
         from call_of_ares.artifacts.AnyDieAsYellow import AnyDieAsYellow
@@ -114,12 +129,12 @@ class Player:
         self.add_token(DieRollPlusOneToken, 25)
         self.add_token(CycleDieToken, 25)
         self.add_token(RerollToken, 50)
-        self.spent_pool = ([WhiteDie(self) for i in range(0)]
-                           + [BlueDie(self) for i in range(0)]
-                           + [RedDie(self) for i in range(0)]
-                           + [YellowDie(self) for i in range(0)]
-                           + [GreenDie(self) for i in range(0)]
-                           + [PinkDie(self) for i in range(4)])
+        # self.spent_pool = ([WhiteDie(self) for i in range(0)]
+        #                    + [BlueDie(self) for i in range(0)]
+        #                    + [RedDie(self) for i in range(0)]
+        #                    + [YellowDie(self) for i in range(0)]
+        #                    + [GreenDie(self) for i in range(0)]
+        #                    + [PinkDie(self) for i in range(4)])
         self.victory_tokens = 5
         self.successful_hits = 3
         # ----------------------------------------------------------------------
@@ -178,8 +193,18 @@ class Player:
         :return:
         """
         while len(self.spent_pool) > 0:
-            self.dice_bag.append(self.spent_pool.pop(0))
+            self.move_die_to(self.spent_pool[0], 'BAG')
         random.shuffle(self.dice_bag)
+
+    def move_die_to(self, die, mv_to):
+        mv_from = self.find_die(die)
+        if mv_from is None:
+            # This die was not in the player's tableu at all. Add it.
+            self.add_die(die)
+        else:
+            self.die_locs[mv_from].remove(die)
+            self.die_locs[mv_to].append(die)
+            self.ui.display_move_die(die, mv_from, mv_to)
 
     def draw_dice(self, n):
         """
@@ -193,10 +218,9 @@ class Player:
             if len(self.dice_bag) == 0:
                 self.refresh_bag()
             if len(self.dice_bag) > 0:
-                die = self.dice_bag.pop(0)
-                self.ready_pool.append(die)
+                die = random.choice(self.dice_bag)
+                self.move_die_to(die, 'READY')
                 just_drawn.append(die)
-
         self.ui.display_dice_draw(self, just_drawn)
         return just_drawn
 
@@ -244,25 +268,22 @@ class Player:
 
         return addl_money
 
-    def add_die(self, die):
+    def add_die(self, die, loc='SPENT'):
         die.set_player(self)
-        self.spent_pool.append(die)
-        self.ui.display_add_die(self, die)
+        self.die_locs[loc].append(die)
+        self.ui.display_add_die(self, die, loc)
 
     def find_die(self, die):
         """
-        Return the location where this die is, for this player
+        Return the name of the location where this die is, for this player.
+        'READY', 'USED', 'SPENT', 'BAG', or None if not found
         :param die:
         :return:
         """
-        if die in self.ready_pool:
-            return self.ready_pool
-        elif die in self.spent_pool:
-            return self.spent_pool
-        elif die in self.purchase_pool:
-            return self.purchase_pool
-        elif die in self.dice_bag:
-            return self.dice_bag
+        for loc in self.die_locs:
+            if die in self.die_locs[loc]:
+                return loc
+        return None
 
     def remove_die(self, die):
         """
@@ -272,13 +293,13 @@ class Player:
         """
         # Remove the die from wherever it might be
         loc = self.find_die(die)
-        loc.remove(die)
-        self.ui.display_remove_die(self, die)
+        self.die_locs[loc].remove(die)
+        self.ui.display_remove_die(self, die, loc)
 
         # We don't need the die object floating around anymore
         del die
 
-    def replace_die(self, rmv_die, add_die):
+    def replace_die(self, rmv_die, die_to_add):
         """
         Find rmv_die, wherever it is in the player's inventory, and replace it
         with add_die.
@@ -286,12 +307,9 @@ class Player:
         :param add_die:
         :return:
         """
-        add_die.set_player(self)
         loc = self.find_die(rmv_die)
-        loc.remove(rmv_die)
-        loc.append(add_die)
-        self.ui.display_remove_die(self, rmv_die)
-        self.ui.display_add_die(self, add_die)
+        self.remove_die(rmv_die)
+        self.add_die(die_to_add, loc)
 
         # We don't need the die object floating around anymore
         del rmv_die

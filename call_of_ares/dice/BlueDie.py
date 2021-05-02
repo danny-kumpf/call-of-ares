@@ -12,3 +12,4 @@ class BlueDie(Die):
         self.modifier = 0
         self.BASE_VALID_ROLL_TYPES = {'SEARCH_CROWN', 'SEARCH_ARTIFACT'}
         self.upgrades = [dp.BlueIntoYellow(self)]
+        #self.link_graphic()

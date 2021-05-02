@@ -12,5 +12,6 @@ class WhiteDie(Die):
         self.modifier = 0
         self.BASE_VALID_ROLL_TYPES = {'MOVE'}
         self.upgrades = [dp.WhiteIntoBlue(self), dp.WhiteIntoRed(self)]
+        #self.link_graphic()
 
 

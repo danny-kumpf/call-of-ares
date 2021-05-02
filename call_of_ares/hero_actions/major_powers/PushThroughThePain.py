@@ -46,8 +46,7 @@ class PushThroughThePain(MajorPower):
                 die = self.player.purchase_pool[validated_input]
 
                 # Remove the die from purchase pool, place in ready pool
-                self.player.find_die(die).remove(die)
-                self.player.ready_pool.append(die)
+                self.player.move_die_to(die, 'READY')
 
                 # Cant use dice drawn by PTTP to use PTTP
                 die.temp_roll_type_restriction = {'MAJOR_POWER'}

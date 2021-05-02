@@ -14,3 +14,4 @@ class PinkDie(Die):
             'MINOR_POWER', 'MAJOR_POWER'
         }
         self.upgrades = []
+        #self.link_graphic()

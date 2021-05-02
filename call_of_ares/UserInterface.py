@@ -128,10 +128,8 @@ class UserInterface:
         while True:
 
             for event in pygame.fastevent.get():
-                obj_list = self.master.graphics_master.pixel_map[event.pos]
-                print(event.pos)
-                print(', '.join([obj.game_obj.NAME for obj in obj_list]))
-
+                if hasattr(event, 'pos'):
+                    self.master.grm.on_click(event)
 
             if msvcrt.kbhit():
                 byte_arr = msvcrt.getch()  # no echo (getche); print manually
@@ -190,7 +188,7 @@ class UserInterface:
         """
 
         # Display the targets graphically
-        self.master.graphics_master.display_targets(targets)
+        self.master.grm.board.display_targets(targets)
 
         print('\nAvailable Targets:')
         for idx, target in enumerate(targets):
@@ -209,7 +207,7 @@ class UserInterface:
         )
 
         # clear the graphical targets
-        self.master.graphics_master.update_board()
+        self.master.grm.update()
 
         return validated_input
 
@@ -219,7 +217,7 @@ class UserInterface:
         :return:
         """
         targets = [[hero.position, hero] for hero in heroes]
-        self.master.graphics_master.display_targets(targets)
+        self.master.grm.board.display_targets(targets)
 
         print('\nAvailable Heroes:')
         for idx, target in enumerate(heroes):
@@ -233,7 +231,7 @@ class UserInterface:
             *[heroes, cancel_effect]  # *args for re-calling this function
         )
 
-        self.master.graphics_master.update_board()
+        self.master.grm.update()
 
         return validated_input
 
@@ -384,7 +382,7 @@ class UserInterface:
         return validated_input
 
     def prompt_consequential_cancel(self, effect):
-        self.master.graphics_master.play_cancel()
+        self.master.grm.play_cancel()
         print('Invalid selection. Action will be cancelled.')
         print('Cancelling this action will cause it to %s.'
               ' Do you want to cancel?' % effect)
@@ -402,7 +400,7 @@ class UserInterface:
         return validated_input
 
     def prompt_confirm_permanent_effect(self, action):
-        self.master.graphics_master.play_cancel()
+        self.master.grm.play_cancel()
         print('\nThis action has permanent consequences and requires'
               ' confirmation.')
         print('    0: No, bring me back to the previous selection\n'
@@ -431,7 +429,7 @@ class UserInterface:
 
     def prompt_aoe(self, targets_per_origin, ability_origins, cancel_effect=None):
         targets = [[origin, None] for origin in ability_origins]
-        self.master.graphics_master.display_targets(targets)
+        self.master.grm.board.display_targets(targets)
 
         print('\nAvailable targets depending on location of ability use:')
         for idx, target_list in enumerate(targets_per_origin):
@@ -457,7 +455,7 @@ class UserInterface:
             *[targets_per_origin, cancel_effect]
         )
 
-        self.master.graphics_master.update_board()
+        self.master.grm.update()
         return validated_input
 
     def prompt_fortitude(self, player, cancel_effect=None):
@@ -666,19 +664,22 @@ class UserInterface:
         print('Canceled action: Invalid selection.')
 
     def display_forced_redo(self, options):
-        #self.master.graphics_master.play_cancel()
+        #self.master.grm.play_cancel()
         print('Invalid selection. Select from: %s' % list(options))
 
-    def display_add_die(self, player, die):
-        print('\n%s received a %s die!' % (player.NAME, die.NAME))
+    def display_add_die(self, player, die, loc):
+        print('\n%s received a %s die, and placed it in %s!'
+              % (player.NAME, die.NAME, loc))
+        self.master.grm.move_die(die, None, loc)
 
     def display_add_victory_token(self, player):
-        self.master.graphics_master.play_victory_token()
+        self.master.grm.play_victory_token()
         print('\n%s received a Victory Token! Number of tokens: %i/%i'
               % (player.NAME, player.victory_tokens, self.master.VICTORY_TOKENS_TO_END))
 
-    def display_remove_die(self, player, die):
-        print('\n%s lost a %s die' % (player.NAME, die.NAME))
+    def display_remove_die(self, player, die, loc):
+        print('\n%s lost a %s die from %s' % (player.NAME, die.NAME, loc))
+        self.master.grm.move_die(die, loc, None)
 
     def display_turn_start(self, player):
         print('\n--- CURRENT PLAYER: %s (%s) ---' % (player.NAME, player.color))
@@ -687,9 +688,9 @@ class UserInterface:
         print('\n--- CURRENT ROUND: %i ---' % self.master.round)
 
     def display_move(self, hero, origin, destination):
-        self.master.graphics_master.play_move()
+        self.master.grm.play_move()
         print('\nMoved %s from %s to %s' % (hero.NAME, origin, destination))
-        self.master.graphics_master.update_board()
+        self.master.grm.update()
 
     def display_roll(self, die, required, success):
         modifier_str = ''
@@ -702,14 +703,14 @@ class UserInterface:
             success_str = 'SUCCESS' if success else 'FAIL'
             result_str = ' (Required: %i; %s)' % (required, success_str)
             if not success:
-                self.master.graphics_master.play_fail()
+                self.master.grm.play_fail()
         else:
             result_str = ''
         print('\n%s roll: %s%s%s'
               % (die.roll_type, die.value, modifier_str, result_str))
 
     def display_take_damage(self, hero):
-        self.master.graphics_master.play_hitmarker()
+        self.master.grm.play_hitmarker()
         print('\nHero %s was hit! Health remaining: %i -> %i'
               % (hero.NAME, hero.health+1, hero.health))
 
@@ -718,14 +719,15 @@ class UserInterface:
               % (hero.NAME, orig_hp, hero.health))
 
     def display_hero_death(self, hero):
-        self.master.graphics_master.play_death()
+        self.master.grm.play_death()
         print('\nHero was killed: %s' % hero.NAME)
-        self.master.graphics_master.update_board()  # remove dead hero
+        self.master.grm.update()  # remove dead hero
 
     def display_add_artifact(self, player, artifact):
         disp_str = artifact.NAME if artifact.is_hidden else artifact.text
         print('\n%s picked up: %s' % (player.NAME, disp_str))
-        self.master.graphics_master.update_board()  # remove artifact
+        self.master.grm.add_artifact(player, artifact)
+        self.master.grm.update()  # remove artifact
 
     def display_no_targets(self):
         print('\nNo valid targets for this action')
@@ -734,6 +736,7 @@ class UserInterface:
         print('\n%s drew the following dice:' % player.NAME)
         for die in dice_list:
             print('    %s' % die.NAME)
+        #self.master.grm.
 
     def display_gain_tokens(self, player, n, token_name):
         print('\n%s received %i %s!' % (player.NAME, n, token_name))
@@ -753,12 +756,14 @@ class UserInterface:
 
     def display_add_crown(self, player, crown):
         print('\n%s received a Crown! Points: %i' % (player.NAME, crown.points))
-        self.master.graphics_master.update_board()  # remove crown
+        self.master.grm.add_crown(player, crown)
+        self.master.grm.update()  # remove crown
 
     def display_add_altar(self, player, altar):
         disp_str = altar.NAME if altar.is_hidden else altar.text
         print('\n%s received %s' % (player.NAME, disp_str))
-        self.master.graphics_master.update_board()  # remove altar
+        self.master.grm.add_altar(player, altar)
+        self.master.grm.update()  # remove altar
 
     def display_add_hero(self, player, hero):
         print('\n%s drafted hero %s' % (player.NAME, hero.NAME))
@@ -825,12 +830,12 @@ class UserInterface:
     def display_revive_hero(self, hero):
         print('\nHero %s has spawned at position %s!'
               % (hero.NAME, hero.position))
-        self.master.graphics_master.update_board()  # show hero
+        self.master.grm.update()  # show hero
 
     def display_game_end(self, show_winner=True):
 
         if show_winner:
-            self.master.graphics_master.play_game_over()
+            self.master.grm.play_game_over()
             print('\n------ GAME OVER ------')
             print('Winner:           %s' % self.master.winner.NAME)
             print('Completed Rounds: %i' % (self.master.round - 1))
@@ -870,7 +875,7 @@ class UserInterface:
         success_str = '\nFlip SUCCESS. You are an Amazing flipper.'
         fail_str = '\nFlip FAILED. You need to practice your flipping.'
         if not result:
-            self.master.graphics_master.play_fail()
+            self.master.grm.play_fail()
         print(success_str if result else fail_str)
 
     def display_player_dice(self, player=None):
@@ -1039,3 +1044,8 @@ class UserInterface:
         print('\nPlayer %s gained $%i!' % (player.NAME, n))
         # print('\nPlayer %s gained $%i! Money: %i'i
         #       % (player.NAME, n, player.money+player.calculate_money()))
+
+    def display_move_die(self, die, mv_from, mv_to):
+        print('Player %s: Moved %s die from %s to %s'
+              % (die.player.NAME, die.NAME, mv_from, mv_to))
+        self.master.grm.move_die(die, mv_from, mv_to)

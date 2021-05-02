@@ -1,5 +1,5 @@
-import call_of_ares.graphics.conversions as conv
-from call_of_ares.abstract.Hero import Hero
+from call_of_ares.graphics.LeftPanelGroup import LeftPanelGroup
+from call_of_ares.graphics.BoardGraphic import BoardGraphic
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -14,45 +14,39 @@ class GraphicsMaster:
         self.master = master
 
         # Some constants
-        self.SCREEN_SIZE_PX = (829, 863)  # in real units
+        self.SCREEN_SIZE_PX = (1600, 863)
+        self.BOARD_RECT = pygame.Rect(771, 0, 829, 863)  # in pixels
+        self.LEFT_PANEL_RECT= pygame.Rect(0, 0, 1600-829, 863)
+        #self.size = (829, 863)  # in real units
         self.BKGD_CLR = (255, 255, 255)  # white
-        self.WALL_CLR = (20, 20, 20)  # slate gray
+
         self.PPH = 71.5  # pixels per hex from flat to flat
-        self.BOARD_SPRITE_WIDTH = 65  # in pixels
+
         self.PLAYER_COLORS = (
             (255, 0, 0),
             (11, 102, 35),
             (0, 0, 255),
             (0, 0, 0)
         )
-
-        self.BORDER_WIDTH = 5/2
-        self.FOUR_CORNERS = (
-            (self.BORDER_WIDTH, self.BORDER_WIDTH),
-            (self.SCREEN_SIZE_PX[0] - self.BORDER_WIDTH, self.BORDER_WIDTH),
-            (self.SCREEN_SIZE_PX[0] - self.BORDER_WIDTH,
-             self.SCREEN_SIZE_PX[1] - self.BORDER_WIDTH),
-            (self.BORDER_WIDTH, self.SCREEN_SIZE_PX[1] - self.BORDER_WIDTH),
+        self.DARK_PLAYER_COLORS = (
+            (120, 0, 0),
+            (5, 51, 17),
+            (0, 0, 120),
+            (40, 40, 40)
+        )
+        self.LIGHT_PLAYER_COLORS = (
+            (255, 175, 175),
+            (193, 255, 196),
+            (178, 193, 255),
+            (150, 150, 150)
         )
 
-        self.screen_size_m = tuple([dim / self.PPH
-                                    for dim in self.SCREEN_SIZE_PX])
-        self.target_font = pygame.font.Font(None, 36)
         self.screen = pygame.display.set_mode(self.SCREEN_SIZE_PX)
-
-        self.WALL_SEGMENT_DISP_COORDS = []
-        self.get_wall_segment_disp_coords()
-
-        self.board_img = pygame.Surface(self.SCREEN_SIZE_PX)
-        self.populate_board_img()
 
         self.save_idx = 0
 
-        self.last_timer_str = '00:00'
-        self.text_bg = pygame.Surface((80, 80))
-        self.text_bg.fill(self.BKGD_CLR)
-
-        self.pixel_map = self.create_pixel_map()
+        self.board = BoardGraphic(self)
+        self.left_panel = LeftPanelGroup(self)
 
         # Sounds
         self.hitmarker_sound = pygame.mixer.Sound(
@@ -77,187 +71,74 @@ class GraphicsMaster:
         pygame.image.save(self.screen, save_name)
         self.save_idx += 1
 
-    def update_board(self):
+    def redraw(self):
+        self.redraw_board()
+        self.draw_left_panel()
+        pygame.display.update()
+
+    def update(self):
         """
         Iterate through the board, and for each entity on the board, blit its
-        BoardGraphic to the screen
+        BoardObjectGraphic to the screen
         :return:
         """
-        self.draw_board()
-
-        entities = self.master.board.entities
-        for tile in entities:
-            self.draw_obj_list(entities[tile])
-        #self.save_board_image()
-        self.draw_active_player_outline()
+        self.board.update()
+        self.screen.blit(self.board.image, self.BOARD_RECT[0:2])
+        self.draw_left_panel()
         pygame.display.update()
 
-    def draw_board(self):
-        self.screen.blit(self.board_img, (0, 0))
+    def draw_left_panel(self):
+        self.screen.blit(self.left_panel.active.image, self.LEFT_PANEL_RECT[0:2])
 
-    def display_targets(self, targets):
-        for idx, target in enumerate(targets):
-            text_color = (0, 0, 0)
-            text_bg = (255, 255, 255)  # white
-            text_surface = self.target_font.render("%i" % idx, True, text_color,
-                                                   text_bg)
-            text_dims = text_surface.get_rect()[2:4]
-
-            # Determine which occupant index the target is, so that we can place
-            # the text over the portion of the tile covered by the target (if
-            # there is more than one occupant)
-            tile = target[0]
-            tile_occupants = [occ for occ in self.master.board.entities[tile]
-                              if not isinstance(occ, str)]
-            try:
-                occ_idx = tile_occupants.index(target[1])
-
-                # Dist from left edge of tile to default position of center of text
-                dead_center = self.BOARD_SPRITE_WIDTH / 2
-
-                # Dist from left edge of tile to where we WANT the text center to be
-                x_offset = ((occ_idx + 1) * self.BOARD_SPRITE_WIDTH
-                            / (len(tile_occupants) + 1))
-
-                # How far we have to move the default disp_pos[0] to make that true
-                offset = dead_center - x_offset
-                
-            except ValueError:
-                # Happens if target[1] is not in the entity list, which happens
-                # if it's None (like for moving)
-                offset = 0
-
-            disp_pos = conv.cube_to_disp(
-                tile,
-                self.screen_size_m,
-                self.PPH,
-                obj_dim=text_dims)
-            self.screen.blit(text_surface, (disp_pos[0] - offset, disp_pos[1]))
-        #self.save_board_image()
+    def redraw_board(self):
+        self.screen.blit(self.board.image, self.BOARD_RECT[0:2])
         pygame.display.update()
 
-    def draw_obj_list(self, occupants):
+    def add_artifact(self, player, artifact):
+        idx = self.master.player_list.index(player)
+        self.left_panel[idx].artifacts.add_graphic(artifact)
+        self.left_panel[idx].redraw()
+
+    def add_crown(self, player, crown):
+        idx = self.master.player_list.index(player)
+        self.left_panel[idx].crowns.add_graphic(crown)
+        self.left_panel[idx].redraw()
+
+    def add_altar(self, player, altar):
+        idx = self.master.player_list.index(player)
+        self.left_panel[idx].altars.add_graphic(altar)
+        self.left_panel[idx].redraw()
+
+    def move_die(self, die, mv_from, mv_to):
         """
-        If there's a single entity, draw it. If more, crop the image and draw
-        all of them.
-        :param occupants:
+        Move a die from mv_from to mv_to. If mv_from is None, then we're addding
+        a totally new die. If mv_to is None, then we're removing a die.
+        :param die:
+        :param mv_from:
+        :param mv_to:
         :return:
         """
-        real_occupants = [item for item in occupants
-                          if not isinstance(item, str)]
-        n = len(real_occupants)
-        if n > 0:
-            width = self.BOARD_SPRITE_WIDTH/n
-            for idx in range(n):
-                area = (idx * width, 0, width, self.BOARD_SPRITE_WIDTH)
-                real_occupants[idx].graphic.draw(area)
+        idx = die.player.index
+        if mv_from is not None:
+            self.left_panel[idx].dice_containers[mv_from].remove_graphic(die)
+        if mv_to is not None:
+            self.left_panel[idx].dice_containers[mv_to].add_graphic(die)
+        self.left_panel[idx].redraw()
+        self.redraw()
 
-                if n == 2 and isinstance(real_occupants[idx], Hero):
-                    # Display an additional image: the OTHER half of the hero's
-                    # sprite, but with reduced alpha
-                    inverse_area = ((1 - idx) * width, 0,
-                                    width, self.BOARD_SPRITE_WIDTH)
-                    real_occupants[idx].graphic.draw(inverse_area, alpha=0.5)
+    def on_click(self, event):
+        # Figure out which panel the click was on
+        if self.BOARD_RECT.collidepoint(event.pos):
+            inner_pos = (event.pos[0] - self.BOARD_RECT[0],
+                         event.pos[1] - self.BOARD_RECT[1])
+            obj_list = self.board.pixel_map[inner_pos]
+            print('%s: %s' % (inner_pos,
+                              ', '.join([obj.game_obj.NAME for obj in obj_list])))
+        elif self.LEFT_PANEL_RECT.collidepoint(event.pos):
+            self.left_panel.increment_active_panel()
+            self.redraw()
 
-    def draw_all_walls(self):
-        for wall_segment in self.WALL_SEGMENT_DISP_COORDS:
-            pygame.draw.line(
-                self.board_img,
-                self.WALL_CLR,
-                wall_segment[0],
-                wall_segment[1],
-                9  # width
-            )
-
-    def get_wall_segment_disp_coords(self):
-        for wall_segment in self.master.board.WALL_SEGMENTS:
-            disp_segment = []
-            for endpoint in wall_segment:
-                disp_segment.append(conv.real_coords_to_disp_coords(
-                    endpoint,
-                    self.screen_size_m,
-                    self.PPH,
-                ))
-            self.WALL_SEGMENT_DISP_COORDS.append(disp_segment)
-
-    def draw_board_tiles(self):
-        for tile in self.master.board.ARTIFACT_COORDS[self.master.N_PLAYERS]:
-            self.draw_hexagon(tile, (200, 200, 200), 0)
-
-        for tile in self.master.board.MAJOR_ALTAR_COORDS[self.master.N_PLAYERS]:
-            self.draw_hexagon(tile, (255, 255, 191), 0)
-
-        for tile in self.master.board.MINOR_ALTAR_COORDS[self.master.N_PLAYERS]:
-            self.draw_hexagon(tile, (255, 255, 191), 0)
-
-        for tile in self.master.board.STATUE_COORDS[self.master.N_PLAYERS]:
-            self.draw_hexagon(tile, (60, 60, 60), 0)
-
-        for idx, tile_pair in enumerate(self.master.board.START_ZONES[self.master.N_PLAYERS]):
-            for tile in tile_pair:
-                self.draw_hexagon(tile, self.PLAYER_COLORS[idx], 0)
-
-        for tile in self.master.board.tiles:
-            self.draw_hexagon(tile, (150, 150, 150), 2)
-
-    def populate_board_img(self):
-        self.board_img.fill(self.BKGD_CLR)
-        self.draw_board_tiles()
-        self.draw_all_walls()
-
-    def draw_hexagon(self, cube_coord, clr, width):
-        cartesian_center = conv.cube_coords_to_cartesian(cube_coord)
-        verts = conv.all_vertices(cartesian_center, flat_to_flat=1)
-        pix_verts = [
-            conv.real_coords_to_disp_coords(vert,
-                                            self.screen_size_m,
-                                            self.PPH)
-            for vert in verts
-        ]
-        pygame.draw.polygon(self.board_img, clr, pix_verts, width=width)
-
-    def draw_active_player_outline(self):
-        pygame.draw.polygon(self.screen,
-                            self.PLAYER_COLORS[self.master.player_idx],
-                            self.FOUR_CORNERS,
-                            width=int(2*self.BORDER_WIDTH))
-
-    def update_turn_timer(self):
-        """
-        Update the turn timer display on the screen
-        :return:
-        """
-        timer_str = self.turn_timer_to_str()
-        if timer_str is not None and timer_str != self.last_timer_str:
-            self.last_timer_str = timer_str
-            text_surface = self.target_font.render(
-                timer_str, True, (0, 0, 0), self.BKGD_CLR)
-
-            self.screen.blit(self.text_bg, (10, 10))
-            self.screen.blit(text_surface, (10, 10))
-            pygame.display.update()
-
-    def turn_timer_to_str(self):
-        """
-        Return a string representation of time remaining for the turn
-        :return:
-        """
-        remaining = self.master.turn_time_remaining()
-        if remaining is None:
-            return None
-        else:
-            remaining = int(remaining) + 1
-            remaining = max(remaining, 0)
-            minutes = remaining//60
-            seconds = remaining - 60*minutes
-            return '%02d:%02d' % (minutes, seconds)
-
-    def create_pixel_map(self):
-        pixel_map = {}
-        for idx in range(self.SCREEN_SIZE_PX[0]):
-            for jdx in range(self.SCREEN_SIZE_PX[1]):
-                pixel_map[(idx, jdx)] = []
-        return pixel_map
+    # Sounds
     def play_hitmarker(self):
         pygame.mixer.Sound.play(self.hitmarker_sound)
 

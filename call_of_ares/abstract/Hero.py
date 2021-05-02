@@ -3,7 +3,7 @@ import call_of_ares.hero_actions.Move as Move
 import call_of_ares.hero_actions.SearchArtifact as SearchArtifact
 import call_of_ares.hero_actions.SearchStatue as SearchStatue
 import call_of_ares.hero_actions.SearchAltar as SearchAltar
-from call_of_ares.graphics.BoardGraphic import BoardGraphic
+from call_of_ares.graphics.BoardObjectGraphic import BoardObjectGraphic
 import os
 
 
@@ -50,7 +50,7 @@ class Hero:
             'graphics',
             'hero_headshots',
             '%s_%s.png' % (self.NAME.lower(), self.player.color.lower()))
-        self.graphic = BoardGraphic(self, sprite_path)
+        self.graphic = BoardObjectGraphic(self, sprite_path)
 
     def un_restrict_all(self):
         """

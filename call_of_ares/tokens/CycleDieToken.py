@@ -11,7 +11,6 @@ class CycleDieToken(Token):
     def use(self):
         drawn = self.player.draw_dice(1)
         if len(drawn) > 0:
-            self.player.draw_dice(1)
             self.ui.display_discard_die()
             validated_input = self.ui.prompt_from_list(
                 self.player.ready_pool,

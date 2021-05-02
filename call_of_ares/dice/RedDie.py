@@ -12,3 +12,4 @@ class RedDie(Die):
         self.modifier = 0
         self.BASE_VALID_ROLL_TYPES = {'ATTACK'}
         self.upgrades = [dp.RedIntoYellow(self)]
+        #self.link_graphic()
