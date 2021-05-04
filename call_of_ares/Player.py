@@ -106,13 +106,13 @@ class Player:
         from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
         from call_of_ares.artifacts.AnyDieAsYellow import AnyDieAsYellow
         from call_of_ares.blessings.CycleDie import CycleDie
-        from call_of_ares.altars.DoubleFlipper import DoubleFlipper
+        from call_of_ares.altars.DrawTwoAltar import DrawTwoAltar
         from call_of_ares.altars.HealAltar import HealAltar
         from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
         from call_of_ares.dice.YellowDie import YellowDie
         from call_of_ares.dice.GreenDie import GreenDie
         from call_of_ares.dice.PinkDie import PinkDie
-        altr = DoubleFlipper(self.master, None)
+        altr = DrawTwoAltar(self.master, None)
         altr.set_player(self)
         afct = AnyDieAsYellow(self.master)
         afct.set_player(self)

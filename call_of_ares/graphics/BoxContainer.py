@@ -1,87 +1,50 @@
 from call_of_ares.graphics.LabeledBox import LabeledBox
-from call_of_ares.graphics.Graphical import Graphical
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
 
 
-class BoxContainer(Graphical):
+class BoxContainer(LabeledBox):
     """
     Labeled box that contains a single row or column of objects. Objects can be
     added or removed, and the box will arrange them nicely
     """
     def __init__(self, grm, header, size, orientation, player_idx):
-        super().__init__(grm)
-        self.size = size
-        self.header = header
+        super().__init__(
+            grm,
+            header,
+            size,
+            text_sz=30,
+            box_clr=grm.LIGHT_PLAYER_COLORS[player_idx],
+            header_clr=grm.DARK_PLAYER_COLORS[player_idx]
+        )
         self.orientation = orientation  # 0 for x, 1 for y
-
-        # Constants
-        self.BOX_BKG_CLR = self.grm.LIGHT_PLAYER_COLORS[player_idx]   # light gray
-        self.HEADER_BKG_CLR = self.grm.DARK_PLAYER_COLORS[player_idx]  # dark gray
-        self.TEXT_COLOR = (255, 255, 255)  # white
-        self.BORDER_CLR = (0, 0, 0)  # black
-        self.BORDER_WIDTH = 5
-        self.TEXT_HEIGHT = 30
         self.GAP = 10  # nominal gap between items
-        self.FONT = pygame.font.Font(None, self.TEXT_HEIGHT)
-        self.HEADER_RECT = (0,
-                            0,
-                            self.size[0],
-                            self.TEXT_HEIGHT + 5)
-        self.BOX_RECT = (0,
-                         self.HEADER_RECT[3] - self.BORDER_WIDTH,
-                         self.size[0],
-                         self.size[1] - (self.HEADER_RECT[3] - self.BORDER_WIDTH))
-
         self.contents = []
         self.contents_size = None
-
-        self.box_image = pygame.Surface(self.BOX_RECT[2:])
-        self.header_image = pygame.Surface(self.HEADER_RECT[2:])
-
-        self.image = pygame.Surface(self.size)
-        self.construct_image()
         self.create_pixel_map()
 
-    def construct_image(self):
-        # Header background and border
-        self.header_image.fill(self.HEADER_BKG_CLR)
-        pygame.draw.rect(
-            self.header_image,
-            self.BORDER_CLR,
-            (0, 0, self.HEADER_RECT[2], self.HEADER_RECT[3]),
-            self.BORDER_WIDTH
-        )
-
-        # Header text
-        text_surface = self.FONT.render("%s" % self.header,
-                                        True,
-                                        self.TEXT_COLOR,
-                                        self.HEADER_BKG_CLR)
-        self.header_image.blit(
-            text_surface,
-            self.center_in_other_rect(self.HEADER_RECT[2:],
-                                      text_surface.get_rect()[2:])
-        )
-
-        self.update_box_image()
-        self.redraw()
-
-    def redraw(self):
-        self.image.blit(self.box_image, self.BOX_RECT[0:2])
-        self.image.blit(self.header_image, self.HEADER_RECT[0:2])
-
-    def add_graphic(self, graphic):
-        self.contents.append(graphic)
+    def add(self, game_obj):
+        """
+        Add a game object (that has a .graphic member) to this container
+        :param game_obj:
+        :return:
+        """
+        self.contents.append(game_obj)
         if self.contents_size is None:
-            self.contents_size = graphic.graphic.size
+            self.contents_size = game_obj.graphic.size
         self.update_box_image()
         self.redraw()
 
-    def remove_graphic(self, graphic):
-        if graphic in self.contents:
-            self.contents.remove(graphic)
+    def remove(self, game_obj):
+        """
+        Remove a game object from this container. Does nothing if it's not in
+        the container.
+        :param game_obj:
+        :return:
+        """
+        if game_obj in self.contents:
+            self.contents.remove(game_obj)
             self.update_box_image()
             self.redraw()
 
@@ -122,11 +85,6 @@ class BoxContainer(Graphical):
                     # Overwrite what was there already. Only one thing per pixel.
                     self.pixel_map[abs_pos] = [self.contents[idx]]
 
-    def center_in_other_rect(self, outer_rect, inner_rect):
-        x = (outer_rect[0] - inner_rect[0])/2
-        y = (outer_rect[1] - inner_rect[1])/2
-        return x, y
-
     def get_top_lefts_x(self, outer_dims, inner_dims, n, buffer=0):
         """
         For placing n items of rect inner_dims inside of outer_dims, along the
@@ -164,3 +122,6 @@ class BoxContainer(Graphical):
                 top_lefts.append([x, last_y+inner_dims[1]+gap])
 
         return top_lefts
+
+    def get_clicked(self, pos):
+        return self.pixel_map[pos]

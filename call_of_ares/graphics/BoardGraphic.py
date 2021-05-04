@@ -1,18 +1,18 @@
 import call_of_ares.graphics.conversions as conv
 from call_of_ares.abstract.Hero import Hero
+from call_of_ares.graphics.Graphical import Graphical
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
 
 
-class BoardGraphic:
+class BoardGraphic(Graphical):
     """
     Graphic of the board and all its contents
     """
 
     def __init__(self, graphics_master):
-        self.grm = graphics_master
-        self.master = self.grm.master
+        super().__init__(graphics_master)
         self.BKGD_CLR = (255, 255, 255)  # gray
         self.BORDER_CLR = (0, 0, 0)
         self.BORDER_WIDTH = 7
@@ -40,7 +40,7 @@ class BoardGraphic:
         self.image = pygame.Surface(self.size)
 
         # Maps each pixel to the object list at that pixel
-        self.pixel_map = self.create_pixel_map()
+        self.create_pixel_map()
 
     def update(self):
         """
@@ -54,12 +54,8 @@ class BoardGraphic:
             self.draw_obj_list(entities[tile])
         self.draw_active_player_outline()
 
-    def create_pixel_map(self):
-        pixel_map = {}
-        for idx in range(self.size[0]):
-            for jdx in range(self.size[1]):
-                pixel_map[(idx, jdx)] = []
-        return pixel_map
+    def get_clicked(self, pos):
+        return self.pixel_map[pos]
 
     def display_targets(self, targets):
         for idx, target in enumerate(targets):

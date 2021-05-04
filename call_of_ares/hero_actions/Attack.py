@@ -6,6 +6,7 @@ from call_of_ares.misc.TargetingInfo import TargetingInfo
 class Attack(DiceAction):
     def __init__(self, hero):
         super().__init__(hero.player)
+        self.NAME = 'ATTACK'
         self.hero = hero
         self.text = '%s: ATTACK' % self.hero.NAME
         self.last_hero_targeted = None

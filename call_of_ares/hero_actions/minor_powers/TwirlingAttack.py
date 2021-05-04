@@ -16,7 +16,7 @@ class TwirlingAttack(MinorPower):
                                     [1, 2],
                                     self.target_validity,
                                     linear=False,
-                                    los=False,
+                                    los=True,
                                     wrap=True)
         targets = self.master.board.get_valid_targets(target_info)
 

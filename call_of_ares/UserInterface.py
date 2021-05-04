@@ -42,7 +42,7 @@ class UserInterface:
             '- Saved games are stored as text files in the game_logs directory\n'
             '- You can load a saved game by passing its file name as a \n'
             '  command-line argument when you run the executable. Use just \n'
-            '  the file name (with extension); not the full path.'
+            '  the file name (with or without extension); not the full path.'
         )
         self.INFO_OPTIONS = (
             ['Show my dice', self.display_player_dice],
@@ -61,6 +61,7 @@ class UserInterface:
             ['Show all players\' dice', self.display_all_players_dice],
             ['Show game-end-relevant stats', self.display_game_end_stats],
         )
+        self.active_prompt_list = []
 
     def flush_input(self):
         """
@@ -129,7 +130,11 @@ class UserInterface:
 
             for event in pygame.fastevent.get():
                 if hasattr(event, 'pos'):
-                    self.master.grm.on_click(event)
+                    obj_list = self.master.grm.get_clicked(event.pos)
+                    selectable = [o for o in obj_list
+                                  if o in self.active_prompt_list]
+                    if len(selectable) == 1:  # for now
+                        return '%i' % self.active_prompt_list.index(selectable[0])
 
             if msvcrt.kbhit():
                 byte_arr = msvcrt.getch()  # no echo (getche); print manually
@@ -160,6 +165,7 @@ class UserInterface:
         :return:
             None if user cancels, else an integer index into the action list
         """
+        self.active_prompt_list = valid_actions
         print('\nAvailable Actions:')
         n_hidden = 0
         for idx, a in enumerate(valid_actions):
@@ -186,6 +192,7 @@ class UserInterface:
             First element is the selected target's position. Second is the target
             object itself
         """
+        self.active_prompt_list = [t[1] for t in targets]
 
         # Display the targets graphically
         self.master.grm.board.display_targets(targets)
@@ -216,6 +223,8 @@ class UserInterface:
         Ask the player what hero they want to use
         :return:
         """
+        self.active_prompt_list = heroes
+
         targets = [[hero.position, hero] for hero in heroes]
         self.master.grm.board.display_targets(targets)
 
@@ -240,6 +249,8 @@ class UserInterface:
         Ask the player if they want a blessing or a Minor Reward
         :return:
         """
+        self.active_prompt_list = blessings  # TODO: minor?
+
         print('\nAvailable Rewards:')
         print('    0: Minor Reward')
         for bdx, blessing in enumerate(blessings):
@@ -260,6 +271,8 @@ class UserInterface:
         Ask the player if they want a blessing or a Minor Reward
         :return:
         """
+        self.active_prompt_list = blessings
+
         print('\nAvailable Blessings:')
         for bdx, blessing in enumerate(blessings):
             print('    %i: %s' % (bdx, blessing.text))
@@ -275,6 +288,7 @@ class UserInterface:
         return validated_input
 
     def prompt_die(self, dice, cancel_effect=None):   # default
+        self.active_prompt_list = dice
         print('\nAvailable Dice:')
         for idx, die in enumerate(dice):
             print('    %i: %s' % (idx, die.text))
@@ -289,6 +303,7 @@ class UserInterface:
         return validated_input
 
     def prompt_upgrade(self, upgrades, cancel_effect=None, apply_cost=True):
+        self.active_prompt_list = upgrades
         print('\nAvailable Upgrades:')
         valid_inputs = []
         for ug in upgrades:
@@ -308,6 +323,7 @@ class UserInterface:
         return validated_input
 
     def prompt_set_die(self, die, cancel_effect=None):
+        self.active_prompt_list = []#[1,2,3,4,5,6]
         raw_input = self.get_raw_input('\nSet %s die to any value >> ' % die.NAME)
         validated_input = self.validate_response(
             raw_input,
@@ -323,6 +339,10 @@ class UserInterface:
         Separate prompt for this guy, because we need to know where the die
         comes from. Sigh, lol.
         """
+        # DEPRECATED function? Only used in old upgrade artifact? But we could
+        # MAke a new major altar that does this, probably
+
+        self.active_prompt_list = dice
         print('\nAvailable Dice (Ready Pool):')
         for idx, die in enumerate(dice):
             if die in player.ready_pool:
@@ -342,6 +362,7 @@ class UserInterface:
         return validated_input
 
     def prompt_consumable_choice(self, choices, cancel_effect=None):   # default
+        self.active_prompt_list = []#list(choices.keys())
         print('\nChoices for this action:')
         for idx in choices:
             print('    %i: %s' % (idx, choices[idx]))
@@ -357,6 +378,7 @@ class UserInterface:
 
     def prompt_dice_modification(self, die, required, success, fail_actions,
                                  allow_fail=False, cancel_effect=None):
+        self.active_prompt_list = fail_actions  # TODO: other choices
         if success is None:
             success_str = ''
         else:
@@ -382,6 +404,7 @@ class UserInterface:
         return validated_input
 
     def prompt_consequential_cancel(self, effect):
+        self.active_prompt_list = []
         self.master.grm.play_cancel()
         print('Invalid selection. Action will be cancelled.')
         print('Cancelling this action will cause it to %s.'
@@ -400,6 +423,7 @@ class UserInterface:
         return validated_input
 
     def prompt_confirm_permanent_effect(self, action):
+        self.active_prompt_list = []
         self.master.grm.play_cancel()
         print('\nThis action has permanent consequences and requires'
               ' confirmation.')
@@ -417,6 +441,7 @@ class UserInterface:
         return validated_input
 
     def prompt_n_tokens(self, token, cancel_effect=None):
+        self.active_prompt_list = []
         raw_input = self.get_raw_input('Use how many %s?:' % token.NAME)
         validated_input = self.validate_response(
             raw_input,
@@ -428,6 +453,7 @@ class UserInterface:
         return validated_input
 
     def prompt_aoe(self, targets_per_origin, ability_origins, cancel_effect=None):
+        self.active_prompt_list = []#ability_origins
         targets = [[origin, None] for origin in ability_origins]
         self.master.grm.board.display_targets(targets)
 
@@ -459,6 +485,7 @@ class UserInterface:
         return validated_input
 
     def prompt_fortitude(self, player, cancel_effect=None):
+        self.active_prompt_list = []
         print('\nDraw 2 dice, or place 2 dice from your spent pool into your ready pool:')
         print('    0: Draw 2 dice')
         spent_strs = [player.spent_pool[idx].text
@@ -483,6 +510,7 @@ class UserInterface:
         return validated_input
 
     def prompt_flip_blessings(self, blessings, cancel_effect=None):  # default
+        self.active_prompt_list = blessings
         print('\nAvailable Blessings:')
         for idx, b in enumerate(blessings):
             print('    %i: %s' % (idx, b.text))
@@ -497,6 +525,7 @@ class UserInterface:
         return validated_input
 
     def prompt_hero_start(self, targets, hero, cancel_effect=None):
+        self.active_prompt_list = [] #targets
         print('\nPlayer %s: Place the hero %s into one of your start tiles:'
               % (hero.player.NAME, hero.NAME))
         validated_input = self.prompt_target(targets, cancel_effect)
@@ -522,11 +551,13 @@ class UserInterface:
         return validated_input
 
     def prompt_info_request(self):
+        self.active_prompt_list = []
         validated_input = self.prompt_info_choice()
         if validated_input is not None:
             self.INFO_OPTIONS[validated_input][1]()
 
     def prompt_info_choice(self, cancel_effect=None):  # default
+        self.active_prompt_list = []
         print('\nAvailable INFO options:')
         for idx, option in enumerate(self.INFO_OPTIONS):
             print('    %i: %s' % (idx, option[0]))
@@ -541,6 +572,7 @@ class UserInterface:
         return validated_input
 
     def prompt_purchase(self, actions, cancel_effect=None):
+        self.active_prompt_list = actions
         print('\nAvailable Purchase options:')
         valid_inputs = []
         for action in actions:
@@ -558,6 +590,7 @@ class UserInterface:
         return validated_input
 
     def prompt_fail_adept_attack(self, cancel_effect=None):
+        self.active_prompt_list = []
         print('\nChoices for ADEPT ATTACK cancel:')
         print('    0: Fail the die')
         print('    1: Put the die back in Ready Pool (any other action'
@@ -585,6 +618,7 @@ class UserInterface:
         default to_string is just item.text, which is valid for most objects in
         this project
         """
+        self.active_prompt_list = items
         if to_string is None:
             to_string = lambda x: x.text
 

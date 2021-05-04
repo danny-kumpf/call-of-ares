@@ -1,3 +1,4 @@
+from call_of_ares.graphics.Graphical import Graphical
 import call_of_ares.graphics.conversions as conv
 import copy
 import os
@@ -5,10 +6,9 @@ os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
 
 
-class BoardObjectGraphic:
+class BoardObjectGraphic(Graphical):
     def __init__(self, game_obj, img_path):
-        self.master = game_obj.master
-        self.grm = self.master.grm
+        super().__init__(game_obj.master.grm)
         self.game_obj = game_obj
 
         self.image = pygame.image.load(img_path)
@@ -85,7 +85,7 @@ class BoardObjectGraphic:
                     abs_pos = (idx + int(self.last_update_disp_coords[0]),
                                jdx + int(self.last_update_disp_coords[1]))
                     if self in self.grm.board.pixel_map[abs_pos]:
-                        self.grm.board.pixel_map[abs_pos].remove(self)
+                        self.grm.board.pixel_map[abs_pos].remove(self.game_obj)
 
         # Add our new position
         for idx in range(self.size[0]):
@@ -94,4 +94,4 @@ class BoardObjectGraphic:
                 abs_pos = (idx + int(self.disp_coords[0]),
                            jdx + int(self.disp_coords[1]))
                 if self not in self.grm.board.pixel_map[abs_pos]:
-                    self.grm.board.pixel_map[abs_pos].append(self)
+                    self.grm.board.pixel_map[abs_pos].append(self.game_obj)

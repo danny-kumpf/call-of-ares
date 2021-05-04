@@ -94,19 +94,24 @@ class GraphicsMaster:
         self.screen.blit(self.board.image, self.BOARD_RECT[0:2])
         pygame.display.update()
 
+    def add_hero_card(self, hero):
+        idx = self.master.player_list.index(hero.player)
+        self.left_panel[idx].add_hero_card(hero.hero_card_graphic)
+        self.left_panel[idx].redraw()
+
     def add_artifact(self, player, artifact):
         idx = self.master.player_list.index(player)
-        self.left_panel[idx].artifacts.add_graphic(artifact)
+        self.left_panel[idx].artifacts.add(artifact)
         self.left_panel[idx].redraw()
 
     def add_crown(self, player, crown):
         idx = self.master.player_list.index(player)
-        self.left_panel[idx].crowns.add_graphic(crown)
+        self.left_panel[idx].crowns.add(crown)
         self.left_panel[idx].redraw()
 
     def add_altar(self, player, altar):
         idx = self.master.player_list.index(player)
-        self.left_panel[idx].altars.add_graphic(altar)
+        self.left_panel[idx].altars.add(altar)
         self.left_panel[idx].redraw()
 
     def move_die(self, die, mv_from, mv_to):
@@ -120,23 +125,33 @@ class GraphicsMaster:
         """
         idx = die.player.index
         if mv_from is not None:
-            self.left_panel[idx].dice_containers[mv_from].remove_graphic(die)
+            self.left_panel[idx].dice_containers[mv_from].remove(die)
         if mv_to is not None:
-            self.left_panel[idx].dice_containers[mv_to].add_graphic(die)
+            self.left_panel[idx].dice_containers[mv_to].add(die)
         self.left_panel[idx].redraw()
         self.redraw()
 
-    def on_click(self, event):
+    def get_clicked(self, pos):
+        obj_list = []
+
         # Figure out which panel the click was on
-        if self.BOARD_RECT.collidepoint(event.pos):
-            inner_pos = (event.pos[0] - self.BOARD_RECT[0],
-                         event.pos[1] - self.BOARD_RECT[1])
-            obj_list = self.board.pixel_map[inner_pos]
+        if self.BOARD_RECT.collidepoint(pos):
+            inner_pos = (pos[0] - self.BOARD_RECT[0],
+                         pos[1] - self.BOARD_RECT[1])
+            obj_list = self.board.get_clicked(inner_pos)
             print('%s: %s' % (inner_pos,
-                              ', '.join([obj.game_obj.NAME for obj in obj_list])))
-        elif self.LEFT_PANEL_RECT.collidepoint(event.pos):
-            self.left_panel.increment_active_panel()
-            self.redraw()
+                              ', '.join([obj.NAME for obj in obj_list])))
+        elif self.LEFT_PANEL_RECT.collidepoint(pos):
+            inner_pos = (pos[0] - self.LEFT_PANEL_RECT[0],
+                         pos[1] - self.LEFT_PANEL_RECT[1])
+            obj_list = self.left_panel.active.get_clicked(inner_pos)
+            if len(obj_list) == 0:
+                self.left_panel.increment_active_panel()
+                self.redraw()
+            else:
+                print('%s: %s' % (inner_pos,
+                                  ', '.join([obj.NAME for obj in obj_list])))
+        return obj_list
 
     # Sounds
     def play_hitmarker(self):

@@ -16,6 +16,7 @@ class Action:
         self.text = None
         self.is_restricted = False
         self.is_hidden = False
+        self.graphic = None
 
     def use(self, *args):
         pass

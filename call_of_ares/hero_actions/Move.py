@@ -6,6 +6,7 @@ import call_of_ares.abstract.Hero as Hero
 class Move(DiceAction):
     def __init__(self, hero):
         super().__init__(hero.player)
+        self.NAME = 'MOVE'
         self.hero = hero
         self.text = '%s: MOVE' % self.hero.NAME
         self.roll_type = 'MOVE'
@@ -79,3 +80,7 @@ class Move(DiceAction):
 
         valid = obstruction is None
         return valid, obstruction
+
+    # def link_graphic(self):
+    #     self.graphic = self.hero.hero_card_graphic.move
+    #     self.graphic.game_obj = self

@@ -95,9 +95,9 @@ if __name__ == '__main__':
         # Add a fourth player if necessary
         if args.players != 3:
             game.add_player('Dennis')
-            d1 = Templar(game.players['Dennis'], position=(-1, 0))
+            d1 = Viking(game.players['Dennis'], position=(-1, 0))
             d1.is_alive = True
-            d2 = Aztec(game.players['Dennis'], position=(-2, 2))
+            d2 = Mongol(game.players['Dennis'], position=(-2, 2))
             d2.is_alive = True
             game.add_hero('Dennis', d1)
             game.add_hero('Dennis', d2)

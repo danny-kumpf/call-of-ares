@@ -4,6 +4,7 @@ import call_of_ares.hero_actions.SearchArtifact as SearchArtifact
 import call_of_ares.hero_actions.SearchStatue as SearchStatue
 import call_of_ares.hero_actions.SearchAltar as SearchAltar
 from call_of_ares.graphics.BoardObjectGraphic import BoardObjectGraphic
+from call_of_ares.graphics.HeroCard import HeroCard
 import os
 
 
@@ -42,8 +43,9 @@ class Hero:
         self.is_alive = False  # start de-spawned
         self.moved_this_turn = False  # used for Assyrian only as of now
 
-        # Graphic object
+        # Graphic objects
         self.graphic = None
+        self.hero_card_graphic = None
 
     def link_graphic(self):
         sprite_path = os.path.join(
@@ -51,6 +53,9 @@ class Hero:
             'hero_headshots',
             '%s_%s.png' % (self.NAME.lower(), self.player.color.lower()))
         self.graphic = BoardObjectGraphic(self, sprite_path)
+        self.hero_card_graphic = HeroCard(self.master.grm, self)
+        self.master.grm.add_hero_card(self)
+        #self.move.link_graphic()
 
     def un_restrict_all(self):
         """
