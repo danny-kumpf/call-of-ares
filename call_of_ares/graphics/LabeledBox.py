@@ -70,6 +70,11 @@ class LabeledBox(Graphical):
         self.redraw()
 
     def redraw(self):
+        """
+        all redraw() methods blit each of this object's sub-surfaces onto its
+        image
+        :return:
+        """
         self.image.blit(self.box_image, self.BOX_RECT[0:2])
         self.image.blit(self.header_image, self.HEADER_RECT[0:2])
 

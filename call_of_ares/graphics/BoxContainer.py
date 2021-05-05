@@ -33,8 +33,7 @@ class BoxContainer(LabeledBox):
         self.contents.append(game_obj)
         if self.contents_size is None:
             self.contents_size = game_obj.graphic.size
-        self.update_box_image()
-        self.redraw()
+        self.update()
 
     def remove(self, game_obj):
         """
@@ -45,12 +44,12 @@ class BoxContainer(LabeledBox):
         """
         if game_obj in self.contents:
             self.contents.remove(game_obj)
-            self.update_box_image()
-            self.redraw()
+            self.update()
 
-    def update_box_image(self):
+    def update(self):
         """
-        Draw all of this box's contents onto the box image
+        Draw all of this box's contents onto the box image, and then draw the
+        header and box images onto self.image
         :return:
         """
         # Box background and border
@@ -62,7 +61,7 @@ class BoxContainer(LabeledBox):
             self.BORDER_WIDTH
         )
 
-        # Box contents
+        # Draw the Box contents
         if self.orientation == 0:
             top_lefts = self.get_top_lefts_x(self.BOX_RECT[2:],
                                              self.contents_size,
@@ -84,6 +83,8 @@ class BoxContainer(LabeledBox):
 
                     # Overwrite what was there already. Only one thing per pixel.
                     self.pixel_map[abs_pos] = [self.contents[idx]]
+
+        self.redraw()
 
     def get_top_lefts_x(self, outer_dims, inner_dims, n, buffer=0):
         """

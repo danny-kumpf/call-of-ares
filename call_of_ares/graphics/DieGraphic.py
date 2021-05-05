@@ -1,12 +1,12 @@
+from call_of_ares.graphics.Graphical import Graphical
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
 
 
-class DieGraphic:
+class DieGraphic(Graphical):
     def __init__(self, game_obj):
-        self.master = game_obj.master
-        self.grm = self.master.grm
+        super().__init__(game_obj.master.grm)
         self.game_obj = game_obj
 
         self.BORDER_WIDTH = 5

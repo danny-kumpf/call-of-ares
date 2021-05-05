@@ -88,6 +88,7 @@ class GraphicsMaster:
         pygame.display.update()
 
     def draw_left_panel(self):
+        self.left_panel.active.redraw()
         self.screen.blit(self.left_panel.active.image, self.LEFT_PANEL_RECT[0:2])
 
     def redraw_board(self):
@@ -101,17 +102,17 @@ class GraphicsMaster:
 
     def add_artifact(self, player, artifact):
         idx = self.master.player_list.index(player)
-        self.left_panel[idx].artifacts.add(artifact)
+        self.left_panel[idx].consumables.add(artifact)
         self.left_panel[idx].redraw()
 
-    def add_crown(self, player, crown):
-        idx = self.master.player_list.index(player)
-        self.left_panel[idx].crowns.add(crown)
-        self.left_panel[idx].redraw()
+    # def add_crown(self, player, crown):
+    #     idx = self.master.player_list.index(player)
+    #     self.left_panel[idx].crowns.add(crown)
+    #     self.left_panel[idx].redraw()
 
     def add_altar(self, player, altar):
         idx = self.master.player_list.index(player)
-        self.left_panel[idx].altars.add(altar)
+        self.left_panel[idx].consumables.add(altar)
         self.left_panel[idx].redraw()
 
     def move_die(self, die, mv_from, mv_to):

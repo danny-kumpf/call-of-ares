@@ -166,6 +166,11 @@ class UserInterface:
             None if user cancels, else an integer index into the action list
         """
         self.active_prompt_list = valid_actions
+        for item in self.active_prompt_list:
+            if hasattr(item, 'graphic') and not item.graphic is None:
+                item.graphic.highlight()
+        self.master.grm.update()
+
         print('\nAvailable Actions:')
         n_hidden = 0
         for idx, a in enumerate(valid_actions):
@@ -182,6 +187,12 @@ class UserInterface:
             self.prompt_action,
             *[valid_actions, cancel_effect],  # *args for re-calling this fn
         )
+
+        for item in self.active_prompt_list:
+            if hasattr(item, 'graphic') and not item.graphic is None:
+                item.graphic.un_highlight()
+        self.master.grm.update()
+
         return validated_input
 
     def prompt_target(self, targets, cancel_effect=None):
@@ -790,7 +801,7 @@ class UserInterface:
 
     def display_add_crown(self, player, crown):
         print('\n%s received a Crown! Points: %i' % (player.NAME, crown.points))
-        self.master.grm.add_crown(player, crown)
+        #self.master.grm.add_crown(player, crown)
         self.master.grm.update()  # remove crown
 
     def display_add_altar(self, player, altar):

@@ -107,6 +107,13 @@ class HeroCard(LabeledBox):
         self.add_action_graphics()
         self.add_hero_picture()
 
+    def update(self):
+        for idx in range(len(self.action_list)):
+            #self.action_list[idx].redraw()
+            self.box_image.blit(self.action_list[idx].image,
+                                self.rect_list[idx][0:2])
+        self.redraw()
+
     def add_action_graphics(self):
         self.box_image.blit(self.life.image, self.life_rect[0:2])
         self.box_image.blit(self.attack.image, self.attack_rect[0:2])
@@ -169,7 +176,8 @@ class LabeledBoxWithText(LabeledBox):
     Version of LabeledBox that has a set_box_text() method. Takes in a string
     and just centers that single line of text in the box.
     """
-    def __init__(self, grm, size, header, text_sz, box_clr, header_clr, border_w):
+    def __init__(self, grm, size, header, text_sz, box_clr, header_clr,
+                 border_w, inner_text_sz):
         super().__init__(
             grm,
             header=header,
@@ -179,12 +187,14 @@ class LabeledBoxWithText(LabeledBox):
             header_clr=header_clr,
             border_w=border_w
         )
+        self.inner_text_size = inner_text_sz
 
     def set_box_text(self, text):
-        text_surface = self.FONT.render(text,
-                                        True,
-                                        (0,0,0),
-                                        self.BOX_BKG_CLR)
+        font = pygame.font.Font(None, self.inner_text_size)
+        text_surface = font.render(text,
+                                   True,
+                                   (0,0,0),
+                                   self.BOX_BKG_CLR)
         self.box_image.blit(
             text_surface,
             self.center_in_other_rect(self.BOX_RECT[2:],
@@ -205,7 +215,8 @@ class PowerGraphic(LabeledBoxWithText):
             text_sz=16,
             box_clr=(150, 150, 150),
             header_clr=(60, 60, 60),
-            border_w=border_w
+            border_w=border_w,
+            inner_text_sz=16
         )
         if type == 'MAJOR':
             hero.major_power.graphic = self
@@ -229,7 +240,8 @@ class MoveGraphic(LabeledBoxWithText):
             text_sz=16,
             box_clr=(150, 150, 150),
             header_clr=(60, 60, 60),
-            border_w=border_w
+            border_w=border_w,
+            inner_text_sz=30
         )
         self.game_obj = hero.move
         hero.move.graphic = self
@@ -255,7 +267,8 @@ class AttackOrSearch(LabeledBoxWithText):
             text_sz=16,
             box_clr=(150, 150, 150),
             header_clr=(60, 60, 60),
-            border_w=border_w
+            border_w=border_w,
+            inner_text_sz=30
         )
         if type == 'ATTACK':
             hero.attack.graphic = self
@@ -280,7 +293,8 @@ class LifeGraphic(LabeledBoxWithText):
             text_sz=16,
             box_clr=(150, 150, 150),
             header_clr=(60, 60, 60),
-            border_w=border_w
+            border_w=border_w,
+            inner_text_sz=30
         )
         self.game_obj = None
         self.set_box_text('%i' % hero.BASE_HEALTH)
