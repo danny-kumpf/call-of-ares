@@ -14,8 +14,12 @@ class LabeledBoxText(Graphical):
     """
     def __init__(self, grm, size, header_text, header_text_sz, header_text_clr,
                  header_clr, box_text, box_text_sz, box_text_clr,
-                 box_clr, border_w, border_clr):
+                 box_clr, border_w, border_clr, game_obj=None):
         super().__init__(grm, size)
+
+        self.game_obj = game_obj
+        if game_obj is not None:
+            game_obj.graphic = self
 
         header_rect = pygame.Rect(0,
                                   0,
@@ -32,9 +36,9 @@ class LabeledBoxText(Graphical):
         self.children.add('header', header, header_rect, self)
 
         box_rect = pygame.Rect(0,
-                               header_rect[3] - border_w//2,
+                               header_rect[3] - border_w,
                                self.size[0],
-                               self.size[1] - (header_rect[3] - border_w//2))
+                               self.size[1] - (header_rect[3] - border_w))
         box = BoxWithText(grm,
                           box_rect[2:],
                           box_clr,

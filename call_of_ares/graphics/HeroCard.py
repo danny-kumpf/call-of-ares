@@ -17,7 +17,7 @@ class HeroCard(OutlinedBox):
             grm,
             size=(180, 450),
             color=(255, 255, 255),  # gets fully overwritten
-            border_w=10
+            border_w=5
         )
 
         # constants
@@ -27,12 +27,13 @@ class HeroCard(OutlinedBox):
         BLACK = (0, 0, 0)
 
         self.hero = hero
-        self.INNER_BW = 4
+        self.INNER_BW = 2
         self.children = GroupOfGraphics()
 
         # Create the header
         self.HEADER_TEXT_SZ = 28
-        header_rect = pygame.Rect(0, 0, self.size[0], self.HEADER_TEXT_SZ+5)
+        header_rect = pygame.Rect(0, 0, self.size[0],
+                                  self.HEADER_TEXT_SZ+5+2*self.INNER_BW)
         header = BoxWithText(grm,
                              size=header_rect[2:],
                              color=CARD_HEADER_CLR,
@@ -42,15 +43,13 @@ class HeroCard(OutlinedBox):
                              border_w=self.BORDER_WIDTH)
         self.children.add('header', header, header_rect, self)
 
-
-
         # Set the rects for each action element
         TOP = 0
-        LEFT = 0 + self.BORDER_WIDTH/2 - self.INNER_BW/2
+        LEFT = 0 + self.BORDER_WIDTH - self.INNER_BW
         life_rect = pygame.Rect(
             LEFT,
             TOP,
-            (self.size[0]-self.BORDER_WIDTH+2*self.INNER_BW)//3,
+            (self.size[0]-2*self.BORDER_WIDTH+4*self.INNER_BW)//3,
             60)
         life = LabeledBoxText(grm,
                               size=life_rect[2:],
@@ -82,13 +81,14 @@ class HeroCard(OutlinedBox):
                                 box_text_clr=BLACK,
                                 box_clr=CARD_BOX_CLR,
                                 border_w=self.INNER_BW,
-                                border_clr=BLACK)
+                                border_clr=BLACK,
+                                game_obj=self.hero.attack)
         self.children.add('attack', attack, attack_rect, self)
 
         search_rect = pygame.Rect(
             attack_rect[0] + attack_rect[2] - self.INNER_BW/2,
             TOP,
-            (self.size[0]-self.BORDER_WIDTH+2*self.INNER_BW) - 2*life_rect[2],
+            (self.size[0]-2*self.BORDER_WIDTH+2*self.INNER_BW) - 2*life_rect[2] +self.INNER_BW,
             life_rect[3]
         )
         search = LabeledBoxText(grm,
@@ -102,13 +102,14 @@ class HeroCard(OutlinedBox):
                                 box_text_clr=BLACK,
                                 box_clr=CARD_BOX_CLR,
                                 border_w=self.INNER_BW,
-                                border_clr=BLACK)
+                                border_clr=BLACK,
+                                game_obj=self.hero.search_artifact)
         self.children.add('search', search, search_rect, self)
 
         move_rect = pygame.Rect(
             LEFT,
-            search_rect[1] + search_rect[3] - self.INNER_BW/2,
-            self.size[0] - self.BORDER_WIDTH + self.INNER_BW,
+            search_rect[1] + search_rect[3] - self.INNER_BW,
+            self.size[0] - 2*self.BORDER_WIDTH + 2*self.INNER_BW,
             75
         )
         move_text = ('%i | %i | %i | %i | %i | %i'
@@ -121,17 +122,18 @@ class HeroCard(OutlinedBox):
                               header_text_clr=WHITE,
                               header_clr=CARD_HEADER_CLR,
                               box_text=move_text,
-                              box_text_sz=32,
+                              box_text_sz=28,
                               box_text_clr=BLACK,
                               box_clr=CARD_BOX_CLR,
                               border_w=self.INNER_BW,
-                              border_clr=BLACK)
+                              border_clr=BLACK,
+                              game_obj=self.hero.move)
         self.children.add('move', move, move_rect, self)
 
         minor_power_rect = pygame.Rect(
             LEFT,
-            move_rect[1] + move_rect[3] - self.INNER_BW/2,
-            self.size[0] - self.BORDER_WIDTH + self.INNER_BW,
+            move_rect[1] + move_rect[3] - self.INNER_BW,
+            move_rect[2],
             60
         )
         minor_power = LabeledBoxText(grm,
@@ -145,13 +147,14 @@ class HeroCard(OutlinedBox):
                                      box_text_clr=BLACK,
                                      box_clr=CARD_BOX_CLR,
                                      border_w=self.INNER_BW,
-                                     border_clr=BLACK)
+                                     border_clr=BLACK,
+                                     game_obj=self.hero.minor_power)
         self.children.add('minor_power', minor_power, minor_power_rect, self)
 
         major_power_rect = pygame.Rect(
             LEFT,
-            minor_power_rect[1] + minor_power_rect[3] - self.INNER_BW/2,
-            self.size[0] - self.BORDER_WIDTH + self.INNER_BW,
+            minor_power_rect[1] + minor_power_rect[3] - self.INNER_BW,
+            move_rect[2],
             60
         )
         major_power = LabeledBoxText(grm,
@@ -165,15 +168,16 @@ class HeroCard(OutlinedBox):
                                      box_text_clr=BLACK,
                                      box_clr=CARD_BOX_CLR,
                                      border_w=self.INNER_BW,
-                                     border_clr=BLACK)
+                                     border_clr=BLACK,
+                                     game_obj=self.hero.major_power)
         self.children.add('major_power', major_power, major_power_rect, self)
 
         # Now move all of those rects such that the bottom edge intersects
         # the bottom inner border of the parent box
         self.offset = int(self.size[1]
                           - (major_power_rect[1] + major_power_rect[3])
-                          + self.INNER_BW / 2
-                          - self.BORDER_WIDTH / 2)
+                          + self.INNER_BW
+                          - self.BORDER_WIDTH)
         for idx in range(self.children.n):
             if self.children.names[idx] != 'header':
                 self.children.rects[idx][1] += self.offset
@@ -183,10 +187,10 @@ class HeroCard(OutlinedBox):
         pic_path = os.path.join('graphics', 'heroes_full',
                                 '%s.png' % self.hero.NAME.lower())
         picture_rect = pygame.Rect(
-            self.BORDER_WIDTH//2 - self.INNER_BW//2,
-            header_rect[1] + header_rect[3] - self.INNER_BW//2,
-            self.size[0] - self.BORDER_WIDTH + self.INNER_BW,
-            self.offset - header_rect[3] + self.INNER_BW)
+            self.BORDER_WIDTH - self.INNER_BW,
+            header_rect[1] + header_rect[3] - self.INNER_BW,
+            self.size[0] - 2*self.BORDER_WIDTH + 2*self.INNER_BW,
+            self.offset - header_rect[3] + 2*self.INNER_BW)
         picture = BoxWithImage(grm,
                                size=picture_rect[2:],
                                img_path=pic_path,

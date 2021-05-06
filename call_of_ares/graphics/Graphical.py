@@ -37,8 +37,9 @@ class Graphical:
         self.old_image = copy.copy(self.image)
         HIGHLIGHT_CLR = (0, 255, 0)
         #HIGHLIGHT_CLR = (255, 225, 0)
-        OW = 12
-        IW = 4
+        OW = 7
+        IW = 3
+        amt_in = OW//2
         pygame.draw.rect(
             self.image,
             (0, 0, 0),
@@ -48,7 +49,7 @@ class Graphical:
         pygame.draw.rect(
             self.image,
             HIGHLIGHT_CLR,
-            (3, 3, self.size[0]-OW//2, self.size[1]-OW//2),
+            (amt_in, amt_in, self.size[0]-2*amt_in, self.size[1]-2*amt_in),
             IW
         )
         if self.parent is not None:
@@ -57,6 +58,8 @@ class Graphical:
     def un_highlight(self):
         self.image = self.old_image
         self.old_image = None
+        if self.parent is not None:
+            self.parent.redraw_child(self)
 
     @staticmethod
     def center_outer_inner(outer_size, inner_size):

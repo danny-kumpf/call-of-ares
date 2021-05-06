@@ -19,7 +19,7 @@ class BoxWithImage(OutlinedBox):
         self.img_path = img_path
 
         img = self.load_crop_transform(img_path)
-        self.image.blit(img, (self.BORDER_WIDTH//2+1, self.BORDER_WIDTH//2+1))
+        self.image.blit(img, (self.BORDER_WIDTH, self.BORDER_WIDTH))
 
     def load_crop_transform(self, img_path):
         """
@@ -34,8 +34,8 @@ class BoxWithImage(OutlinedBox):
         full_img = pygame.image.load(img_path)
         full_rect = full_img.get_rect()
         aspect = full_rect[2]/full_rect[3]
-        real_size = (self.size[0] - self.BORDER_WIDTH,
-                     self.size[1] - self.BORDER_WIDTH)
+        real_size = (self.size[0] - 2*self.BORDER_WIDTH,
+                     self.size[1] - 2*self.BORDER_WIDTH)
         desired_aspect = real_size[0]/real_size[1]
 
         if aspect >= desired_aspect:

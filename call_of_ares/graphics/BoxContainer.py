@@ -88,15 +88,15 @@ class BoxContainer(OutlinedBox):
         :return:
         """
         self.image = self.get_empty_image()
+        self.create_pixel_map()  # clear
         for idx in range(self.children.n):
             self.draw_at(idx)
         if self.parent is not None:
             self.parent.redraw_child(self)
 
     def redraw_child(self, graphic):
-        idx = self.children.find(graphic)
-        if idx >= 0:
-            self.draw_at(idx)
+        # We always have to redraw everyone, since they overlap
+        self.redraw()
 
     def draw_at(self, idx):
         """
@@ -105,9 +105,12 @@ class BoxContainer(OutlinedBox):
         :param idx:
         :return:
         """
-        # TODO: May need to draw everybody, since they overlap
+        rect = self.children.rects[idx]
         self.image.blit(self.children.graphics[idx].image,
-                        self.children.rects[idx][0:2])
+                        rect[0:2])
+        for i in range(rect[0], rect[0] + rect[2] + 1):
+            for j in range(rect[1], rect[1] + rect[3] + 1):
+                self.pixel_map[(i, j)] = [self.children.graphics[idx].game_obj]
 
     def get_clicked(self, pos):
         return self.pixel_map[pos]

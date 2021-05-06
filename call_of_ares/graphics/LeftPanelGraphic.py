@@ -28,6 +28,7 @@ class LeftPanelGraphic(OutlinedBox):
         self.DICE_W = 80
         self.DICE_H = 280
         self.DICE_GAP = 10
+        self.CONTAINER_BW = 3
 
         ready_rect = pygame.Rect(self.DICE_X, self.DICE_Y, self.DICE_W, self.DICE_H)
         ready = LabeledBoxContainer(self.grm,
@@ -38,7 +39,7 @@ class LeftPanelGraphic(OutlinedBox):
                                     text_clr=self.WHITE,
                                     header_clr=self.grm.DARK_PLAYER_COLORS[player_idx],
                                     box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
-                                    border_w=5,
+                                    border_w=self.CONTAINER_BW,
                                     border_clr=self.BLACK)
         self.children.add('ready', ready, ready_rect, self)
 
@@ -54,7 +55,7 @@ class LeftPanelGraphic(OutlinedBox):
                                    text_clr=self.WHITE,
                                    header_clr=self.grm.DARK_PLAYER_COLORS[player_idx],
                                    box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
-                                   border_w=5,
+                                   border_w=self.CONTAINER_BW,
                                    border_clr=self.BLACK)
         self.children.add('used', used, used_rect, self)
 
@@ -70,7 +71,7 @@ class LeftPanelGraphic(OutlinedBox):
                                     text_clr=self.WHITE,
                                     header_clr=self.grm.DARK_PLAYER_COLORS[player_idx],
                                     box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
-                                    border_w=5,
+                                    border_w=self.CONTAINER_BW,
                                     border_clr=self.BLACK)
         self.children.add('spent', spent, spent_rect, self)
 
@@ -86,7 +87,7 @@ class LeftPanelGraphic(OutlinedBox):
                                   text_clr=self.WHITE,
                                   header_clr=self.grm.DARK_PLAYER_COLORS[player_idx],
                                   box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
-                                  border_w=5,
+                                  border_w=self.CONTAINER_BW,
                                   border_clr=self.BLACK)
         self.children.add('bag', bag, bag_rect, self)
 
@@ -100,7 +101,7 @@ class LeftPanelGraphic(OutlinedBox):
                                           text_clr=self.WHITE,
                                           header_clr=self.grm.DARK_PLAYER_COLORS[player_idx],
                                           box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
-                                          border_w=5,
+                                          border_w=self.CONTAINER_BW,
                                           border_clr=self.BLACK)
         self.children.add('consumables', consumables, consumables_rect, self)
 
@@ -113,7 +114,7 @@ class LeftPanelGraphic(OutlinedBox):
                                      text_clr=self.WHITE,
                                      header_clr=self.grm.DARK_PLAYER_COLORS[player_idx],
                                      box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
-                                     border_w=5,
+                                     border_w=self.CONTAINER_BW,
                                      border_clr=self.BLACK)
         self.children.add('tokens', tokens, tokens_rect, self)
 
@@ -126,7 +127,7 @@ class LeftPanelGraphic(OutlinedBox):
                                         text_clr=self.WHITE,
                                         header_clr=self.grm.DARK_PLAYER_COLORS[player_idx],
                                         box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
-                                        border_w=5,
+                                        border_w=self.CONTAINER_BW,
                                         border_clr=self.BLACK)
         self.children.add('blessings', blessings, blessings_rect, self)
 

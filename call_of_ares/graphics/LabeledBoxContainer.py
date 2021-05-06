@@ -28,9 +28,9 @@ class LabeledBoxContainer(Graphical):
         self.children.add('label', header, header_rect, self)
 
         bc_rect = pygame.Rect(0,
-                              header_rect[3] - (border_w//2+1),
+                              header_rect[3] - border_w,
                               self.size[0],
-                              self.size[1] - (header_rect[3] - (border_w//2+1)))
+                              self.size[1] - (header_rect[3] - border_w))
         bc = BoxContainer(grm,
                           bc_rect[2:],
                           orientation,
@@ -72,5 +72,24 @@ class LabeledBoxContainer(Graphical):
         self.image.blit(self.children.graphics[idx].image,
                         self.children.rects[idx][0:2])
 
+    def which_rect_clicked(self, pos):
+        for idx in range(self.children.n):
+            if self.children.rects[idx].collidepoint(pos):
+                return idx
+        return -1
+
     def get_clicked(self, pos):
-        return self.pixel_map[pos]
+        """
+        Given the mouse position of a click (internal coordinates for this obejct),
+        return the list of game objects that the click was on.
+        :param pos:
+        :return:
+        """
+        idx = self.which_rect_clicked(pos)
+        if idx < 0:
+            obj_list = []
+        else:
+            inner_pos = (pos[0] - self.children.rects[idx][0],
+                         pos[1] - self.children.rects[idx][1])
+            obj_list = self.children.graphics[idx].get_clicked(inner_pos)
+        return obj_list
