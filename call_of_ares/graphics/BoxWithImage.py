@@ -1,0 +1,60 @@
+from call_of_ares.graphics.OutlinedBox import OutlinedBox
+import os
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
+import pygame
+
+
+class BoxWithImage(OutlinedBox):
+    """
+    Outlined box that contains a single line of centered text
+    """
+    def __init__(self, grm, size, img_path, border_w=4, border_clr=(0, 0, 0)):
+        super().__init__(
+            grm,
+            size,
+            color=(0, 0, 0),  # will be totally covered
+            border_w=border_w,
+            border_clr=border_clr
+        )
+        self.img_path = img_path
+
+        img = self.load_crop_transform(img_path)
+        self.image.blit(img, (self.BORDER_WIDTH//2+1, self.BORDER_WIDTH//2+1))
+
+    def load_crop_transform(self, img_path):
+        """
+        1. Load the image at img_path
+        2. Crop it to the correct aspect ratio. Cut off the bottom if it's too
+           tall, or cut evenly from both sides if it's too wide
+        3. Scale the image to fit within self.size
+
+        :param img_path:
+        :return:
+        """
+        full_img = pygame.image.load(img_path)
+        full_rect = full_img.get_rect()
+        aspect = full_rect[2]/full_rect[3]
+        real_size = (self.size[0] - self.BORDER_WIDTH,
+                     self.size[1] - self.BORDER_WIDTH)
+        desired_aspect = real_size[0]/real_size[1]
+
+        if aspect >= desired_aspect:
+            cropped_size = (full_rect[3]*desired_aspect, full_rect[3])
+            area_rect = ((full_rect[2] - cropped_size[0])/2,
+                         0,
+                         cropped_size[0],
+                         cropped_size[1])
+            cropped_img = pygame.Surface(cropped_size)
+        else:
+            cropped_size = (full_rect[2], full_rect[2]/desired_aspect)
+            area_rect = (0,
+                         0,
+                         cropped_size[0],
+                         cropped_size[1])
+            cropped_img = pygame.Surface(cropped_size)
+        cropped_img.blit(full_img, (0, 0), pygame.Rect(area_rect))
+        final_img = pygame.transform.scale(
+            cropped_img,
+            real_size
+        )
+        return final_img

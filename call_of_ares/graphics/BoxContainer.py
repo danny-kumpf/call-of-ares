@@ -1,128 +1,152 @@
-from call_of_ares.graphics.LabeledBox import LabeledBox
+from call_of_ares.graphics.OutlinedBox import OutlinedBox
+from call_of_ares.graphics.GroupOfGraphics import GroupOfGraphics
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
 
 
-class BoxContainer(LabeledBox):
+class BoxContainer(OutlinedBox):
     """
-    Labeled box that contains a single row or column of objects. Objects can be
+    Outlined box that contains a single row or column of objects. Objects can be
     added or removed, and the box will arrange them nicely
     """
-    def __init__(self, grm, header, size, orientation, player_idx):
+    def __init__(self, grm, size, orientation, color, border_w=4,
+                 border_clr=(0, 0, 0)):
         super().__init__(
             grm,
-            header,
             size,
-            text_sz=30,
-            box_clr=grm.LIGHT_PLAYER_COLORS[player_idx],
-            header_clr=grm.DARK_PLAYER_COLORS[player_idx]
+            color,
+            border_w=border_w,
+            border_clr=border_clr
         )
         self.orientation = orientation  # 0 for x, 1 for y
         self.GAP = 10  # nominal gap between items
         self.contents = []
         self.contents_size = None
         self.create_pixel_map()
+        self.parent = None
+        self.redraw()
 
-    def add(self, game_obj):
+    def add(self, graphic):
         """
-        Add a game object (that has a .graphic member) to this container
-        :param game_obj:
+        Add a game object (that has a .graphic member) to this container.
+        Requires re-arranging the children graphics.
+        :param graphic:
         :return:
         """
-        self.contents.append(game_obj)
-        if self.contents_size is None:
-            self.contents_size = game_obj.graphic.size
-        self.update()
+        if len(self.contents) == 0:
+            self.contents_size = graphic.size
+        self.contents.append(graphic)
+        self.arrange_children()
+        self.redraw()
 
-    def remove(self, game_obj):
+    def remove(self, graphic):
         """
         Remove a game object from this container. Does nothing if it's not in
         the container.
         :param game_obj:
         :return:
         """
-        if game_obj in self.contents:
-            self.contents.remove(game_obj)
-            self.update()
+        if graphic in self.contents:
+            self.contents.remove(graphic)
+            self.arrange_children()
+            self.redraw()
+            if self.parent is not None:
+                self.parent.redraw_child(self)
 
-    def update(self):
+    def arrange_children(self):
         """
-        Draw all of this box's contents onto the box image, and then draw the
-        header and box images onto self.image
+        From our contents, create the children graphics objects in the correct
+        positions for sequential blitting
         :return:
         """
-        # Box background and border
-        self.box_image.fill(self.BOX_BKG_CLR)
-        pygame.draw.rect(
-            self.box_image,
-            self.BORDER_CLR,
-            (0, 0, self.BOX_RECT[2], self.BOX_RECT[3]),
-            self.BORDER_WIDTH
-        )
+        self.children.clear()
 
-        # Draw the Box contents
+        # Get rect locations for contents
         if self.orientation == 0:
-            top_lefts = self.get_top_lefts_x(self.BOX_RECT[2:],
+            top_lefts = self.get_top_lefts_x(self.size,
                                              self.contents_size,
                                              len(self.contents),
+                                             self.GAP,
                                              self.GAP)
         else:
-            top_lefts = self.get_top_lefts_y(self.BOX_RECT[2:],
+            top_lefts = self.get_top_lefts_y(self.size,
                                              self.contents_size,
                                              len(self.contents),
+                                             self.GAP,
                                              self.GAP)
-        self.create_pixel_map()  # clear it
         for idx in range(len(top_lefts)):
-            modified_pix = self.box_image.blit(self.contents[idx].graphic.image,
-                                               tuple(top_lefts[idx]))
-            for i in range(modified_pix[2]):
-                for j in range(modified_pix[3]):
-                    abs_pos = (self.BOX_RECT[0] + modified_pix[0] + i,
-                               self.BOX_RECT[1] + modified_pix[1] + j)
+            full_rect = pygame.Rect(top_lefts[idx][0],
+                                    top_lefts[idx][1],
+                                    self.contents_size[0],
+                                    self.contents_size[1])
+            self.children.add('item%i' % idx, self.contents[idx], full_rect, self)
 
-                    # Overwrite what was there already. Only one thing per pixel.
-                    self.pixel_map[abs_pos] = [self.contents[idx]]
-
-        self.redraw()
-
-    def get_top_lefts_x(self, outer_dims, inner_dims, n, buffer=0):
+    def redraw(self):
         """
-        For placing n items of rect inner_dims inside of outer_dims, along the
+        Redraw all children
+        :return:
+        """
+        self.image = self.get_empty_image()
+        for idx in range(self.children.n):
+            self.draw_at(idx)
+        if self.parent is not None:
+            self.parent.redraw_child(self)
+
+    def redraw_child(self, graphic):
+        idx = self.children.find(graphic)
+        if idx >= 0:
+            self.draw_at(idx)
+
+    def draw_at(self, idx):
+        """
+        Draw the child graphic at this index. Assumes we don't have to refresh
+        the background, because only this child is changing
+        :param idx:
+        :return:
+        """
+        # TODO: May need to draw everybody, since they overlap
+        self.image.blit(self.children.graphics[idx].image,
+                        self.children.rects[idx][0:2])
+
+    def get_clicked(self, pos):
+        return self.pixel_map[pos]
+
+    @staticmethod
+    def get_top_lefts_x(outer_size, inner_size, n, buffer=0, nom_gap=0):
+        """
+        For placing n items of rect inner_size inside of outer_dims, along the
         x dimension, return the list of top left corners
         """
-        # TODO: can decrease num of args by using class members
         # TODO: Can easily make this work even if all items are not the same size
         if n == 0:
             return []
 
-        y = (outer_dims[1] - inner_dims[1]) / 2
+        y = (outer_size[1] - inner_size[1]) / 2
         top_lefts = [[buffer, y]]
         if n > 1:
-            gap = min(self.GAP, (outer_dims[0]-2*buffer-n*inner_dims[0])/(n-1))
+            gap = min(nom_gap, (outer_size[0] - 2 * buffer - n * inner_size[0]) / (n - 1))
             for i in range(n-1):
                 last_x = top_lefts[-1][0]
-                top_lefts.append([last_x+inner_dims[0]+gap, y])
+                top_lefts.append([last_x + inner_size[0] + gap, y])
 
         return top_lefts
 
-    def get_top_lefts_y(self, outer_dims, inner_dims, n, buffer=0):
+    @staticmethod
+    def get_top_lefts_y(outer_size, inner_size, n, buffer=0, nom_gap=0):
         """
-        For placing n items of rect inner_dims inside of outer_dims, along the
+        For placing n items of rect inner_size inside of outer_dims, along the
         y dimension, return the list of top left corners
         """
         if n == 0:
             return []
 
-        x = (outer_dims[0] - inner_dims[0]) / 2
+        x = (outer_size[0] - inner_size[0]) / 2
         top_lefts = [[x, buffer]]
         if n > 1:
-            gap = min(self.GAP, (outer_dims[1]-2*buffer-n*inner_dims[1])/(n-1))
+            gap = min(nom_gap, (outer_size[1]-2*buffer-n*inner_size[1])/(n-1))
             for i in range(n-1):
                 last_y = top_lefts[-1][1]
-                top_lefts.append([x, last_y+inner_dims[1]+gap])
+                top_lefts.append([x, last_y+inner_size[1]+gap])
 
         return top_lefts
-
-    def get_clicked(self, pos):
-        return self.pixel_map[pos]

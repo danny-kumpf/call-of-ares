@@ -12,12 +12,11 @@ class BoardGraphic(Graphical):
     """
 
     def __init__(self, graphics_master):
-        super().__init__(graphics_master)
+        super().__init__(graphics_master, size=(829, 863))
         self.BKGD_CLR = (255, 255, 255)  # gray
         self.BORDER_CLR = (0, 0, 0)
         self.BORDER_WIDTH = 7
         self.BOARD_SPRITE_WIDTH = 65  # in pixels
-        self.size = (829, 863)  # in real units
         self.WALL_CLR = (20, 20, 20)  # slate gray
         self.PPH = 71.5  # pixels per hex from flat to flat
         self.target_font = pygame.font.Font(None, 36)

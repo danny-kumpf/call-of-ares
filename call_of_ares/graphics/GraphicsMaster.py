@@ -102,7 +102,7 @@ class GraphicsMaster:
 
     def add_artifact(self, player, artifact):
         idx = self.master.player_list.index(player)
-        self.left_panel[idx].consumables.add(artifact)
+        self.left_panel[idx].consumables.add(artifact.graphic)
         self.left_panel[idx].redraw()
 
     # def add_crown(self, player, crown):
@@ -112,7 +112,7 @@ class GraphicsMaster:
 
     def add_altar(self, player, altar):
         idx = self.master.player_list.index(player)
-        self.left_panel[idx].consumables.add(altar)
+        self.left_panel[idx].consumables.add(altar.graphic)
         self.left_panel[idx].redraw()
 
     def move_die(self, die, mv_from, mv_to):
@@ -126,9 +126,9 @@ class GraphicsMaster:
         """
         idx = die.player.index
         if mv_from is not None:
-            self.left_panel[idx].dice_containers[mv_from].remove(die)
+            self.left_panel[idx].dice_containers[mv_from].remove(die.graphic)
         if mv_to is not None:
-            self.left_panel[idx].dice_containers[mv_to].add(die)
+            self.left_panel[idx].dice_containers[mv_to].add(die.graphic)
         self.left_panel[idx].redraw()
         self.redraw()
 

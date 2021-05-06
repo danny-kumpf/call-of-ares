@@ -8,7 +8,7 @@ import pygame
 
 class BoardObjectGraphic(Graphical):
     def __init__(self, game_obj, img_path):
-        super().__init__(game_obj.master.grm)
+        super().__init__(game_obj.master.grm, size=(65, 65))
         self.game_obj = game_obj
 
         self.image = pygame.image.load(img_path)
@@ -18,7 +18,7 @@ class BoardObjectGraphic(Graphical):
             self.image = self.image.convert()
             self.image.set_colorkey((255, 0, 255))
 
-        self.size = self.image.get_rect()[2:]
+        self.size = self.image.get_rect()[2:]  # should match above
         self.disp_coords = []
         self.last_update_disp_coords = []
 

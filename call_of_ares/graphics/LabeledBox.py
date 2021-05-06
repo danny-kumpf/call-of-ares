@@ -54,7 +54,7 @@ class LabeledBox(Graphical):
                                         self.HEADER_BKG_CLR)
         self.header_image.blit(
             text_surface,
-            self.center_in_other_rect(self.HEADER_RECT[2:],
+            self.center_outer_inner(self.HEADER_RECT[2:],
                                       text_surface.get_rect()[2:])
         )
 
@@ -78,8 +78,3 @@ class LabeledBox(Graphical):
         self.image.blit(self.box_image, self.BOX_RECT[0:2])
         self.image.blit(self.header_image, self.HEADER_RECT[0:2])
 
-    @staticmethod
-    def center_in_other_rect(outer_rect, inner_rect):
-        x = (outer_rect[0] - inner_rect[0])/2
-        y = (outer_rect[1] - inner_rect[1])/2
-        return x, y

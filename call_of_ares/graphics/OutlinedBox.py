@@ -1,0 +1,39 @@
+from call_of_ares.graphics.Graphical import Graphical
+import os
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
+import pygame
+
+
+class OutlinedBox(Graphical):
+    """
+    Box with a header with centered text. Two different background colors.
+    """
+    def __init__(self, grm, size, color, border_w=3, border_clr=(0, 0, 0)):
+        """
+
+        :param grm:
+        :param size:
+        :param color:
+        :param border_w:
+            Border width in pixels, on each edge.
+        :param border_clr:
+        """
+        super().__init__(grm, size)
+
+        # Constant
+        self.BOX_BKG_CLR = color   # light gray
+        self.BORDER_CLR = border_clr  # black
+        self.BORDER_WIDTH = border_w
+
+        self.image = self.get_empty_image()
+
+    def get_empty_image(self):
+        img = pygame.Surface(self.size)
+        img.fill(self.BOX_BKG_CLR)
+        pygame.draw.rect(
+            img,
+            self.BORDER_CLR,
+            (0, 0, self.size[0], self.size[1]),
+            self.BORDER_WIDTH*2-1
+        )
+        return img

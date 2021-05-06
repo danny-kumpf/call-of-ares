@@ -6,7 +6,7 @@ import pygame
 
 class DieGraphic(Graphical):
     def __init__(self, game_obj):
-        super().__init__(game_obj.master.grm)
+        super().__init__(game_obj.master.grm, size=(50, 50))
         self.game_obj = game_obj
 
         self.BORDER_WIDTH = 5
@@ -19,7 +19,6 @@ class DieGraphic(Graphical):
             'GREEN': (0, 107, 21),
             'PINK': (211, 0, 151)
         }
-        self.size = (50, 50)
         self.image = pygame.Surface(self.size)
         self.image.fill(self.COLOR_DICT[self.game_obj.NAME])
 

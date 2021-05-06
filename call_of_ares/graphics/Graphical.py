@@ -1,3 +1,4 @@
+from call_of_ares.graphics.GroupOfGraphics import GroupOfGraphics
 import copy
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
@@ -9,14 +10,19 @@ class Graphical:
     Abstract base class for graphical objects. These objects have image and
     size members.
     """
-    def __init__(self, graphics_master):
+    def __init__(self, graphics_master, size):
         self.grm = graphics_master
         self.master = graphics_master.master
-        self.pixel_map = {}
-        self.size = None  # subclasses override
-        self.image = None  # subclasses override
+        self.size = size  # subclasses override
+        self.image = pygame.Surface(size)  # subclasses override
         self.old_image = None
         self.parent = None
+        self.children = GroupOfGraphics()
+        self.pixel_map = {}
+
+        # Constants
+        self.WHITE = (255, 255, 255)
+        self.BLACK = (0, 0, 0)
 
     def create_pixel_map(self):
         for idx in range(self.size[0]):
@@ -45,8 +51,15 @@ class Graphical:
             (3, 3, self.size[0]-OW//2, self.size[1]-OW//2),
             IW
         )
-        #self.parent.redraw_one(self)
+        if self.parent is not None:
+            self.parent.redraw_child(self)
 
     def un_highlight(self):
         self.image = self.old_image
         self.old_image = None
+
+    @staticmethod
+    def center_outer_inner(outer_size, inner_size):
+        x = (outer_size[0] - inner_size[0])/2
+        y = (outer_size[1] - inner_size[1])/2
+        return x, y
