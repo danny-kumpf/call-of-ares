@@ -66,7 +66,7 @@ class HeroCard(OutlinedBox):
         self.children.add('life', life, life_rect, self)
 
         attack_rect = pygame.Rect(
-            life_rect[0] + life_rect[2] - self.INNER_BW/2,
+            life_rect[0] + life_rect[2] - self.INNER_BW,
             TOP,
             life_rect[2],
             life_rect[3])
@@ -86,9 +86,9 @@ class HeroCard(OutlinedBox):
         self.children.add('attack', attack, attack_rect, self)
 
         search_rect = pygame.Rect(
-            attack_rect[0] + attack_rect[2] - self.INNER_BW/2,
+            attack_rect[0] + attack_rect[2] - self.INNER_BW,
             TOP,
-            (self.size[0]-2*self.BORDER_WIDTH+2*self.INNER_BW) - 2*life_rect[2] +self.INNER_BW,
+            (self.size[0]-2*self.BORDER_WIDTH+2*self.INNER_BW) - 2*life_rect[2] + 2*self.INNER_BW,
             life_rect[3]
         )
         search = LabeledBoxText(grm,
@@ -199,37 +199,6 @@ class HeroCard(OutlinedBox):
 
         self.redraw()
 
-    def redraw(self):
-        """
-        Redraw all children
-        :return:
-        """
-        # Dont need to refresh base image. No overlap or movement of children.
-        for idx in range(self.children.n):
-            self.draw_at(idx)
-        if self.parent is not None:
-            self.parent.redraw_child(self)
-
-    def draw_at(self, idx):
-        """
-        Draw the child graphic at this index.
-        :param idx:
-        :return:
-        """
-        self.image.blit(self.children.graphics[idx].image,
-                        self.children.rects[idx][0:2])
-
-    def redraw_child(self, graphic):
-        idx = self.children.find(graphic)
-        if idx >= 0:
-            self.draw_at(idx)
-
-    def which_rect_clicked(self, pos):
-        for idx in range(self.children.n):
-            if self.children.rects[idx].collidepoint(pos):
-                return idx
-        return -1
-
     def get_clicked(self, pos):
         idx = self.which_rect_clicked(pos)
         if idx <= 0:  # == 0 is life, which is not a game obj. -1 is not found.
@@ -237,133 +206,3 @@ class HeroCard(OutlinedBox):
         else:
             obj_list = [self.children.graphics[idx].game_obj]
         return obj_list
-
-
-# class LabeledBoxWithText(LabeledBox):
-#     """
-#     Version of LabeledBox that has a set_box_text() method. Takes in a string
-#     and just centers that single line of text in the box.
-#     """
-#     def __init__(self, grm, size, header, text_sz, box_clr, header_clr,
-#                  border_w, inner_text_sz):
-#         super().__init__(
-#             grm,
-#             header=header,
-#             size=size,
-#             text_sz=text_sz,
-#             box_clr=box_clr,
-#             header_clr=header_clr,
-#             border_w=border_w
-#         )
-#         self.inner_text_size = inner_text_sz
-#
-#     def set_box_text(self, text):
-#         font = pygame.font.Font(None, self.inner_text_size)
-#         text_surface = font.render(text,
-#                                    True,
-#                                    (0,0,0),
-#                                    self.BOX_BKG_CLR)
-#         self.box_image.blit(
-#             text_surface,
-#             self.center_outer_inner(self.BOX_RECT[2:],
-#                                     text_surface.get_rect()[2:])
-#         )
-#         self.redraw()
-#
-#
-# class PowerGraphic(LabeledBoxWithText):
-#     """
-#     Major or Minor power graphic
-#     """
-#     def __init__(self, hero, type, size, border_w):
-#         super().__init__(
-#             hero.master.grm,
-#             header='%s POWER' % type,
-#             size=size,
-#             text_sz=16,
-#             box_clr=(150, 150, 150),
-#             header_clr=(60, 60, 60),
-#             border_w=border_w,
-#             inner_text_sz=16
-#         )
-#         if type == 'MAJOR':
-#             hero.major_power.graphic = self
-#             self.game_obj = hero.major_power
-#         elif type == 'MINOR':
-#             hero.minor_power.graphic = self
-#             self.game_obj = hero.minor_power
-#
-#         self.set_box_text(self.game_obj.NAME)
-#
-#
-# class MoveGraphic(LabeledBoxWithText):
-#     """
-#     Graphic showing how this hero moves
-#     """
-#     def __init__(self, hero, size, border_w):
-#         super().__init__(
-#             hero.master.grm,
-#             header='MOVE',
-#             size=size,
-#             text_sz=16,
-#             box_clr=(150, 150, 150),
-#             header_clr=(60, 60, 60),
-#             border_w=border_w,
-#             inner_text_sz=30
-#         )
-#         self.game_obj = hero.move
-#         hero.move.graphic = self
-#
-#         # self.set_box_text('%i->%i  %i->%i  %i->%i %i->%i  %i->%i  %i->%i'
-#         #                   % (1, hero.MOVES[0], 2, hero.MOVES[1], 3, hero.MOVES[2],
-#         #                      4, hero.MOVES[3], 5, hero.MOVES[4], 6, hero.MOVES[5]))
-#
-#         self.set_box_text('%i | %i | %i | %i | %i | %i'
-#                           % (hero.MOVES[0], hero.MOVES[1], hero.MOVES[2],
-#                              hero.MOVES[3], hero.MOVES[4], hero.MOVES[5]))
-#
-#
-# class AttackOrSearch(LabeledBoxWithText):
-#     """
-#     Graphic showing attack and search values
-#     """
-#     def __init__(self, hero, type, size, border_w):
-#         super().__init__(
-#             hero.master.grm,
-#             header=type,
-#             size=size,
-#             text_sz=16,
-#             box_clr=(150, 150, 150),
-#             header_clr=(60, 60, 60),
-#             border_w=border_w,
-#             inner_text_sz=30
-#         )
-#         if type == 'ATTACK':
-#             hero.attack.graphic = self
-#             self.game_obj = hero.attack
-#             self.set_box_text('%i' % hero.RED)
-#         elif type == 'SEARCH':
-#             hero.search_artifact.graphic = self
-#             hero.search_statue.graphic = self
-#             self.game_obj = hero.search_artifact
-#             self.set_box_text('%i' % hero.BLUE)
-#
-#
-# class LifeGraphic(LabeledBoxWithText):
-#     """
-#     Graphic showing the hero's base life
-#     """
-#     def __init__(self, hero, size, border_w):
-#         super().__init__(
-#             hero.master.grm,
-#             header='LIFE',
-#             size=size,
-#             text_sz=16,
-#             box_clr=(150, 150, 150),
-#             header_clr=(60, 60, 60),
-#             border_w=border_w,
-
-#             inner_text_sz=30
-#         )
-#         self.game_obj = None
-#         self.set_box_text('%i' % hero.BASE_HEALTH)

@@ -35,3 +35,10 @@ class GroupOfGraphics:
             return self.graphics[self.dict[key]], self.rects[self.dict[key]]
         else:
             return self.graphics[key], self.rects[key]
+
+
+class InnerGraphic:
+    def __init__(self, graphic, rect, name):
+        self.graphic = graphic
+        self.rect = rect
+        self.name = name

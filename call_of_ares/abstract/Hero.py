@@ -55,7 +55,6 @@ class Hero:
         self.graphic = BoardObjectGraphic(self, sprite_path)
         self.hero_card_graphic = HeroCard(self.master.grm, self)
         self.master.grm.add_hero_card(self)
-        #self.move.link_graphic()
 
     def un_restrict_all(self):
         """

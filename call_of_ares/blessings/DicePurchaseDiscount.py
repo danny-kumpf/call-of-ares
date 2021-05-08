@@ -8,6 +8,7 @@ class DicePurchaseDiscount(Blessing):
         self.PHASE = 'NONE'
         self.DISCOUNT = 1
         self.PURCHASER = True
+        self.link_graphic('blessing_purchase_discount.png')
 
     def use(self):
         # Note: blessing will never show up because its phase is 'NONE'

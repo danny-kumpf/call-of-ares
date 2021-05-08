@@ -50,26 +50,3 @@ class LabeledBoxText(Graphical):
         self.children.add('box', box, box_rect, self)
 
         self.redraw()
-
-    def redraw(self):
-        """
-        Redraw all children
-        :return:
-        """
-        # Note: Don't need to refresh background since full img is covered
-        for idx in range(self.children.n):
-            self.draw_at(idx)
-        if self.parent is not None:
-            self.parent.redraw_child(self)
-
-    def draw_at(self, idx):
-        """
-        Draw the child graphic at this index.
-        :param idx:
-        :return:
-        """
-        self.image.blit(self.children.graphics[idx].image,
-                        self.children.rects[idx][0:2])
-
-    def get_clicked(self, pos):
-        return self.pixel_map[pos]

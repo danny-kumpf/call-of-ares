@@ -6,6 +6,7 @@ class RerollAnyDie(Blessing):
         super().__init__(player)
         self.PHASE = 'FAILED_ROLL'
         self.text = 'Blessing: Reroll any die roll'
+        self.link_graphic('blessing_reroll_any.png')
 
     def use(self, die):
         die.roll()

@@ -110,6 +110,23 @@ class GraphicsMaster:
         self.left_panel[idx].children['consumables'][0].add(altar.graphic)
         self.left_panel[idx].redraw()
 
+    def add_blessing(self, player, blessing):
+        idx = self.master.player_list.index(player)
+        self.left_panel[idx].children['blessings'][0].add(blessing.graphic)
+        self.left_panel[idx].redraw()
+
+    def add_available_blessing(self, blessing):
+        for idx in range(self.master.N_PLAYERS):
+            self.left_panel[idx].children['store'][0].add_blessing(
+                blessing.graphic)
+            self.left_panel[idx].redraw()
+
+    def remove_available_blessing(self, blessing):
+        for idx in range(self.master.N_PLAYERS):
+            self.left_panel[idx].children['store'][0].remove_blessing(
+                blessing.graphic)
+            self.left_panel[idx].redraw()
+
     def move_die(self, die, mv_from, mv_to):
         """
         Move a die from mv_from to mv_to. If mv_from is None, then we're addding

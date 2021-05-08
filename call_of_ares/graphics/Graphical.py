@@ -35,16 +35,16 @@ class Graphical:
         :return:
         """
         self.old_image = copy.copy(self.image)
-        HIGHLIGHT_CLR = (0, 255, 0)
-        #HIGHLIGHT_CLR = (255, 225, 0)
+        #HIGHLIGHT_CLR = (0, 255, 0)
+        HIGHLIGHT_CLR = (255, 0, 255)
         OW = 7
         IW = 3
-        amt_in = OW//2
+        amt_in = int(OW/2)
         pygame.draw.rect(
             self.image,
             (0, 0, 0),
             (0, 0, self.size[0], self.size[1]),
-            OW
+            (OW-1)*2+1
         )
         pygame.draw.rect(
             self.image,
@@ -60,6 +60,64 @@ class Graphical:
         self.old_image = None
         if self.parent is not None:
             self.parent.redraw_child(self)
+
+    def redraw_child(self, graphic):
+        """
+        Draw this particular child graphic, if it is one of our children
+        :param graphic:
+        :return:
+        """
+        idx = self.children.find(graphic)
+        if idx >= 0:
+            self.draw_at(idx)
+
+    def draw_at(self, idx):
+        """
+        Draw our child sub-graphic at this index
+        :param idx:
+        :return:
+        """
+        self.image.blit(self.children.graphics[idx].image,
+                        self.children.rects[idx][0:2])
+
+    def redraw(self):
+        """
+        Redraw all of our children at their corresponding rects
+        :return:
+        """
+        for idx in range(self.children.n):
+            self.draw_at(idx)
+        if self.parent is not None:
+            self.parent.redraw_child(self)
+
+    def which_rect_clicked(self, pos):
+        """
+        Determine which of our children contains this position. Assumes no
+        overlaps.
+        :param pos:
+        :return:
+        """
+        for idx in range(self.children.n):
+            if self.children.rects[idx].collidepoint(pos):
+                return idx
+        return -1
+
+    def get_clicked(self, pos):
+        """
+        Given the mouse position of a click (internal coordinates for the click
+        within this object's image), return the list of game objects that the
+        click was on.
+        :param pos:
+        :return:
+        """
+        idx = self.which_rect_clicked(pos)
+        if idx < 0:
+            obj_list = []
+        else:
+            inner_pos = (pos[0] - self.children.rects[idx][0],
+                         pos[1] - self.children.rects[idx][1])
+            obj_list = self.children.graphics[idx].get_clicked(inner_pos)
+        return obj_list
 
     @staticmethod
     def center_outer_inner(outer_size, inner_size):

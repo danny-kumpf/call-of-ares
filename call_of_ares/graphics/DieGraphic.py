@@ -15,8 +15,8 @@ class DieGraphic(Graphical):
             'WHITE': (255, 255, 255),
             'BLUE': (0, 25, 255),
             'RED': (255, 0, 25),
-            'YELLOW': (255, 230, 0),
-            'GREEN': (0, 107, 21),
+            'YELLOW': (255, 255, 0),
+            'GREEN': (0, 169, 51),
             'PINK': (211, 0, 151)
         }
         self.image = pygame.Surface(self.size)

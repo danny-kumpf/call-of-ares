@@ -12,6 +12,7 @@ except ImportError:
     except ImportError:
         SYS = 'UNKNOWN'
 import pygame
+import threading
 
 
 class UserInterface:
@@ -101,7 +102,19 @@ class UserInterface:
                         else self.master.active_player.NAME
                     )
                     print('[Waiting for %s\'s input...]' % player_str)
-                    raw_input = self.master.comms_master.get_other_player_input()
+
+                    # Start a new thread, so that we can click around
+                    mutable = ['!NO_INPUT']
+                    other_input_thread = threading.Thread(
+                        target=self.master.comms_master.get_other_player_input,
+                        args=(mutable,))
+                    other_input_thread.start()
+                    while mutable[0] == '!NO_INPUT':
+                        for event in pygame.fastevent.get():
+                            if hasattr(event, 'pos'):
+                                self.master.grm.get_clicked(event.pos)
+                    raw_input = mutable[0]
+                    other_input_thread.join()
                 self.master.input_log.append(raw_input)
 
         else:
@@ -260,7 +273,7 @@ class UserInterface:
         Ask the player if they want a blessing or a Minor Reward
         :return:
         """
-        self.active_prompt_list = blessings  # TODO: minor?
+        self.active_prompt_list = ['0'] + blessings  # TODO: minor?
 
         print('\nAvailable Rewards:')
         print('    0: Minor Reward')
@@ -793,6 +806,7 @@ class UserInterface:
 
     def display_add_blessing(self, player, blessing):
         print('\n%s received %s' % (player.NAME, blessing.text))
+        self.master.grm.add_blessing(player, blessing)
 
     def display_add_reward(self, player, reward):
         points_str = '' if reward.is_hidden else ' Points: %i' % reward.points

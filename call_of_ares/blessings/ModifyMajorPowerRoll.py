@@ -10,6 +10,7 @@ class ModifyMajorPowerRoll(Blessing):
             0: 'Re-Roll',
             1: 'Add one'
         }
+        self.link_graphic('blessing_mod_major_power.png')
 
     def use(self, die):
         choice = self.ui.prompt_consumable_choice(self.choices)

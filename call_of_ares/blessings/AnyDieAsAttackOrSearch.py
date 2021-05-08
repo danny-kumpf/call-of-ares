@@ -7,6 +7,7 @@ class AnyDieAsAttackOrSearch(Blessing):
         self.PHASE = 'PLAYER_ACTION'
         self.text = 'Blessing: Use any die to ATTACK or SEARCH'
         self.valid_dice = {'WHITE', 'BLUE', 'RED', 'YELLOW', 'GREEN', 'PINK'}
+        self.link_graphic('blessing_any_die_atk_search.png')
 
     def use(self):
         die = self.master.get_die(self.player,

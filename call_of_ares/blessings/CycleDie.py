@@ -6,6 +6,7 @@ class CycleDie(Blessing):
         super().__init__(master)
         self.text = 'Blessing: Draw a die and then discard a die'
         self.PHASE = 'PLAYER_ACTION'
+        self.link_graphic('blessing_cycle.png')
 
     def use(self):
         drawn = self.player.draw_dice(1)

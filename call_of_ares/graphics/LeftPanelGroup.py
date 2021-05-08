@@ -1,4 +1,3 @@
-from call_of_ares.graphics.LabeledBox import LabeledBox
 from call_of_ares.graphics.LeftPanelGraphic import LeftPanelGraphic
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"

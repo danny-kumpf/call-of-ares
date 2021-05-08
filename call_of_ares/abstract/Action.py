@@ -7,7 +7,12 @@ class Action:
             self.master = master
 
         if ui is None:
-            self.ui = None if player is None else player.ui
+            if self.master is not None:
+                self.ui = self.master.ui
+            elif self.player is not None:
+                self.ui = self.player.ui
+            else:
+                self.ui = None
         else:
             self.ui = ui
 

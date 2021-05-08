@@ -11,6 +11,7 @@ class ModifyMinorPowerRoll(Blessing):
             0: 'Re-Roll',
             1: 'Add one'
         }
+        self.link_graphic('blessing_mod_mp_altar.png')
 
     def use(self, die):
         choice = self.ui.prompt_consumable_choice(self.choices)

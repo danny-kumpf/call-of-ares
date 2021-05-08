@@ -10,6 +10,7 @@ class ModifyYellow(Blessing):
             0: 'Re-Roll',
             1: 'Add one'
         }
+        self.link_graphic('blessing_modify_yellow.png')
 
     def use(self, die):
         choice = self.ui.prompt_consumable_choice(self.choices)

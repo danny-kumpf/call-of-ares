@@ -1,6 +1,7 @@
 from call_of_ares.graphics.LabeledBoxContainer import LabeledBoxContainer
 from call_of_ares.graphics.OutlinedBox import OutlinedBox
 from call_of_ares.graphics.GroupOfGraphics import GroupOfGraphics
+from call_of_ares.graphics.StoreGraphic import StoreGraphic
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -24,9 +25,9 @@ class LeftPanelGraphic(OutlinedBox):
 
         # Set up the dice containers
         self.DICE_X = 400
-        self.DICE_Y = 20
+        self.DICE_Y = self.BORDER_WIDTH + 10
         self.DICE_W = 80
-        self.DICE_H = 280
+        self.DICE_H = 330  #280
         self.DICE_GAP = 10
         self.CONTAINER_BW = 3
 
@@ -92,7 +93,7 @@ class LeftPanelGraphic(OutlinedBox):
         self.children.add('bag', bag, bag_rect, self)
 
         # Set up the consumables containers
-        consumables_rect = pygame.Rect(self.DICE_X, 350, 300, 110)
+        consumables_rect = pygame.Rect(self.DICE_X, 480, 350, 110)
         consumables = LabeledBoxContainer(self.grm,
                                           size=consumables_rect[2:],
                                           orientation=X_ORIENT,
@@ -105,7 +106,7 @@ class LeftPanelGraphic(OutlinedBox):
                                           border_clr=self.BLACK)
         self.children.add('consumables', consumables, consumables_rect, self)
 
-        tokens_rect = pygame.Rect(self.DICE_X, 480, 300, 110)
+        tokens_rect = pygame.Rect(self.DICE_X, 360, 350, 110)
         tokens = LabeledBoxContainer(self.grm,
                                      size=tokens_rect[2:],
                                      orientation=X_ORIENT,
@@ -118,7 +119,7 @@ class LeftPanelGraphic(OutlinedBox):
                                      border_clr=self.BLACK)
         self.children.add('tokens', tokens, tokens_rect, self)
 
-        blessings_rect = pygame.Rect(self.DICE_X, 610, 300, 110)
+        blessings_rect = pygame.Rect(self.BORDER_WIDTH+10, 480, 370, 110)
         blessings = LabeledBoxContainer(self.grm,
                                         size=blessings_rect[2:],
                                         orientation=X_ORIENT,
@@ -130,6 +131,11 @@ class LeftPanelGraphic(OutlinedBox):
                                         border_w=self.CONTAINER_BW,
                                         border_clr=self.BLACK)
         self.children.add('blessings', blessings, blessings_rect, self)
+
+        store_rect = pygame.Rect(440, 600, 310, 250)
+        store = StoreGraphic(self.grm,
+                            size=store_rect[2:])
+        self.children.add('store', store, store_rect, self)
 
         self.hero_cards = []
         self.hero_card_rects = []
@@ -148,51 +154,9 @@ class LeftPanelGraphic(OutlinedBox):
     def add_hero_card(self, hero_card):
         x = (10 if self.n_hc == 0
              else 20 + self.children['hero_card_0'][0].size[0])
-        card_rect = pygame.Rect(x,
-                                10,
+        card_rect = pygame.Rect(self.BORDER_WIDTH + x,
+                                self.BORDER_WIDTH + 10,
                                 hero_card.size[0],
                                 hero_card.size[1])
         self.children.add('hero_card_%i' % self.n_hc, hero_card, card_rect, self)
         self.n_hc += 1
-
-    def redraw_child(self, graphic):
-        idx = self.children.find(graphic)
-        if idx >= 0:
-            self.draw_at(idx)
-
-    def draw_at(self, idx):
-        """
-        Draw the sub-graphic at this index
-        :param idx:
-        :return:
-        """
-        self.image.blit(self.children.graphics[idx].image,
-                        self.children.rects[idx][0:2])
-
-    def redraw(self):
-        for idx in range(self.children.n):
-            self.draw_at(idx)
-        if self.parent is not None:
-            self.parent.redraw_child(self)
-
-    def which_rect_clicked(self, pos):
-        for idx in range(self.children.n):
-            if self.children.rects[idx].collidepoint(pos):
-                return idx
-        return -1
-
-    def get_clicked(self, pos):
-        """
-        Given the mouse position of a click (internal coordinates for this obejct),
-        return the list of game objects that the click was on.
-        :param pos:
-        :return:
-        """
-        idx = self.which_rect_clicked(pos)
-        if idx < 0:
-            obj_list = []
-        else:
-            inner_pos = (pos[0] - self.children.rects[idx][0],
-                         pos[1] - self.children.rects[idx][1])
-            obj_list = self.children.graphics[idx].get_clicked(inner_pos)
-        return obj_list

@@ -114,18 +114,18 @@ class GameMaster:
 
         # Compile the blessing deck and display available blessings
         self.blessing_deck = (
-                [AddOneAnyRoll(None) for i in range(2)]
-                + [CycleDie(None) for i in range(2)]
-                + [GainMoney(None) for i in range(2)]
-                + [ModifyGreenOrPink(None) for i in range(2)]
-                + [ModifyMajorPowerRoll(None) for i in range(2)]
-                + [ModifyMinorPowerRoll(None) for i in range(2)]
-                + [ModifyYellow(None) for i in range(2)]
-                + [ModifyRedOrBlue(None) for i in range(2)]
-                + [ModifySearchOrAttack(None) for i in range(2)]
-                + [AnyDieAsAttackOrSearch(None) for i in range(2)]
-                + [DicePurchaseDiscount(None) for i in range(2)]
-                + [RerollAnyDie(None) for i in range(2)]
+                [AddOneAnyRoll(self) for i in range(2)]
+                + [CycleDie(self) for i in range(2)]
+                + [GainMoney(self) for i in range(2)]
+                + [ModifyGreenOrPink(self) for i in range(2)]
+                + [ModifyMajorPowerRoll(self) for i in range(2)]
+                + [ModifyMinorPowerRoll(self) for i in range(2)]
+                + [ModifyYellow(self) for i in range(2)]
+                + [ModifyRedOrBlue(self) for i in range(2)]
+                + [ModifySearchOrAttack(self) for i in range(2)]
+                + [AnyDieAsAttackOrSearch(self) for i in range(2)]
+                + [DicePurchaseDiscount(self) for i in range(2)]
+                + [RerollAnyDie(self) for i in range(2)]
         )
         self.available_blessings = []
 
@@ -463,14 +463,17 @@ class GameMaster:
     def refresh_blessings(self):
         while len(self.available_blessings) < 4 and len(self.blessing_deck) > 0:
             idx = random.randrange(len(self.blessing_deck))
-            self.available_blessings.append(self.blessing_deck.pop(idx))
+            blessing = self.blessing_deck.pop(idx)
+            self.available_blessings.append(blessing)
+            self.grm.add_available_blessing(blessing)
         self.ui.display_available_blessings()
         # TODO: what if we're out?
 
     def cycle_oldest_blessing(self):
         # New blessings are APPENDED, so the earliest one is the first one
         if len(self.available_blessings) > 0:
-            self.available_blessings.pop(0)
+            blessing = self.available_blessings.pop(0)
+            self.grm.remove_available_blessing(blessing)
             self.refresh_blessings()
 
     def get_action(self, player, validity_fn, cancel_effect=None, actions=None):

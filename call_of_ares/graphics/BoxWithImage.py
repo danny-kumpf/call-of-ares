@@ -8,7 +8,8 @@ class BoxWithImage(OutlinedBox):
     """
     Outlined box that contains a single line of centered text
     """
-    def __init__(self, grm, size, img_path, border_w=4, border_clr=(0, 0, 0)):
+    def __init__(self, grm, size, img_path, border_w=4, border_clr=(0, 0, 0),
+                 game_obj=None):
         super().__init__(
             grm,
             size,
@@ -17,6 +18,7 @@ class BoxWithImage(OutlinedBox):
             border_clr=border_clr
         )
         self.img_path = img_path
+        self.game_obj = game_obj
 
         img = self.load_crop_transform(img_path)
         self.image.blit(img, (self.BORDER_WIDTH, self.BORDER_WIDTH))
@@ -58,3 +60,6 @@ class BoxWithImage(OutlinedBox):
             real_size
         )
         return final_img
+
+    def get_clicked(self, pos):
+        return [self.game_obj]
