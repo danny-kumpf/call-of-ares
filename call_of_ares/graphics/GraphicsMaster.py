@@ -1,23 +1,24 @@
 from call_of_ares.graphics.LeftPanelGroup import LeftPanelGroup
 from call_of_ares.graphics.BoardGraphic import BoardGraphic
+from call_of_ares.graphics.Graphical import Graphical
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
 
 
-class GraphicsMaster:
+class GraphicsMaster(Graphical):
     """
     This class handles the graphical interface with pygame
     """
 
     def __init__(self, master):
         self.master = master
+        super().__init__(self, size=(1600, 863))
 
         # Some constants
-        self.SCREEN_SIZE_PX = (1600, 863)
         self.BOARD_RECT = pygame.Rect(771, 0, 829, 863)  # in pixels
-        self.LEFT_PANEL_RECT= pygame.Rect(0, 0, 1600-829, 863)
-        #self.size = (829, 863)  # in real units
+        self.LEFT_PANEL_RECT = pygame.Rect(0, 0, 1600-829, 863)
+
         self.BKGD_CLR = (255, 255, 255)  # white
 
         self.PPH = 71.5  # pixels per hex from flat to flat
@@ -41,12 +42,14 @@ class GraphicsMaster:
             (150, 150, 150)
         )
 
-        self.screen = pygame.display.set_mode(self.SCREEN_SIZE_PX)
+        self.image = pygame.display.set_mode(self.size)
 
         self.save_idx = 0
 
         self.board = BoardGraphic(self)
+        self.add_child('board', self.board, self.BOARD_RECT)
         self.left_panel = LeftPanelGroup(self)
+        self.add_child('left_panel', self.left_panel, self.LEFT_PANEL_RECT)
 
         # Sounds
         self.hitmarker_sound = pygame.mixer.Sound(
@@ -64,16 +67,16 @@ class GraphicsMaster:
         self.fail_sound = pygame.mixer.Sound(
             os.path.join('graphics', 'sounds', 'fail.wav'))
 
-    def save_board_image(self):
-        save_name = os.path.join('graphics',
-                                 'board_images',
-                                 'board_image_%i.png' % self.save_idx)
-        pygame.image.save(self.screen, save_name)
-        self.save_idx += 1
+        self.redraw()
 
     def redraw(self):
-        self.redraw_board()
-        self.draw_left_panel()
+        """
+        Redraw all of our children at their corresponding rects
+        :return:
+        """
+        for idx in range(self.children.n):
+            self.draw_at(idx)
+        #self.screen.blit(self.image, (0, 0))
         pygame.display.update()
 
     def update(self):
@@ -83,49 +86,38 @@ class GraphicsMaster:
         :return:
         """
         self.board.update()
-        self.screen.blit(self.board.image, self.BOARD_RECT[0:2])
-        self.draw_left_panel()
+        self.image.blit(self.board.image, self.BOARD_RECT[0:2])
         pygame.display.update()
 
-    def draw_left_panel(self):
-        self.left_panel.active.redraw()
-        self.screen.blit(self.left_panel.active.image, self.LEFT_PANEL_RECT[0:2])
-
     def redraw_board(self):
-        self.screen.blit(self.board.image, self.BOARD_RECT[0:2])
+        self.image.blit(self.board.image, self.BOARD_RECT[0:2])
         pygame.display.update()
 
     def add_hero_card(self, hero):
         idx = self.master.player_list.index(hero.player)
         self.left_panel[idx].add_hero_card(hero.hero_card_graphic)
-        self.left_panel[idx].redraw()
 
     def add_artifact(self, player, artifact):
         idx = self.master.player_list.index(player)
         self.left_panel[idx].children['consumables'][0].add(artifact.graphic)
-        self.left_panel[idx].redraw()
 
     def add_altar(self, player, altar):
         idx = self.master.player_list.index(player)
         self.left_panel[idx].children['consumables'][0].add(altar.graphic)
-        self.left_panel[idx].redraw()
 
     def add_blessing(self, player, blessing):
         idx = self.master.player_list.index(player)
         self.left_panel[idx].children['blessings'][0].add(blessing.graphic)
-        self.left_panel[idx].redraw()
 
     def add_available_blessing(self, blessing):
         for idx in range(self.master.N_PLAYERS):
             self.left_panel[idx].children['store'][0].add_blessing(
                 blessing.graphic)
-            self.left_panel[idx].redraw()
 
     def remove_available_blessing(self, blessing):
         for idx in range(self.master.N_PLAYERS):
             self.left_panel[idx].children['store'][0].remove_blessing(
                 blessing.graphic)
-            self.left_panel[idx].redraw()
 
     def move_die(self, die, mv_from, mv_to):
         """
