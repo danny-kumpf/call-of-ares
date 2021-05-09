@@ -51,8 +51,6 @@ class BoxContainer(OutlinedBox):
             self.contents.remove(graphic)
             self.arrange_children()
             self.redraw()
-            if self.parent is not None:
-                self.parent.redraw_child(self)
 
     def arrange_children(self):
         """
@@ -80,7 +78,7 @@ class BoxContainer(OutlinedBox):
                                     top_lefts[idx][1],
                                     self.contents_size[0],
                                     self.contents_size[1])
-            self.children.add('item%i' % idx, self.contents[idx], full_rect, self)
+            self.add_child('item%i' % idx, self.contents[idx], full_rect)
 
     def redraw(self):
         """

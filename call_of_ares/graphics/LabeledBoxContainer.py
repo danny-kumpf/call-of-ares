@@ -25,7 +25,7 @@ class LabeledBoxContainer(Graphical):
                              text_clr,
                              border_w=border_w,
                              border_clr=border_clr)
-        self.children.add('label', header, header_rect, self)
+        self.add_child('label', header, header_rect)
 
         bc_rect = pygame.Rect(0,
                               header_rect[3] - border_w,
@@ -37,7 +37,7 @@ class LabeledBoxContainer(Graphical):
                           box_clr,
                           border_w=border_w,
                           border_clr=border_clr)
-        self.children.add('container', bc, bc_rect, self)
+        self.add_child('container', bc, bc_rect)
 
         self.redraw()
 

@@ -16,13 +16,14 @@ class HeroCard(OutlinedBox):
         super().__init__(
             grm,
             size=(180, 450),
-            color=(255, 255, 255),  # gets fully overwritten
+            color=(255, 255, 255),  # base img gets fully overwritten
             border_w=5
         )
+        player_idx = self.master.player_list.index(hero.player)
 
         # constants
         CARD_BOX_CLR = (150, 150, 150)
-        CARD_HEADER_CLR = (60, 60, 60)
+        CARD_HEADER_CLR = self.grm.DARK_PLAYER_COLORS[player_idx]
         WHITE = (255, 255, 255)
         BLACK = (0, 0, 0)
 
@@ -41,7 +42,7 @@ class HeroCard(OutlinedBox):
                              text_sz=28,
                              text_clr=WHITE,
                              border_w=self.BORDER_WIDTH)
-        self.children.add('header', header, header_rect, self)
+        self.add_child('header', header, header_rect)
 
         # Set the rects for each action element
         TOP = 0
@@ -63,7 +64,7 @@ class HeroCard(OutlinedBox):
                               box_clr=CARD_BOX_CLR,
                               border_w=self.INNER_BW,
                               border_clr=BLACK)
-        self.children.add('life', life, life_rect, self)
+        self.add_child('life', life, life_rect)
 
         attack_rect = pygame.Rect(
             life_rect[0] + life_rect[2] - self.INNER_BW,
@@ -83,7 +84,7 @@ class HeroCard(OutlinedBox):
                                 border_w=self.INNER_BW,
                                 border_clr=BLACK,
                                 game_obj=self.hero.attack)
-        self.children.add('attack', attack, attack_rect, self)
+        self.add_child('attack', attack, attack_rect)
 
         search_rect = pygame.Rect(
             attack_rect[0] + attack_rect[2] - self.INNER_BW,
@@ -104,7 +105,7 @@ class HeroCard(OutlinedBox):
                                 border_w=self.INNER_BW,
                                 border_clr=BLACK,
                                 game_obj=self.hero.search_artifact)
-        self.children.add('search', search, search_rect, self)
+        self.add_child('search', search, search_rect)
 
         move_rect = pygame.Rect(
             LEFT,
@@ -128,7 +129,7 @@ class HeroCard(OutlinedBox):
                               border_w=self.INNER_BW,
                               border_clr=BLACK,
                               game_obj=self.hero.move)
-        self.children.add('move', move, move_rect, self)
+        self.add_child('move', move, move_rect)
 
         minor_power_rect = pygame.Rect(
             LEFT,
@@ -149,7 +150,7 @@ class HeroCard(OutlinedBox):
                                      border_w=self.INNER_BW,
                                      border_clr=BLACK,
                                      game_obj=self.hero.minor_power)
-        self.children.add('minor_power', minor_power, minor_power_rect, self)
+        self.add_child('minor_power', minor_power, minor_power_rect)
 
         major_power_rect = pygame.Rect(
             LEFT,
@@ -170,7 +171,7 @@ class HeroCard(OutlinedBox):
                                      border_w=self.INNER_BW,
                                      border_clr=BLACK,
                                      game_obj=self.hero.major_power)
-        self.children.add('major_power', major_power, major_power_rect, self)
+        self.add_child('major_power', major_power, major_power_rect)
 
         # Now move all of those rects such that the bottom edge intersects
         # the bottom inner border of the parent box
@@ -195,7 +196,7 @@ class HeroCard(OutlinedBox):
                                size=picture_rect[2:],
                                img_path=pic_path,
                                border_w=self.INNER_BW)
-        self.children.add('picture', picture, picture_rect, self)
+        self.add_child('picture', picture, picture_rect)
 
         self.redraw()
 

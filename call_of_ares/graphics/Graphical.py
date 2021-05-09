@@ -35,8 +35,8 @@ class Graphical:
         :return:
         """
         self.old_image = copy.copy(self.image)
-        #HIGHLIGHT_CLR = (0, 255, 0)
-        HIGHLIGHT_CLR = (255, 0, 255)
+        HIGHLIGHT_CLR = (0, 255, 0)
+        #HIGHLIGHT_CLR = (255, 0, 255)
         OW = 7
         IW = 3
         amt_in = int(OW/2)
@@ -61,19 +61,36 @@ class Graphical:
         if self.parent is not None:
             self.parent.redraw_child(self)
 
+    def add_child(self, name, graphic, rect):
+        """
+        Add a child graphic
+        :param name: (str)
+            Name of the graphic
+        :param graphic:
+            Graphical object
+        :param rect:
+            The rect within self at which to draw the child
+        :return:
+        """
+        graphic.parent = self
+        self.children.add(name, graphic, rect)
+
     def redraw_child(self, graphic):
         """
-        Draw this particular child graphic, if it is one of our children
+        Draw this particular child graphic, if it is one of our children,
+        and then notify our parent that we must be re-drawn
         :param graphic:
         :return:
         """
         idx = self.children.find(graphic)
         if idx >= 0:
             self.draw_at(idx)
+        if self.parent is not None:
+            self.parent.redraw_child(self)
 
     def draw_at(self, idx):
         """
-        Draw our child sub-graphic at this index
+        Draw our child sub-graphic at this index onto our image
         :param idx:
         :return:
         """
@@ -82,7 +99,8 @@ class Graphical:
 
     def redraw(self):
         """
-        Redraw all of our children at their corresponding rects
+        Redraw all of our children at their corresponding rects, and then
+        notify the parent that we must be re-drawn
         :return:
         """
         for idx in range(self.children.n):

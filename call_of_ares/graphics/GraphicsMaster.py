@@ -35,10 +35,16 @@ class GraphicsMaster(Graphical):
             (0, 0, 120),
             (40, 40, 40)
         )
+        # self.LIGHT_PLAYER_COLORS = (
+        #     (255, 175, 175),
+        #     (193, 255, 196),
+        #     (178, 193, 255),
+        #     (150, 150, 150)
+        # )
         self.LIGHT_PLAYER_COLORS = (
-            (255, 175, 175),
-            (193, 255, 196),
-            (178, 193, 255),
+            (150, 150, 150),
+            (150, 150, 150),
+            (150, 150, 150),
             (150, 150, 150)
         )
 
@@ -71,12 +77,21 @@ class GraphicsMaster(Graphical):
 
     def redraw(self):
         """
-        Redraw all of our children at their corresponding rects
+        Same as super()'s redraw, except that we have to display.update()
         :return:
         """
         for idx in range(self.children.n):
             self.draw_at(idx)
-        #self.screen.blit(self.image, (0, 0))
+        pygame.display.update()
+
+    def redraw_child(self, graphic):
+        """
+        Same as super()'s redraw_child, except that we have to display.update()
+        :return:
+        """
+        idx = self.children.find(graphic)
+        if idx >= 0:
+            self.draw_at(idx)
         pygame.display.update()
 
     def update(self):
@@ -152,7 +167,7 @@ class GraphicsMaster(Graphical):
             obj_list = self.left_panel.active.get_clicked(inner_pos)
             if len(obj_list) == 0:
                 self.left_panel.increment_active_panel()
-                self.redraw()
+                #self.redraw()
             else:
                 print('%s: %s' % (inner_pos,
                                   ', '.join([obj.NAME for obj in obj_list])))

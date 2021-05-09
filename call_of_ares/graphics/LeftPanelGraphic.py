@@ -42,7 +42,7 @@ class LeftPanelGraphic(OutlinedBox):
                                     box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
                                     border_w=self.CONTAINER_BW,
                                     border_clr=self.BLACK)
-        self.children.add('ready', ready, ready_rect, self)
+        self.add_child('ready', ready, ready_rect)
 
         used_rect = pygame.Rect(self.DICE_X+1*(self.DICE_W + self.DICE_GAP),
                           self.DICE_Y,
@@ -58,7 +58,7 @@ class LeftPanelGraphic(OutlinedBox):
                                    box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
                                    border_w=self.CONTAINER_BW,
                                    border_clr=self.BLACK)
-        self.children.add('used', used, used_rect, self)
+        self.add_child('used', used, used_rect)
 
         spent_rect = pygame.Rect(self.DICE_X+2*(self.DICE_W + self.DICE_GAP),
                            self.DICE_Y,
@@ -74,7 +74,7 @@ class LeftPanelGraphic(OutlinedBox):
                                     box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
                                     border_w=self.CONTAINER_BW,
                                     border_clr=self.BLACK)
-        self.children.add('spent', spent, spent_rect, self)
+        self.add_child('spent', spent, spent_rect)
 
         bag_rect = pygame.Rect(self.DICE_X+3*(self.DICE_W + self.DICE_GAP),
                          self.DICE_Y,
@@ -90,7 +90,7 @@ class LeftPanelGraphic(OutlinedBox):
                                   box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
                                   border_w=self.CONTAINER_BW,
                                   border_clr=self.BLACK)
-        self.children.add('bag', bag, bag_rect, self)
+        self.add_child('bag', bag, bag_rect)
 
         # Set up the consumables containers
         consumables_rect = pygame.Rect(self.DICE_X, 480, 350, 110)
@@ -104,7 +104,7 @@ class LeftPanelGraphic(OutlinedBox):
                                           box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
                                           border_w=self.CONTAINER_BW,
                                           border_clr=self.BLACK)
-        self.children.add('consumables', consumables, consumables_rect, self)
+        self.add_child('consumables', consumables, consumables_rect)
 
         tokens_rect = pygame.Rect(self.DICE_X, 360, 350, 110)
         tokens = LabeledBoxContainer(self.grm,
@@ -117,7 +117,7 @@ class LeftPanelGraphic(OutlinedBox):
                                      box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
                                      border_w=self.CONTAINER_BW,
                                      border_clr=self.BLACK)
-        self.children.add('tokens', tokens, tokens_rect, self)
+        self.add_child('tokens', tokens, tokens_rect)
 
         blessings_rect = pygame.Rect(self.BORDER_WIDTH+10, 480, 370, 110)
         blessings = LabeledBoxContainer(self.grm,
@@ -130,12 +130,12 @@ class LeftPanelGraphic(OutlinedBox):
                                         box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
                                         border_w=self.CONTAINER_BW,
                                         border_clr=self.BLACK)
-        self.children.add('blessings', blessings, blessings_rect, self)
+        self.add_child('blessings', blessings, blessings_rect)
 
         store_rect = pygame.Rect(440, 600, 310, 250)
         store = StoreGraphic(self.grm,
                             size=store_rect[2:])
-        self.children.add('store', store, store_rect, self)
+        self.add_child('store', store, store_rect)
 
         self.hero_cards = []
         self.hero_card_rects = []
@@ -158,5 +158,5 @@ class LeftPanelGraphic(OutlinedBox):
                                 self.BORDER_WIDTH + 10,
                                 hero_card.size[0],
                                 hero_card.size[1])
-        self.children.add('hero_card_%i' % self.n_hc, hero_card, card_rect, self)
+        self.add_child('hero_card_%i' % self.n_hc, hero_card, card_rect)
         self.n_hc += 1

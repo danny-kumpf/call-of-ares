@@ -30,7 +30,7 @@ class StoreGraphic(Graphical):
                              text_sz=self.HEADER_TEXT_SZ,
                              text_clr=self.WHITE,
                              border_w=self.BORDER_WIDTH)
-        self.children.add('header', header, header_rect, self)
+        self.add_child('header', header, header_rect)
 
         blessings_sz = 85
         bc_rect = pygame.Rect(0,
@@ -43,7 +43,7 @@ class StoreGraphic(Graphical):
                           (150, 150, 150),
                           border_w=self.BORDER_WIDTH,
                           border_clr=(0, 0, 0))
-        self.children.add('container', bc, bc_rect, self)
+        self.add_child('container', bc, bc_rect)
 
         self.redraw()
 

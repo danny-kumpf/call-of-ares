@@ -7,8 +7,7 @@ class GroupOfGraphics:
         self.dict = {}
         self.n = 0
 
-    def add(self, name, graphic, rect, parent):
-        graphic.parent = parent
+    def add(self, name, graphic, rect):
         self.n += 1
         self.graphics.append(graphic)
         self.rects.append(rect)
@@ -38,7 +37,7 @@ class GroupOfGraphics:
 
 
 class InnerGraphic:
-    def __init__(self, graphic, rect, name):
+    def __init__(self, name, graphic, rect):
         self.graphic = graphic
         self.rect = rect
         self.name = name

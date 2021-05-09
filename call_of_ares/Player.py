@@ -3,6 +3,7 @@ from call_of_ares.misc.Reward import Reward
 from call_of_ares.dice.WhiteDie import WhiteDie
 from call_of_ares.dice.BlueDie import BlueDie
 from call_of_ares.dice.RedDie import RedDie
+from call_of_ares.dice.GreenDie import GreenDie
 from call_of_ares.tokens.RerollToken import RerollToken
 from call_of_ares.tokens.CycleDieToken import CycleDieToken
 from call_of_ares.tokens.DieRollPlusOneToken import DieRollPlusOneToken
@@ -47,7 +48,7 @@ class Player:
         # Add the starting set of dice
         spent_pool = ([WhiteDie(None) for i in range(4)]
                       + [BlueDie(None) for i in range(1)]
-                      + [RedDie(None) for i in range(1)])
+                      + [GreenDie(None) for i in range(1)])
         for d in spent_pool:
             self.add_die(d)
 

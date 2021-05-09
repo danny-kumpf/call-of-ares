@@ -171,6 +171,22 @@ class UserInterface:
 
         return user_input
 
+    def begin_prompt(self, prompt_list):
+        """
+
+        :return:
+        """
+        self.active_prompt_list = prompt_list
+        for item in self.active_prompt_list:
+            if hasattr(item, 'graphic') and not item.graphic is None:
+                item.graphic.highlight()
+
+    def end_prompt(self):
+        for item in self.active_prompt_list:
+            if hasattr(item, 'graphic') and not item.graphic is None:
+                item.graphic.un_highlight()
+        self.active_prompt_list = []
+
     def prompt_action(self, valid_actions, cancel_effect=None):
         """
 
@@ -178,11 +194,7 @@ class UserInterface:
         :return:
             None if user cancels, else an integer index into the action list
         """
-        self.active_prompt_list = valid_actions
-        for item in self.active_prompt_list:
-            if hasattr(item, 'graphic') and not item.graphic is None:
-                item.graphic.highlight()
-        self.master.grm.update()
+        self.begin_prompt(valid_actions)
 
         print('\nAvailable Actions:')
         n_hidden = 0
@@ -193,6 +205,9 @@ class UserInterface:
             else:
                 n_hidden += 1
         raw_input = self.get_raw_input('Select an Action >> ')
+
+        self.end_prompt()
+
         validated_input = self.validate_response(
             raw_input,
             range(len(valid_actions)),
@@ -200,11 +215,6 @@ class UserInterface:
             self.prompt_action,
             *[valid_actions, cancel_effect],  # *args for re-calling this fn
         )
-
-        for item in self.active_prompt_list:
-            if hasattr(item, 'graphic') and not item.graphic is None:
-                item.graphic.un_highlight()
-        self.master.grm.update()
 
         return validated_input
 
@@ -766,6 +776,8 @@ class UserInterface:
             result_str = ''
         print('\n%s roll: %s%s%s'
               % (die.roll_type, die.value, modifier_str, result_str))
+
+        #die.graphic.set_text('%i' % die.value)
 
     def display_take_damage(self, hero):
         self.master.grm.play_hitmarker()
