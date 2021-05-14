@@ -109,19 +109,19 @@ class GraphicsMaster(Graphical):
         pygame.display.update()
 
     def add_hero_card(self, hero):
-        idx = self.master.player_list.index(hero.player)
+        idx = hero.player.index
         self.left_panel[idx].add_hero_card(hero.hero_card_graphic)
 
     def add_artifact(self, player, artifact):
-        idx = self.master.player_list.index(player)
+        idx = player.index
         self.left_panel[idx].children['consumables'][0].add(artifact.graphic)
 
     def add_altar(self, player, altar):
-        idx = self.master.player_list.index(player)
+        idx = player.index
         self.left_panel[idx].children['consumables'][0].add(altar.graphic)
 
     def add_blessing(self, player, blessing):
-        idx = self.master.player_list.index(player)
+        idx = player.index
         self.left_panel[idx].children['blessings'][0].add(blessing.graphic)
 
     def add_available_blessing(self, blessing):

@@ -15,7 +15,12 @@ from call_of_ares.misc.DicePurchasing import PurchaseRedDie
 from call_of_ares.misc.DicePurchasing import PurchaseYellowDie
 from call_of_ares.misc.DicePurchasing import PurchaseGreenDie
 from call_of_ares.misc.DicePurchasing import PurchasePinkDie
-from call_of_ares.misc.DicePurchasing import UpgradeDie
+from call_of_ares.misc.DicePurchasing import WhiteIntoBlue
+from call_of_ares.misc.DicePurchasing import WhiteIntoRed
+from call_of_ares.misc.DicePurchasing import BlueIntoYellow
+from call_of_ares.misc.DicePurchasing import RedIntoYellow
+from call_of_ares.misc.DicePurchasing import YellowIntoGreen
+from call_of_ares.misc.DicePurchasing import GreenIntoPink
 from call_of_ares.tokens.EfficientSkillsToken import EfficientSkillsToken
 from call_of_ares.blessings.GainMoney import GainMoney
 
@@ -60,7 +65,12 @@ class Player:
             PurchaseYellowDie(self),
             PurchaseGreenDie(self, restricted=True),
             PurchasePinkDie(self, restricted=True),
-            UpgradeDie(self),
+            WhiteIntoBlue(self),
+            WhiteIntoRed(self),
+            RedIntoYellow(self),
+            BlueIntoYellow(self),
+            YellowIntoGreen(self, restricted=True),
+            GreenIntoPink(self)
         ]
         self.tokens = [RerollToken(self, 1),
                        DieRollPlusOneToken(self, 1),
@@ -432,9 +442,6 @@ class Player:
         green/pink dice
         :return:
         """
-        for die in self.get_valid_dice(lambda die: True):
-            for ug in die.upgrades:
-                ug.is_restricted = False
         for action in self.purchase_actions:
             action.is_restricted = False
 

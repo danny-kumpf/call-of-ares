@@ -142,21 +142,6 @@ class GameMaster:
         self.players = {}
         self.player_list = []
         self.active_player = None
-        self.dice_store = [
-            WhiteDie(None),
-            BlueDie(None),
-            RedDie(None),
-            YellowDie(None),
-            GreenDie(None),
-            PinkDie(None),
-        ]
-        self.upgrades = {
-            'WHITE': BlueDie(None),
-            'BLUE': RedDie(None),
-            'RED': YellowDie(None),
-            'YELLOW': GreenDie(None),
-            'GREEN': PinkDie(None),
-        }
 
         self.player_idx = -1  # increments to zero in next_player()
         self.round = 1

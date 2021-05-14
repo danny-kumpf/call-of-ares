@@ -336,26 +336,6 @@ class UserInterface:
         )
         return validated_input
 
-    def prompt_upgrade(self, upgrades, cancel_effect=None, apply_cost=True):
-        self.active_prompt_list = upgrades
-        print('\nAvailable Upgrades:')
-        valid_inputs = []
-        for ug in upgrades:
-            idx_str = '%s%s' % (ug.die.NAME[0].lower(),
-                                ug.upgrades_into.NAME[0].lower())
-            valid_inputs.append(idx_str)
-            print('    %s: %s'
-                  % (idx_str, ug.get_text(disp_cost=apply_cost)))
-        raw_input = self.get_raw_input('Select an Upgrade Action >> ')
-        validated_input = self.validate_response(
-            raw_input,
-            valid_inputs,
-            cancel_effect,
-            self.prompt_upgrade,
-            *[upgrades, cancel_effect]
-        )
-        return validated_input
-
     def prompt_set_die(self, die, cancel_effect=None):
         self.active_prompt_list = []#[1,2,3,4,5,6]
         raw_input = self.get_raw_input('\nSet %s die to any value >> ' % die.NAME)
@@ -610,7 +590,13 @@ class UserInterface:
         print('\nAvailable Purchase options:')
         valid_inputs = []
         for action in actions:
-            idx_str = action.NAME[0].lower()
+            if hasattr(action, 'dice_validity'):
+                # It's an upgrade action
+                idx_str = '%s%s' % (action.FROM[0].lower(),
+                                    action.INTO[0].lower())
+            else:
+                # It's a purchase action
+                idx_str = action.NAME[0].lower()
             valid_inputs.append(idx_str)
             print('    %s: %s' % (idx_str, action.get_text()))
         raw_input = self.get_raw_input('Select an option >> ')
@@ -620,6 +606,27 @@ class UserInterface:
             cancel_effect,
             self.prompt_purchase,
             *[actions, cancel_effect]
+        )
+        return validated_input
+
+    def prompt_upgrade(self, upgrades, cancel_effect=None, apply_cost=True):
+        # OBSOLETE??
+        self.active_prompt_list = upgrades
+        print('\nAvailable Upgrades:')
+        valid_inputs = []
+        for ug in upgrades:
+            idx_str = '%s%s' % (ug.die.NAME[0].lower(),
+                                ug.upgrades_into.NAME[0].lower())
+            valid_inputs.append(idx_str)
+            print('    %s: %s'
+                  % (idx_str, ug.get_text(disp_cost=apply_cost)))
+        raw_input = self.get_raw_input('Select an Upgrade Action >> ')
+        validated_input = self.validate_response(
+            raw_input,
+            valid_inputs,
+            cancel_effect,
+            self.prompt_upgrade,
+            *[upgrades, cancel_effect]
         )
         return validated_input
 

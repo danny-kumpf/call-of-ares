@@ -12,6 +12,7 @@ class StoreGraphic(Graphical):
             graphics_master,
             size=size
         )
+        self.game_obj = None
 
         # Quick enum for LabeledBox orientation
         X_ORIENT = 0
@@ -26,7 +27,7 @@ class StoreGraphic(Graphical):
         header = BoxWithText(self.grm,
                              size=header_rect[2:],
                              color=STORE_HEADER_CLR,
-                             text='STORE',
+                             text='STORE (ENDS TURN)',
                              text_sz=self.HEADER_TEXT_SZ,
                              text_clr=self.WHITE,
                              border_w=self.BORDER_WIDTH)
@@ -52,3 +53,6 @@ class StoreGraphic(Graphical):
 
     def remove_blessing(self, blessing):
         self.children['container'][0].remove(blessing)
+
+    def get_clicked(self, pos):
+        return [self.game_obj]

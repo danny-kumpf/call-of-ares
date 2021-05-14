@@ -23,5 +23,7 @@ class DieGraphic(BoxWithText):
             color=self.BOX_BKG_CLR,
             text='',
             text_sz=30,
-            text_clr=self.TEXT_COLOR)
+            text_clr=self.TEXT_COLOR,
+            border_w=3
+        )
         self.game_obj = game_obj
