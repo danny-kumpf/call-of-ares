@@ -38,6 +38,6 @@ class BoxWithText(OutlinedBox):
             text_surface,
             self.center_outer_inner(self.size, text_surface.get_rect()[2:])
         )
-        if self.parent is not None:
-            self.parent.redraw_child(self)
+        for p in self.parents:
+            p.redraw_child(self)
 

@@ -93,10 +93,11 @@ class GraphicsMaster(Graphical):
         Same as super()'s redraw_child, except that we have to display.update()
         :return:
         """
-        idx = self.children.find(graphic)
-        if idx >= 0:
-            self.draw_at(idx)
-        pygame.display.update()
+        if self.accepting_updates:
+            idx = self.children.find(graphic)
+            if idx >= 0:
+                self.draw_at(idx)
+            pygame.display.update()
 
     def update(self):
         """
@@ -193,6 +194,16 @@ class GraphicsMaster(Graphical):
                 print('%s: %s' % (inner_pos,
                                   ', '.join([obj.NAME for obj in obj_list])))
         return obj_list
+
+    def update_active_player(self):
+        """
+        Make sure that the blessing list for the active player is the only one
+        accepting updates
+        :return:
+        """
+        for idx in range(self.master.N_PLAYERS):
+            self.left_panel[idx].children['blessing_store'][
+                0].accepting_updates = (idx == self.master.player_idx)
 
     # Sounds
     def play_hitmarker(self):

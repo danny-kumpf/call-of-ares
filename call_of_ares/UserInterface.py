@@ -142,10 +142,19 @@ class UserInterface:
         user_input = ''
         while True:
 
-            # Get inputs from mousue selections
+            # Get inputs from mouse selections
             for event in pygame.fastevent.get():
                 if hasattr(event, 'pos'):
-                    obj_list = self.master.grm.get_clicked(event.pos)
+                    if self.master.grm.left_panel.idx == self.master.player_idx:
+                        # Only set the obj_list if the click is coming from the
+                        # tableu of the active player
+                        obj_list = self.master.grm.get_clicked(event.pos)
+                    else:
+                        # But, we still need to call get_clicked to allow you to
+                        # click on things for other tableus. Just dont want it
+                        # to affect our selections.
+                        self.master.grm.get_clicked(event.pos)
+                        obj_list = []
                     selectable = [o for o in obj_list
                                   if o in self.active_prompt_list]
                     if len(selectable) == 1:  # for now
@@ -648,6 +657,8 @@ class UserInterface:
 
     def display_turn_start(self, player):
         print('\n--- CURRENT PLAYER: %s (%s) ---' % (player.NAME, player.color))
+        self.master.grm.update_active_player()
+
 
     def display_round_start(self):
         print('\n--- CURRENT ROUND: %i ---' % self.master.round)

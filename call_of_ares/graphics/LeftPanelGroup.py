@@ -27,7 +27,8 @@ class LeftPanelGroup(Graphical):
         self.idx = idx
         self.active = self[self.idx]
         self.image = self.active.image
-        self.parent.redraw_child(self)
+        for p in self.parents:
+            p.redraw_child(self)
 
     def increment_active_panel(self):
         self.idx += 1
@@ -35,7 +36,8 @@ class LeftPanelGroup(Graphical):
             self.idx = 0
         self.active = self[self.idx]
         self.image = self.active.image
-        self.parent.redraw_child(self)
+        for p in self.parents:
+            p.redraw_child(self)
 
     def redraw_child(self, graphic):
         """
@@ -44,9 +46,10 @@ class LeftPanelGroup(Graphical):
         :param graphic:
         :return:
         """
-        if graphic == self.active:
+        if graphic == self.active and self.accepting_updates:
             self.image = self.active.image
-            self.parent.redraw_child(self)
+            for p in self.parents:
+                p.redraw_child(self)
 
     def __getitem__(self, idx):
         return self.children.graphics[idx]

@@ -154,6 +154,8 @@ class LeftPanelGraphic(OutlinedBox):
         self.hero_cards = []
         self.hero_card_rects = []
 
+        # Make these easier to access. Though this is a holdover from before
+        # .children existed.
         self.dice_containers = {
             'READY': self.children['ready'][0],
             'USED': self.children['used'][0],
@@ -174,4 +176,5 @@ class LeftPanelGraphic(OutlinedBox):
         self.add_child('hero_card_%i' % self.n_hc, hero_card, card_rect)
         self.n_hc += 1
         self.redraw()
-        self.parent.redraw_child(self)
+        for p in self.parents:
+            p.redraw_child(self)

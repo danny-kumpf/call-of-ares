@@ -16,9 +16,12 @@ class Graphical:
         self.size = size  # subclasses override
         self.image = pygame.Surface(size).convert()  # subclasses override
         self.old_image = None
-        self.parent = None
+        self.parents = []
         self.children = GroupOfGraphics()
         self.pixel_map = {}
+
+        # If False, we wont redraw children when they tell us to
+        self.accepting_updates = True
 
         # Constants
         self.WHITE = (255, 255, 255)
@@ -52,14 +55,14 @@ class Graphical:
             (amt_in, amt_in, self.size[0]-2*amt_in, self.size[1]-2*amt_in),
             IW
         )
-        if self.parent is not None:
-            self.parent.redraw_child(self)
+        for p in self.parents:
+            p.redraw_child(self)
 
     def un_highlight(self):
         self.image = self.old_image
         self.old_image = None
-        if self.parent is not None:
-            self.parent.redraw_child(self)
+        for p in self.parents:
+            p.redraw_child(self)
 
     def add_child(self, name, graphic, rect):
         """
@@ -72,7 +75,7 @@ class Graphical:
             The rect within self at which to draw the child
         :return:
         """
-        graphic.parent = self
+        graphic.parents.append(self)
         self.children.add(name, graphic, rect)
 
     def redraw_child(self, graphic):
@@ -82,11 +85,12 @@ class Graphical:
         :param graphic:
         :return:
         """
-        idx = self.children.find(graphic)
-        if idx >= 0:
-            self.draw_at(idx)
-        if self.parent is not None:
-            self.parent.redraw_child(self)
+        if self.accepting_updates:
+            idx = self.children.find(graphic)
+            if idx >= 0:
+                self.draw_at(idx)
+            for p in self.parents:
+                p.redraw_child(self)
 
     def draw_at(self, idx):
         """
@@ -105,8 +109,8 @@ class Graphical:
         """
         for idx in range(self.children.n):
             self.draw_at(idx)
-        if self.parent is not None:
-            self.parent.redraw_child(self)
+        for p in self.parents:
+            p.redraw_child(self)
 
     def which_rect_clicked(self, pos):
         """

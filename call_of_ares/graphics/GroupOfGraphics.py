@@ -20,9 +20,9 @@ class GroupOfGraphics:
         except:
             return -1
 
-    def clear(self):
+    def clear(self, parent):
         for item in self.graphics:
-            item.parent = None
+            item.parents.remove(parent)
         self.graphics = []
         self.rects = []
         self.names = []

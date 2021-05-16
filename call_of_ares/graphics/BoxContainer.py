@@ -24,7 +24,6 @@ class BoxContainer(OutlinedBox):
         self.contents = []
         self.contents_size = None
         self.create_pixel_map()
-        self.parent = None
         self.redraw()
 
     def add(self, graphic):
@@ -58,7 +57,7 @@ class BoxContainer(OutlinedBox):
         positions for sequential blitting
         :return:
         """
-        self.children.clear()
+        self.children.clear(parent=self)
 
         # Get rect locations for contents
         if self.orientation == 0:
@@ -89,12 +88,13 @@ class BoxContainer(OutlinedBox):
         self.create_pixel_map()  # clear
         for idx in range(self.children.n):
             self.draw_at(idx)
-        if self.parent is not None:
-            self.parent.redraw_child(self)
+        for p in self.parents:
+            p.redraw_child(self)
 
     def redraw_child(self, graphic):
         # We always have to redraw everyone, since they overlap
-        self.redraw()
+        if self.accepting_updates:
+            self.redraw()
 
     def draw_at(self, idx):
         """
