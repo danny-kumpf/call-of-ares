@@ -1,4 +1,5 @@
 from call_of_ares.graphics.LabeledBoxContainer import LabeledBoxContainer
+from call_of_ares.graphics.BoxContainer import BoxContainer
 from call_of_ares.graphics.OutlinedBox import OutlinedBox
 from call_of_ares.graphics.GroupOfGraphics import GroupOfGraphics
 from call_of_ares.graphics.StoreGraphic import StoreGraphic
@@ -132,10 +133,23 @@ class LeftPanelGraphic(OutlinedBox):
                                         border_clr=self.BLACK)
         self.add_child('blessings', blessings, blessings_rect)
 
-        store_rect = pygame.Rect(440, 600, 310, 250)
+        store_rect = pygame.Rect(440, 600, 310, 165)
         store = StoreGraphic(self.grm,
                             size=store_rect[2:])
         self.add_child('store', store, store_rect)
+
+        blessing_store_rect = pygame.Rect(
+            store_rect[0],
+            store_rect[1] + store_rect[3] - store.BORDER_WIDTH,
+            store_rect[2],
+            85)
+        blessing_store = BoxContainer(self.grm,
+                                      blessing_store_rect[2:],
+                                      X_ORIENT,
+                                      color=(150, 150, 150),
+                                      border_w=self.CONTAINER_BW,
+                                      border_clr=(0, 0, 0))
+        self.add_child('blessing_store', blessing_store, blessing_store_rect)
 
         self.hero_cards = []
         self.hero_card_rects = []
@@ -149,7 +163,6 @@ class LeftPanelGraphic(OutlinedBox):
 
         self.n_hc = 0
         self.redraw()
-        #self.create_pixel_map()
 
     def add_hero_card(self, hero_card):
         x = (10 if self.n_hc == 0
@@ -160,3 +173,5 @@ class LeftPanelGraphic(OutlinedBox):
                                 hero_card.size[1])
         self.add_child('hero_card_%i' % self.n_hc, hero_card, card_rect)
         self.n_hc += 1
+        self.redraw()
+        self.parent.redraw_child(self)

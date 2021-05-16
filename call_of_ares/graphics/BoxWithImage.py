@@ -46,14 +46,14 @@ class BoxWithImage(OutlinedBox):
                          0,
                          cropped_size[0],
                          cropped_size[1])
-            cropped_img = pygame.Surface(cropped_size)
+            cropped_img = pygame.Surface(cropped_size).convert()
         else:
             cropped_size = (full_rect[2], full_rect[2]/desired_aspect)
             area_rect = (0,
                          0,
                          cropped_size[0],
                          cropped_size[1])
-            cropped_img = pygame.Surface(cropped_size)
+            cropped_img = pygame.Surface(cropped_size).convert()
         cropped_img.blit(full_img, (0, 0), pygame.Rect(area_rect))
         final_img = pygame.transform.scale(
             cropped_img,

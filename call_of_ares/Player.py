@@ -3,7 +3,6 @@ from call_of_ares.misc.Reward import Reward
 from call_of_ares.dice.WhiteDie import WhiteDie
 from call_of_ares.dice.BlueDie import BlueDie
 from call_of_ares.dice.RedDie import RedDie
-from call_of_ares.dice.GreenDie import GreenDie
 from call_of_ares.tokens.RerollToken import RerollToken
 from call_of_ares.tokens.CycleDieToken import CycleDieToken
 from call_of_ares.tokens.DieRollPlusOneToken import DieRollPlusOneToken
@@ -21,7 +20,6 @@ from call_of_ares.misc.DicePurchasing import BlueIntoYellow
 from call_of_ares.misc.DicePurchasing import RedIntoYellow
 from call_of_ares.misc.DicePurchasing import YellowIntoGreen
 from call_of_ares.misc.DicePurchasing import GreenIntoPink
-from call_of_ares.tokens.EfficientSkillsToken import EfficientSkillsToken
 from call_of_ares.blessings.GainMoney import GainMoney
 
 
@@ -53,7 +51,7 @@ class Player:
         # Add the starting set of dice
         spent_pool = ([WhiteDie(None) for i in range(4)]
                       + [BlueDie(None) for i in range(1)]
-                      + [GreenDie(None) for i in range(1)])
+                      + [RedDie(None) for i in range(1)])
         for d in spent_pool:
             self.add_die(d)
 
@@ -72,10 +70,11 @@ class Player:
             YellowIntoGreen(self, restricted=True),
             GreenIntoPink(self)
         ]
-        self.tokens = [RerollToken(self, 1),
-                       DieRollPlusOneToken(self, 1),
-                       CycleDieToken(self, 1),
-                       MovementToken(self, 1)]
+        self.tokens = []
+        self.add_token(RerollToken, 1)
+        self.add_token(DieRollPlusOneToken, 1)
+        self.add_token(CycleDieToken, 1)
+        self.add_token(MovementToken, 1)
         self.artifacts = []
         self.used_artifacts = []
         self.blessings = []
@@ -113,44 +112,46 @@ class Player:
 
 
 
-        # # ----------------------------- TESTING --------------------------------
-        # from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
-        # from call_of_ares.artifacts.AnyDieAsYellow import AnyDieAsYellow
-        # from call_of_ares.blessings.CycleDie import CycleDie
-        # from call_of_ares.altars.DrawTwoAltar import DrawTwoAltar
-        # from call_of_ares.altars.HealAltar import HealAltar
-        # from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
-        # from call_of_ares.dice.YellowDie import YellowDie
-        # from call_of_ares.dice.GreenDie import GreenDie
-        # from call_of_ares.dice.PinkDie import PinkDie
-        # altr = DrawTwoAltar(self.master, None)
-        # altr.set_player(self)
-        # afct = AnyDieAsYellow(self.master)
-        # afct.set_player(self)
-        # blsg = DicePurchaseDiscount(self.master)
-        # blsg.set_player(self)
-        # self.altars.append(altr)
-        # self.artifacts.append(afct)
+        # ----------------------------- TESTING --------------------------------
+        from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
+        from call_of_ares.artifacts.AnyDieAsYellow import AnyDieAsYellow
+        from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellow
+        from call_of_ares.altars.WildDieAltar import WildDieAltar
+        from call_of_ares.altars.HealAltar import HealAltar
+        from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
+        from call_of_ares.dice.YellowDie import YellowDie
+        from call_of_ares.dice.GreenDie import GreenDie
+        from call_of_ares.dice.PinkDie import PinkDie
+        altr = WildDieAltar(self.master, None)
+        altr.set_player(self)
+        self.altars.append(altr)
+        afct = AnyDieAsYellow(self.master)
+        afct.set_player(self)
+        self.artifacts.append(afct)
+        blsg = ModifyYellow(self.master)
+        blsg.set_player(self)
+        self.blessings.append(blsg)
+        blsg = ModifyYellow(self.master)
+        blsg.set_player(self)
+        self.blessings.append(blsg)
+
+
+
+        #self.blessings.append(blsg)
         # self.blessings.append(blsg)
-        # # self.blessings.append(DicePurchaseDiscount(self))
-        # # self.blessings.append(GainMoney(self))
-        # # self.blessings.append(GainMoney(self))
-        # # self.blessings.append(GainMoney(self))
-        # # self.blessings.append(GainMoney(self))
-        # # self.blessings.append(GainMoney(self))
+        # self.blessings.append(blsg)
+        # self.blessings.append(blsg)
+        # self.blessings.append(blsg)
         # self.add_token(MovementToken, 25)
         # self.add_token(DieRollPlusOneToken, 25)
         # self.add_token(CycleDieToken, 25)
         # self.add_token(RerollToken, 50)
-        # # self.spent_pool = ([WhiteDie(self) for i in range(0)]
-        # #                    + [BlueDie(self) for i in range(0)]
-        # #                    + [RedDie(self) for i in range(0)]
-        # #                    + [YellowDie(self) for i in range(0)]
-        # #                    + [GreenDie(self) for i in range(0)]
-        # #                    + [PinkDie(self) for i in range(4)])
-        # self.victory_tokens = 5
-        # self.successful_hits = 3
-        # # ----------------------------------------------------------------------
+        for i in range(5):
+            self.add_die(YellowDie(None))
+
+        #self.victory_tokens = 5
+        self.successful_hits = 3
+        # ----------------------------------------------------------------------
 
     def get_actions(self):
         """
@@ -382,9 +383,11 @@ class Player:
         if tkn is None:
             tkn = TokenClass(self, n)
             self.tokens.append(tkn)
+            new_token = True
         else:
             tkn.add_tokens(n)
-        self.ui.display_gain_tokens(self, n, tkn.NAME)
+            new_token = False
+        self.ui.display_gain_tokens(self, n, tkn, new_token)
 
     def hit(self, target):
         """

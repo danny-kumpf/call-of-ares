@@ -14,7 +14,7 @@ class Graphical:
         self.grm = graphics_master
         self.master = graphics_master.master
         self.size = size  # subclasses override
-        self.image = pygame.Surface(size)  # subclasses override
+        self.image = pygame.Surface(size).convert()  # subclasses override
         self.old_image = None
         self.parent = None
         self.children = GroupOfGraphics()

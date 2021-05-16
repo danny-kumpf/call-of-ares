@@ -7,6 +7,7 @@ class MovementToken(Token):
         self.PHASE = 'PLAYER_ACTION'
         self.NAME = 'MOVEMENT TOKEN'
         self.set_text()
+        self.link_graphic()
 
     def use(self):
         hero = self.master.get_hero(self.player,

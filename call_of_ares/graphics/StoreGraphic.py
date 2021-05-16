@@ -38,21 +38,21 @@ class StoreGraphic(Graphical):
                               self.size[1] - blessings_sz,
                               self.size[0],
                               blessings_sz)
-        bc = BoxContainer(self.grm,
-                          bc_rect[2:],
-                          X_ORIENT,
-                          (150, 150, 150),
-                          border_w=self.BORDER_WIDTH,
-                          border_clr=(0, 0, 0))
-        self.add_child('container', bc, bc_rect)
+        # bc = BoxContainer(self.grm,
+        #                   bc_rect[2:],
+        #                   X_ORIENT,
+        #                   (150, 150, 150),
+        #                   border_w=self.BORDER_WIDTH,
+        #                   border_clr=(0, 0, 0))
+        # self.add_child('container', bc, bc_rect)
 
         self.redraw()
 
-    def add_blessing(self, blessing):
-        self.children['container'][0].add(blessing)
-
-    def remove_blessing(self, blessing):
-        self.children['container'][0].remove(blessing)
+    # def add_blessing(self, blessing):
+    #     self.children['container'][0].add(blessing)
+    #
+    # def remove_blessing(self, blessing):
+    #     self.children['container'][0].remove(blessing)
 
     def get_clicked(self, pos):
         return [self.game_obj]

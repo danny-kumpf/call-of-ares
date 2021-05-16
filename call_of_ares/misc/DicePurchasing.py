@@ -22,8 +22,16 @@ class PurchaseDice(Action):
             while self.player.money > 0:
                 self.ui.display_purchase_phase(self.player)
                 purchase_actions = self.player.get_valid_actions(self.validity_fn)
-                validated_input = self.ui.prompt_purchase(purchase_actions,
-                                                          cancel_effect='END TURN')
+                validated_input = self.ui.prompt_from_list(
+                    purchase_actions,
+                    'Available Purchase options:',
+                    'Select an option',
+                    input_for=self.input_for,
+                    to_string=lambda item: item.get_text(),
+                    cancel_effect='END TURN'
+                )
+                # validated_input = self.ui.prompt_purchase(purchase_actions,
+                #                                           cancel_effect='END TURN')
                 if validated_input is not None:
                     purchase_actions[validated_input].use()
                 else:
@@ -45,6 +53,17 @@ class PurchaseDice(Action):
     def link_graphic(self):
         self.graphic = self.master.grm.left_panel[self.player.index].children['store'][0]
         self.graphic.game_obj = self
+
+    @staticmethod
+    def input_for(idx, action):
+        if hasattr(action, 'dice_validity'):
+            # It's an upgrade action
+            idx_str = '%s%s' % (action.FROM[0].lower(),
+                                action.INTO[0].lower())
+        else:
+            # It's a purchase action
+            idx_str = action.NAME[0].lower()
+        return idx_str
 
 
 class PurchaseAction(Action):

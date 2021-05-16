@@ -1,6 +1,9 @@
 from call_of_ares.graphics.LeftPanelGroup import LeftPanelGroup
 from call_of_ares.graphics.BoardGraphic import BoardGraphic
 from call_of_ares.graphics.Graphical import Graphical
+from call_of_ares.graphics.conversions import Coordinate
+import copy
+import numpy as np
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -13,7 +16,10 @@ class GraphicsMaster(Graphical):
 
     def __init__(self, master):
         self.master = master
-        super().__init__(self, size=(1600, 863))
+        size = (1600, 863)
+        display = pygame.display.set_mode(size)
+        super().__init__(self, size=size)
+        self.image = display
 
         # Some constants
         self.BOARD_RECT = pygame.Rect(771, 0, 829, 863)  # in pixels
@@ -47,8 +53,6 @@ class GraphicsMaster(Graphical):
             (150, 150, 150),
             (150, 150, 150)
         )
-
-        self.image = pygame.display.set_mode(self.size)
 
         self.save_idx = 0
 
@@ -124,14 +128,25 @@ class GraphicsMaster(Graphical):
         idx = player.index
         self.left_panel[idx].children['blessings'][0].add(blessing.graphic)
 
+    def add_token(self, player, token, new_token):
+        idx = player.index
+        if new_token:
+            self.left_panel[idx].children['tokens'][0].add(token.graphic)
+        else:
+            token.graphic.set_counter()
+
     def add_available_blessing(self, blessing):
         for idx in range(self.master.N_PLAYERS):
-            self.left_panel[idx].children['store'][0].add_blessing(
+            self.left_panel[idx].children['blessing_store'][0].add(
                 blessing.graphic)
 
     def remove_available_blessing(self, blessing):
         for idx in range(self.master.N_PLAYERS):
-            self.left_panel[idx].children['store'][0].remove_blessing(
+            # blessing_store_graphics = self.left_panel[idx].children[
+            #     'blessing_store'][0].children.graphics
+            # graphic_to_rmv = [g for g in blessing_store_graphics
+            #                   if g.game_obj is blessing]
+            self.left_panel[idx].children['blessing_store'][0].remove(
                 blessing.graphic)
 
     def move_die(self, die, mv_from, mv_to):
@@ -156,11 +171,17 @@ class GraphicsMaster(Graphical):
 
         # Figure out which panel the click was on
         if self.BOARD_RECT.collidepoint(pos):
-            inner_pos = (pos[0] - self.BOARD_RECT[0],
-                         pos[1] - self.BOARD_RECT[1])
-            obj_list = self.board.get_clicked(inner_pos)
-            print('%s: %s' % (inner_pos,
-                              ', '.join([obj.NAME for obj in obj_list])))
+            coord = Coordinate.from_pgpix(
+                np.array([pos[0] - self.BOARD_RECT[0],
+                          pos[1] - self.BOARD_RECT[1]])
+            )
+            print(coord.hex)
+            obj_list = [coord.hex]
+            # obj_list = self.board.get_clicked(coord)
+            # print('%s: %s' % (coord.hex,
+            #                   ', '.join([obj.NAME for obj in obj_list])))
+            #self.board.draw_hexagon(coord.hex, (255, 125, 0), 3)
+            #self.update()
         elif self.LEFT_PANEL_RECT.collidepoint(pos):
             inner_pos = (pos[0] - self.LEFT_PANEL_RECT[0],
                          pos[1] - self.LEFT_PANEL_RECT[1])

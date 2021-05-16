@@ -4,6 +4,7 @@ from call_of_ares.graphics.Graphical import Graphical
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
+import copy
 
 
 class BoardGraphic(Graphical):
@@ -36,7 +37,9 @@ class BoardGraphic(Graphical):
         self.text_bg.fill(self.BKGD_CLR)
         self.last_timer_str = '00:00'
 
-        self.image = pygame.Surface(self.size)
+        self.image = pygame.Surface(self.size).convert()
+        self.highlight_layer = pygame.Surface(self.size).convert_alpha()
+        self.highlight_layer.fill((0, 0, 0, 0))  # fully transparent
 
         # Maps each pixel to the object list at that pixel
         self.create_pixel_map()
@@ -51,17 +54,20 @@ class BoardGraphic(Graphical):
         entities = self.master.board.entities
         for tile in entities:
             self.draw_obj_list(entities[tile])
+        self.image.blit(self.highlight_layer, (0, 0))
         self.draw_active_player_outline()
 
-    def get_clicked(self, pos):
-        return self.pixel_map[pos]
+    def get_clicked(self, coord):
+        return coord.hex
+        #return self.master.board.entities[coord.hex]
+        #return self.pixel_map[pos]
 
     def display_targets(self, targets):
         for idx, target in enumerate(targets):
             text_color = (0, 0, 0)
             text_bg = (255, 255, 255)  # white
             text_surface = self.target_font.render("%i" % idx, True, text_color,
-                                                   text_bg)
+                                                   text_bg).convert()
             text_dims = text_surface.get_rect()[2:4]
 
             # Determine which occupant index the target is, so that we can place
@@ -94,7 +100,15 @@ class BoardGraphic(Graphical):
                 self.PPH,
                 obj_dim=text_dims)
             self.image.blit(text_surface, (disp_pos[0] - offset, disp_pos[1]))
+            #self.highlight_at(tile)
+        #self.image.blit(self.highlight_layer, (0, 0))
         self.grm.redraw_board()
+
+    def highlight_at(self, tile):
+        self.draw_hexagon(tile, (0, 255, 0, 255), 9, onto=self.highlight_layer)
+
+    def un_highlight_at(self, tile):
+        self.draw_hexagon(tile, (0, 255, 0, 0), 4, onto=self.highlight_layer)
 
     def draw_obj_list(self, occupants):
         """
@@ -128,7 +142,7 @@ class BoardGraphic(Graphical):
         if timer_str is not None and timer_str != self.last_timer_str:
             self.last_timer_str = timer_str
             text_surface = self.target_font.render(
-                timer_str, True, (0, 0, 0), self.BKGD_CLR)
+                timer_str, True, (0, 0, 0), self.BKGD_CLR).convert()
 
             self.image.blit(self.text_bg, (10, 10))
             self.image.blit(text_surface, (10, 10))
@@ -199,7 +213,9 @@ class BoardGraphic(Graphical):
         for tile in self.master.board.tiles:
             self.draw_hexagon(tile, (150, 150, 150), 2)
 
-    def draw_hexagon(self, cube_coord, clr, width):
+    def draw_hexagon(self, cube_coord, clr, width, onto=None):
+        if onto is None:
+            onto = self.BASE_IMAGE
         cartesian_center = conv.cube_coords_to_cartesian(cube_coord)
         verts = conv.all_vertices(cartesian_center, flat_to_flat=1)
         pix_verts = [
@@ -208,4 +224,4 @@ class BoardGraphic(Graphical):
                                             self.PPH)
             for vert in verts
         ]
-        pygame.draw.polygon(self.BASE_IMAGE, clr, pix_verts, width=width)
+        pygame.draw.polygon(onto, clr, pix_verts, width=width)

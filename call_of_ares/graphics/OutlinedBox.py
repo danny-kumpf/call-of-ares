@@ -28,7 +28,7 @@ class OutlinedBox(Graphical):
         self.image = self.get_empty_image()
 
     def get_empty_image(self):
-        img = pygame.Surface(self.size)
+        img = pygame.Surface(self.size).convert()
         img.fill(self.BOX_BKG_CLR)
         pygame.draw.rect(
             img,

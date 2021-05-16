@@ -9,11 +9,16 @@ class AnyDieAsYellow(Artifact):
         self.valid_dice = {'WHITE', 'RED', 'BLUE', 'YELLOW', 'GREEN', 'PINK'}
 
     def use(self):
-        die = self.master.get_die(self.player,
-                                  self.dice_validity,
-                                  cancel_effect=None)
+        valid_dice = self.player.get_valid_dice(self.dice_validity)
+        validated_input = self.ui.prompt_from_list(
+            valid_dice,
+            'Your Dice:',
+            '(%s): Select a die' % self.NAME,
+            cancel_effect=None
+        )
         result = -1
-        if die is not None:
+        if validated_input is not None:
+            die = valid_dice[validated_input]
             result = die.use(roll_types={'SEARCH_ALTAR', 'MINOR_POWER'})
             if result >= 0:
                 self.consume()

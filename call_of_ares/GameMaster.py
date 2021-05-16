@@ -14,12 +14,12 @@ from call_of_ares.artifacts.GainMiscTokens2 import GainMiscTokens2
 from call_of_ares.blessings.AddOneAnyRoll import AddOneAnyRoll
 from call_of_ares.blessings.CycleDie import CycleDie
 from call_of_ares.blessings.GainMoney import GainMoney
-from call_of_ares.blessings.ModifyGreenOrPink import ModifyGreenOrPink
-from call_of_ares.blessings.ModifyMajorPowerRoll import ModifyMajorPowerRoll
-from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
-from call_of_ares.blessings.ModifyYellow import ModifyYellow
-from call_of_ares.blessings.ModifyRedOrBlue import ModifyRedOrBlue
-from call_of_ares.blessings.ModifySearchOrAttack import ModifySearchOrAttack
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifyGreenOrPink
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifyMajorPowerRoll
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifyMinorPowerRoll
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellow
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifyRedOrBlue
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifySearchOrAttack
 from call_of_ares.blessings.AnyDieAsAttackOrSearch import AnyDieAsAttackOrSearch
 from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
 from call_of_ares.blessings.RerollAnyDie import RerollAnyDie
@@ -329,8 +329,13 @@ class GameMaster:
             self.select_next_player(incr_round=False, idx=i)
             hero_names = list(self.hero_dict.keys())
             player = self.player_list[self.player_idx]
-            validated_input = self.ui.prompt_hero_draft(
-                player, hero_names, cancel_effect='FORCE')
+            validated_input = self.ui.prompt_from_list(
+                hero_names,
+                'Available heroes (Drafting: %s):' % player.NAME,
+                'Player %s: Select a hero' % player.NAME,
+                cancel_effect='FORCE',
+                to_string=(lambda x: x)
+            )
             if validated_input is None:  # turn timed out
                 validated_input = 0
             hero_name = hero_names[validated_input]
@@ -542,27 +547,6 @@ class GameMaster:
             reward = self.available_blessings[validated_input - 1]
 
         return reward
-
-    def get_die(self, player, validity_fn, upgrade=False, cancel_effect=None,
-                dice=None):
-        if dice is None:
-            valid_dice = player.get_valid_dice(validity_fn)
-        else:
-            valid_dice = dice
-
-        if len(valid_dice) == 0:
-            die = None
-            self.ui.display_no_targets()
-        else:
-            if not upgrade:
-                validated_input = self.ui.prompt_die(valid_dice,
-                                                     cancel_effect)
-            else:
-                validated_input = self.ui.prompt_die_upgrade(valid_dice,
-                                                             cancel_effect)
-            die = (None if validated_input is None
-                   else valid_dice[validated_input])
-        return die
 
     def action_validity(self, action):
         return action.PHASE == 'PLAYER_ACTION' and not action.is_restricted

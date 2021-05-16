@@ -9,7 +9,7 @@ class BoxWithText(OutlinedBox):
     Outlined box that contains a single line of centered text
     """
     def __init__(self, grm, size, color, text, text_sz, text_clr, border_w=4,
-                 border_clr=(0, 0, 0)):
+                 border_clr=(0, 0, 0), game_obj=None):
         super().__init__(
             grm,
             size,
@@ -17,6 +17,7 @@ class BoxWithText(OutlinedBox):
             border_w=border_w,
             border_clr=border_clr
         )
+        self.game_obj = game_obj
 
         # Constants
         self.TEXT_COLOR = text_clr  # white
@@ -32,7 +33,7 @@ class BoxWithText(OutlinedBox):
         text_surface = self.FONT.render("%s" % self.text,
                                         True,
                                         self.TEXT_COLOR,
-                                        self.BOX_BKG_CLR)
+                                        self.BOX_BKG_CLR).convert()
         self.image.blit(
             text_surface,
             self.center_outer_inner(self.size, text_surface.get_rect()[2:])

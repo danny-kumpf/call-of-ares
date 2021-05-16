@@ -202,8 +202,11 @@ class HeroCard(OutlinedBox):
 
     def get_clicked(self, pos):
         idx = self.which_rect_clicked(pos)
-        if idx <= 0:  # == 0 is life, which is not a game obj. -1 is not found.
+        if idx < 0:  # -1 is not found.
             obj_list = []
         else:
-            obj_list = [self.children.graphics[idx].game_obj]
+            if self.children.graphics[idx].game_obj is None:
+                obj_list = [self.hero]
+            else:
+                obj_list = [self.children.graphics[idx].game_obj]
         return obj_list

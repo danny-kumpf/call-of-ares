@@ -15,8 +15,12 @@ class DeterminedAttack(MajorPower):
         while len(self.player.blessings) > 0:
             # flip over a blessing to move
             self.ui.display_determined_attack()
-            validated_input = self.ui.prompt_flip_blessings(
-                self.player.blessings, cancel_effect='CONTINUE')
+            validated_input = self.ui.prompt_from_list(
+                self.player.blessings,
+                'Your Unused Blessings (for %s):' % self.NAME,
+                '(%s): Use a Blessing to MOVE (any other input to CONTINUE)' % (self.NAME),
+                cancel_effect='CONTINUE'
+            )
             if validated_input is not None:
                 self.player.blessings[validated_input].consume()
                 self.hero.move.use(max_move=1)
