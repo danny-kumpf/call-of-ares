@@ -31,17 +31,18 @@ class BoardGraphic(Graphical):
         # Construct the base image with no entities on the board. Never changes.
         self.BASE_IMAGE = pygame.Surface(self.size)
         self.BASE_IMAGE.fill(self.BKGD_CLR)
-        self.draw_board_tiles()
-        self.draw_all_walls()
+        self.draw_board_tiles()  # onto base image
 
         self.text_bg = pygame.Surface((80, 80))
         self.text_bg.fill(self.BKGD_CLR)
         self.last_timer_str = '00:00'
 
         self.image = pygame.Surface(self.size).convert()
-        self.highlight_layer = pygame.Surface(self.size).convert_alpha()
-        self.highlight_layer.fill((0, 0, 0, 0))  # fully transparent
-        self.EMPTY_HIGHLIGHT_LAYER = copy.copy(self.highlight_layer)
+
+        self.wall_layer = pygame.Surface(self.size).convert_alpha()
+        self.wall_layer.fill((0, 0, 0, 0))  # fully transparent
+        self.draw_all_walls()
+        # self.EMPTY_HIGHLIGHT_LAYER = copy.copy(self.wall_layer)
 
         # Maps each pixel to the object list at that pixel
         self.create_pixel_map()
@@ -57,7 +58,7 @@ class BoardGraphic(Graphical):
         entities = self.master.board.entities
         for tile in entities:
             self.draw_obj_list(entities[tile])
-        self.clear_highlights()
+        self.image.blit(self.wall_layer, (0, 0))
         self.draw_active_player_outline()
 
     def get_clicked(self, coord):
@@ -104,7 +105,7 @@ class BoardGraphic(Graphical):
                 obj_dim=text_dims)
             self.image.blit(text_surface, (disp_pos[0] - offset, disp_pos[1]))
             self.highlight_at(tile)
-        #self.image.blit(self.highlight_layer, (0, 0))
+        self.image.blit(self.wall_layer, (0, 0))  # for visibility
         self.grm.redraw_board()
 
     def highlight_at(self, tile):
@@ -125,8 +126,8 @@ class BoardGraphic(Graphical):
             color=(0, 255, 0),
             border_w=inner_bw)
 
-    def clear_highlights(self):
-        self.highlight_layer = copy.copy(self.EMPTY_HIGHLIGHT_LAYER)
+    # def clear_highlights(self):
+    #     self.highlight_layer = copy.copy(self.EMPTY_HIGHLIGHT_LAYER)
 
     def draw_obj_list(self, occupants):
         """
@@ -193,11 +194,11 @@ class BoardGraphic(Graphical):
     def draw_all_walls(self):
         for wall_segment in self.WALL_SEGMENT_DISP_COORDS:
             pygame.draw.line(
-                self.BASE_IMAGE,
+                self.wall_layer,
                 self.WALL_CLR,
                 wall_segment[0],
                 wall_segment[1],
-                9  # width
+                width=9  # width
             )
 
     def get_wall_segment_disp_coords(self):
