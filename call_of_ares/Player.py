@@ -56,8 +56,12 @@ class Player:
             self.add_die(d)
 
         self.player_actions = [PurchaseDice(self)]
+
+        # Blessings can give these
+        self.upgrade_discount = 0
+        self.purchase_discount = 0
         self.purchase_actions = [
-            PurchaseWhiteDie(self),
+            #PurchaseWhiteDie(self),
             PurchaseBlueDie(self),
             PurchaseRedDie(self),
             PurchaseYellowDie(self),
@@ -99,10 +103,6 @@ class Player:
         self.death_tokens = 0
         self.successful_hits = 0
         self.money = 0
-
-        # Blessings can give these
-        self.upgrade_discount = 0
-        self.purchase_discount = 0
 
         # Player bools
         self.is_turn = False

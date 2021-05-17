@@ -5,7 +5,7 @@ import call_of_ares.dice.RedDie as RedDie
 import call_of_ares.dice.YellowDie as YellowDie
 import call_of_ares.dice.GreenDie as GreenDie
 import call_of_ares.dice.PinkDie as PinkDie
-
+from call_of_ares.graphics.DicePurchaseIcon import DicePurchaseIcon
 
 class PurchaseDice(Action):
     def __init__(self, player):
@@ -89,6 +89,10 @@ class PurchaseAction(Action):
     def get_cost(self):
         return max(0, self.COST - self.player.purchase_discount)
 
+    def link_graphic(self):
+        self.graphic = DicePurchaseIcon(self.master.grm, self)
+        self.master.grm.add_store_icon(self.graphic)
+
 
 class PurchaseWhiteDie(PurchaseAction):
     def __init__(self, player, restricted=False):
@@ -96,6 +100,7 @@ class PurchaseWhiteDie(PurchaseAction):
         self.die_type = WhiteDie.WhiteDie
         self.NAME = 'WHITE'
         self.COST = 0
+        self.link_graphic()
 
 
 class PurchaseBlueDie(PurchaseAction):
@@ -104,6 +109,7 @@ class PurchaseBlueDie(PurchaseAction):
         self.die_type = BlueDie.BlueDie
         self.NAME = 'BLUE'
         self.COST = 3
+        self.link_graphic()
 
 
 class PurchaseRedDie(PurchaseAction):
@@ -112,6 +118,7 @@ class PurchaseRedDie(PurchaseAction):
         self.die_type = RedDie.RedDie
         self.NAME = 'RED'
         self.COST = 3
+        self.link_graphic()
 
 
 class PurchaseYellowDie(PurchaseAction):
@@ -120,6 +127,7 @@ class PurchaseYellowDie(PurchaseAction):
         self.die_type = YellowDie.YellowDie
         self.NAME = 'YELLOW'
         self.COST = 7
+        self.link_graphic()
 
 
 class PurchaseGreenDie(PurchaseAction):
@@ -128,6 +136,7 @@ class PurchaseGreenDie(PurchaseAction):
         self.die_type = GreenDie.GreenDie
         self.NAME = 'GREEN'
         self.COST = 11
+        self.link_graphic()
 
 
 class PurchasePinkDie(PurchaseAction):
@@ -136,6 +145,7 @@ class PurchasePinkDie(PurchaseAction):
         self.die_type = PinkDie.PinkDie
         self.NAME = 'PINK'
         self.COST = 14
+        self.link_graphic()
 
 
 class UpgradeAction(Action):

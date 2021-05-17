@@ -135,7 +135,7 @@ class LeftPanelGraphic(OutlinedBox):
 
         store_rect = pygame.Rect(440, 600, 310, 165)
         store = StoreGraphic(self.grm,
-                            size=store_rect[2:])
+                             size=store_rect[2:])
         self.add_child('store', store, store_rect)
 
         blessing_store_rect = pygame.Rect(

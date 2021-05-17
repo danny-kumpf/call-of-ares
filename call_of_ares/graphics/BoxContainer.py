@@ -11,7 +11,7 @@ class BoxContainer(OutlinedBox):
     added or removed, and the box will arrange them nicely
     """
     def __init__(self, grm, size, orientation, color, border_w=4,
-                 border_clr=(0, 0, 0)):
+                 border_clr=(0, 0, 0), gap=10):
         super().__init__(
             grm,
             size,
@@ -20,7 +20,7 @@ class BoxContainer(OutlinedBox):
             border_clr=border_clr
         )
         self.orientation = orientation  # 0 for x, 1 for y
-        self.GAP = 10  # nominal gap between items
+        self.GAP = gap  # nominal gap between items
         self.contents = []
         self.contents_size = None
         self.create_pixel_map()
@@ -64,14 +64,14 @@ class BoxContainer(OutlinedBox):
             top_lefts = self.get_top_lefts_x(self.size,
                                              self.contents_size,
                                              len(self.contents),
-                                             self.GAP,
-                                             self.GAP)
+                                             buffer=self.GAP+self.BORDER_WIDTH,
+                                             nom_gap=self.GAP)
         else:
             top_lefts = self.get_top_lefts_y(self.size,
                                              self.contents_size,
                                              len(self.contents),
-                                             self.GAP,
-                                             self.GAP)
+                                             buffer=self.GAP+self.BORDER_WIDTH,
+                                             nom_gap=self.GAP)
         for idx in range(len(top_lefts)):
             full_rect = pygame.Rect(top_lefts[idx][0],
                                     top_lefts[idx][1],

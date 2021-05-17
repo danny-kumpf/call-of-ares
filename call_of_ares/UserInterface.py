@@ -80,7 +80,7 @@ class UserInterface:
             # mac?
             pass
 
-    def get_raw_input(self, prompt_str=None):
+    def get_raw_input(self, prompt_str=None, input_for=None):
         """
         In live mode, get an input from the user. In playback mode, retrieve the
         next input from the stored list. In multiplayer, get the next input
@@ -90,12 +90,14 @@ class UserInterface:
         if self.master.playback_mode == 'LIVE':
             if self.master.mode == 'SINGLEPLAYER':
                 self.flush_input()
-                raw_input = self.input_with_timeout(prompt_str).replace(',', '')
+                raw_input = self.input_with_timeout(
+                    prompt_str, input_for).replace(',', '')
                 self.master.input_log.append(raw_input)
             else:
                 if self.master.is_our_turn:
                     self.flush_input()
-                    raw_input = self.input_with_timeout(prompt_str).replace(',', '')
+                    raw_input = self.input_with_timeout(
+                        prompt_str, input_for).replace(',', '')
                     self.master.comms_master.send_message(raw_input)
                 else:
                     player_str = (
@@ -130,13 +132,16 @@ class UserInterface:
 
         return raw_input
 
-    def input_with_timeout(self, prompt_str):
+    def input_with_timeout(self, prompt_str, input_for=None):
         """
         Can probably replace this with pygame down the road.
         Only works on WINDOWS
         :param prompt_str:
         :return:
         """
+        if input_for is None:
+            input_for = lambda idx, item: idx
+
         sys.stdout.write('%s' % (prompt_str))
         sys.stdout.flush()
         user_input = ''
@@ -158,7 +163,9 @@ class UserInterface:
                     selectable = [o for o in obj_list
                                   if o in self.active_prompt_list]
                     if len(selectable) == 1:  # for now
-                        return '%i' % self.active_prompt_list.index(selectable[0])
+                        idx = self.active_prompt_list.index(selectable[0])
+                        input_for_item = input_for(idx, selectable[0])
+                        return '%s' % input_for_item
 
             # Or, get inputs from the keyboard
             if msvcrt.kbhit():
@@ -563,7 +570,7 @@ class UserInterface:
             print('    %s: %s' % (input_for_item, to_string(item)))
 
         self.begin_prompt(items)
-        raw_input = self.get_raw_input('%s >> ' % prompt_str)
+        raw_input = self.get_raw_input('%s >> ' % prompt_str, input_for)
         self.end_prompt()
 
         validated_input = self.validate_response(

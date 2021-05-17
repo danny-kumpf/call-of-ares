@@ -1,4 +1,5 @@
 import call_of_ares.graphics.conversions as conv
+from call_of_ares.graphics.conversions import Coordinate
 from call_of_ares.abstract.Hero import Hero
 from call_of_ares.graphics.Graphical import Graphical
 import os
@@ -40,6 +41,7 @@ class BoardGraphic(Graphical):
         self.image = pygame.Surface(self.size).convert()
         self.highlight_layer = pygame.Surface(self.size).convert_alpha()
         self.highlight_layer.fill((0, 0, 0, 0))  # fully transparent
+        self.EMPTY_HIGHLIGHT_LAYER = copy.copy(self.highlight_layer)
 
         # Maps each pixel to the object list at that pixel
         self.create_pixel_map()
@@ -47,14 +49,15 @@ class BoardGraphic(Graphical):
     def update(self):
         """
         Iterate through the board, and for each entity on the board, blit its
-        BoardObjectGraphic to self.image
+        BoardObjectGraphic to self.image. Also removes all targets and
+        highlihgts.
         :return:
         """
         self.image.blit(self.BASE_IMAGE, (0, 0))
         entities = self.master.board.entities
         for tile in entities:
             self.draw_obj_list(entities[tile])
-        self.image.blit(self.highlight_layer, (0, 0))
+        self.clear_highlights()
         self.draw_active_player_outline()
 
     def get_clicked(self, coord):
@@ -100,15 +103,30 @@ class BoardGraphic(Graphical):
                 self.PPH,
                 obj_dim=text_dims)
             self.image.blit(text_surface, (disp_pos[0] - offset, disp_pos[1]))
-            #self.highlight_at(tile)
+            self.highlight_at(tile)
         #self.image.blit(self.highlight_layer, (0, 0))
         self.grm.redraw_board()
 
     def highlight_at(self, tile):
-        self.draw_hexagon(tile, (0, 255, 0, 255), 9, onto=self.highlight_layer)
+        outer_bw = 7
+        inner_bw = 3
+        offset = 0
+        center = Coordinate.from_cube(tile)
+        self.better_draw_hexagon(
+            onto_surf=self.image,
+            center=center,
+            outer_h=self.PPH-offset,
+            color=(0, 0, 0),
+            border_w=outer_bw)
+        self.better_draw_hexagon(
+            onto_surf=self.image,
+            center=center,
+            outer_h=self.PPH - offset - (outer_bw-inner_bw),
+            color=(0, 255, 0),
+            border_w=inner_bw)
 
-    def un_highlight_at(self, tile):
-        self.draw_hexagon(tile, (0, 255, 0, 0), 4, onto=self.highlight_layer)
+    def clear_highlights(self):
+        self.highlight_layer = copy.copy(self.EMPTY_HIGHLIGHT_LAYER)
 
     def draw_obj_list(self, occupants):
         """
@@ -225,3 +243,17 @@ class BoardGraphic(Graphical):
             for vert in verts
         ]
         pygame.draw.polygon(onto, clr, pix_verts, width=width)
+
+    def better_draw_hexagon(self, onto_surf, center, outer_h, color, border_w):
+        """
+        Draw a hexagon onto the surface "onto_surf", centered at the Coordinate
+        "center", with outer flat-to-flat dimension outer_h.
+        :param onto_surf:
+        :param center:
+        :param outer_h:
+        :param clr:
+        :param border_w:
+        :return:
+        """
+        verts_pgpix = conv.all_vertices(center.pgpix, outer_h-2*(border_w//2))
+        pygame.draw.polygon(onto_surf, color, verts_pgpix, width=border_w)

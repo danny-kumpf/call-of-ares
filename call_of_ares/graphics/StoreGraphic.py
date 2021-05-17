@@ -1,6 +1,7 @@
 from call_of_ares.graphics.Graphical import Graphical
 from call_of_ares.graphics.BoxWithText import BoxWithText
 from call_of_ares.graphics.BoxContainer import BoxContainer
+from call_of_ares.graphics.DicePurchaseIcon import DicePurchaseIcon
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -33,26 +34,30 @@ class StoreGraphic(Graphical):
                              border_w=self.BORDER_WIDTH)
         self.add_child('header', header, header_rect)
 
-        blessings_sz = 85
-        bc_rect = pygame.Rect(0,
-                              self.size[1] - blessings_sz,
-                              self.size[0],
-                              blessings_sz)
-        # bc = BoxContainer(self.grm,
-        #                   bc_rect[2:],
-        #                   X_ORIENT,
-        #                   (150, 150, 150),
-        #                   border_w=self.BORDER_WIDTH,
-        #                   border_clr=(0, 0, 0))
-        # self.add_child('container', bc, bc_rect)
+        purchase_rect = pygame.Rect(
+            0,
+            header_rect[1] + header_rect[3] - self.BORDER_WIDTH,
+            self.size[0]//2,
+            self.size[1] - (header_rect[1] + header_rect[3] - self.BORDER_WIDTH)
+        )
+        purchase = BoxContainer(
+            self.grm,
+            size=purchase_rect[2:],
+            orientation=1,
+            color=(150, 150, 150),
+            border_w=self.BORDER_WIDTH,
+            gap=3
+        )
+        self.add_child('purchase', purchase, purchase_rect)
 
         self.redraw()
 
-    # def add_blessing(self, blessing):
-    #     self.children['container'][0].add(blessing)
-    #
-    # def remove_blessing(self, blessing):
-    #     self.children['container'][0].remove(blessing)
-
     def get_clicked(self, pos):
-        return [self.game_obj]
+        player = self.children['purchase'][0].children.graphics[0].game_obj.player
+        if player.in_purchase_phase:
+            return super().get_clicked(pos)
+        else:
+            return [self.game_obj]
+
+    def add_purchase_icon(self, graphic):
+        self.children['purchase'][0].add(graphic)

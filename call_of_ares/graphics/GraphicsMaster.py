@@ -205,6 +205,10 @@ class GraphicsMaster(Graphical):
             self.left_panel[idx].children['blessing_store'][
                 0].accepting_updates = (idx == self.master.player_idx)
 
+    def add_store_icon(self, graphic):
+        idx = graphic.game_obj.player.index
+        self.left_panel[idx].children['store'][0].add_purchase_icon(graphic)
+
     # Sounds
     def play_hitmarker(self):
         pygame.mixer.Sound.play(self.hitmarker_sound)

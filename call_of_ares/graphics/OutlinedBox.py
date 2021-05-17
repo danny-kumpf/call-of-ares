@@ -8,7 +8,8 @@ class OutlinedBox(Graphical):
     """
     Box with a header with centered text. Two different background colors.
     """
-    def __init__(self, grm, size, color, border_w=3, border_clr=(0, 0, 0)):
+    def __init__(self, grm, size, color, border_w=3, border_clr=(0, 0, 0),
+                 game_obj=None):
         """
 
         :param grm:
@@ -19,6 +20,7 @@ class OutlinedBox(Graphical):
         :param border_clr:
         """
         super().__init__(grm, size)
+        self.game_obj = game_obj
 
         # Constant
         self.BOX_BKG_CLR = color   # light gray
