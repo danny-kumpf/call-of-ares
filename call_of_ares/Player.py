@@ -63,14 +63,14 @@ class Player:
         self.purchase_actions = [
             #PurchaseWhiteDie(self),
             PurchaseBlueDie(self),
-            PurchaseRedDie(self),
-            PurchaseYellowDie(self),
-            PurchaseGreenDie(self, restricted=True),
-            PurchasePinkDie(self, restricted=True),
             WhiteIntoBlue(self),
             WhiteIntoRed(self),
-            RedIntoYellow(self),
+            PurchaseRedDie(self),
+            PurchaseYellowDie(self),
             BlueIntoYellow(self),
+            RedIntoYellow(self),
+            PurchaseGreenDie(self, restricted=True),
+            PurchasePinkDie(self, restricted=True),
             YellowIntoGreen(self, restricted=True),
             GreenIntoPink(self)
         ]

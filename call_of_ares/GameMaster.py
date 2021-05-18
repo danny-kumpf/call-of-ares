@@ -90,6 +90,7 @@ class GameMaster:
         self.PLAYER_COLORS = ['RED', 'GREEN', 'BLUE', 'BLACK']
 
         # Create the board
+        self.CENTER_MONEY_RADIUS = self.N_PLAYERS  # by coincidence
         self.board = Board(self)
 
         self.grm = GraphicsMaster(self)
@@ -182,7 +183,6 @@ class GameMaster:
 
         self.VICTORY_TOKENS_TO_END = 6
         self.N_CROWNS_BEFORE_VT = 4
-        self.CENTER_MONEY_RADIUS = 3
         self.MONEY_CARRYOVER = 999
 
         self.turn_start = None

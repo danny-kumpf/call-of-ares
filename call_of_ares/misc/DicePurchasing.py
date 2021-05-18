@@ -6,6 +6,7 @@ import call_of_ares.dice.YellowDie as YellowDie
 import call_of_ares.dice.GreenDie as GreenDie
 import call_of_ares.dice.PinkDie as PinkDie
 from call_of_ares.graphics.DicePurchaseIcon import DicePurchaseIcon
+from call_of_ares.graphics.DiceUpgradeIcon import DiceUpgradeIcon
 
 class PurchaseDice(Action):
     def __init__(self, player):
@@ -196,6 +197,10 @@ class UpgradeAction(Action):
                 and (die in self.player.purchase_pool
                      or die in self.player.spent_pool))
 
+    def link_graphic(self):
+        self.graphic = DiceUpgradeIcon(self.master.grm, self)
+        self.master.grm.add_store_icon(self.graphic)
+
 
 class WhiteIntoBlue(UpgradeAction):
     def __init__(self, player, restricted=False):
@@ -205,6 +210,7 @@ class WhiteIntoBlue(UpgradeAction):
         self.NAME = '%s_INTO_%s' % (self.FROM, self.INTO)
         self.COST = 5
         self.upgrades_into = BlueDie.BlueDie
+        self.link_graphic()
 
 
 class WhiteIntoRed(UpgradeAction):
@@ -215,6 +221,7 @@ class WhiteIntoRed(UpgradeAction):
         self.NAME = '%s_INTO_%s' % (self.FROM, self.INTO)
         self.COST = 5
         self.upgrades_into = RedDie.RedDie
+        self.link_graphic()
 
 
 class BlueIntoYellow(UpgradeAction):
@@ -225,6 +232,7 @@ class BlueIntoYellow(UpgradeAction):
         self.NAME = '%s_INTO_%s' % (self.FROM, self.INTO)
         self.COST = 6
         self.upgrades_into = YellowDie.YellowDie
+        self.link_graphic()
 
 
 class RedIntoYellow(UpgradeAction):
@@ -235,6 +243,7 @@ class RedIntoYellow(UpgradeAction):
         self.NAME = '%s_INTO_%s' % (self.FROM, self.INTO)
         self.COST = 6
         self.upgrades_into = YellowDie.YellowDie
+        self.link_graphic()
 
 
 class YellowIntoGreen(UpgradeAction):
@@ -245,6 +254,7 @@ class YellowIntoGreen(UpgradeAction):
         self.NAME = '%s_INTO_%s' % (self.FROM, self.INTO)
         self.COST = 7
         self.upgrades_into = GreenDie.GreenDie
+        self.link_graphic()
 
 
 class GreenIntoPink(UpgradeAction):
@@ -255,3 +265,4 @@ class GreenIntoPink(UpgradeAction):
         self.NAME = '%s_INTO_%s' % (self.FROM, self.INTO)
         self.COST = 4
         self.upgrades_into = PinkDie.PinkDie
+        self.link_graphic()

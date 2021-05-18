@@ -53,6 +53,14 @@ class GraphicsMaster(Graphical):
             (150, 150, 150),
             (150, 150, 150)
         )
+        self.DICE_COLORS = {
+            'WHITE': (255, 255, 255),
+            'BLUE': (0, 25, 255),
+            'RED': (255, 0, 25),
+            'YELLOW': (255, 255, 0),
+            'GREEN': (0, 169, 51),
+            'PINK': (211, 0, 151)
+        }
 
         self.save_idx = 0
 
