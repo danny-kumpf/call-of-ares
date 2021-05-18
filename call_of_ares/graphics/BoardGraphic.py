@@ -28,6 +28,9 @@ class BoardGraphic(Graphical):
         self.WALL_SEGMENT_DISP_COORDS = []
         self.get_wall_segment_disp_coords()
 
+        self.money_layer = pygame.Surface(self.size).convert_alpha()
+        self.money_layer.fill((0, 0, 0, 0))  # fully transparent
+
         # Construct the base image with no entities on the board. Never changes.
         self.BASE_IMAGE = pygame.Surface(self.size)
         self.BASE_IMAGE.fill(self.BKGD_CLR)
@@ -231,6 +234,10 @@ class BoardGraphic(Graphical):
 
         for tile in self.master.board.tiles:
             self.draw_hexagon(tile, (150, 150, 150), 2)
+            if self.master.board.cube_distance(tile, (0, 0)) <= self.master.CENTER_MONEY_RADIUS:
+                self.draw_hexagon(tile, (0, 150, 0, 30), 0, onto=self.money_layer)
+
+        self.BASE_IMAGE.blit(self.money_layer, (0, 0))
 
     def draw_hexagon(self, cube_coord, clr, width, onto=None):
         if onto is None:
