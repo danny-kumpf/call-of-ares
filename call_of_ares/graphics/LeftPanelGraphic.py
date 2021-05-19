@@ -1,4 +1,8 @@
 from call_of_ares.graphics.LabeledBoxContainer import LabeledBoxContainer
+from call_of_ares.graphics.LabeledBoxArray import LabeledBoxArray
+from call_of_ares.graphics.StatsGraphic import StatsGraphic
+from call_of_ares.graphics.BoxWithImage import BoxWithImage
+from call_of_ares.graphics.BoxWithText import BoxWithText
 from call_of_ares.graphics.BoxContainer import BoxContainer
 from call_of_ares.graphics.OutlinedBox import OutlinedBox
 from call_of_ares.graphics.GroupOfGraphics import GroupOfGraphics
@@ -17,7 +21,7 @@ class LeftPanelGraphic(OutlinedBox):
             border_w=7,
             border_clr=graphics_master.PLAYER_COLORS[player_idx]
         )
-
+        self.player_idx = player_idx
         self.children = GroupOfGraphics()
 
         # Quick enum for LabeledBox orientation
@@ -108,16 +112,16 @@ class LeftPanelGraphic(OutlinedBox):
         self.add_child('consumables', consumables, consumables_rect)
 
         tokens_rect = pygame.Rect(self.DICE_X, 360, 350, 110)
-        tokens = LabeledBoxContainer(self.grm,
-                                     size=tokens_rect[2:],
-                                     orientation=X_ORIENT,
-                                     text='TOKENS',
-                                     text_sz=30,
-                                     text_clr=self.WHITE,
-                                     header_clr=self.grm.DARK_PLAYER_COLORS[player_idx],
-                                     box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
-                                     border_w=self.CONTAINER_BW,
-                                     border_clr=self.BLACK)
+        tokens = LabeledBoxArray(self.grm,
+                                 size=tokens_rect[2:],
+                                 dimensions=(4, 1),
+                                 text='TOKENS',
+                                 text_sz=30,
+                                 text_clr=self.WHITE,
+                                 header_clr=self.grm.DARK_PLAYER_COLORS[player_idx],
+                                 box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
+                                 border_w=self.CONTAINER_BW,
+                                 border_clr=self.BLACK)
         self.add_child('tokens', tokens, tokens_rect)
 
         blessings_rect = pygame.Rect(self.BORDER_WIDTH+10, 480, 370, 110)
@@ -132,6 +136,23 @@ class LeftPanelGraphic(OutlinedBox):
                                         border_w=self.CONTAINER_BW,
                                         border_clr=self.BLACK)
         self.add_child('blessings', blessings, blessings_rect)
+
+        stats_top = blessings_rect[1] + blessings_rect[3] + 10
+        stats_rect = pygame.Rect(
+            self.BORDER_WIDTH+10,
+            stats_top,
+            110,
+            self.size[1] - (stats_top + self.BORDER_WIDTH + 10))
+        stats = StatsGraphic(self.grm,
+                             size=stats_rect[2:],
+                             text_sz=30,
+                             text_clr=self.WHITE,
+                             header_clr=self.grm.DARK_PLAYER_COLORS[player_idx],
+                             box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
+                             border_w=self.CONTAINER_BW,
+                             border_clr=self.BLACK,
+                             player_idx=player_idx)
+        self.add_child('stats', stats, stats_rect)
 
         store_rect = pygame.Rect(440, 600, 310, 165)
         store = StoreGraphic(self.grm,
@@ -178,3 +199,10 @@ class LeftPanelGraphic(OutlinedBox):
         self.redraw()
         for p in self.parents:
             p.redraw_child(self)
+
+
+
+
+
+
+

@@ -29,12 +29,6 @@ class BoxArray(OutlinedBox):
         self.bounding_rects = []
         self.calculate_bounding_rects()
 
-        # for idx in range(self.n_along_x):
-        #     for jdx in range(self.n_along_y):
-        #         br = self.bounding_rects[idx][jdx]
-        #         graphic = OutlinedBox(self.grm, br[2:], (150, 150, 150))
-        #         self.add_child('item_%i_%i' % (idx, jdx), graphic, br)
-
         self.redraw()
 
     def calculate_bounding_rects(self):
@@ -56,7 +50,7 @@ class BoxArray(OutlinedBox):
                                 bb_y_wdth)
                 )
 
-    def add(self, graphic, idx, jdx):
+    def add(self, graphic, idx, jdx, name=None):
         """
         Transform the graphic so that it fits in its bounding_rect, then place
         it in its correct location
@@ -65,7 +59,9 @@ class BoxArray(OutlinedBox):
         :param jdx:
         :return:
         """
-        self.add_child('item_%i_%i' % (idx, jdx),
+        if name is None:
+            name = 'item_%i_%i' % (idx, jdx)
+        self.add_child(name,
                        graphic,
                        self.scale_and_center(graphic,
                                              self.bounding_rects[idx][jdx])
@@ -112,3 +108,6 @@ class BoxArray(OutlinedBox):
         )
         self.image.blit(scaled_img,
                         self.children.rects[idx][0:2])
+
+    def get_bounding_rect_size(self):
+        return self.bounding_rects[0][0][2:]
