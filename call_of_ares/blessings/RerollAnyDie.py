@@ -8,7 +8,7 @@ class RerollAnyDie(Blessing):
         self.text = 'Blessing: Reroll any die roll'
         self.link_graphic('blessing_reroll_any.png')
 
-    def use(self, die):
+    def _use(self, die):
         die.roll()
         self.consume()
 

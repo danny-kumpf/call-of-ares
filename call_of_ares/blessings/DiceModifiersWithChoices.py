@@ -9,7 +9,7 @@ class DiceModifier(Blessing):
 
         self.text = None
 
-    def use(self, die):
+    def _use(self, die):
         validated_input = self.ui.prompt_from_list(
             self.choices,
             'Choices:',

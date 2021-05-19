@@ -11,7 +11,7 @@ class Move(DiceAction):
         self.text = '%s: MOVE' % self.hero.NAME
         self.roll_type = 'MOVE'
 
-    def use(self, die=None, max_move=None, cancel_effect='FAIL'):
+    def _use(self, die=None, max_move=None, cancel_effect='FAIL'):
         """
         :param die: Die to use for movement. None if max_move is supplied
         :param max_move: Number of squares to move. None if die is supplied
@@ -57,7 +57,6 @@ class Move(DiceAction):
             ):
                 self.player.used_wild_move = True
             result = 1
-
         return result
 
     def target_validity(self, entities):

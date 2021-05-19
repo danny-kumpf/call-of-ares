@@ -10,7 +10,7 @@ class Blessing(Consumable):
         self.PURCHASER = False
         self.NAME = 'BLESSING'
 
-    def use(self, *args):
+    def _use(self, *args):
         pass
 
     def consume(self):

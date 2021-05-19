@@ -11,7 +11,7 @@ class Token(Consumable):
         self.graphic = None
         self.num_left = n
 
-    def use(self, *args):
+    def _use(self, *args):
         pass
 
     def consume(self, n=1):

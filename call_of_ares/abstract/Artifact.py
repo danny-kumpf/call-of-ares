@@ -14,7 +14,7 @@ class Artifact(Consumable):
         self.position = None
         self.link_graphic()
 
-    def use(self, *args):
+    def _use(self, *args):
         # Subclasses must implement
         pass
 

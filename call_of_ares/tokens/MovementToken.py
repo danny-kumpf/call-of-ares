@@ -9,7 +9,7 @@ class MovementToken(Token):
         self.set_text()
         self.link_graphic()
 
-    def use(self):
+    def _use(self):
         hero = self.master.get_hero(self.player,
                                     self.hero_validity,
                                     cancel_effect=None)

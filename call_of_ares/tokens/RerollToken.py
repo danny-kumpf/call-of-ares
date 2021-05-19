@@ -9,7 +9,7 @@ class RerollToken(Token):
         self.set_text()
         self.link_graphic()
 
-    def use(self, die):
+    def _use(self, die):
         die.roll()  # re-roll the die
         self.consume()
 

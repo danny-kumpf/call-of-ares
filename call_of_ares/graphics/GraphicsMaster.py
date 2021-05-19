@@ -140,7 +140,9 @@ class GraphicsMaster(Graphical):
     def add_token(self, player, token, new_token):
         idx = player.index
         if new_token:
-            self.left_panel[idx].children['tokens'][0].add(token.graphic)
+            token_box = self.left_panel[idx].children['tokens'][0]
+            pos = len(token_box.children['array'][0].children.graphics)
+            token_box.add(token.graphic, pos, 0)
         else:
             token.graphic.set_counter()
 
@@ -174,6 +176,14 @@ class GraphicsMaster(Graphical):
             self.left_panel[idx].dice_containers[mv_to].add(die.graphic)
         self.left_panel[idx].redraw()
         self.redraw()
+
+    def update_stats(self, player):
+        """
+        Update the player stats whenever they change
+        :return:
+        """
+        idx = player.index
+        self.left_panel[idx].children['stats'][0].update_stats()
 
     def get_clicked(self, pos):
         obj_list = []
@@ -216,6 +226,14 @@ class GraphicsMaster(Graphical):
     def add_store_icon(self, graphic):
         idx = graphic.game_obj.player.index
         self.left_panel[idx].children['store'][0].add_purchase_icon(graphic)
+
+    def display_resolving(self, action):
+        if action.graphic is not None:
+            action.graphic.highlight(self.ORANGE)
+
+    def not_resolving(self, action):
+        if action.graphic is not None:
+            action.graphic.un_highlight()
 
     # Sounds
     def play_hitmarker(self):

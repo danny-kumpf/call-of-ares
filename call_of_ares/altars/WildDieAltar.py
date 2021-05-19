@@ -16,7 +16,7 @@ class WildDieAltar(Altar):
             'graphics', 'board_objects', 'major_altar.png')
         self.link_graphic()
 
-    def use(self):
+    def _use(self):
         valid_dice = self.player.get_valid_dice(self.dice_validity)
         validated_input = self.ui.prompt_from_list(
             valid_dice,

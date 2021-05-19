@@ -37,7 +37,7 @@ class DiceUpgradeIcon(BoxArray):
             color=self.BOX_BKG_CLR,
             border_clr=self.BOX_BKG_CLR,  # invisible
             text='$%i' % self.game_obj.get_cost(),
-            text_sz=inner_sz[1]-10,
+            text_sz=inner_sz[1]-5,
             text_clr=(0, 0, 0),
             border_w=1
         )

@@ -8,7 +8,7 @@ class SprintOneHero(Artifact):
         self.PHASE = 'PLAYER_ACTION'
         self.MAX_MOVE = 5
 
-    def use(self):
+    def _use(self):
         cancel_effect = None
         hero = self.master.get_hero(self.player,
                                     self.validity_fn,

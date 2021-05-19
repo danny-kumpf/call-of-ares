@@ -26,20 +26,23 @@ class Graphical:
         # Constants
         self.WHITE = (255, 255, 255)
         self.BLACK = (0, 0, 0)
+        self.GREEN = (0, 255, 0)
+        self.ORANGE = (252, 116, 5)
 
     def create_pixel_map(self):
         for idx in range(self.size[0]):
             for jdx in range(self.size[1]):
                 self.pixel_map[(idx, jdx)] = []
 
-    def highlight(self):
+    def highlight(self, color=None):
         """
         Display a highlighted border for this object's image
         :return:
         """
+        if color is None:
+            color = self.GREEN
+
         self.old_image = copy.copy(self.image)
-        HIGHLIGHT_CLR = (0, 255, 0)
-        #HIGHLIGHT_CLR = (255, 0, 255)
         OW = 7
         IW = 3
         amt_in = int(OW/2)
@@ -51,7 +54,7 @@ class Graphical:
         )
         pygame.draw.rect(
             self.image,
-            HIGHLIGHT_CLR,
+            color,
             (amt_in, amt_in, self.size[0]-2*amt_in, self.size[1]-2*amt_in),
             IW
         )
@@ -61,6 +64,9 @@ class Graphical:
     def un_highlight(self):
         self.image = self.old_image
         self.old_image = None
+        # if self in self.master.resolving:
+        #     self.highlight(self.ORANGE)
+
         for p in self.parents:
             p.redraw_child(self)
 

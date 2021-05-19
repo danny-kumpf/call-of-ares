@@ -9,7 +9,7 @@ class FerventWorship(MinorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.N_BLESSINGS = 2
 
-    def use(self, die):
+    def _use(self, die):
         """
         Take two available blessing cards.
         :param die:

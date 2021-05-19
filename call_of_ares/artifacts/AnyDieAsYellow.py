@@ -8,7 +8,7 @@ class AnyDieAsYellow(Artifact):
         self.text = 'Artifact: Use any die for a MINOR_POWER or ALTAR roll'
         self.valid_dice = {'WHITE', 'RED', 'BLUE', 'YELLOW', 'GREEN', 'PINK'}
 
-    def use(self):
+    def _use(self):
         valid_dice = self.player.get_valid_dice(self.dice_validity)
         validated_input = self.ui.prompt_from_list(
             valid_dice,

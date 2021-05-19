@@ -61,6 +61,31 @@ class GameMaster:
 
     def __init__(self, args):
 
+        # Constants
+        # Maps [min path distance from the players' two start zones] to [the
+        # number of points that crown is worth]
+        self.CROWN_POINTS = {
+            4: {
+                5: 4,
+                6: 5,
+                7: 6,
+                8: 7,
+                11: 9,
+                12: 10,
+            },
+            3: {
+                4: 4,
+                5: 4,
+                6: 5,
+                8: 6,
+                11: 9,
+            }
+        }
+        self.CENTER_CROWN_3P_POINTS = 7  # yay, hardcoded
+        self.N_CROWNS_BEFORE_VT = 4
+        self.MONEY_CARRYOVER = 999
+        self.VICTORY_TOKENS_TO_END = 6
+
         # Handles socket comms
         self.comms_master = CommsMaster(self, args.ip)
         self.mode = self.comms_master.connect(args.singleplayer)
@@ -92,6 +117,8 @@ class GameMaster:
         # Create the board
         self.CENTER_MONEY_RADIUS = self.N_PLAYERS  # by coincidence
         self.board = Board(self)
+
+        self.resolving = []
 
         self.grm = GraphicsMaster(self)
 
@@ -160,30 +187,7 @@ class GameMaster:
             'MONGOL': Mongol,
         }
 
-        # Maps [min path distance from the players' two start zones] to [the
-        # number of points that crown is worth]
-        self.CROWN_POINTS = {
-            4: {
-                5: 4,
-                6: 5,
-                7: 6,
-                8: 7,
-                11: 9,
-                12: 10,
-            },
-            3: {
-                4: 4,
-                5: 4,
-                6: 5,
-                8: 6,
-                11: 9,
-            }
-        }
-        self.CENTER_CROWN_3P_POINTS = 7  # yay, hardcoded
 
-        self.VICTORY_TOKENS_TO_END = 6
-        self.N_CROWNS_BEFORE_VT = 4
-        self.MONEY_CARRYOVER = 999
 
         self.turn_start = None
 
@@ -593,3 +597,16 @@ class GameMaster:
             return self.TURN_TIMER - (time.time() - self.turn_start)
         else:
             return None
+
+    def add_resolving(self, action):
+        """
+        Mark the fact that this action is in the process of being resolved
+        :param action:
+        :return:
+        """
+        self.resolving.append(action)
+        self.grm.display_resolving(action)
+
+    def remove_resolving(self, action):
+        self.resolving.remove(action)
+        self.grm.not_resolving(action)

@@ -8,7 +8,7 @@ class VersatileSkills(MajorPower):
         self.NAME = 'VERSATILE SKILLS'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
-    def use(self, die):
+    def _use(self, die):
         #die.modifier -= 1  # Subtract one from the die roll?
 
         result = 0

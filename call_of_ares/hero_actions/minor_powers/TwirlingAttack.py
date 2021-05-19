@@ -11,7 +11,7 @@ class TwirlingAttack(MinorPower):
         self.NAME = 'TWIRLING ATTACK'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
-    def use(self, die):
+    def _use(self, die):
         target_info = TargetingInfo(self.hero.position,
                                     [1, 2],
                                     self.target_validity,

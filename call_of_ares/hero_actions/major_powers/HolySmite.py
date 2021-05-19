@@ -11,7 +11,7 @@ class HolySmite(MajorPower):
         self.N_ATTACKS = 3
         self.BLESSING_LIMIT = 7
 
-    def use(self, die):
+    def _use(self, die):
         """
         Range 1 triple attack. If you have >=7 blessings, you may flip over
         unused blessings in between attacks to move one space each.

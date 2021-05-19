@@ -12,7 +12,7 @@ class Attack(DiceAction):
         self.last_hero_targeted = None
         self.roll_type = 'ATTACK'
 
-    def use(self, die, target_info=None, required_roll=None, roll_type=None,
+    def _use(self, die, target_info=None, required_roll=None, roll_type=None,
             cancel_effect=None, target_hero=None, allow_fail=False, allow_mods=None):
         """
         Perform a single attack roll, given the input targeting schema and
@@ -27,7 +27,6 @@ class Attack(DiceAction):
             'ATTACK', 'MINOR_POWER', 'MAJOR_POWER', 'ARTIFACT' (flipper might get its own use()...)
         :return:
         """
-
         if target_info is None:
             # Default RED die attack
             target_info = TargetingInfo(self.hero.position,
@@ -61,7 +60,6 @@ class Attack(DiceAction):
                 self.player.hit(target_hero)
 
             self.last_hero_targeted = target_hero  # just for Sacrifice
-
         return result
 
     def target_validity(self, entities):

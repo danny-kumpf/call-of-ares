@@ -11,7 +11,7 @@ class ValiantCharge(MajorPower):
         self.NAME = 'VALIANT CHARGE'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
-    def use(self, die):
+    def _use(self, die):
         roll, result = die.perform_roll(self.roll_type)
         if result == 1:
             # Player accepted the roll

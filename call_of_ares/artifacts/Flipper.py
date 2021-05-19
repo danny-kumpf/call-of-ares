@@ -10,7 +10,7 @@ class Flipper(Artifact):
         self.PHASE = 'PLAYER_ACTION'
         self.num_flips = 2
 
-    def use(self):
+    def _use(self):
         result = 0
         for i in range(self.num_flips):
             self.ui.display_flipper(i+1, self.num_flips)

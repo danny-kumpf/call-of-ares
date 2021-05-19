@@ -17,7 +17,7 @@ class DoubleFlipper(Altar):
             'graphics', 'board_objects', 'major_altar.png')
         self.link_graphic()
 
-    def use(self):
+    def _use(self):
         result = 0
         for i in range(self.num_flips):
             self.ui.display_flipper(i+1, self.num_flips)

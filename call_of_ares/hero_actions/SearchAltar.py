@@ -10,7 +10,7 @@ class SearchAltar(DiceAction):
         self.text = '%s: SEARCH ALTAR' % self.hero.NAME
         self.roll_type = 'SEARCH_ALTAR'
 
-    def use(self, die):
+    def _use(self, die):
         target_info = TargetingInfo(self.hero.position,
                                     [0, 1],
                                     self.target_validity,

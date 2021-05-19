@@ -11,7 +11,7 @@ class GainMiscTokens2(Artifact):
         self.text = ('Artifact: Gain %i CYCLE DIE token and %i DIE ROLL PLUS ONE token'
                      % (self.N_TOKENS, self.N_TOKENS))
 
-    def use(self):
+    def _use(self):
         self.player.add_token(CycleDieToken, self.N_TOKENS)
         self.player.add_token(DieRollPlusOneToken, self.N_TOKENS)
         self.consume()

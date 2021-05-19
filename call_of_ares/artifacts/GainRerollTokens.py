@@ -9,7 +9,7 @@ class GainRerollTokens(Artifact):
         self.N_TOKENS = 2
         self.text = 'Artifact: Gain %i REROLL TOKENS' % self.N_TOKENS
 
-    def use(self):
+    def _use(self):
         self.player.add_token(RerollToken, self.N_TOKENS)
         self.consume()
         return 1

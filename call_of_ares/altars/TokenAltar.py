@@ -21,7 +21,7 @@ class TokenAltar(Altar):
             'graphics', 'board_objects', 'major_altar.png')
         self.link_graphic()
 
-    def use(self):
+    def _use(self):
         self.player.add_token(MovementToken, self.N_MV_TOKENS)
         self.player.add_token(DieRollPlusOneToken, self.N_DR_TOKENS)
         self.consume()

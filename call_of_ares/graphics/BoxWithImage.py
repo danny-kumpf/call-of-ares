@@ -9,18 +9,18 @@ class BoxWithImage(OutlinedBox):
     Outlined box that contains a single line of centered text
     """
     def __init__(self, grm, size, img_path, border_w=4, border_clr=(0, 0, 0),
-                 game_obj=None):
+                 game_obj=None, color=(255, 255, 255)):
         super().__init__(
             grm,
             size,
-            color=(0, 0, 0),  # will be totally covered
+            color=color,  # will be totally covered, unless transparency
             border_w=border_w,
             border_clr=border_clr
         )
         self.img_path = img_path
         self.game_obj = game_obj
 
-        img = self.load_crop_transform(img_path)
+        img = self.load_crop_transform(img_path).convert_alpha()
         self.image.blit(img, (self.BORDER_WIDTH, self.BORDER_WIDTH))
 
     def load_crop_transform(self, img_path):
@@ -33,7 +33,7 @@ class BoxWithImage(OutlinedBox):
         :param img_path:
         :return:
         """
-        full_img = pygame.image.load(img_path)
+        full_img = pygame.image.load(img_path).convert_alpha()
         full_rect = full_img.get_rect()
         aspect = full_rect[2]/full_rect[3]
         real_size = (self.size[0] - 2*self.BORDER_WIDTH,

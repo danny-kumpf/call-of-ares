@@ -11,7 +11,7 @@ class GainMiscTokens(Artifact):
         self.text = ('Artifact: Gain %i MOVEMENT token and %i REROLL token'
                      % (self.N_TOKENS, self.N_TOKENS))
 
-    def use(self):
+    def _use(self):
         self.player.add_token(MovementToken, self.N_TOKENS)
         self.player.add_token(RerollToken, self.N_TOKENS)
         self.consume()

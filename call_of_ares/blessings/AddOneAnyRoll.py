@@ -8,7 +8,7 @@ class AddOneAnyRoll(Blessing):
         self.text = 'Blessing: Add one to any die roll'
         self.link_graphic('blessing_plus_one_any.png')
 
-    def use(self, die):
+    def _use(self, die):
         die.value += 1
         self.consume()
 

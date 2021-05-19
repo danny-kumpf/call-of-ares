@@ -45,7 +45,7 @@ class Die(Consumable):
             # ug.ui = self.ui
         self.link_graphic()
 
-    def use(self, roll_types=None):
+    def _use(self, roll_types=None):
         self.is_being_used = True
 
         if roll_types is None:

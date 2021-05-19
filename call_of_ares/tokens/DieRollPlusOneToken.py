@@ -9,7 +9,7 @@ class DieRollPlusOneToken(Token):
         self.set_text()
         self.link_graphic()
 
-    def use(self, die):
+    def _use(self, die):
         n = 1  # self.ui.prompt_n_tokens(self)
         if n is not None:
             die.value += n

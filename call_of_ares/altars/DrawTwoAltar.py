@@ -15,7 +15,7 @@ class DrawTwoAltar(Altar):
             'graphics', 'board_objects', 'major_altar.png')
         self.link_graphic()
 
-    def use(self):
+    def _use(self):
         dice = self.player.draw_dice(2)
         for die in dice:
             die.set_is_drawn(True)

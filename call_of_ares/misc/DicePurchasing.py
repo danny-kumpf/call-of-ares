@@ -16,7 +16,7 @@ class PurchaseDice(Action):
         self.text = 'Purchase Dice (ends turn)'
         self.link_graphic()
 
-    def use(self):
+    def _use(self):
         validated_input = self.ui.prompt_confirm_permanent_effect(self)
         if validated_input == 1:
             self.player.enter_purchase_phase()
@@ -80,7 +80,7 @@ class PurchaseAction(Action):
         self.COST = None
         self.is_restricted = restricted
 
-    def use(self):
+    def _use(self):
         self.player.add_die(self.die_type(None))
         self.player.money -= self.get_cost()
 
@@ -163,7 +163,7 @@ class UpgradeAction(Action):
         self.COST = None
         self.upgrades_into = None
 
-    def use(self, apply_cost=True):
+    def _use(self, apply_cost=True):
         if apply_cost:
             self.player.money -= self.get_cost()
 

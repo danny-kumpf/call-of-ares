@@ -8,7 +8,7 @@ class GainMoneyArtifact(Artifact):
         self.MONEY = 4
         self.text = 'Artifact: Gain $%i' % self.MONEY
 
-    def use(self):
+    def _use(self):
         self.player.money += self.MONEY
         self.consume()
         return 1

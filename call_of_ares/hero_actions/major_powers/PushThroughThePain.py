@@ -10,7 +10,7 @@ class PushThroughThePain(MajorPower):
         #self.dice_used_this_turn = []
         #self.drawn = []
 
-    def use(self, die):
+    def _use(self, die):
         """
         Lost one life token. You may take up to three dice used this turn and
         place them back in your ready pool. For the remainder of the turn, you

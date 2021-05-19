@@ -13,7 +13,7 @@ class Altar(Consumable):
         self.graphic = None
         self.position = tile
 
-    def use(self, *args):
+    def _use(self, *args):
         # Subclasses must implement
         pass
 

@@ -15,7 +15,7 @@ class HealAltar(Altar):
             'graphics', 'board_objects', 'heal_altar.png')
         self.link_graphic()
 
-    def use(self):
+    def _use(self):
         hero = self.master.get_hero(self.player, self.validity_fn)
         if hero is not None:
             hero.heal()

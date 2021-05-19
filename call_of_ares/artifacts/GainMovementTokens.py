@@ -9,7 +9,7 @@ class GainMovementTokens(Artifact):
         self.N_TOKENS = 2
         self.text = 'Artifact: Gain %i MOVEMENT tokens' % self.N_TOKENS
 
-    def use(self):
+    def _use(self):
         self.player.add_token(MovementToken, self.N_TOKENS)
         self.consume()
         return 1

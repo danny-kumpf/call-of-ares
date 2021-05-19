@@ -9,7 +9,7 @@ class SpurOn(MajorPower):
         self.NAME = 'SPUR ON'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
-    def use(self, die):
+    def _use(self, die):
         drawn = self.player.draw_dice(1)
         if len(drawn) > 0:
             drawn[0].set_is_drawn(True)

@@ -10,7 +10,7 @@ class RainOfFire(Artifact):
         self.PHASE = 'PLAYER_ACTION'
         self.N_HITS = 4
 
-    def use(self):
+    def _use(self):
         result = 0
         for i in range(self.N_HITS):
             self.ui.display_rain_of_fire(i+1, self.N_HITS)

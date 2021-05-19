@@ -657,6 +657,7 @@ class UserInterface:
         self.master.grm.play_victory_token()
         print('\n%s received a Victory Token! Number of tokens: %i/%i'
               % (player.NAME, player.victory_tokens, self.master.VICTORY_TOKENS_TO_END))
+        self.master.grm.update_stats(player)
 
     def display_remove_die(self, player, die, loc):
         print('\n%s lost a %s die from %s' % (player.NAME, die.NAME, loc))
@@ -699,6 +700,9 @@ class UserInterface:
         print('\nHero %s was hit! Health remaining: %i -> %i'
               % (hero.NAME, hero.health+1, hero.health))
 
+    def display_add_hit(self, player):
+        self.master.grm.update_stats(player)
+
     def display_heal(self, hero, orig_hp):
         print('\nHero %s was healed! Health remaining: %i -> %i'
               % (hero.NAME, orig_hp, hero.health))
@@ -707,6 +711,7 @@ class UserInterface:
         self.master.grm.play_death()
         print('\nHero was killed: %s' % hero.NAME)
         self.master.grm.update()  # remove dead hero
+        self.master.grm.update_stats(hero.player)
 
     def display_add_artifact(self, player, artifact):
         disp_str = artifact.NAME if artifact.is_hidden else artifact.text
@@ -739,11 +744,13 @@ class UserInterface:
         points_str = '' if reward.is_hidden else ' Points: %i' % reward.points
         print('\n%s received a %s Reward!%s'
               % (player.NAME, reward.type, points_str))
+        self.master.grm.update_stats(player)
 
     def display_add_crown(self, player, crown):
         print('\n%s received a Crown! Points: %i' % (player.NAME, crown.points))
         #self.master.grm.add_crown(player, crown)
         self.master.grm.update()  # remove crown
+        self.master.grm.update_stats(player)
 
     def display_add_altar(self, player, altar):
         disp_str = altar.NAME if altar.is_hidden else altar.text
@@ -828,21 +835,20 @@ class UserInterface:
             print('Completed Rounds: %i' % (self.master.round - 1))
         print('--- PLAYER STATS ---')
         for player in self.master.player_list:
+            (true_vp, crown_pts, maj_r_pts,
+             min_r_pts, hits_pts, dt_pts) = player.calculate_true_vp()
             print('Player: %s' % player.NAME)
             print('    VP:                     %i' % player.victory_points)
             print('    Crowns (points):        %i (%i)'
-                  % (len(player.crowns),
-                     sum([c.points for c in player.crowns])))
-            print('    Minor Rewards (points): %i (%i)'
-                  % (len(player.minor_rewards),
-                     sum([r.points for r in player.minor_rewards])))
+                  % (len(player.crowns), crown_pts))
             print('    Major Rewards (points): %i (%i)'
-                  % (len(player.major_rewards),
-                     sum([r.points for r in player.major_rewards])))
+                  % (len(player.major_rewards), maj_r_pts))
+            print('    Minor Rewards (points): %i (%i)'
+                  % (len(player.minor_rewards), min_r_pts))
             print('    Stashed hits (points):  %i (%i)'
-                  % (player.successful_hits, player.successful_hits))
+                  % (player.successful_hits, hits_pts))
             print('    Death tokens (points):  %i (%i)'
-                  % (player.death_tokens, -2*player.death_tokens))
+                  % (player.death_tokens, dt_pts))
             print('    Victory tokens:         %i/%i'
                   % (player.victory_tokens, self.master.VICTORY_TOKENS_TO_END))
 
@@ -902,12 +908,8 @@ class UserInterface:
     def display_game_end_stats(self):
         print('\nCurrent Round: %i' % self.master.round)
         for player in self.master.player_list:
-            crown_pts = sum([c.points for c in player.crowns])
-            maj_r_pts = sum([4.5 for r in player.major_rewards])
-            min_r_pts = sum([2.5 for r in player.minor_rewards])
-            dt_pts = -2*player.death_tokens
-            hits_pts = player.successful_hits
-            est_vp = crown_pts + maj_r_pts + min_r_pts + dt_pts + hits_pts
+            (est_vp, crown_pts, maj_r_pts,
+             min_r_pts, hits_pts, dt_pts) = player.calculate_est_vp()
             print('\nPlayer: %s' % player.NAME)
             print('    VP (est.):                   %i' % est_vp)
             print('    Crowns (points):             %i (%i)'
@@ -917,9 +919,9 @@ class UserInterface:
             print('    Minor Rewards (est. points): %i (%i)'
                   % (len(player.minor_rewards),  min_r_pts))
             print('    Stashed hits (points):       %i (%i)'
-                  % (player.successful_hits, player.successful_hits))
+                  % (player.successful_hits, hits_pts))
             print('    Death tokens (points):       %i (%i)'
-                  % (player.death_tokens, -2 * player.death_tokens))
+                  % (player.death_tokens, dt_pts))
             print('    Victory tokens:              %i/%i'
                   % (player.victory_tokens, self.master.VICTORY_TOKENS_TO_END))
 

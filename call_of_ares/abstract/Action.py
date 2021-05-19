@@ -23,7 +23,13 @@ class Action:
         self.is_hidden = False
         self.graphic = None
 
-    def use(self, *args):
+    def use(self, *args, **kwargs):
+        self.master.add_resolving(self)
+        result = self._use(*args, **kwargs)
+        self.master.remove_resolving(self)
+        return result
+
+    def _use(self, *args, **kwargs):
         pass
 
 

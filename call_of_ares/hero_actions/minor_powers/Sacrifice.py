@@ -10,7 +10,7 @@ class Sacrifice(MinorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.active_die = None
 
-    def use(self, die):
+    def _use(self, die):
         self.active_die = die
         target_info = TargetingInfo(self.hero.position,
                                     [1],

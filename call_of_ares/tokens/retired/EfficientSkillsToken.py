@@ -8,7 +8,7 @@ class EfficientSkillsToken(Token):
         self.NAME = 'EFFICIENT SKILLS TOKEN'
         self.set_text()
 
-    def use(self, die):
+    def _use(self, die):
         n = self.ui.prompt_n_tokens(self)
         if n is not None:
             die.value += n  # Default I guess

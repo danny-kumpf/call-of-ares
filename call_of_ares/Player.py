@@ -421,6 +421,7 @@ class Player:
         self.victory_points += 1  # for the hit token; removed when we cash in
         if self.successful_hits >= 4:
             self.cash_in_hits()
+        self.ui.display_add_hit(self)
 
     def cash_in_hits(self):
         """
@@ -553,6 +554,29 @@ class Player:
                         action.is_restricted = False
 
                 self.ui.display_revive_hero(hero)
+
+    def calculate_est_vp(self):
+        """
+        Calculate the estimated and exact VP of this player, and return all
+        sources of VP
+        :return:
+        """
+        crown_pts = sum([c.points for c in self.crowns])
+        maj_r_pts = sum([4.5 for r in self.major_rewards])
+        min_r_pts = sum([2.5 for r in self.minor_rewards])
+        dt_pts = -2*self.death_tokens
+        hits_pts = self.successful_hits
+        est_vp = crown_pts + maj_r_pts + min_r_pts + dt_pts + hits_pts
+        return est_vp, crown_pts, maj_r_pts, min_r_pts, hits_pts, dt_pts
+
+    def calculate_true_vp(self):
+        crown_pts = sum([c.points for c in self.crowns])
+        maj_r_pts = sum([r.points for r in self.major_rewards])
+        min_r_pts = sum([r.points for r in self.minor_rewards])
+        dt_pts = -2*self.death_tokens
+        hits_pts = self.successful_hits
+        true_vp = crown_pts + maj_r_pts + min_r_pts + dt_pts + hits_pts
+        return true_vp, crown_pts, maj_r_pts, min_r_pts, hits_pts, dt_pts
 
     def ends_game(self):
         """

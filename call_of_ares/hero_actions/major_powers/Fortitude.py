@@ -10,7 +10,7 @@ class Fortitude(MajorPower):
         self.drawn_dice = []
         self.uses_this_turn = 0
 
-    def use(self, die):
+    def _use(self, die):
         """
         Draw two dice. Choose one and set it to any value. Place the other in
         your spent pool.

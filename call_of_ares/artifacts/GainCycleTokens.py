@@ -9,7 +9,7 @@ class GainCycleTokens(Artifact):
         self.N_TOKENS = 2
         self.text = 'Artifact: Gain %i CYCLE DIE tokens' % self.N_TOKENS
 
-    def use(self):
+    def _use(self):
         self.player.add_token(CycleDieToken, self.N_TOKENS)
         self.consume()
         return 1
