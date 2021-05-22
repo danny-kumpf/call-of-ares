@@ -59,7 +59,7 @@ class GraphicsMaster(Graphical):
             'RED': (255, 0, 25),
             'YELLOW': (255, 255, 0),
             'GREEN': (0, 169, 51),
-            'PINK': (211, 0, 151)
+            'PINK': (255, 135, 217)
         }
 
         self.save_idx = 0
@@ -89,7 +89,8 @@ class GraphicsMaster(Graphical):
 
     def redraw(self):
         """
-        Same as super()'s redraw, except that we have to display.update()
+        Same as super()'s redraw, except that we have to display.update(), and
+        we don't need to worry about parents
         :return:
         """
         for idx in range(self.children.n):
@@ -114,11 +115,11 @@ class GraphicsMaster(Graphical):
         :return:
         """
         self.board.update()
-        self.image.blit(self.board.image, self.BOARD_RECT[0:2])
+        self.blit(self.board.image, self.BOARD_RECT[0:2])
         pygame.display.update()
 
     def redraw_board(self):
-        self.image.blit(self.board.image, self.BOARD_RECT[0:2])
+        self.blit(self.board.image, self.BOARD_RECT[0:2])
         pygame.display.update()
 
     def add_hero_card(self, hero):
@@ -151,6 +152,23 @@ class GraphicsMaster(Graphical):
             self.left_panel[idx].children['blessing_store'][0].add(
                 blessing.graphic)
 
+    def add_misc_action(self, action):
+        idx = action.player.index
+        self.left_panel[idx].children['misc'][0].add(action.graphic)
+
+    def remove_misc_action(self, action):
+        idx = action.player.index
+        self.left_panel[idx].children['misc'][0].remove(action.graphic)
+
+    def reset_misc_actions(self, player):
+        idx = player.index
+        misc_graphics = self.left_panel[idx].children['misc'][0]
+        container = misc_graphics.children['container'][0]
+        items = container.children.graphics
+        to_remove = [g for g in items if g.game_obj.NAME != 'BACK']
+        for g in to_remove:
+            misc_graphics.remove(g)
+
     def remove_available_blessing(self, blessing):
         for idx in range(self.master.N_PLAYERS):
             # blessing_store_graphics = self.left_panel[idx].children[
@@ -174,8 +192,6 @@ class GraphicsMaster(Graphical):
             self.left_panel[idx].dice_containers[mv_from].remove(die.graphic)
         if mv_to is not None:
             self.left_panel[idx].dice_containers[mv_to].add(die.graphic)
-        self.left_panel[idx].redraw()
-        self.redraw()
 
     def update_stats(self, player):
         """
@@ -184,6 +200,13 @@ class GraphicsMaster(Graphical):
         """
         idx = player.index
         self.left_panel[idx].children['stats'][0].update_stats()
+
+    def update_dice_store(self, player):
+        idx = player.index
+        self.left_panel[idx].children['store'][0].update_store()
+
+    def update_money(self, player_idx):
+        self.left_panel[player_idx].children['store'][0].update_money()
 
     def get_clicked(self, pos):
         obj_list = []

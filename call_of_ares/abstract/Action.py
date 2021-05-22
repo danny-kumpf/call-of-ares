@@ -43,4 +43,7 @@ class Action:
         self.master = player.master
         self.ui = player.ui
 
+    def transform(self):
+        return [self]
+
 

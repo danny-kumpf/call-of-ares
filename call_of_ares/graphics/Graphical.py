@@ -14,11 +14,15 @@ class Graphical:
         self.grm = graphics_master
         self.master = graphics_master.master
         self.size = size  # subclasses override
-        self.image = pygame.Surface(size).convert()  # subclasses override
+        self.image = pygame.Surface(size).convert_alpha()  # subclasses override
+        self.base_image = pygame.Surface(size).convert_alpha()
+        self.highlight_layer = pygame.Surface(size).convert_alpha()
+        self.highlight_layer.fill((0, 0, 0, 0))
         self.old_image = None
         self.parents = []
         self.children = GroupOfGraphics()
         self.pixel_map = {}
+        self.is_highlighted = False
 
         # If False, we wont redraw children when they tell us to
         self.accepting_updates = True
@@ -39,33 +43,36 @@ class Graphical:
         Display a highlighted border for this object's image
         :return:
         """
+        self.is_highlighted = True
+
         if color is None:
             color = self.GREEN
 
-        self.old_image = copy.copy(self.image)
         OW = 7
         IW = 3
         amt_in = int(OW/2)
         pygame.draw.rect(
-            self.image,
+            self.highlight_layer,
             (0, 0, 0),
             (0, 0, self.size[0], self.size[1]),
             (OW-1)*2+1
         )
         pygame.draw.rect(
-            self.image,
+            self.highlight_layer,
             color,
             (amt_in, amt_in, self.size[0]-2*amt_in, self.size[1]-2*amt_in),
             IW
         )
+        self.image.blit(self.highlight_layer, (0, 0))
+        self.is_highlighted = True
+
         for p in self.parents:
             p.redraw_child(self)
 
     def un_highlight(self):
-        self.image = self.old_image
-        self.old_image = None
-        # if self in self.master.resolving:
-        #     self.highlight(self.ORANGE)
+        self.image.blit(self.base_image, (0, 0))
+        self.highlight_layer.fill((0, 0, 0, 0))
+        self.is_highlighted = False
 
         for p in self.parents:
             p.redraw_child(self)
@@ -104,8 +111,8 @@ class Graphical:
         :param idx:
         :return:
         """
-        self.image.blit(self.children.graphics[idx].image,
-                        self.children.rects[idx][0:2])
+        self.blit(self.children.graphics[idx].image,
+                  self.children.rects[idx][0:2])
 
     def redraw(self):
         """
@@ -146,6 +153,19 @@ class Graphical:
                          pos[1] - self.children.rects[idx][1])
             obj_list = self.children.graphics[idx].get_clicked(inner_pos)
         return obj_list
+
+    def blit(self, surface, position):
+        """
+        Blit this surface onto our base image at position, and then blit our
+        base image and highlight layer onto our main image
+        :param surface:
+        :param position:
+        :return:
+        """
+        self.base_image.blit(surface, position)
+        self.image.blit(self.base_image, (0, 0))
+        if self.is_highlighted:
+            self.image.blit(self.highlight_layer, (0, 0))
 
     @staticmethod
     def center_outer_inner(outer_size, inner_size):

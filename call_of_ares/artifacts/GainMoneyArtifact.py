@@ -10,5 +10,6 @@ class GainMoneyArtifact(Artifact):
 
     def _use(self):
         self.player.money += self.MONEY
+        self.ui.display_gain_money(self.MONEY, self.player)
         self.consume()
         return 1

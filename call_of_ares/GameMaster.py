@@ -484,13 +484,14 @@ class GameMaster:
         else:
             valid_actions = actions
 
-        if len(valid_actions) == 0:
+        transformed, originals = self.transform_actions(valid_actions)
+        if len(transformed) == 0:
             action = None
         else:
-            validated_input = self.ui.prompt_action(valid_actions,
+            validated_input = self.ui.prompt_action(transformed,
                                                     cancel_effect)
             action = (None if validated_input is None
-                      else valid_actions[validated_input])
+                      else originals[validated_input])
         return action
 
     def get_target(self, targeting_info, cancel_effect=None):
@@ -554,6 +555,23 @@ class GameMaster:
 
     def action_validity(self, action):
         return action.PHASE == 'PLAYER_ACTION' and not action.is_restricted
+
+    def transform_actions(self, action_list):
+        """
+        Create a new list of actions created by calling action.transform()
+        on each action in action_list. This allows us to do things like
+        returning the actions targets, or not showing an action if it has no
+        targets. Returns a dict of [index of original action in action_list] :
+        [list of transformed actions]
+        """
+        originals = []
+        transformed = []
+        for action in action_list:
+            new_a = action.transform()
+            for act in new_a:
+                transformed.append(act)
+                originals.append(action)
+        return transformed, originals
 
     def determine_winner(self):
         max_pts = 0

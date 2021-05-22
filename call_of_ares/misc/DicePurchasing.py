@@ -81,7 +81,7 @@ class PurchaseAction(Action):
         self.is_restricted = restricted
 
     def _use(self):
-        self.player.add_die(self.die_type(None))
+        self.player.add_die(self.die_type(self.master))
         self.player.money -= self.get_cost()
 
     def get_text(self):
@@ -173,7 +173,7 @@ class UpgradeAction(Action):
         die_to_ug = upgradable[0]
 
         # Perform the upgrade
-        new_die = self.upgrades_into(None)
+        new_die = self.upgrades_into(self.master)
         die_to_ug.copy_mods_onto(new_die)
         self.player.replace_die(die_to_ug, new_die)  # deletes old die
 

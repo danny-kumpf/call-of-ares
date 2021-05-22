@@ -27,7 +27,8 @@ class OutlinedBox(Graphical):
         self.BORDER_CLR = border_clr  # black
         self.BORDER_WIDTH = border_w
 
-        self.image = self.get_empty_image()
+        self.base_image = self.get_empty_image()
+        self.image.blit(self.base_image, (0, 0))
 
     def get_empty_image(self):
         img = pygame.Surface(self.size).convert()

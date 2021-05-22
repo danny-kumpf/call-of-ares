@@ -12,11 +12,15 @@ class BoardObjectGraphic(Graphical):
         self.game_obj = game_obj
 
         self.image = pygame.image.load(img_path)
+        #self.blit(loaded, (0, 0))
         if self.image.get_alpha():
             self.image = self.image.convert_alpha()
+            # self.base_image = self.image.convert_alpha()
         else:
             self.image = self.image.convert()
             self.image.set_colorkey((255, 0, 255))
+            # self.base_image = self.image.convert()
+            # self.base_image.set_colorkey((255, 0, 255))
 
         self.size = self.image.get_rect()[2:]  # should match above
         self.disp_coords = []
@@ -95,3 +99,18 @@ class BoardObjectGraphic(Graphical):
                            jdx + int(self.disp_coords[1]))
                 if self not in self.grm.board.pixel_map[abs_pos]:
                     self.grm.board.pixel_map[abs_pos].append(self.game_obj)
+
+    def highlight(self, color=None):
+        if self.game_obj.position is None:
+            super().highlight(color)
+        else:
+            board = self.grm.children['board'][0]
+            board.highlight_at(self.game_obj.position)
+            self.grm.redraw_board()
+
+    def un_highlight(self):
+        if self.game_obj.position is None:
+            super().un_highlight()
+        else:
+            self.grm.board.update()
+            self.grm.redraw_board()

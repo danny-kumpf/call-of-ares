@@ -154,9 +154,29 @@ class LeftPanelGraphic(OutlinedBox):
                              player_idx=player_idx)
         self.add_child('stats', stats, stats_rect)
 
+        misc_rect = pygame.Rect(
+            stats_rect[0] + stats_rect[2] + 10,
+            stats_rect[1],
+            250,
+            110)
+        misc = LabeledBoxContainer(self.grm,
+                                   size=misc_rect[2:],
+                                   orientation=X_ORIENT,
+                                   text='MISC',
+                                   text_sz=30,
+                                   text_clr=self.WHITE,
+                                   header_clr=self.grm.DARK_PLAYER_COLORS[player_idx],
+                                   box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
+                                   border_w=self.CONTAINER_BW,
+                                   border_clr=self.BLACK)
+        self.add_child('misc', misc, misc_rect)
+
+        # store_rect = pygame.Rect(
+        #     stats_rect[0] + stats_rect[2] + 10, 600, 310, 165)
         store_rect = pygame.Rect(440, 600, 310, 165)
         store = StoreGraphic(self.grm,
-                             size=store_rect[2:])
+                             size=store_rect[2:],
+                             player_idx=player_idx)
         self.add_child('store', store, store_rect)
 
         blessing_store_rect = pygame.Rect(

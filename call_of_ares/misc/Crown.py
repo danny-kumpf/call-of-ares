@@ -14,12 +14,14 @@ class Crown:
             How many points this crown is worth
         """
         self.NAME = 'CROWN (%i points)' % points
+        self.text = self.NAME
         self.player = player
         self.master = player.master
         self.points = points
         self.REQUIRED_ROLL = 3
         self.graphic = None
         self.position = tile
+        self.is_hidden = False
         self.link_graphic()
 
     def link_graphic(self):

@@ -264,6 +264,7 @@ class Player:
         for blessing in purchasers:
             blessing.use()
 
+
         # Give re-roll tokens for any unused dice, and fail them.
         while len(self.ready_pool) > 0:
             self.ready_pool[0].consume(0)  # removes itself from list
@@ -273,6 +274,7 @@ class Player:
         # we'd double count.
         self.money += self.calculate_money()
         self.in_purchase_phase = True
+        self.ui.display_discount_and_money(self)
 
     def calculate_money(self):
         """
@@ -376,6 +378,7 @@ class Player:
         #artifact.is_restricted = True
         self.artifacts.append(artifact)
         self.master.board.remove(artifact.position, artifact)
+        artifact.position = None
         self.ui.display_add_artifact(self, artifact)
 
     def add_crown(self, crown):
@@ -383,6 +386,7 @@ class Player:
         if len(self.crowns) > self.master.N_CROWNS_BEFORE_VT:
             self.add_victory_token()
         self.master.board.remove(crown.position, crown)
+        crown.position = None
         self.victory_points += crown.points
         self.ui.display_add_crown(self, crown)
 
@@ -393,6 +397,7 @@ class Player:
         #altar.is_restricted = True
         self.altars.append(altar)
         self.master.board.remove(altar.position, altar)
+        altar.position = None
         self.ui.display_add_altar(self, altar)
         self.add_minor_reward(Reward('MINOR'))
 

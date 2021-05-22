@@ -21,7 +21,7 @@ class BoxWithImage(OutlinedBox):
         self.game_obj = game_obj
 
         img = self.load_crop_transform(img_path).convert_alpha()
-        self.image.blit(img, (self.BORDER_WIDTH, self.BORDER_WIDTH))
+        self.blit(img, (self.BORDER_WIDTH, self.BORDER_WIDTH))
 
     def load_crop_transform(self, img_path):
         """

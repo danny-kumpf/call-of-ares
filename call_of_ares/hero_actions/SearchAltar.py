@@ -42,3 +42,14 @@ class SearchAltar(DiceAction):
                       if isinstance(item, Altar)), None)
         valid = altar is not None
         return valid, altar
+
+    def transform(self):
+        target_info = TargetingInfo(self.hero.position,
+                                    [0, 1],
+                                    self.target_validity,
+                                    linear=False,
+                                    los=True,
+                                    wrap=False)
+        targets = self.master.board.get_valid_targets(target_info)
+        target_objs = [t[1] for t in targets]
+        return target_objs

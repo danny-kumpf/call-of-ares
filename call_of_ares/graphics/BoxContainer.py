@@ -84,7 +84,7 @@ class BoxContainer(OutlinedBox):
         Redraw all children
         :return:
         """
-        self.image = self.get_empty_image()
+        self.blit(self.get_empty_image(), (0, 0))
         self.create_pixel_map()  # clear
         for idx in range(self.children.n):
             self.draw_at(idx)
@@ -104,8 +104,7 @@ class BoxContainer(OutlinedBox):
         :return:
         """
         rect = self.children.rects[idx]
-        self.image.blit(self.children.graphics[idx].image,
-                        rect[0:2])
+        self.blit(self.children.graphics[idx].image, rect[0:2])
         for i in range(rect[0], rect[0] + rect[2] + 1):
             for j in range(rect[1], rect[1] + rect[3] + 1):
                 self.pixel_map[(i, j)] = [self.children.graphics[idx].game_obj]

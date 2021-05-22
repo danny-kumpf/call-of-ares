@@ -29,7 +29,7 @@ class DiceUpgradeIcon(BoxArray):
             left_color=self.grm.DICE_COLORS[self.game_obj.FROM],
             right_color=self.grm.DICE_COLORS[self.game_obj.INTO],
             border_w=2)
-        self.add(die_icon, 0, 0)
+        self.add(die_icon, 0, 0, 'die')
 
         price = BoxWithText(
             self.grm,
@@ -41,4 +41,11 @@ class DiceUpgradeIcon(BoxArray):
             text_clr=(0, 0, 0),
             border_w=1
         )
-        self.add(price, 1, 0)
+        self.add(price, 1, 0, 'price')
+
+    def update_cost(self):
+        """
+        Set the text of the price box to be equal to the game object's cost
+        :return:
+        """
+        self.children['price'][0].set_text('$%i' % self.game_obj.get_cost())

@@ -106,8 +106,7 @@ class BoxArray(OutlinedBox):
             self.children.graphics[idx].image,
             self.children.rects[idx][2:]
         )
-        self.image.blit(scaled_img,
-                        self.children.rects[idx][0:2])
+        self.blit(scaled_img, self.children.rects[idx][0:2])
 
     def get_bounding_rect_size(self):
         return self.bounding_rects[0][0][2:]

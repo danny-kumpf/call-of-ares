@@ -163,13 +163,25 @@ class UserInterface:
                         # to affect our selections.
                         self.master.grm.get_clicked(event.pos)
                         obj_list = []
-                    selectable = [o for o in obj_list
-                                  if o in self.active_prompt_list]
+                    selectable = []
+                    for o in obj_list:
+                        if o in self.active_prompt_list:
+                            selectable.append(o)
+                            idx = self.active_prompt_list.index(o)
+                        elif isinstance(o, tuple):
+                            # It's a board coorddinate
+                            valid_pos = [a.position if hasattr(a, 'position') else None
+                                         for a in self.active_prompt_list]
+                            if o in valid_pos:
+                                selectable.append(o)
+                                idx = valid_pos.index(o)
+                    # selectable = [o for o in obj_list
+                    #               if o in self.active_prompt_list]
                     if len(selectable) == 1:  # for now
                         if isinstance(selectable[0], BackAction):
                             input_for_item = '!BACK'
                         else:
-                            idx = self.active_prompt_list.index(selectable[0])
+                            #idx = self.active_prompt_list.index(selectable[0])
                             input_for_item = input_for(idx, selectable[0])
                         return '%s' % input_for_item
 
@@ -708,6 +720,7 @@ class UserInterface:
         self.master.grm.play_move()
         print('\nMoved %s from %s to %s' % (hero.NAME, origin, destination))
         self.master.grm.update()
+        self.master.grm.update_money(hero.player.index)
 
     def display_roll(self, die, required, success):
         modifier_str = ''
@@ -776,6 +789,7 @@ class UserInterface:
     def display_add_blessing(self, player, blessing):
         print('\n%s received %s' % (player.NAME, blessing.text))
         self.master.grm.add_blessing(player, blessing)
+        self.master.grm.update_money(player.index)
 
     def display_add_reward(self, player, reward):
         points_str = '' if reward.is_hidden else ' Points: %i' % reward.points
@@ -1070,6 +1084,7 @@ class UserInterface:
 
     def display_gain_money(self, n, player):
         print('\nPlayer %s gained $%i!' % (player.NAME, n))
+        self.master.grm.update_money(player.index)
         # print('\nPlayer %s gained $%i! Money: %i'i
         #       % (player.NAME, n, player.money+player.calculate_money()))
 
@@ -1077,3 +1092,8 @@ class UserInterface:
         print('Player %s: Moved %s die from %s to %s'
               % (die.player.NAME, die.NAME, mv_from, mv_to))
         self.master.grm.move_die(die, mv_from, mv_to)
+        self.master.grm.update_money(die.player.index)
+
+    def display_discount_and_money(self, player):
+        self.master.grm.update_dice_store(player)
+        self.master.grm.update_money(player.index)
