@@ -6,8 +6,8 @@ import copy
 
 
 class Die(Consumable):
-    def __init__(self, player):
-        super().__init__(player)
+    def __init__(self, master):
+        super().__init__(None, master)
         self.PHASE = 'PLAYER_ACTION'
         self.value = None
         self.text = None
@@ -28,22 +28,23 @@ class Die(Consumable):
         self.upgrades = []
         self.temp_roll_type_restriction = {}
         self.graphic = None
+        self.is_set = False
 
     def link_graphic(self):
         self.graphic = DieGraphic(self)
 
-    def set_player(self, player):
-        super().set_player(player)
-        for ug in self.upgrades:  # feels hacky. oh well.
-            if ug.is_restricted and self.player.victory_tokens > 0:
-                ug.is_restricted = False
-            # print(ug.player)
-            # print(ug.master)
-            # print(ug.ui)
-            # ug.player = player
-            # ug.master = self.master
-            # ug.ui = self.ui
-        self.link_graphic()
+    # def set_player(self, player):
+    #     super().set_player(player)
+    #     for ug in self.upgrades:  # feels hacky. oh well.
+    #         if ug.is_restricted and self.player.victory_tokens > 0:
+    #             ug.is_restricted = False
+    #         # print(ug.player)
+    #         # print(ug.master)
+    #         # print(ug.ui)
+    #         # ug.player = player
+    #         # ug.master = self.master
+    #         # ug.ui = self.ui
+    #     self.link_graphic()
 
     def _use(self, roll_types=None):
         self.is_being_used = True
@@ -83,6 +84,7 @@ class Die(Consumable):
         :param result:
         :return:
         """
+        self.is_set = False
         self.set_value(None)
         self.temp_roll_type_restriction = {}
 
@@ -119,7 +121,7 @@ class Die(Consumable):
                                                         allow_fail,
                                                         allow_mods)
         roll = self.value + self.modifier
-        self.set_value(None)  # Sets only stay for a SINGLE roll
+        self.is_set = False    # Sets only stay for a SINGLE roll
         self.roll_type = None  # this is only set during a roll
 
         return roll, success
@@ -203,15 +205,30 @@ class Die(Consumable):
         return validated_input
 
     def set_value(self, value):
+        """
+        Set the value on the die, and update various displays. This is called
+        ANY time the value on the die changes, not just for "set die" actions
+        :param value:
+        :return:
+        """
         self.value = value
         self.set_text()
+        self.ui.display_die_value(self)
+
+    def set(self, value):
+        """
+        Officially "set" this die such that the next roll will have this value
+        :return:
+        """
+        self.is_set = True
+        self.set_value(value)
 
     def get_value(self):
-        if self.value is None:
+        if not self.is_set:
             self.roll()
 
     def roll(self):
-        self.value = random.randint(1, 6)
+        self.set_value(random.randint(1, 6))
 
     def set_is_drawn(self, is_drawn):
         self.is_drawn = is_drawn

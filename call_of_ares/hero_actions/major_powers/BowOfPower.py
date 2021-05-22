@@ -27,7 +27,7 @@ class BowOfPower(MajorPower):
 
         # Move up to the amount rolled
         result = self.hero.move.use(max_move=min(roll, 6),
-                                    cancel_effect='CONTINUE')
+                                    cancel_effect='CONT')
 
         # Have to set this AFTER moving
         target_info = TargetingInfo(self.hero.position,

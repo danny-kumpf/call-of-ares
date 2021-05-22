@@ -608,5 +608,6 @@ class GameMaster:
         self.grm.display_resolving(action)
 
     def remove_resolving(self, action):
-        self.resolving.remove(action)
-        self.grm.not_resolving(action)
+        if action in self.resolving:
+            self.resolving.remove(action)
+            self.grm.not_resolving(action)

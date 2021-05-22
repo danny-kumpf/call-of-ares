@@ -1,13 +1,19 @@
 from call_of_ares.abstract.Blessing import Blessing
-
+from call_of_ares.misc.PopUpAction import PopUpAction
 
 class DiceModifier(Blessing):
-    def __init__(self, player):
-        super().__init__(player)
+    def __init__(self, master):
+        super().__init__(master)
         self.PHASE = 'FAILED_ROLL'
-        self.choices = ['Re-Roll', 'Add one']
+        self.choices = [PopUpAction(None, 'RR', master=master),
+                        PopUpAction(None, '+1', master=master)]
 
         self.text = None
+
+    def set_player(self, player):
+        self.player = player
+        for c in self.choices:
+            c.set_player(player)
 
     def _use(self, die):
         validated_input = self.ui.prompt_from_list(
@@ -15,13 +21,13 @@ class DiceModifier(Blessing):
             'Choices:',
             '(%s): Choose dice modification' % self.NAME,
             cancel_effect=None,
-            to_string=(lambda x: x)
+            to_string=(lambda x: x.NAME)
         )
         if validated_input is not None:
             if validated_input == 0:
                 die.roll()
             else:
-                die.value += 1  # Default I guess
+                die.set_value(die.value + 1)  # Default I guess
             self.consume()
 
     def get_valid_roll_types(self):

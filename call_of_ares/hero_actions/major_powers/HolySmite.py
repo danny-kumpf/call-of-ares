@@ -65,7 +65,7 @@ class HolySmite(MajorPower):
                 'Your unused blessings:',
                 ('Use a blessing to MOVE (any other input continues attack)'
                  ' (%i/%i)' % (i+1, self.N_ATTACKS)),
-                cancel_effect=None)
+                cancel_effect='CONT')
             if validated_input is not None:
                 move_res = self.hero.move.use(max_move=1, cancel_effect=None)
                 if move_res == 1:

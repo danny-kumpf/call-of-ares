@@ -9,4 +9,4 @@ class BlueDie(Die):
         self.set_text()
         self.modifier = 0
         self.BASE_VALID_ROLL_TYPES = {'SEARCH_CROWN', 'SEARCH_ARTIFACT'}
-        #self.link_graphic()
+        self.link_graphic()

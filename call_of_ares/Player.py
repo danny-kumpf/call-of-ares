@@ -21,6 +21,8 @@ from call_of_ares.misc.DicePurchasing import RedIntoYellow
 from call_of_ares.misc.DicePurchasing import YellowIntoGreen
 from call_of_ares.misc.DicePurchasing import GreenIntoPink
 from call_of_ares.blessings.GainMoney import GainMoney
+from call_of_ares.misc.BackAction import BackAction
+from call_of_ares.misc.PopUpAction import PopUpAction
 
 
 class Player:
@@ -49,9 +51,9 @@ class Player:
         }
 
         # Add the starting set of dice
-        spent_pool = ([WhiteDie(None) for i in range(4)]
-                      + [BlueDie(None) for i in range(1)]
-                      + [RedDie(None) for i in range(1)])
+        spent_pool = ([WhiteDie(self.master) for i in range(4)]
+                      + [BlueDie(self.master) for i in range(1)]
+                      + [RedDie(self.master) for i in range(1)])
         for d in spent_pool:
             self.add_die(d)
 
@@ -74,6 +76,25 @@ class Player:
             YellowIntoGreen(self, restricted=True),
             GreenIntoPink(self)
         ]
+
+        # "misc" actions
+        self.back_action = BackAction(self)
+        self.accept_action = PopUpAction(self, 'ACCEPT')
+        self.fail_action = PopUpAction(self, 'FAIL')
+        self.confirm_action = PopUpAction(self, 'CONFIRM')
+        self.take_minor_action = PopUpAction(self, 'MINOR')
+        self.set_die_actions = [
+            PopUpAction(self, '1'),
+            PopUpAction(self, '2'),
+            PopUpAction(self, '3'),
+            PopUpAction(self, '4'),
+            PopUpAction(self, '5'),
+            PopUpAction(self, '6'),
+        ]
+        # self.misc_actions = [
+        #     self.accept_action, self.fail_action, self.confirm_action
+        # ] + self.set_die_actions
+
         self.tokens = []
         self.add_token(RerollToken, 1)
         self.add_token(DieRollPlusOneToken, 1)
@@ -135,8 +156,6 @@ class Player:
         blsg.set_player(self)
         self.blessings.append(blsg)
 
-
-
         #self.blessings.append(blsg)
         # self.blessings.append(blsg)
         # self.blessings.append(blsg)
@@ -147,7 +166,7 @@ class Player:
         # self.add_token(CycleDieToken, 25)
         # self.add_token(RerollToken, 50)
         for i in range(5):
-            self.add_die(YellowDie(None))
+            self.add_die(PinkDie(self.master))
 
         #self.victory_tokens = 5
         self.successful_hits = 3

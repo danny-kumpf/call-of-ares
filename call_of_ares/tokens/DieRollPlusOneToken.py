@@ -12,7 +12,7 @@ class DieRollPlusOneToken(Token):
     def _use(self, die):
         n = 1  # self.ui.prompt_n_tokens(self)
         if n is not None:
-            die.value += n
+            die.set_value(die.value + n)
             self.consume(n)
 
     def get_valid_roll_types(self):

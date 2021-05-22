@@ -36,7 +36,7 @@ class Influence(MinorPower):
                 value = self.ui.prompt_set_die(die_to_set, cancel_effect='FORCE')
                 if value is None:  # turn timed out
                     value = 6
-                die_to_set.set_value(value)
+                die_to_set.set(value)
                 die_to_set.set_is_drawn(True)  # always consume for lower amount
                 # Remove the other from your ready pool
                 rmv_die = next((die for die in self.drawn_dice

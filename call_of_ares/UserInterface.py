@@ -1,6 +1,9 @@
 import call_of_ares.misc.slugify as slugify
+from call_of_ares.misc.PopUpAction import PopUpAction
+from call_of_ares.misc.BackAction import BackAction
 from call_of_ares.abstract.Token import Token
 import random
+import copy
 import time
 import sys
 try:
@@ -163,8 +166,11 @@ class UserInterface:
                     selectable = [o for o in obj_list
                                   if o in self.active_prompt_list]
                     if len(selectable) == 1:  # for now
-                        idx = self.active_prompt_list.index(selectable[0])
-                        input_for_item = input_for(idx, selectable[0])
+                        if isinstance(selectable[0], BackAction):
+                            input_for_item = '!BACK'
+                        else:
+                            idx = self.active_prompt_list.index(selectable[0])
+                            input_for_item = input_for(idx, selectable[0])
                         return '%s' % input_for_item
 
             # Or, get inputs from the keyboard
@@ -190,7 +196,7 @@ class UserInterface:
 
         return user_input
 
-    def begin_prompt(self, prompt_list):
+    def begin_prompt(self, prompt_list, cancel_effect=None):
         """
         The things in prompt_list are the items we can select for this prompt.
         If an object is clicked after we call begin_prompt and before we call
@@ -202,7 +208,22 @@ class UserInterface:
           these as placeholders in the list to make the indexes work out
         :return:
         """
-        self.active_prompt_list = prompt_list
+
+        self.active_prompt_list = copy.copy(prompt_list)
+        for item in self.active_prompt_list:
+            if isinstance(item, PopUpAction):
+                self.master.grm.add_misc_action(item)
+
+        player = self.master.active_player
+        if player is not None:
+            # Append the back action, allowing it to be clicked. If it's
+            # clicked, the user input index will be outside the bounds of the
+            # prompt_list, and so it will cancel/go back
+            if not cancel_effect == 'FORCE':
+                player.back_action.graphic.set_text(
+                    player.back_action.get_text(cancel_effect))
+                self.active_prompt_list.append(player.back_action)
+
         for item in self.active_prompt_list:
             if hasattr(item, 'graphic') and not item.graphic is None:
                 item.graphic.highlight()
@@ -212,6 +233,9 @@ class UserInterface:
             if hasattr(item, 'graphic') and not item.graphic is None:
                 item.graphic.un_highlight()
         self.active_prompt_list = []
+        player = self.master.active_player
+        if player is not None:
+            self.master.grm.reset_misc_actions(player)
 
     def prompt_action(self, valid_actions, cancel_effect=None):
         """
@@ -220,7 +244,7 @@ class UserInterface:
         :return:
             None if user cancels, else an integer index into the action list
         """
-        self.begin_prompt(valid_actions)
+        self.begin_prompt(valid_actions, cancel_effect)
 
         print('\nAvailable Actions:')
         n_hidden = 0
@@ -264,7 +288,7 @@ class UserInterface:
             print('    %i: Entity: %s%s | Position: %s'
                   % (idx, name, hp, target[0]))
 
-        self.begin_prompt([t[0] for t in targets])
+        self.begin_prompt([t[0] for t in targets], cancel_effect)
         raw_input = self.get_raw_input('Select a target >> ')
         self.end_prompt()
 
@@ -295,7 +319,7 @@ class UserInterface:
         for idx, target in enumerate(heroes):
             print('    %i: %s' % (idx, heroes[idx].NAME))
 
-        self.begin_prompt([h.position for h in heroes])
+        self.begin_prompt([h.position for h in heroes], cancel_effect)
         raw_input = self.get_raw_input('Select a hero >> ')
         self.end_prompt()
 
@@ -321,7 +345,8 @@ class UserInterface:
         for bdx, blessing in enumerate(blessings):
             print('    %i: %s' % (bdx+1, blessing.text))
 
-        self.begin_prompt(['0'] + blessings)
+        player = self.master.active_player
+        self.begin_prompt([player.take_minor_action] + blessings, cancel_effect)
         raw_input = self.get_raw_input('Select a reward >> ')
         self.end_prompt()
 
@@ -336,7 +361,8 @@ class UserInterface:
         return validated_input
 
     def prompt_set_die(self, die, cancel_effect=None):
-        self.begin_prompt([])
+        prompt_list = ['0'] + die.player.set_die_actions  # for indexes to work
+        self.begin_prompt(prompt_list, cancel_effect)
         raw_input = self.get_raw_input('\nSet %s die to any value >> ' % die.NAME)
         self.end_prompt()
 
@@ -356,16 +382,21 @@ class UserInterface:
         else:
             success_str = ' (=SUCCESS)' if success else ' (=FAIL)'
         self.display_roll(die, required, success)
+        prompt_list = []
         if allow_fail:
             print('    0: Fail die')
             valid_choices = range(len(fail_actions) + 2)
+            prompt_list.append(die.player.fail_action)
         else:
+            prompt_list.append(['0'])
             valid_choices = range(1, len(fail_actions) + 2)
         print('    1: Accept die%s' % success_str)
+        prompt_list.append(die.player.accept_action)
         for idx in range(len(fail_actions)):
             print('    %i: %s' % (idx+2, fail_actions[idx].text))
+        prompt_list = prompt_list + fail_actions
 
-        self.begin_prompt(['0', '1'] + fail_actions)
+        self.begin_prompt(prompt_list, cancel_effect)
         raw_input = self.get_raw_input('Accept or Fail roll >> ')
         self.end_prompt()
 
@@ -387,7 +418,8 @@ class UserInterface:
               '      (any other selection defaults to "No")')
         print('    1: Yes, cancel it')
 
-        self.begin_prompt([])
+        confirm = self.master.active_player.confirm_action
+        self.begin_prompt([['0'], confirm], cancel_effect=None)
         raw_input = self.get_raw_input('Cancel? >> ')
         self.end_prompt()
 
@@ -408,7 +440,8 @@ class UserInterface:
               '      (any other selection defaults to "No")')
         print('    1: Yes, do it')
 
-        self.begin_prompt([])
+        confirm = self.master.active_player.confirm_action
+        self.begin_prompt([['0'], confirm], cancel_effect=None)
         raw_input = self.get_raw_input('Proceed with %s? >> ' % action.text)
         self.end_prompt()
 
@@ -422,7 +455,7 @@ class UserInterface:
         return validated_input
 
     def prompt_n_tokens(self, token, cancel_effect=None):
-        self.begin_prompt([])
+        self.begin_prompt([], cancel_effect)
         raw_input = self.get_raw_input('Use how many %s? >>' % token.NAME)
         self.end_prompt()
 
@@ -455,7 +488,7 @@ class UserInterface:
 
             print(this_dir_str)
 
-        self.begin_prompt([t[0] for t in targets])
+        self.begin_prompt([t[0] for t in targets], cancel_effect)
         raw_input = self.get_raw_input('Select a group of targets >> ')
         self.end_prompt()
 
@@ -470,7 +503,7 @@ class UserInterface:
         self.master.grm.update()
         return validated_input
 
-    def prompt_fortitude(self, player, cancel_effect=None):
+    def prompt_fortitude(self, choices, player, cancel_effect=None):
         print('\nDraw 2 dice, or place 2 dice from your spent pool into your ready pool:')
         print('    0: Draw 2 dice')
         spent_strs = [player.spent_pool[idx].text
@@ -484,7 +517,7 @@ class UserInterface:
             spent_str = '\n'.join(print_strs)
         print(spent_str)
 
-        self.begin_prompt([])
+        self.begin_prompt(choices, cancel_effect)
         raw_input = self.get_raw_input('Select an option >> ')
         self.end_prompt()
 
@@ -507,7 +540,7 @@ class UserInterface:
         raw_input = self.get_raw_input('\nName of Player %i >> ' % n)
         return slugify.slugify(raw_input)
 
-    def hendle_info_request(self):
+    def handle_info_request(self):
         validated_input = self.prompt_from_list(
             self.INFO_OPTIONS,
             'Available INFO options:',
@@ -518,13 +551,13 @@ class UserInterface:
         if validated_input is not None:
             self.INFO_OPTIONS[validated_input][1]()
 
-    def prompt_fail_adept_attack(self, cancel_effect=None):
+    def prompt_fail_adept_attack(self, choices, cancel_effect=None):
         print('\nChoices for ADEPT ATTACK cancel:')
         print('    0: Fail the die')
         print('    1: Put the die back in Ready Pool (any other action'
               ' defaults to 1)')
 
-        self.begin_prompt([])
+        self.begin_prompt(choices, cancel_effect)
         raw_input = self.get_raw_input('Select an option >> ')
         self.end_prompt()
 
@@ -569,7 +602,7 @@ class UserInterface:
             valid_inputs.append(input_for_item)
             print('    %s: %s' % (input_for_item, to_string(item)))
 
-        self.begin_prompt(items)
+        self.begin_prompt(items, cancel_effect)
         raw_input = self.get_raw_input('%s >> ' % prompt_str, input_for)
         self.end_prompt()
 
@@ -608,13 +641,13 @@ class UserInterface:
                 return None
 
             if self.is_info_request(user_input):
-                self.hendle_info_request()
+                self.handle_info_request()
                 return calling_fn(*args)
             elif self.is_help_request(user_input):
                 print(self.HELP_MESSAGE)
                 return calling_fn(*args)
 
-            if cancel_effect is not None:
+            if cancel_effect is not None and cancel_effect != 'CONT':
                 if cancel_effect == 'FORCE':
                     selected = 0  # 0 means "dont cancel"
                     self.display_forced_redo(valid_inputs)
@@ -694,6 +727,10 @@ class UserInterface:
               % (die.roll_type, die.value, modifier_str, result_str))
 
         #die.graphic.set_text('%i' % die.value)
+
+    def display_die_value(self, die):
+        val_str = '' if die.value is None else '%i' % die.value
+        die.graphic.set_text('%s' % val_str)
 
     def display_take_damage(self, hero):
         self.master.grm.play_hitmarker()

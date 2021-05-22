@@ -1,4 +1,7 @@
 from call_of_ares.abstract.MajorPower import MajorPower
+from call_of_ares.abstract.Action import Action
+from call_of_ares.graphics.BoxWithText import BoxWithText
+from call_of_ares.misc.PopUpAction import PopUpAction
 
 
 class Fortitude(MajorPower):
@@ -9,6 +12,8 @@ class Fortitude(MajorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.drawn_dice = []
         self.uses_this_turn = 0
+        self.choices = [PopUpAction(self.player, 'BAG'),
+                        PopUpAction(self.player, 'SPENT')]
 
     def _use(self, die):
         """
@@ -32,7 +37,7 @@ class Fortitude(MajorPower):
 
                 # Choose whether to draw or take from spent
                 validated_input = self.ui.prompt_fortitude(
-                    self.player, cancel_effect='FORCE')
+                    self.choices, self.player, cancel_effect='FORCE')
                 if validated_input is None:  # turn timed out.
                     return 0  # we can fail here, since we didnt draw any dice
 
@@ -78,7 +83,7 @@ class Fortitude(MajorPower):
                 value = self.ui.prompt_set_die(die_to_set, cancel_effect='FORCE')
                 if value is None:  # turn timed out
                     value = 6
-                die_to_set.set_value(value)
+                die_to_set.set(value)
 
                 # Mark the dice as drawn
                 for die in self.drawn_dice:
@@ -102,3 +107,53 @@ class Fortitude(MajorPower):
         :return:
         """
         return die in self.player.spent_pool and die not in self.drawn_dice
+
+
+class DrawFromBag(Action):
+    """
+    Set a die to this value
+    """
+    def __init__(self, player):
+        super().__init__(player)
+        self.NAME = 'BAG'
+        self.text = self.NAME
+        self.link_grpahic()
+
+    def get_text(self):
+        return self.text
+
+    def link_grpahic(self):
+        self.graphic = BoxWithText(
+            self.master.grm,
+            size=(80, 65),
+            color=(150, 150, 150),
+            text=self.NAME,
+            text_sz=30,
+            text_clr=(0, 0, 0),
+            game_obj=self
+        )
+
+
+class DrawFromSpent(Action):
+    """
+    Set a die to this value
+    """
+    def __init__(self, player):
+        super().__init__(player)
+        self.NAME = 'SPENT'
+        self.text = self.NAME
+        self.link_grpahic()
+
+    def get_text(self):
+        return self.text
+
+    def link_grpahic(self):
+        self.graphic = BoxWithText(
+            self.master.grm,
+            size=(80, 65),
+            color=(150, 150, 150),
+            text=self.NAME,
+            text_sz=30,
+            text_clr=(0, 0, 0),
+            game_obj=self
+        )

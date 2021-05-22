@@ -1,6 +1,7 @@
 from call_of_ares.misc.TargetingInfo import TargetingInfo
 from call_of_ares.abstract.MinorPower import MinorPower
 from call_of_ares.tokens.DieRollPlusOneToken import DieRollPlusOneToken
+from call_of_ares.misc.PopUpAction import PopUpAction
 
 
 class AdeptAttack(MinorPower):
@@ -10,6 +11,8 @@ class AdeptAttack(MinorPower):
         self.NAME = 'ADEPT ATTACK'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.N_DRP1 = 2
+        self.choices = [PopUpAction(self.player, 'FAIL'),
+                        PopUpAction(self.player, 'KEEP')]
 
     def _use(self, die):
         target_info = TargetingInfo(self.hero.position,
@@ -28,7 +31,7 @@ class AdeptAttack(MinorPower):
 
         if result == -1:
             # No targets or user cancelled
-            validated_input = self.ui.prompt_fail_adept_attack()
+            validated_input = self.ui.prompt_fail_adept_attack(self.choices)
             if validated_input == 0:
                 result = 0
 

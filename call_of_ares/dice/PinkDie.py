@@ -12,4 +12,4 @@ class PinkDie(Die):
             'MOVE', 'SEARCH_CROWN', 'SEARCH_ARTIFACT', 'ATTACK', 'SEARCH_ALTAR',
             'MINOR_POWER', 'MAJOR_POWER'
         }
-        #self.link_graphic()
+        self.link_graphic()

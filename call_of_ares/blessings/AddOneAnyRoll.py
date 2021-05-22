@@ -9,7 +9,7 @@ class AddOneAnyRoll(Blessing):
         self.link_graphic('blessing_plus_one_any.png')
 
     def _use(self, die):
-        die.value += 1
+        die.set_value(die.value + 1)
         self.consume()
 
     def get_valid_roll_types(self):
