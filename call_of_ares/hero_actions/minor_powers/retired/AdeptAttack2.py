@@ -10,7 +10,7 @@ class AdeptAttack2(MinorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.N_MONEY = 2
 
-    def use(self, die):
+    def _use(self, die):
         """
         Re-use an artifact you've used this game. Gain a Cycle Die Token.
         :param die:

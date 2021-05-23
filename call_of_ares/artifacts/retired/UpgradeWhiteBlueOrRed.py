@@ -9,7 +9,7 @@ class UpgradeWhiteBlueOrRed(Artifact):
                      ' Ready Pool, Purchase Pool, or Spent Pool')
         self.PHASE = 'PLAYER_ACTION'
 
-    def use(self):
+    def _use(self):
         dice = self.player.get_valid_dice(self.validity_fn)
         upgrade_actions = []
         for die in dice:

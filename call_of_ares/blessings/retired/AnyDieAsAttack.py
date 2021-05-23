@@ -8,7 +8,7 @@ class AnyDieAsAttack(Blessing):
         self.text = 'Blessing: Use any die to ATTACK'
         self.valid_dice = {'WHITE', 'BLUE', 'RED', 'YELLOW', 'GREEN', 'PINK'}
 
-    def use(self):
+    def _use(self):
         die = self.master.get_die(self.player,
                                   self.dice_validity,
                                   cancel_effect=None)

@@ -9,7 +9,7 @@ class YellowAsMajorPower(DiceAction, Blessing):
         self.PHASE = 'DICE_ACTION'
         self.text = 'Blessing: Use a YELLOW die for a MAJOR POWER'
 
-    def use(self, die):
+    def _use(self, die):
         action = self.master.get_action(self.player,
                                         self.action_validity,
                                         cancel_effect=None)

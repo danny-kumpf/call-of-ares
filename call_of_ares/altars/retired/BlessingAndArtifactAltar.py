@@ -16,7 +16,7 @@ class BlessingAndArtifactAltar(Altar):
             'graphics', 'board_objects', 'major_altar.png')
         self.link_graphic()
 
-    def use(self):
+    def _use(self):
         # Search an artifact
         got_artifact = False
         hero = self.master.get_hero(self.player,

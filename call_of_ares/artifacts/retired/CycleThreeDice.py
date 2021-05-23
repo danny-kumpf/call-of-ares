@@ -7,7 +7,7 @@ class CycleThreeDice(Artifact):
         self.text = 'Artifact: Draw three dice and then discard three dice'
         self.PHASE = 'PLAYER_ACTION'
 
-    def use(self):
+    def _use(self):
         self.player.draw_dice(3)
         for i in range(3):
             self.ui.display_discard_die(i+1, 3)

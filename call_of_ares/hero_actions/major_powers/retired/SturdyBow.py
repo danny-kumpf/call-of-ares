@@ -9,7 +9,7 @@ class SturdyBow(MajorPower):
         self.NAME = 'STURDY BOW'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
-    def use(self, die):
+    def _use(self, die):
         target_info = TargetingInfo(self.hero.position,
                                     [4],
                                     self.hero.attack.target_validity,

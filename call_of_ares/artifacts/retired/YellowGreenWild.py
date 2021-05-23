@@ -8,7 +8,7 @@ class YellowGreenWild(Artifact):
         self.text = 'Artifact: Use a YELLOW or GREEN die for any action'
         self.valid_dice = {'YELLOW', 'GREEN'}
 
-    def use(self):
+    def _use(self):
         die = self.master.get_die(self.player,
                                   self.dice_validity,
                                   cancel_effect=None)

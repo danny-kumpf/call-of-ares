@@ -9,7 +9,7 @@ class DeterminedAttack(MajorPower):
         self.NAME = 'DETERMINED ATTACK'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
-    def use(self, die):
+    def _use(self, die):
 
         # You may use any blessing to move the TEMPLAR one space
         while len(self.player.blessings) > 0:
