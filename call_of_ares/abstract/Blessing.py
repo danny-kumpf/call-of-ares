@@ -1,5 +1,5 @@
 from call_of_ares.abstract.Consumable import Consumable
-from call_of_ares.graphics.BoxWithImage import BoxWithImage
+from call_of_ares.graphics.BlessingGraphic import BlessingGraphic
 import os
 
 
@@ -16,11 +16,12 @@ class Blessing(Consumable):
     def consume(self):
         self.player.blessings.remove(self)
         self.player.used_blessings.append(self)
+        self.ui.display_consume(self)
 
     def link_graphic(self, file_name):
         sprite_path = os.path.join(
             'graphics', 'consumables', file_name)
-        self.graphic = BoxWithImage(
+        self.graphic = BlessingGraphic(
             self.master.grm,
             (65, 65),
             sprite_path,

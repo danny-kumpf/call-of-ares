@@ -1,6 +1,7 @@
 from call_of_ares.abstract.Artifact import Artifact
 from call_of_ares.misc.TargetingInfo import TargetingInfo
 import random
+import os
 
 
 class RainOfFire(Artifact):
@@ -9,6 +10,9 @@ class RainOfFire(Artifact):
         self.text = 'Artifact: Use any die for RAIN OF FIRE!'
         self.PHASE = 'PLAYER_ACTION'
         self.N_HITS = 4
+        self.link_graphic(os.path.join('graphics',
+                                       'board_objects',
+                                       'any_die_as_minor_unused.png'))
 
     def _use(self):
         result = 0

@@ -138,8 +138,37 @@ class LeftPanelGraphic(OutlinedBox):
         self.add_child('blessings', blessings, blessings_rect)
 
         stats_top = blessings_rect[1] + blessings_rect[3] + 10
-        stats_rect = pygame.Rect(
+
+
+        # misc_rect = pygame.Rect(
+        #     stats_rect[0] + stats_rect[2] + 10,
+        #     stats_rect[1],
+        #     250,
+        #     110)
+        misc_rect = pygame.Rect(
             self.BORDER_WIDTH+10,
+            stats_top,
+            290,
+            110)
+        misc = LabeledBoxContainer(self.grm,
+                                   size=misc_rect[2:],
+                                   orientation=X_ORIENT,
+                                   text='MISC',
+                                   text_sz=30,
+                                   text_clr=self.WHITE,
+                                   header_clr=self.grm.DARK_PLAYER_COLORS[player_idx],
+                                   box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
+                                   border_w=self.CONTAINER_BW,
+                                   border_clr=self.BLACK)
+        self.add_child('misc', misc, misc_rect)
+
+        # stats_rect = pygame.Rect(
+        #     self.BORDER_WIDTH+10,
+        #     stats_top,
+        #     110,
+        #     self.size[1] - (stats_top + self.BORDER_WIDTH + 10))
+        stats_rect = pygame.Rect(
+            misc_rect[0] + misc_rect[2] + 10,
             stats_top,
             110,
             self.size[1] - (stats_top + self.BORDER_WIDTH + 10))
@@ -153,23 +182,6 @@ class LeftPanelGraphic(OutlinedBox):
                              border_clr=self.BLACK,
                              player_idx=player_idx)
         self.add_child('stats', stats, stats_rect)
-
-        misc_rect = pygame.Rect(
-            stats_rect[0] + stats_rect[2] + 10,
-            stats_rect[1],
-            250,
-            110)
-        misc = LabeledBoxContainer(self.grm,
-                                   size=misc_rect[2:],
-                                   orientation=X_ORIENT,
-                                   text='MISC',
-                                   text_sz=30,
-                                   text_clr=self.WHITE,
-                                   header_clr=self.grm.DARK_PLAYER_COLORS[player_idx],
-                                   box_clr=self.grm.LIGHT_PLAYER_COLORS[player_idx],
-                                   border_w=self.CONTAINER_BW,
-                                   border_clr=self.BLACK)
-        self.add_child('misc', misc, misc_rect)
 
         # store_rect = pygame.Rect(
         #     stats_rect[0] + stats_rect[2] + 10, 600, 310, 165)

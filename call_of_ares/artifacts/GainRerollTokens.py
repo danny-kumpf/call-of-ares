@@ -1,5 +1,6 @@
 from call_of_ares.abstract.Artifact import Artifact
 from call_of_ares.tokens.RerollToken import RerollToken
+import os
 
 
 class GainRerollTokens(Artifact):
@@ -8,6 +9,9 @@ class GainRerollTokens(Artifact):
         self.PHASE = 'PLAYER_ACTION'
         self.N_TOKENS = 2
         self.text = 'Artifact: Gain %i REROLL TOKENS' % self.N_TOKENS
+        self.link_graphic(
+            os.path.join(self.GRAPHIC_DIR, 'gain_reroll_tokens_unused.png'),
+            os.path.join(self.GRAPHIC_DIR, 'gain_reroll_tokens_used.png'))
 
     def _use(self):
         self.player.add_token(RerollToken, self.N_TOKENS)

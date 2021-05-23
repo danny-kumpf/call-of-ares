@@ -1,4 +1,5 @@
 from call_of_ares.abstract.Artifact import Artifact
+import os
 
 
 class AnyDieAsYellow(Artifact):
@@ -7,6 +8,9 @@ class AnyDieAsYellow(Artifact):
         self.PHASE = 'PLAYER_ACTION'
         self.text = 'Artifact: Use any die for a MINOR_POWER or ALTAR roll'
         self.valid_dice = {'WHITE', 'RED', 'BLUE', 'YELLOW', 'GREEN', 'PINK'}
+        self.link_graphic(
+            os.path.join(self.GRAPHIC_DIR, 'any_die_as_minor_unused.png'),
+            os.path.join(self.GRAPHIC_DIR, 'any_die_as_minor_used.png'))
 
     def _use(self):
         valid_dice = self.player.get_valid_dice(self.dice_validity)

@@ -7,24 +7,35 @@ import pygame
 
 
 class BoardObjectGraphic(Graphical):
-    def __init__(self, game_obj, img_path):
+    def __init__(self, game_obj, img_path, unused_img_path=None,
+                 used_image_path=None):
         super().__init__(game_obj.master.grm, size=(65, 65))
         self.game_obj = game_obj
 
-        self.image = pygame.image.load(img_path)
+        self.base_image = pygame.image.load(img_path).convert_alpha()
+        if unused_img_path is not None:
+            self.unused_image = pygame.image.load(unused_img_path).convert_alpha()
+        else:
+            self.unused_image = None
+        if used_image_path is not None:
+            self.used_image = pygame.image.load(used_image_path).convert_alpha()
+        else:
+            self.used_image = None
+
         #self.blit(loaded, (0, 0))
-        if self.image.get_alpha():
-            self.image = self.image.convert_alpha()
+        if self.base_image.get_alpha():
+            self.base_image = self.base_image.convert_alpha()
             # self.base_image = self.image.convert_alpha()
         else:
-            self.image = self.image.convert()
-            self.image.set_colorkey((255, 0, 255))
+            self.base_image = self.base_image.convert()
+            self.base_image.set_colorkey((255, 0, 255))
             # self.base_image = self.image.convert()
             # self.base_image.set_colorkey((255, 0, 255))
 
-        self.size = self.image.get_rect()[2:]  # should match above
+        self.size = self.base_image.get_rect()[2:]  # should match above
         self.disp_coords = []
         self.last_update_disp_coords = []
+        self.image = self.base_image.copy()
 
     def draw(self, area=None, alpha=None):
         """
@@ -114,3 +125,14 @@ class BoardObjectGraphic(Graphical):
         else:
             self.grm.board.update()
             self.grm.redraw_board()
+
+    def switch_to_unused(self):
+        #self.base_image = self.unused_image.copy()
+        self.blit(self.unused_image, (0, 0))
+        for p in self.parents:
+            p.redraw_child(self)
+
+    def switch_to_used(self):
+        self.blit(self.used_image, (0, 0))
+        for p in self.parents:
+            p.redraw_child(self)

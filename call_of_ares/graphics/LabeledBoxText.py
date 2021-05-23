@@ -50,3 +50,6 @@ class LabeledBoxText(Graphical):
         self.add_child('box', box, box_rect)
 
         self.redraw()
+
+    def set_text(self, text):
+        self.children['box'][0].set_text(text)

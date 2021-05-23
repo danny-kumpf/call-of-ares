@@ -2,6 +2,9 @@ import call_of_ares.misc.slugify as slugify
 from call_of_ares.misc.PopUpAction import PopUpAction
 from call_of_ares.misc.BackAction import BackAction
 from call_of_ares.abstract.Token import Token
+from call_of_ares.abstract.Artifact import Artifact
+from call_of_ares.abstract.Altar import Altar
+from call_of_ares.abstract.Blessing import Blessing
 import random
 import copy
 import time
@@ -153,16 +156,17 @@ class UserInterface:
             # Get inputs from mouse selections
             for event in pygame.fastevent.get():
                 if hasattr(event, 'pos'):
-                    if self.master.grm.left_panel.idx == self.master.player_idx:
-                        # Only set the obj_list if the click is coming from the
-                        # tableu of the active player
-                        obj_list = self.master.grm.get_clicked(event.pos)
-                    else:
-                        # But, we still need to call get_clicked to allow you to
-                        # click on things for other tableus. Just dont want it
-                        # to affect our selections.
-                        self.master.grm.get_clicked(event.pos)
-                        obj_list = []
+                    obj_list = self.master.grm.get_clicked(event.pos)
+                    # if self.master.grm.left_panel.idx == self.master.player_idx:
+                    #     # Only set the obj_list if the click is coming from the
+                    #     # tableu of the active player
+                    #     obj_list = self.master.grm.get_clicked(event.pos)
+                    # else:
+                    #     # But, we still need to call get_clicked to allow you to
+                    #     # click on things for other tableus. Just dont want it
+                    #     # to affect our selections.
+                    #     self.master.grm.get_clicked(event.pos)
+                    #     obj_list = []
                     selectable = []
                     for o in obj_list:
                         if o in self.active_prompt_list:
@@ -712,6 +716,9 @@ class UserInterface:
         print('\n--- CURRENT PLAYER: %s (%s) ---' % (player.NAME, player.color))
         self.master.grm.update_active_player()
 
+    def display_all_blessings_usable(self, player):
+        for b in player.blessings:
+            b.graphic.switch_to_unused()
 
     def display_round_start(self):
         print('\n--- CURRENT ROUND: %i ---' % self.master.round)
@@ -742,13 +749,16 @@ class UserInterface:
         #die.graphic.set_text('%i' % die.value)
 
     def display_die_value(self, die):
-        val_str = '' if die.value is None else '%i' % die.value
+        mod_str = '' if die.modifier == 0 else '+%i' % die.modifier
+        val_str = '' if die.value is None else '%i%s' % (die.value, mod_str)
         die.graphic.set_text('%s' % val_str)
 
     def display_take_damage(self, hero):
         self.master.grm.play_hitmarker()
         print('\nHero %s was hit! Health remaining: %i -> %i'
               % (hero.NAME, hero.health+1, hero.health))
+        hero.hero_card_graphic.children['life'][0].set_text(
+            '%i/%i' % (hero.health, hero.BASE_HEALTH))
 
     def display_add_hit(self, player):
         self.master.grm.update_stats(player)
@@ -756,6 +766,8 @@ class UserInterface:
     def display_heal(self, hero, orig_hp):
         print('\nHero %s was healed! Health remaining: %i -> %i'
               % (hero.NAME, orig_hp, hero.health))
+        hero.hero_card_graphic.children['life'][0].set_text(
+            '%i/%i' % (hero.health, hero.BASE_HEALTH))
 
     def display_hero_death(self, hero):
         self.master.grm.play_death()
@@ -766,6 +778,7 @@ class UserInterface:
     def display_add_artifact(self, player, artifact):
         disp_str = artifact.NAME if artifact.is_hidden else artifact.text
         print('\n%s picked up: %s' % (player.NAME, disp_str))
+        artifact.graphic.switch_to_unused()
         self.master.grm.add_artifact(player, artifact)
         self.master.grm.update()  # remove artifact
 
@@ -806,6 +819,7 @@ class UserInterface:
     def display_add_altar(self, player, altar):
         disp_str = altar.NAME if altar.is_hidden else altar.text
         print('\n%s received %s' % (player.NAME, disp_str))
+        altar.graphic.switch_to_unused()
         self.master.grm.add_altar(player, altar)
         self.master.grm.update()  # remove altar
 
@@ -815,6 +829,7 @@ class UserInterface:
 
     def display_purchase_phase(self, player):
         print('\nMONEY remaining: %i' % player.money)
+        self.master.grm.update_money(player.index)
 
     def display_bow_of_power(self, i):
         if i == 0:
@@ -875,6 +890,8 @@ class UserInterface:
     def display_revive_hero(self, hero):
         print('\nHero %s has spawned at position %s!'
               % (hero.NAME, hero.position))
+        hero.hero_card_graphic.children['life'][0].set_text(
+            '%i/%i' % (hero.health, hero.BASE_HEALTH))
         self.master.grm.update()  # show hero
 
     def display_game_end(self, show_winner=True):
@@ -1069,6 +1086,13 @@ class UserInterface:
         print('\nPlayer %s used up %s%s' % (obj.player.NAME, n_str, obj.text))
         if isinstance(obj, Token):
             obj.graphic.set_counter()
+        elif (
+            isinstance(obj, Artifact)
+            or isinstance(obj, Altar)
+            or isinstance(obj, Blessing)
+        ):
+            # Change the graphic from the "unused" version to the "used" version
+            obj.graphic.switch_to_used()
 
     def display_determined_attack(self):
         print('\nYou may use any of your blessings to move the TEMPLAR one space')

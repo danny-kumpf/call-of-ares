@@ -11,9 +11,11 @@ class HealAltar(Altar):
         self.REQUIRED_ROLL = 2
 
         # Create and link the graphic
-        self.sprite_path = os.path.join(
-            'graphics', 'board_objects', 'heal_altar.png')
-        self.link_graphic()
+        self.link_graphic(
+            os.path.join(self.GRAPHIC_DIR, 'heal_altar.png'),
+            os.path.join(self.GRAPHIC_DIR, 'heal_altar_unused.png'),
+            os.path.join(self.GRAPHIC_DIR, 'heal_altar_used.png')
+        )
 
     def _use(self):
         hero = self.master.get_hero(self.player, self.validity_fn)

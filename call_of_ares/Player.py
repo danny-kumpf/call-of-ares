@@ -487,6 +487,7 @@ class Player:
         # Make any used blessings available again
         while len(self.used_blessings) > 0:
             self.blessings.append(self.used_blessings.pop(0))
+        self.ui.display_all_blessings_usable(self)
 
         # Reset spend modifiers
         self.purchase_discount = 0

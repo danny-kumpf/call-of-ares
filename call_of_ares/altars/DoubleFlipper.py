@@ -11,11 +11,14 @@ class DoubleFlipper(Altar):
         self.text = 'Major Altar: Double Flipper!'
         self.PHASE = 'PLAYER_ACTION'
         self.num_flips = 4
+        self.REQUIRED_ROLL = 3
 
         # Create and link the graphic
-        self.sprite_path = os.path.join(
-            'graphics', 'board_objects', 'major_altar.png')
-        self.link_graphic()
+        self.link_graphic(
+            os.path.join(self.GRAPHIC_DIR, 'major_altar.png'),
+            os.path.join(self.GRAPHIC_DIR, 'double_flipper_unused.png'),
+            os.path.join(self.GRAPHIC_DIR, 'double_flipper_used.png')
+        )
 
     def _use(self):
         result = 0

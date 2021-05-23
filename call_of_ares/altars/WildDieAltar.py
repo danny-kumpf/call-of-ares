@@ -12,9 +12,11 @@ class WildDieAltar(Altar):
         self.valid_dice = {'WHITE', 'BLUE', 'RED', 'YELLOW', 'GREEN', 'PINK'}
 
         # Create and link the graphic
-        self.sprite_path = os.path.join(
-            'graphics', 'board_objects', 'major_altar.png')
-        self.link_graphic()
+        self.link_graphic(
+            os.path.join(self.GRAPHIC_DIR, 'major_altar.png'),
+            os.path.join(self.GRAPHIC_DIR, 'wild_die_altar_unused.png'),
+            os.path.join(self.GRAPHIC_DIR, 'wild_die_altar_used.png')
+        )
 
     def _use(self):
         valid_dice = self.player.get_valid_dice(self.dice_validity)

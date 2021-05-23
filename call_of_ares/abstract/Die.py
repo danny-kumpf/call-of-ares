@@ -17,7 +17,7 @@ class Die(Consumable):
         self.PURCHASE_COST = None
         self.FAIL_MONEY = None
         self.SUCCESS_MONEY = None
-        self.modifier = None
+        self.modifier = 0
         self.roll_type = None
         self.consume_result = None
         self.is_drawn = False
@@ -32,19 +32,6 @@ class Die(Consumable):
 
     def link_graphic(self):
         self.graphic = DieGraphic(self)
-
-    # def set_player(self, player):
-    #     super().set_player(player)
-    #     for ug in self.upgrades:  # feels hacky. oh well.
-    #         if ug.is_restricted and self.player.victory_tokens > 0:
-    #             ug.is_restricted = False
-    #         # print(ug.player)
-    #         # print(ug.master)
-    #         # print(ug.ui)
-    #         # ug.player = player
-    #         # ug.master = self.master
-    #         # ug.ui = self.ui
-    #     self.link_graphic()
 
     def _use(self, roll_types=None):
         self.is_being_used = True
@@ -235,7 +222,9 @@ class Die(Consumable):
         self.set_text()
 
     def set_text(self):
-        val_str = '' if self.value is None else ' (Value = %i)' % self.value
+        mod_str = '' if self.modifier == 0 else ' + %i' % self.modifier
+        val_str = ('' if self.value is None
+                   else ' (Value = %i%s)' % (self.value, mod_str))
         drawn_str = '' if not self.is_drawn else ' (DRAWN)'
         self.text = '%s Die%s%s' % (self.NAME, drawn_str, val_str)
 

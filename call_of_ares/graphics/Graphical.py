@@ -70,7 +70,7 @@ class Graphical:
             p.redraw_child(self)
 
     def un_highlight(self):
-        self.image.blit(self.base_image, (0, 0))
+        self.image = self.base_image.copy()
         self.highlight_layer.fill((0, 0, 0, 0))
         self.is_highlighted = False
 
@@ -164,6 +164,7 @@ class Graphical:
         """
         self.base_image.blit(surface, position)
         self.image.blit(self.base_image, (0, 0))
+        #self.image = copy.copy(self.base_image).convert_alpha()
         if self.is_highlighted:
             self.image.blit(self.highlight_layer, (0, 0))
 
