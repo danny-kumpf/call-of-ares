@@ -258,6 +258,13 @@ class GraphicsMaster(Graphical):
         if action.graphic is not None:
             action.graphic.un_highlight()
 
+    def update_info_box(self, header_str, prompt_str, info=None):
+        idx = self.master.active_player.index
+        text = 'Highlighted: %s\n<< %s >>' % (header_str, prompt_str)
+        if info is not None:
+            text = '%s\n%s' % (info, text)
+        self.left_panel[idx].children['info'][0].set_text(text)
+
     # Sounds
     def play_hitmarker(self):
         pygame.mixer.Sound.play(self.hitmarker_sound)

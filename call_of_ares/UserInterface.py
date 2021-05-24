@@ -90,7 +90,7 @@ class UserInterface:
         """
         In live mode, get an input from the user. In playback mode, retrieve the
         next input from the stored list. In multiplayer, get the next input
-        from the server.
+        from the server or the user, depending on whose turn it is.
         :return:
         """
         if self.master.playback_mode == 'LIVE':
@@ -100,6 +100,7 @@ class UserInterface:
                     prompt_str, input_for).replace(',', '')
                 self.master.input_log.append(raw_input)
             else:
+                # MULTIPLAYER mode
                 if self.master.is_our_turn:
                     self.flush_input()
                     raw_input = self.input_with_timeout(
@@ -212,7 +213,8 @@ class UserInterface:
 
         return user_input
 
-    def begin_prompt(self, prompt_list, cancel_effect=None):
+    def begin_prompt(self, prompt_list, header_str=None, prompt_str=None,
+                     cancel_effect=None, info=None):
         """
         The things in prompt_list are the items we can select for this prompt.
         If an object is clicked after we call begin_prompt and before we call
@@ -224,6 +226,8 @@ class UserInterface:
           these as placeholders in the list to make the indexes work out
         :return:
         """
+        if header_str is not None and prompt_str is not None:
+            self.master.grm.update_info_box(header_str, prompt_str, info)
 
         self.active_prompt_list = copy.copy(prompt_list)
         for item in self.active_prompt_list:
@@ -260,9 +264,10 @@ class UserInterface:
         :return:
             None if user cancels, else an integer index into the action list
         """
-        self.begin_prompt(valid_actions, cancel_effect)
 
-        print('\nAvailable Actions:')
+        header_str = 'Your available Actions'
+        prompt_str = 'Select an Action'
+        print('\n%s' % header_str)
         n_hidden = 0
         for idx, a in enumerate(valid_actions):
             idx_str = '%i: ' % (idx - n_hidden)
@@ -270,8 +275,9 @@ class UserInterface:
                 print('    %s%s' % (idx_str, a.text))
             else:
                 n_hidden += 1
-        raw_input = self.get_raw_input('Select an Action >> ')
 
+        self.begin_prompt(valid_actions, header_str, prompt_str, cancel_effect)
+        raw_input = self.get_raw_input('%s >> ' % prompt_str)
         self.end_prompt()
 
         validated_input = self.validate_response(
@@ -295,8 +301,9 @@ class UserInterface:
         # TODO: Make this prompt_from_list once we figure out board highlihting
         # Display the targets graphically
         self.master.grm.board.display_targets(targets)
-
-        print('\nAvailable Targets:')
+        header_str = 'Available Targets'
+        prompt_str = 'Select a Target'
+        print('\n%s:' % header_str)
         for idx, target in enumerate(targets):
             name = 'None' if target[1] is None else target[1].NAME
             hp = (' (%i hp)' % target[1].health if hasattr(target[1], 'health')
@@ -304,8 +311,9 @@ class UserInterface:
             print('    %i: Entity: %s%s | Position: %s'
                   % (idx, name, hp, target[0]))
 
-        self.begin_prompt([t[0] for t in targets], cancel_effect)
-        raw_input = self.get_raw_input('Select a target >> ')
+        self.begin_prompt([t[0] for t in targets], header_str, prompt_str,
+                          cancel_effect)
+        raw_input = self.get_raw_input('%s >> ' % prompt_str)
         self.end_prompt()
 
         validated_input = self.validate_response(
@@ -331,12 +339,15 @@ class UserInterface:
         targets = [[hero.position, hero] for hero in heroes]
         self.master.grm.board.display_targets(targets)
 
-        print('\nAvailable Heroes:')
+        header_str = 'Your Heroes'
+        prompt_str = 'Select a hero'
+        print('\n%s:' % header_str)
         for idx, target in enumerate(heroes):
             print('    %i: %s' % (idx, heroes[idx].NAME))
 
-        self.begin_prompt([h.position for h in heroes], cancel_effect)
-        raw_input = self.get_raw_input('Select a hero >> ')
+        self.begin_prompt([h.position for h in heroes], header_str, prompt_str,
+                          cancel_effect)
+        raw_input = self.get_raw_input('%s >> ' % prompt_str)
         self.end_prompt()
 
         validated_input = self.validate_response(
@@ -356,14 +367,17 @@ class UserInterface:
         Ask the player if they want a blessing or a Minor Reward
         :return:
         """
-        print('\nAvailable Rewards:')
+        header_str = 'Your available Rewards'
+        prompt_str = 'Select a Reward'
+        print('\n%s:' % header_str)
         print('    0: Minor Reward')
         for bdx, blessing in enumerate(blessings):
             print('    %i: %s' % (bdx+1, blessing.text))
 
         player = self.master.active_player
-        self.begin_prompt([player.take_minor_action] + blessings, cancel_effect)
-        raw_input = self.get_raw_input('Select a reward >> ')
+        self.begin_prompt([player.take_minor_action] + blessings, header_str,
+                          prompt_str, cancel_effect)
+        raw_input = self.get_raw_input('%s >> ' % prompt_str)
         self.end_prompt()
 
         validated_input = self.validate_response(
@@ -377,9 +391,12 @@ class UserInterface:
         return validated_input
 
     def prompt_set_die(self, die, cancel_effect=None):
+        header_str = 'Settable values'
+        prompt_str = 'Set %s die to any value' % die.NAME
+
         prompt_list = ['0'] + die.player.set_die_actions  # for indexes to work
-        self.begin_prompt(prompt_list, cancel_effect)
-        raw_input = self.get_raw_input('\nSet %s die to any value >> ' % die.NAME)
+        self.begin_prompt(prompt_list, header_str, prompt_str, cancel_effect)
+        raw_input = self.get_raw_input('\n%s >> ' % prompt_str)
         self.end_prompt()
 
         validated_input = self.validate_response(
@@ -393,11 +410,13 @@ class UserInterface:
 
     def prompt_dice_modification(self, die, required, success, fail_actions,
                                  allow_fail=False, cancel_effect=None):
+        header_str = 'Your Dice Modification Actions'
+        prompt_str = 'Choose to modify or Accept'
         if success is None:
             success_str = ''
         else:
             success_str = ' (=SUCCESS)' if success else ' (=FAIL)'
-        self.display_roll(die, required, success)
+        roll_str = self.display_roll(die, required, success)
         prompt_list = []
         if allow_fail:
             print('    0: Fail die')
@@ -412,7 +431,8 @@ class UserInterface:
             print('    %i: %s' % (idx+2, fail_actions[idx].text))
         prompt_list = prompt_list + fail_actions
 
-        self.begin_prompt(prompt_list, cancel_effect)
+        self.begin_prompt(prompt_list, header_str, prompt_str, info=roll_str,
+                          cancel_effect=cancel_effect)
         raw_input = self.get_raw_input('Accept or Fail roll >> ')
         self.end_prompt()
 
@@ -427,6 +447,9 @@ class UserInterface:
 
     def prompt_consequential_cancel(self, effect):
         self.master.grm.play_cancel()
+        info_str = 'Cancelling this action will cause it to %s.' % effect
+        header_str = 'Your choices'
+        prompt_str = 'Confirm Cancel?'
         print('Invalid selection. Action will be cancelled.')
         print('Cancelling this action will cause it to %s.'
               ' Do you want to cancel?' % effect)
@@ -435,8 +458,9 @@ class UserInterface:
         print('    1: Yes, cancel it')
 
         confirm = self.master.active_player.confirm_action
-        self.begin_prompt([['0'], confirm], cancel_effect=None)
-        raw_input = self.get_raw_input('Cancel? >> ')
+        self.begin_prompt([['0'], confirm], header_str, prompt_str,
+                          info=info_str, cancel_effect=None)
+        raw_input = self.get_raw_input('%s >> ' % prompt_str)
         self.end_prompt()
 
         validated_input = self.validate_response(
@@ -450,15 +474,18 @@ class UserInterface:
 
     def prompt_confirm_permanent_effect(self, action):
         self.master.grm.play_cancel()
-        print('\nThis action has permanent consequences and requires'
-              ' confirmation.')
+        info_str = 'This action has permanent consequences and requires confirmation'
+        header_str = 'Your choices'
+        prompt_str = 'Proceed with %s?' % action.text
+        print('\n%s' % info_str)
         print('    0: No, bring me back to the previous selection\n'
               '      (any other selection defaults to "No")')
         print('    1: Yes, do it')
 
         confirm = self.master.active_player.confirm_action
-        self.begin_prompt([['0'], confirm], cancel_effect=None)
-        raw_input = self.get_raw_input('Proceed with %s? >> ' % action.text)
+        self.begin_prompt([['0'], confirm], header_str, prompt_str,
+                          info=info_str, cancel_effect=None)
+        raw_input = self.get_raw_input('%s >> ' % prompt_str)
         self.end_prompt()
 
         validated_input = self.validate_response(
@@ -467,20 +494,6 @@ class UserInterface:
             None,
             self.prompt_confirm_permanent_effect,
             *[action]
-        )
-        return validated_input
-
-    def prompt_n_tokens(self, token, cancel_effect=None):
-        self.begin_prompt([], cancel_effect)
-        raw_input = self.get_raw_input('Use how many %s? >>' % token.NAME)
-        self.end_prompt()
-
-        validated_input = self.validate_response(
-            raw_input,
-            range(0, token.num_left+1),
-            cancel_effect,
-            self.prompt_n_tokens,
-            *[token, cancel_effect]
         )
         return validated_input
 
@@ -504,7 +517,10 @@ class UserInterface:
 
             print(this_dir_str)
 
-        self.begin_prompt([t[0] for t in targets], cancel_effect)
+        header_str = 'AOE attack targets'
+        prompt_str = 'Select a tile'
+        self.begin_prompt([t[0] for t in targets], header_str, prompt_str,
+                          cancel_effect)
         raw_input = self.get_raw_input('Select a group of targets >> ')
         self.end_prompt()
 
@@ -520,7 +536,10 @@ class UserInterface:
         return validated_input
 
     def prompt_fortitude(self, choices, player, cancel_effect=None):
-        print('\nDraw 2 dice, or place 2 dice from your spent pool into your ready pool:')
+        info_str = 'Draw 2 dice, or place 2 dice from your spent pool into your ready pool'
+        header_str = 'FORTITUDE choices'
+        prompt_str = 'Select an option'
+        print('\n%s:' % info_str)
         print('    0: Draw 2 dice')
         spent_strs = [player.spent_pool[idx].text
                       for idx in range(len(player.spent_pool))]
@@ -533,8 +552,9 @@ class UserInterface:
             spent_str = '\n'.join(print_strs)
         print(spent_str)
 
-        self.begin_prompt(choices, cancel_effect)
-        raw_input = self.get_raw_input('Select an option >> ')
+        self.begin_prompt(choices, header_str, prompt_str, info=info_str,
+                          cancel_effect=cancel_effect)
+        raw_input = self.get_raw_input('%s >> ' % prompt_str)
         self.end_prompt()
 
         validated_input = self.validate_response(
@@ -568,13 +588,16 @@ class UserInterface:
             self.INFO_OPTIONS[validated_input][1]()
 
     def prompt_fail_adept_attack(self, choices, cancel_effect=None):
-        print('\nChoices for ADEPT ATTACK cancel:')
+
+        header_str = 'Choices for ADEPT ATTACK cancel'
+        prompt_str = 'Select a choice'
+        print('\n%s:' % header_str)
         print('    0: Fail the die')
         print('    1: Put the die back in Ready Pool (any other action'
               ' defaults to 1)')
 
-        self.begin_prompt(choices, cancel_effect)
-        raw_input = self.get_raw_input('Select an option >> ')
+        self.begin_prompt(choices, header_str, prompt_str, cancel_effect)
+        raw_input = self.get_raw_input('%s >> ' % prompt_str)
         self.end_prompt()
 
         validated_input = self.validate_response(
@@ -618,7 +641,7 @@ class UserInterface:
             valid_inputs.append(input_for_item)
             print('    %s: %s' % (input_for_item, to_string(item)))
 
-        self.begin_prompt(items, cancel_effect)
+        self.begin_prompt(items, header_str, prompt_str, cancel_effect)
         raw_input = self.get_raw_input('%s >> ' % prompt_str, input_for)
         self.end_prompt()
 
@@ -743,8 +766,10 @@ class UserInterface:
                 self.master.grm.play_fail()
         else:
             result_str = ''
-        print('\n%s roll: %s%s%s'
-              % (die.roll_type, die.value, modifier_str, result_str))
+        roll_str = ('\n%s roll: %s%s%s'
+                    % (die.roll_type, die.value, modifier_str, result_str))
+        print(roll_str)
+        return roll_str
 
         #die.graphic.set_text('%i' % die.value)
 

@@ -1,7 +1,6 @@
 from call_of_ares.abstract.Consumable import Consumable
 from call_of_ares.graphics.DieGraphic import DieGraphic
 import random
-import types
 import copy
 
 
@@ -97,11 +96,13 @@ class Die(Consumable):
         self.roll_type = roll_type
         self.get_value()
         if required_roll is None:
-            allow_fail = True if allow_fail is None else allow_fail
+            # No required roll, so this is non-thresholded (ie cant fail)
+            allow_fail = False if allow_fail is None else allow_fail
             allow_mods = True if allow_mods is None else allow_mods
             success = self.determine_non_thresholded_result(allow_fail,
                                                             allow_mods)
         else:
+            # Has required roll, so this is thresholded (ie can fail)
             allow_fail = False if allow_fail is None else allow_fail
             allow_mods = False if allow_mods is None else allow_mods
             success = self.determine_thresholded_result(required_roll,

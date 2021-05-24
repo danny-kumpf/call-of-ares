@@ -1,5 +1,6 @@
 from call_of_ares.graphics.LabeledBoxContainer import LabeledBoxContainer
 from call_of_ares.graphics.LabeledBoxArray import LabeledBoxArray
+from call_of_ares.graphics.LabeledBoxParagraph import LabeledBoxParagraph
 from call_of_ares.graphics.StatsGraphic import StatsGraphic
 from call_of_ares.graphics.BoxWithImage import BoxWithImage
 from call_of_ares.graphics.BoxWithText import BoxWithText
@@ -113,7 +114,7 @@ class LeftPanelGraphic(OutlinedBox):
                                           border_clr=self.BLACK)
         self.add_child('consumables', consumables, consumables_rect)
 
-        tokens_rect = pygame.Rect(self.DICE_X, 360, 350, 110)
+        tokens_rect = pygame.Rect(self.DICE_X, 357, 350, 110)
         tokens = LabeledBoxArray(self.grm,
                                  size=tokens_rect[2:],
                                  dimensions=(4, 1),
@@ -163,9 +164,8 @@ class LeftPanelGraphic(OutlinedBox):
             info_top,
             misc_rect[2],
             self.size[1] - (info_top + self.BORDER_WIDTH + self.GAP))
-        info = LabeledBoxContainer(self.grm,
+        info = LabeledBoxParagraph(self.grm,
                                    size=info_rect[2:],
-                                   orientation=X_ORIENT,
                                    text='INFO',
                                    text_sz=30,
                                    text_clr=self.WHITE,
