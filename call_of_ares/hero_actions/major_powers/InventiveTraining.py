@@ -11,7 +11,7 @@ class InventiveTraining(MajorPower):
         self.uses_this_turn = 0
         self.N_DICE = 3
 
-    def use(self, die):
+    def _use(self, die):
         """
         Draw three dice. Choose one and move it to your spent pool.
         :param die:

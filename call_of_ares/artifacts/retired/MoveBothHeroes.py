@@ -8,7 +8,7 @@ class MoveBothHeroes(Artifact):
         self.PHASE = 'PLAYER_ACTION'
         self.moved_already = set()
 
-    def use(self):
+    def _use(self):
         while len(self.moved_already) < 2:
             cancel_effect = None if len(self.moved_already) == 0 else 'END'
             hero = self.master.get_hero(self.player,

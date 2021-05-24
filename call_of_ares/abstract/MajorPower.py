@@ -9,7 +9,7 @@ class MajorPower(DiceAction):
         self.text = '%s: Use this die for %s' % (self.hero.NAME, self.NAME)
         self.roll_type = 'MAJOR_POWER'
 
-    def use(self, die):
+    def _use(self, die):
         pass
 
     def get_valid_dice(self):

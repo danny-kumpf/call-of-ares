@@ -7,7 +7,12 @@ class Action:
             self.master = master
 
         if ui is None:
-            self.ui = None if player is None else player.ui
+            if self.master is not None:
+                self.ui = self.master.ui
+            elif self.player is not None:
+                self.ui = self.player.ui
+            else:
+                self.ui = None
         else:
             self.ui = ui
 
@@ -16,8 +21,29 @@ class Action:
         self.text = None
         self.is_restricted = False
         self.is_hidden = False
+        self.graphic = None
 
-    def use(self, *args):
+    def use(self, *args, **kwargs):
+        self.master.add_resolving(self)
+        result = self._use(*args, **kwargs)
+        self.master.remove_resolving(self)
+        return result
+
+    def _use(self, *args, **kwargs):
         pass
+
+    def set_player(self, player):
+        """
+        Some actions come without players attached, so we need to set the
+        player, master, and ui after instantiation
+        :param player:
+        :return:
+        """
+        self.player = player
+        self.master = player.master
+        self.ui = player.ui
+
+    def transform(self):
+        return [self]
 
 

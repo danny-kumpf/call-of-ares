@@ -1,5 +1,6 @@
 from call_of_ares.abstract.Artifact import Artifact
 from call_of_ares.tokens.MovementToken import MovementToken
+import os
 
 
 class GainMovementTokens(Artifact):
@@ -8,8 +9,11 @@ class GainMovementTokens(Artifact):
         self.PHASE = 'PLAYER_ACTION'
         self.N_TOKENS = 2
         self.text = 'Artifact: Gain %i MOVEMENT tokens' % self.N_TOKENS
+        self.link_graphic(
+            os.path.join(self.GRAPHIC_DIR, 'gain_move_tokens_unused.png'),
+            os.path.join(self.GRAPHIC_DIR, 'gain_move_tokens_used.png'))
 
-    def use(self):
+    def _use(self):
         self.player.add_token(MovementToken, self.N_TOKENS)
         self.consume()
         return 1

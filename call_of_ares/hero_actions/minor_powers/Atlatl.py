@@ -9,7 +9,7 @@ class Atlatl(MinorPower):
         self.NAME = 'ATLATL'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
-    def use(self, die):
+    def _use(self, die):
 
         target_info = TargetingInfo(self.hero.position,
                                     [2, 3, 4, 5],

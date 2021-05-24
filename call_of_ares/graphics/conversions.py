@@ -31,16 +31,10 @@ def real_coords_to_disp_coords(coords, screen_size_m, ppm, camera_pos=(0,0), obj
         the disp coords b/c of the upper left stuff
 
     """
-    # For whatever reason we need these pixel offsets to center things
-    Y_OFFSET = -1
-    X_OFFSET = 1
-
     x = (ppm * (coords[0] - camera_pos[0] + screen_size_m[0] / 2)
-         - obj_dim[0] / 2
-         + X_OFFSET)
+         - obj_dim[0] / 2)
     y = (ppm * (screen_size_m[1] / 2 - coords[1] + camera_pos[1])
-         - obj_dim[1] / 2
-         + Y_OFFSET)
+         - obj_dim[1] / 2)
     return x, y
 
 
@@ -108,17 +102,126 @@ def all_vertices(center, flat_to_flat):
 def cartesian_dist(a, b):
     return np.sqrt((a[0] - b[0])**2 + (a[1] - b[1])**2)
 
-if __name__=='__main__':
-    tile1 = (0, 0, 0)
-    tile2 = (1, -1, 0)
-    wall_segment = wall_pair_to_wall_points((tile1, tile2))
-    print(wall_segment)
 
-    los_line = (
-        cube_coords_to_cartesian(tile1),
-        cube_coords_to_cartesian((1, -2, 1))
+class Coordinate:
+    """
+    Represents a single point on the board, in any of three coordinate systems:
+    "Cartesian Pixels": Coordinate system centered in the middle of the screen,
+                        with x to the left and y upward, units of pixels
+    "Pygame Pixels"   : Centered at the top left of the screen, with x to the
+                        left and y downward, in units of pixels
+    "Cube Coordinates": Centered in the middle of the screen, with x upward-and-
+                        to-the-left at a 30 degree angle (ie, along the
+                        flat-to-flat direction of the hexes) and y directly
+                        upward, in units of hexagon flat-to-flat length ("h")
+    """
+    SIZE_PX = np.array([829, 863])
+    PPH = 71.5
+    CUBE_TO_CPIX = PPH * np.array(
+        [[np.sqrt(3)/2, 0.0],
+         [0.5,          1.0]]
     )
+    CPIX_TO_CUBE = np.linalg.inv(CUBE_TO_CPIX)
 
-    no_los = isc.do_intersect(los_line[0], los_line[1], wall_segment[0], wall_segment[1])
-    print('has_los: %s' % (not no_los))
+    def __init__(self, cube, cpix, pgpix):
+        self.cube = cube
+        self.cpix = cpix
+        self.pgpix = pgpix
+        self.hex = Coordinate.get_nearst_hex(cube)
+
+    @classmethod
+    def from_cube(cls, cube):
+        cpix = cls.CUBE_TO_CPIX.dot(cube)
+        pgpix = cls.cpix_to_pgpix(cpix)
+        return cls(cube, cpix, pgpix)
+
+    @classmethod
+    def from_cpix(cls, cpix):
+        cube = cls.CPIX_TO_CUBE.dot(cpix)
+        pgpix = cls.cpix_to_pgpix(cpix)
+        return cls(cube, cpix, pgpix)
+
+    @classmethod
+    def from_pgpix(cls, pgpix):
+        cpix = cls.pgpix_to_cpix(pgpix)
+        cube = cls.CPIX_TO_CUBE.dot(cpix)
+        return cls(cube, cpix, pgpix)
+
+    def get_cpix(self):
+        return self.cpix
+
+    def get_pgpix(self):
+        return self.pgpix
+
+    @staticmethod
+    def get_nearst_hex(cube):
+        """
+        Return the integer cube coordinate of the center of the hex containing
+        this float cube coordinate
+        :param cube:
+        :return:
+        """
+        cube_z = -np.sum(cube)
+        rx = np.round(cube[0])
+        ry = np.round(cube[1])
+        rz = np.round(cube_z)
+
+        x_diff = abs(rx - cube[0])
+        y_diff = abs(ry - cube[1])
+        z_diff = abs(rz - cube_z)
+
+        if x_diff > y_diff and x_diff > z_diff:
+            rx = -ry-rz
+        elif y_diff > z_diff:
+            ry = -rx-rz
+        else:
+            rz = -rx-ry
+
+        return int(rx), int(ry)
+
+    @staticmethod
+    def pgpix_to_cpix(pgpix):
+        x = pgpix[0] - Coordinate.SIZE_PX[0] / 2
+        y = Coordinate.SIZE_PX[1] / 2 - pgpix[1]
+        return np.array([x, y])
+
+    @staticmethod
+    def cpix_to_pgpix(cpix):
+        x = cpix[0] + Coordinate.SIZE_PX[0] / 2
+        y = Coordinate.SIZE_PX[1] / 2 - cpix[1]
+        return np.array([x, y])
+
+
+if __name__=='__main__':
+    cube = np.array([1, 3])
+    c_from_cube = Coordinate.from_cube(cube)
+    print(c_from_cube.cpix)
+    print(c_from_cube.hex)
+
+    cpix = np.array([61.92081637, 250.25])
+    c_from_cpix = Coordinate.from_cpix(cpix)
+    print(c_from_cpix.cube)
+    print(c_from_cpix.hex)
+
+    pgpix = np.array([829/2, 863/2 - 5])
+    c_from_pgpix = Coordinate.from_pgpix(pgpix)
+    print(c_from_pgpix.cube)
+    print(c_from_pgpix.hex)
+
+
+    # cart_pix = np.array([50, 50])
+    # pph = 50
+    # print(cartesian_pix_to_cube(cart_pix, pph))
+    # tile1 = (0, 0, 0)
+    # tile2 = (1, -1, 0)
+    # wall_segment = wall_pair_to_wall_points((tile1, tile2))
+    # print(wall_segment)
+    #
+    # los_line = (
+    #     cube_coords_to_cartesian(tile1),
+    #     cube_coords_to_cartesian((1, -2, 1))
+    # )
+    #
+    # no_los = isc.do_intersect(los_line[0], los_line[1], wall_segment[0], wall_segment[1])
+    # print('has_los: %s' % (not no_los))
 

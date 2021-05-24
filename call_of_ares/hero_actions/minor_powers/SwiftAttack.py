@@ -9,7 +9,7 @@ class SwiftAttack(MinorPower):
         self.NAME = 'SWIFT ATTACK'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
-    def use(self, die):
+    def _use(self, die):
         """
         Move this hero up to three spaces. You may hit a hero in an adjacent
         space during movement.

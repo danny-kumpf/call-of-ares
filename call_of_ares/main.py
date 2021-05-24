@@ -54,10 +54,11 @@ if __name__ == '__main__':
     args = parser.parse_args()
     parser.print_help()
 
-    test = True
+    test = False
 
     # Start pygame
     pygame.init()
+    pygame.fastevent.init()
     pygame.display.set_caption('Call of Ares')
 
     game = GameMaster(args)  # connects to server here
@@ -69,11 +70,11 @@ if __name__ == '__main__':
         game.add_player('Charles')
 
         # Create a bunch of living heroes with defined positions
-        a1 = Templar(game.players['Alice'], position=(0, 1))
+        a1 = Mongol(game.players['Alice'], position=(0, 1))
         a1.is_alive = True
         a2 = Centurion(game.players['Alice'], position=(-1, 2))
         a2.is_alive = True
-        b1 = Aztec(game.players['Bob'], position=(-1, 3))
+        b1 = Celt(game.players['Bob'], position=(-1, 3))
         b1.is_alive = True
         b2 = Samurai(game.players['Bob'], position=(1, 0))
         b2.is_alive = True
@@ -94,9 +95,9 @@ if __name__ == '__main__':
         # Add a fourth player if necessary
         if args.players != 3:
             game.add_player('Dennis')
-            d1 = Templar(game.players['Dennis'], position=(-1, 0))
+            d1 = Viking(game.players['Dennis'], position=(-1, 0))
             d1.is_alive = True
-            d2 = Aztec(game.players['Dennis'], position=(-2, 2))
+            d2 = Mongol(game.players['Dennis'], position=(-2, 2))
             d2.is_alive = True
             game.add_hero('Dennis', d1)
             game.add_hero('Dennis', d2)
@@ -106,10 +107,20 @@ if __name__ == '__main__':
     exited = False
 
     while not exited:
-        game.graphics_master.update_turn_timer()
+        game.grm.board.update_turn_timer()
         # Run the event loop so pygame doesnt crash
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 exited = True
+
+            # if event.type == pygame.MOUSEMOTION:
+            #     mouse_position = pygame.mouse.get_pos()
+            #     obj_list = game.grm.pixel_map[mouse_position]
+            #     if len(obj_list) > 0:
+            #         print(obj_list)
+
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                pygame.fastevent.post(event)
+
     pygame.quit()
     #sys.exit()

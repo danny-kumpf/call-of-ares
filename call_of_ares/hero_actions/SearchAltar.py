@@ -1,6 +1,7 @@
 from call_of_ares.abstract.DiceAction import DiceAction
 from call_of_ares.misc.TargetingInfo import TargetingInfo
 from call_of_ares.abstract.Altar import Altar
+import call_of_ares.abstract.Hero as Hero
 
 
 class SearchAltar(DiceAction):
@@ -10,7 +11,7 @@ class SearchAltar(DiceAction):
         self.text = '%s: SEARCH ALTAR' % self.hero.NAME
         self.roll_type = 'SEARCH_ALTAR'
 
-    def use(self, die):
+    def _use(self, die):
         target_info = TargetingInfo(self.hero.position,
                                     [0, 1],
                                     self.target_validity,
@@ -38,7 +39,24 @@ class SearchAltar(DiceAction):
             bool (tile has valid target)
             Altar (an altar, if such a thing exists, or None)
         """
-        altar = next((item for item in entities
-                      if isinstance(item, Altar)), None)
-        valid = altar is not None
+        altar = None
+        valid = False
+
+        for item in entities:
+            if isinstance(item, Altar):
+                altar = item
+                valid = True
+            elif isinstance(item, Hero.Hero) and item not in self.player.heroes:
+                return False, None
         return valid, altar
+
+    def transform(self):
+        target_info = TargetingInfo(self.hero.position,
+                                    [0, 1],
+                                    self.target_validity,
+                                    linear=False,
+                                    los=True,
+                                    wrap=False)
+        targets = self.master.board.get_valid_targets(target_info)
+        target_objs = [t[1] for t in targets]
+        return target_objs

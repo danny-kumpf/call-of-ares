@@ -8,7 +8,7 @@ class VersatileSkills(MajorPower):
         self.NAME = 'VERSATILE SKILLS'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
-    def use(self, die):
+    def _use(self, die):
         #die.modifier -= 1  # Subtract one from the die roll?
 
         result = 0
@@ -21,7 +21,9 @@ class VersatileSkills(MajorPower):
                                                  actions=self.hero.all_minor_powers)
 
             if minor_power is not None:
-                this_res = minor_power.use(die)
+                power_copy = minor_power.__class__(self.hero)
+                power_copy.roll_type = 'MAJOR_POWER'
+                this_res = power_copy.use(die)
                 if this_res >= 0:
                     # Minor power was used and either failed or succeeded
                     completed_mp += 1

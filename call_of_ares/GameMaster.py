@@ -14,12 +14,12 @@ from call_of_ares.artifacts.GainMiscTokens2 import GainMiscTokens2
 from call_of_ares.blessings.AddOneAnyRoll import AddOneAnyRoll
 from call_of_ares.blessings.CycleDie import CycleDie
 from call_of_ares.blessings.GainMoney import GainMoney
-from call_of_ares.blessings.ModifyGreenOrPink import ModifyGreenOrPink
-from call_of_ares.blessings.ModifyMajorPowerRoll import ModifyMajorPowerRoll
-from call_of_ares.blessings.ModifyMinorPowerRoll import ModifyMinorPowerRoll
-from call_of_ares.blessings.ModifyYellow import ModifyYellow
-from call_of_ares.blessings.ModifyRedOrBlue import ModifyRedOrBlue
-from call_of_ares.blessings.ModifySearchOrAttack import ModifySearchOrAttack
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifyGreenOrPink
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifyMajorPowerRoll
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifyMinorPowerRoll
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellow
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifyRedOrBlue
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifySearchOrAttack
 from call_of_ares.blessings.AnyDieAsAttackOrSearch import AnyDieAsAttackOrSearch
 from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
 from call_of_ares.blessings.RerollAnyDie import RerollAnyDie
@@ -61,6 +61,31 @@ class GameMaster:
 
     def __init__(self, args):
 
+        # Constants
+        # Maps [min path distance from the players' two start zones] to [the
+        # number of points that crown is worth]
+        self.CROWN_POINTS = {
+            4: {
+                5: 4,
+                6: 5,
+                7: 6,
+                8: 7,
+                11: 9,
+                12: 10,
+            },
+            3: {
+                4: 4,
+                5: 4,
+                6: 5,
+                8: 6,
+                11: 9,
+            }
+        }
+        self.CENTER_CROWN_3P_POINTS = 7  # yay, hardcoded
+        self.N_CROWNS_BEFORE_VT = 4
+        self.MONEY_CARRYOVER = 999
+        self.VICTORY_TOKENS_TO_END = 6
+
         # Handles socket comms
         self.comms_master = CommsMaster(self, args.ip)
         self.mode = self.comms_master.connect(args.singleplayer)
@@ -90,9 +115,12 @@ class GameMaster:
         self.PLAYER_COLORS = ['RED', 'GREEN', 'BLUE', 'BLACK']
 
         # Create the board
+        self.CENTER_MONEY_RADIUS = self.N_PLAYERS  # by coincidence
         self.board = Board(self)
 
-        self.graphics_master = GraphicsMaster(self)
+        self.resolving = []
+
+        self.grm = GraphicsMaster(self)
 
         self.winner = None
         self.game_end = False
@@ -114,18 +142,18 @@ class GameMaster:
 
         # Compile the blessing deck and display available blessings
         self.blessing_deck = (
-                [AddOneAnyRoll(None) for i in range(2)]
-                + [CycleDie(None) for i in range(2)]
-                + [GainMoney(None) for i in range(2)]
-                + [ModifyGreenOrPink(None) for i in range(2)]
-                + [ModifyMajorPowerRoll(None) for i in range(2)]
-                + [ModifyMinorPowerRoll(None) for i in range(2)]
-                + [ModifyYellow(None) for i in range(2)]
-                + [ModifyRedOrBlue(None) for i in range(2)]
-                + [ModifySearchOrAttack(None) for i in range(2)]
-                + [AnyDieAsAttackOrSearch(None) for i in range(2)]
-                + [DicePurchaseDiscount(None) for i in range(2)]
-                + [RerollAnyDie(None) for i in range(2)]
+                [AddOneAnyRoll(self) for i in range(2)]
+                + [CycleDie(self) for i in range(2)]
+                + [GainMoney(self) for i in range(2)]
+                + [ModifyGreenOrPink(self) for i in range(2)]
+                + [ModifyMajorPowerRoll(self) for i in range(2)]
+                + [ModifyMinorPowerRoll(self) for i in range(2)]
+                + [ModifyYellow(self) for i in range(2)]
+                + [ModifyRedOrBlue(self) for i in range(2)]
+                + [ModifySearchOrAttack(self) for i in range(2)]
+                + [AnyDieAsAttackOrSearch(self) for i in range(2)]
+                + [DicePurchaseDiscount(self) for i in range(2)]
+                + [RerollAnyDie(self) for i in range(2)]
         )
         self.available_blessings = []
 
@@ -142,21 +170,6 @@ class GameMaster:
         self.players = {}
         self.player_list = []
         self.active_player = None
-        self.dice_store = [
-            WhiteDie(None),
-            BlueDie(None),
-            RedDie(None),
-            YellowDie(None),
-            GreenDie(None),
-            PinkDie(None),
-        ]
-        self.upgrades = {
-            'WHITE': BlueDie(None),
-            'BLUE': RedDie(None),
-            'RED': YellowDie(None),
-            'YELLOW': GreenDie(None),
-            'GREEN': PinkDie(None),
-        }
 
         self.player_idx = -1  # increments to zero in next_player()
         self.round = 1
@@ -174,31 +187,7 @@ class GameMaster:
             'MONGOL': Mongol,
         }
 
-        # Maps [min path distance from the players' two start zones] to [the
-        # number of points that crown is worth]
-        self.CROWN_POINTS = {
-            4: {
-                5: 4,
-                6: 5,
-                7: 6,
-                8: 7,
-                11: 9,
-                12: 10,
-            },
-            3: {
-                4: 4,
-                5: 4,
-                6: 5,
-                8: 6,
-                11: 9,
-            }
-        }
-        self.CENTER_CROWN_3P_POINTS = 7  # yay, hardcoded
 
-        self.VICTORY_TOKENS_TO_END = 6
-        self.N_CROWNS_BEFORE_VT = 4
-        self.CENTER_MONEY_RADIUS = 3
-        self.MONEY_CARRYOVER = 999
 
         self.turn_start = None
 
@@ -264,7 +253,9 @@ class GameMaster:
             ui=self.ui,
             master=self,
             color=self.PLAYER_COLORS[n_players_so_far],
-            start_zone=self.board.START_ZONES[self.N_PLAYERS][n_players_so_far])
+            start_zone=self.board.START_ZONES[self.N_PLAYERS][n_players_so_far],
+            index=n_players_so_far
+        )
         self.player_list.append(self.players[name])
 
     def add_hero(self, player, hero):
@@ -295,7 +286,7 @@ class GameMaster:
 
             # Create crowns and show the board. Need all players before calling
             self.board.add_all_crowns()
-            self.graphics_master.update_board()
+            self.grm.update()
 
             # Have the players draft heroes
             self.draft_heroes()
@@ -306,7 +297,7 @@ class GameMaster:
         else:
             # This is a test game. Assume all heroes are added already.
             self.board.add_all_crowns()  # need all players before calling
-            self.graphics_master.update_board()
+            self.grm.update()
 
         # Display available blessings
         self.refresh_blessings()
@@ -326,6 +317,10 @@ class GameMaster:
         self.determine_winner()
         self.ui.display_game_end()
 
+        # Just continue indefinitely after the official end, because why not.
+        while True:
+            self.execute_one_round()
+
     def get_player_names(self):
         # Get four player names
         self.player_idx = -1
@@ -342,8 +337,13 @@ class GameMaster:
             self.select_next_player(incr_round=False, idx=i)
             hero_names = list(self.hero_dict.keys())
             player = self.player_list[self.player_idx]
-            validated_input = self.ui.prompt_hero_draft(
-                player, hero_names, cancel_effect='FORCE')
+            validated_input = self.ui.prompt_from_list(
+                hero_names,
+                'Available heroes (Drafting: %s):' % player.NAME,
+                'Player %s: Select a hero' % player.NAME,
+                cancel_effect='FORCE',
+                to_string=(lambda x: x)
+            )
             if validated_input is None:  # turn timed out
                 validated_input = 0
             hero_name = hero_names[validated_input]
@@ -374,10 +374,12 @@ class GameMaster:
                     self.round += 1
         else:
             self.player_idx = idx
+        if self.player_idx < len(self.player_list):
+            self.active_player = self.player_list[self.player_idx]
 
         if self.mode == 'MULTIPLAYER':
             self.is_our_turn = self.player_idx == (self.player_number - 1)
-        self.graphics_master.update_board()
+        self.grm.update()
 
     def execute_one_round(self):
         """
@@ -420,7 +422,6 @@ class GameMaster:
 
     def activate_next_player(self):
         self.select_next_player(incr_round=True)
-        self.active_player = self.player_list[self.player_idx]
         self.turn_start = time.time()
 
     def create_artifact(self, tile):
@@ -461,14 +462,17 @@ class GameMaster:
     def refresh_blessings(self):
         while len(self.available_blessings) < 4 and len(self.blessing_deck) > 0:
             idx = random.randrange(len(self.blessing_deck))
-            self.available_blessings.append(self.blessing_deck.pop(idx))
+            blessing = self.blessing_deck.pop(idx)
+            self.available_blessings.append(blessing)
+            self.grm.add_available_blessing(blessing)
         self.ui.display_available_blessings()
         # TODO: what if we're out?
 
     def cycle_oldest_blessing(self):
         # New blessings are APPENDED, so the earliest one is the first one
         if len(self.available_blessings) > 0:
-            self.available_blessings.pop(0)
+            blessing = self.available_blessings.pop(0)
+            self.grm.remove_available_blessing(blessing)
             self.refresh_blessings()
 
     def get_action(self, player, validity_fn, cancel_effect=None, actions=None):
@@ -485,13 +489,14 @@ class GameMaster:
         else:
             valid_actions = actions
 
-        if len(valid_actions) == 0:
+        transformed, originals = self.transform_actions(valid_actions)
+        if len(transformed) == 0:
             action = None
         else:
-            validated_input = self.ui.prompt_action(valid_actions,
+            validated_input = self.ui.prompt_action(transformed,
                                                     cancel_effect)
             action = (None if validated_input is None
-                      else valid_actions[validated_input])
+                      else originals[validated_input])
         return action
 
     def get_target(self, targeting_info, cancel_effect=None):
@@ -553,29 +558,25 @@ class GameMaster:
 
         return reward
 
-    def get_die(self, player, validity_fn, upgrade=False, cancel_effect=None,
-                dice=None):
-        if dice is None:
-            valid_dice = player.get_valid_dice(validity_fn)
-        else:
-            valid_dice = dice
-
-        if len(valid_dice) == 0:
-            die = None
-            self.ui.display_no_targets()
-        else:
-            if not upgrade:
-                validated_input = self.ui.prompt_die(valid_dice,
-                                                     cancel_effect)
-            else:
-                validated_input = self.ui.prompt_die_upgrade(valid_dice,
-                                                             cancel_effect)
-            die = (None if validated_input is None
-                   else valid_dice[validated_input])
-        return die
-
     def action_validity(self, action):
         return action.PHASE == 'PLAYER_ACTION' and not action.is_restricted
+
+    def transform_actions(self, action_list):
+        """
+        Create a new list of actions created by calling action.transform()
+        on each action in action_list. This allows us to do things like
+        returning the actions targets, or not showing an action if it has no
+        targets. Returns a dict of [index of original action in action_list] :
+        [list of transformed actions]
+        """
+        originals = []
+        transformed = []
+        for action in action_list:
+            new_a = action.transform()
+            for act in new_a:
+                transformed.append(act)
+                originals.append(action)
+        return transformed, originals
 
     def determine_winner(self):
         max_pts = 0
@@ -619,3 +620,17 @@ class GameMaster:
             return self.TURN_TIMER - (time.time() - self.turn_start)
         else:
             return None
+
+    def add_resolving(self, action):
+        """
+        Mark the fact that this action is in the process of being resolved
+        :param action:
+        :return:
+        """
+        self.resolving.append(action)
+        self.grm.display_resolving(action)
+
+    def remove_resolving(self, action):
+        if action in self.resolving:
+            self.resolving.remove(action)
+            self.grm.not_resolving(action)

@@ -7,8 +7,9 @@ class CycleDieToken(Token):
         self.PHASE = 'PLAYER_ACTION'
         self.NAME = 'CYCLE DIE TOKEN'
         self.set_text()
+        self.link_graphic()
 
-    def use(self):
+    def _use(self):
         drawn = self.player.draw_dice(1)
         if len(drawn) > 0:
             self.ui.display_discard_die()

@@ -9,7 +9,7 @@ class BowOfPower(MajorPower):
         self.NAME = 'BOW OF POWER'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
-    def use(self, die):
+    def _use(self, die):
         """
         Range 2-4 double attack. After the first roll, you may move the Assyrian
         up to the number of tiles shown on the die.
@@ -27,7 +27,7 @@ class BowOfPower(MajorPower):
 
         # Move up to the amount rolled
         result = self.hero.move.use(max_move=min(roll, 6),
-                                    cancel_effect='CONTINUE')
+                                    cancel_effect='CONT')
 
         # Have to set this AFTER moving
         target_info = TargetingInfo(self.hero.position,

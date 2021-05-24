@@ -1,4 +1,5 @@
 from call_of_ares.abstract.Artifact import Artifact
+import os
 
 
 class SprintOneHero(Artifact):
@@ -7,8 +8,11 @@ class SprintOneHero(Artifact):
         self.text = 'Artifact: Move one of your heroes up to 5 spaces.'
         self.PHASE = 'PLAYER_ACTION'
         self.MAX_MOVE = 5
+        self.link_graphic(
+            os.path.join(self.GRAPHIC_DIR, 'sprint_unused.png'),
+            os.path.join(self.GRAPHIC_DIR, 'sprint_used.png'))
 
-    def use(self):
+    def _use(self):
         cancel_effect = None
         hero = self.master.get_hero(self.player,
                                     self.validity_fn,

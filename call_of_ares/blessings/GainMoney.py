@@ -8,8 +8,9 @@ class GainMoney(Blessing):
         self.PHASE = 'NONE'
         self.N_MONEY = 1
         self.PURCHASER = True
+        self.link_graphic('blessing_gain_money.png')
 
-    def use(self):
+    def _use(self):
         # Note: blessing will never show up because its phase is 'NONE'
         self.player.money += self.N_MONEY
         self.ui.display_gain_money(self.N_MONEY, self.player)

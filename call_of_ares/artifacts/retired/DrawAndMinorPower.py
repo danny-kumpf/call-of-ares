@@ -9,7 +9,7 @@ class DrawAndMinorPower(Artifact):
                      '       or BLUE die for a Minor Power.')
         self.PHASE = 'PLAYER_ACTION'
 
-    def use(self):
+    def _use(self):
         self.player.draw_dice(1)
         self.player.end_turn_functions.append(self.consume_at_end_of_turn)
         self.PHASE = 'DICE_ACTION'

@@ -6,7 +6,7 @@ class DiceAction(Action):
         super().__init__(player)
         self.PHASE = 'DICE_ACTION'
 
-    def use(self, die):
+    def _use(self, die):
         pass
 
     def get_valid_dice(self):

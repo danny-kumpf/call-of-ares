@@ -1,6 +1,7 @@
 from call_of_ares.abstract.Artifact import Artifact
 from call_of_ares.misc.TargetingInfo import TargetingInfo
 import random
+import os
 
 
 class Flipper(Artifact):
@@ -9,8 +10,11 @@ class Flipper(Artifact):
         self.text = 'Artifact: Flipper!'
         self.PHASE = 'PLAYER_ACTION'
         self.num_flips = 2
+        self.link_graphic(
+            os.path.join(self.GRAPHIC_DIR, 'flipper_unused.png'),
+            os.path.join(self.GRAPHIC_DIR, 'flipper_used.png'))
 
-    def use(self):
+    def _use(self):
         result = 0
         for i in range(self.num_flips):
             self.ui.display_flipper(i+1, self.num_flips)

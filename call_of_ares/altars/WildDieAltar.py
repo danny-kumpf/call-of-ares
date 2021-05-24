@@ -12,15 +12,22 @@ class WildDieAltar(Altar):
         self.valid_dice = {'WHITE', 'BLUE', 'RED', 'YELLOW', 'GREEN', 'PINK'}
 
         # Create and link the graphic
-        self.sprite_path = os.path.join(
-            'graphics', 'board_objects', 'major_altar.png')
-        self.link_graphic()
+        self.link_graphic(
+            os.path.join(self.GRAPHIC_DIR, 'major_altar.png'),
+            os.path.join(self.GRAPHIC_DIR, 'wild_die_altar_unused.png'),
+            os.path.join(self.GRAPHIC_DIR, 'wild_die_altar_used.png')
+        )
 
-    def use(self):
-        die = self.master.get_die(self.player,
-                                  self.dice_validity,
-                                  cancel_effect=None)
-        if die is not None:
+    def _use(self):
+        valid_dice = self.player.get_valid_dice(self.dice_validity)
+        validated_input = self.ui.prompt_from_list(
+            valid_dice,
+            'Your Dice:',
+            '(%s): Select a die to use for ANY action' % self.NAME,
+            cancel_effect=None
+        )
+        if validated_input is not None:
+            die = valid_dice[validated_input]
             result = die.use(roll_types={
                 'MOVE', 'SEARCH_CROWN', 'SEARCH_ARTIFACT', 'ATTACK',
                 'SEARCH_ALTAR', 'MINOR_POWER', 'MAJOR_POWER'

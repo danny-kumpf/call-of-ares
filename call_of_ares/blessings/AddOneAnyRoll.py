@@ -6,9 +6,10 @@ class AddOneAnyRoll(Blessing):
         super().__init__(player)
         self.PHASE = 'FAILED_ROLL'
         self.text = 'Blessing: Add one to any die roll'
+        self.link_graphic('blessing_plus_one_any.png')
 
-    def use(self, die):
-        die.value += 1
+    def _use(self, die):
+        die.set_value(die.value + 1)
         self.consume()
 
     def get_valid_roll_types(self):

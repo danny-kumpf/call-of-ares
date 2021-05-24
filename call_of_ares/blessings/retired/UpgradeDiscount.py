@@ -9,7 +9,7 @@ class UpgradeDiscount(Blessing):
         self.DISCOUNT = 1
         self.PURCHASER = True
 
-    def use(self):
+    def _use(self):
         # Note: blessing will never show up because its phase is 'NONE'
         self.player.upgrade_discount += self.DISCOUNT
         self.consume()

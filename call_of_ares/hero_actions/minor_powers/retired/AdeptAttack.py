@@ -10,7 +10,7 @@ class AdeptAttack(MinorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.SPEND_FOR = 2
 
-    def use(self, die):
+    def _use(self, die):
         target_info = TargetingInfo(self.hero.position,
                                     [1],
                                     self.hero.attack.target_validity,

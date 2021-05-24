@@ -1,6 +1,7 @@
 from call_of_ares.abstract.Artifact import Artifact
 from call_of_ares.tokens.MovementToken import MovementToken
 from call_of_ares.tokens.RerollToken import RerollToken
+import os
 
 
 class GainMiscTokens(Artifact):
@@ -10,8 +11,11 @@ class GainMiscTokens(Artifact):
         self.N_TOKENS = 1
         self.text = ('Artifact: Gain %i MOVEMENT token and %i REROLL token'
                      % (self.N_TOKENS, self.N_TOKENS))
+        self.link_graphic(
+            os.path.join(self.GRAPHIC_DIR, 'misc_tokens_1_unused.png'),
+            os.path.join(self.GRAPHIC_DIR, 'misc_tokens_1_used.png'))
 
-    def use(self):
+    def _use(self):
         self.player.add_token(MovementToken, self.N_TOKENS)
         self.player.add_token(RerollToken, self.N_TOKENS)
         self.consume()
