@@ -86,7 +86,6 @@ class BoxParagraph(OutlinedBox):
         Returns
         -------
         Success - a surface object with the text rendered onto it.
-        Failure - raises a TextRectException if the text won't fit onto the surface.
         """
 
         finalLines = []
@@ -140,11 +139,3 @@ class BoxParagraph(OutlinedBox):
                                              fontColour, BGColour,
                                              justification)
         return surface
-
-
-class TextRectException(Exception):
-    def __init__(self, message=None):
-        self.message = message
-
-    def __str__(self):
-        return self.message

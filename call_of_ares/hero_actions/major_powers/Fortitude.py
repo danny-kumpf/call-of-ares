@@ -63,8 +63,7 @@ class Fortitude(MajorPower):
 
                     if len(self.drawn_dice) == 2:
                         for die in self.drawn_dice:
-                            self.player.spent_pool.remove(die)
-                            self.player.ready_pool.append(die)
+                            self.player.move_die_to(die, 'READY')
                         selections_complete = True
 
             # Set one die to any value

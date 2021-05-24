@@ -317,6 +317,10 @@ class GameMaster:
         self.determine_winner()
         self.ui.display_game_end()
 
+        # Just continue indefinitely after the official end, because why not.
+        while True:
+            self.execute_one_round()
+
     def get_player_names(self):
         # Get four player names
         self.player_idx = -1
@@ -370,6 +374,8 @@ class GameMaster:
                     self.round += 1
         else:
             self.player_idx = idx
+        if self.player_idx < len(self.player_list):
+            self.active_player = self.player_list[self.player_idx]
 
         if self.mode == 'MULTIPLAYER':
             self.is_our_turn = self.player_idx == (self.player_number - 1)
@@ -416,7 +422,6 @@ class GameMaster:
 
     def activate_next_player(self):
         self.select_next_player(incr_round=True)
-        self.active_player = self.player_list[self.player_idx]
         self.turn_start = time.time()
 
     def create_artifact(self, tile):
