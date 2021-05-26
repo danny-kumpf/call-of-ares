@@ -10,7 +10,7 @@ class SearchStatue(DiceAction):
         self.text = '%s: SEARCH CROWN' % self.hero.NAME
         self.roll_type = 'SEARCH_CROWN'
 
-    def use(self, die):
+    def _use(self, die):
         target_info = TargetingInfo(self.hero.position,
                                     [1],
                                     self.target_validity,
@@ -43,3 +43,14 @@ class SearchStatue(DiceAction):
                           and item.player is self.player)), None)
         valid = crown is not None
         return valid, crown
+
+    def transform(self):
+        target_info = TargetingInfo(self.hero.position,
+                                    [1],
+                                    self.target_validity,
+                                    linear=False,
+                                    los=True,
+                                    wrap=False)
+        targets = self.master.board.get_valid_targets(target_info)
+        target_objs = [t[1] for t in targets]
+        return target_objs

@@ -28,7 +28,7 @@ class Spartan(Hero):
         self.all_minor_powers = []
         for player in self.master.player_list:
             for hero in player.heroes:
-                power = hero.minor_power.__class__(self)
-                power.roll_type = 'MAJOR_POWER'
+                power = hero.minor_power#.__class__(self)
+                #power.roll_type = 'MAJOR_POWER'
                 self.all_minor_powers.append(power)
 

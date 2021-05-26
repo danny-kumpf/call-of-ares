@@ -5,10 +5,11 @@ class RerollToken(Token):
     def __init__(self, player, n):
         super().__init__(player, n)
         self.PHASE = 'FAILED_ROLL'
-        self.NAME = 'REROLL_TOKEN'
+        self.NAME = 'REROLL TOKEN'
         self.set_text()
+        self.link_graphic()
 
-    def use(self, die):
+    def _use(self, die):
         die.roll()  # re-roll the die
         self.consume()
 

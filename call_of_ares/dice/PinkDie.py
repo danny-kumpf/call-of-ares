@@ -5,7 +5,6 @@ class PinkDie(Die):
     def __init__(self, player):
         super().__init__(player)
         self.NAME = 'PINK'
-        self.PURCHASE_COST = 14
         self.MONEY = 0
         self.set_text()
         self.modifier = 1
@@ -13,4 +12,4 @@ class PinkDie(Die):
             'MOVE', 'SEARCH_CROWN', 'SEARCH_ARTIFACT', 'ATTACK', 'SEARCH_ALTAR',
             'MINOR_POWER', 'MAJOR_POWER'
         }
-        self.upgrades = []
+        self.link_graphic()

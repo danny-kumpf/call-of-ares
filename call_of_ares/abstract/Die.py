@@ -1,12 +1,12 @@
 from call_of_ares.abstract.Consumable import Consumable
+from call_of_ares.graphics.DieGraphic import DieGraphic
 import random
-import types
 import copy
 
 
 class Die(Consumable):
-    def __init__(self, player):
-        super().__init__(player)
+    def __init__(self, master):
+        super().__init__(None, master)
         self.PHASE = 'PLAYER_ACTION'
         self.value = None
         self.text = None
@@ -16,7 +16,7 @@ class Die(Consumable):
         self.PURCHASE_COST = None
         self.FAIL_MONEY = None
         self.SUCCESS_MONEY = None
-        self.modifier = None
+        self.modifier = 0
         self.roll_type = None
         self.consume_result = None
         self.is_drawn = False
@@ -26,20 +26,13 @@ class Die(Consumable):
         self.is_being_used = False
         self.upgrades = []
         self.temp_roll_type_restriction = {}
+        self.graphic = None
+        self.is_set = False
 
-    def set_player(self, player):
-        super().set_player(player)
-        for ug in self.upgrades:  # feels hacky. oh well.
-            if ug.is_restricted and self.player.victory_tokens > 0:
-                ug.is_restricted = False
-            # print(ug.player)
-            # print(ug.master)
-            # print(ug.ui)
-            # ug.player = player
-            # ug.master = self.master
-            # ug.ui = self.ui
+    def link_graphic(self):
+        self.graphic = DieGraphic(self)
 
-    def use(self, roll_types=None):
+    def _use(self, roll_types=None):
         self.is_being_used = True
 
         if roll_types is None:
@@ -77,19 +70,19 @@ class Die(Consumable):
         :param result:
         :return:
         """
+        self.is_set = False
         self.set_value(None)
         self.temp_roll_type_restriction = {}
 
-        loc = self.player.find_die(self)
-        loc.remove(self)
         if result in [0, 1]:  # succes
-            self.player.purchase_pool.append(self)
+            mv_to = 'USED'
         elif result == -1:
             # When we consume for -1, we're going into spent pool. We can only
             # remove "spend_for" and "drawn" modifications here
             self.set_is_drawn(False)
             self.spend_for = None
-            self.player.spent_pool.append(self)
+            mv_to = 'SPENT'
+        self.player.move_die_to(self, mv_to)
 
     def perform_roll(self, roll_type, required_roll=None, allow_fail=None,
                      allow_mods=None):
@@ -103,18 +96,20 @@ class Die(Consumable):
         self.roll_type = roll_type
         self.get_value()
         if required_roll is None:
-            allow_fail = True if allow_fail is None else allow_fail
+            # No required roll, so this is non-thresholded (ie cant fail)
+            allow_fail = False if allow_fail is None else allow_fail
             allow_mods = True if allow_mods is None else allow_mods
             success = self.determine_non_thresholded_result(allow_fail,
                                                             allow_mods)
         else:
+            # Has required roll, so this is thresholded (ie can fail)
             allow_fail = False if allow_fail is None else allow_fail
             allow_mods = False if allow_mods is None else allow_mods
             success = self.determine_thresholded_result(required_roll,
                                                         allow_fail,
                                                         allow_mods)
         roll = self.value + self.modifier
-        self.set_value(None)  # Sets only stay for a SINGLE roll
+        self.is_set = False    # Sets only stay for a SINGLE roll
         self.roll_type = None  # this is only set during a roll
 
         return roll, success
@@ -198,22 +193,39 @@ class Die(Consumable):
         return validated_input
 
     def set_value(self, value):
+        """
+        Set the value on the die, and update various displays. This is called
+        ANY time the value on the die changes, not just for "set die" actions
+        :param value:
+        :return:
+        """
         self.value = value
         self.set_text()
+        self.ui.display_die_value(self)
+
+    def set(self, value):
+        """
+        Officially "set" this die such that the next roll will have this value
+        :return:
+        """
+        self.is_set = True
+        self.set_value(value)
 
     def get_value(self):
-        if self.value is None:
+        if not self.is_set:
             self.roll()
 
     def roll(self):
-        self.value = random.randint(1, 6)
+        self.set_value(random.randint(1, 6))
 
     def set_is_drawn(self, is_drawn):
         self.is_drawn = is_drawn
         self.set_text()
 
     def set_text(self):
-        val_str = '' if self.value is None else ' (Value = %i)' % self.value
+        mod_str = '' if self.modifier == 0 else ' + %i' % self.modifier
+        val_str = ('' if self.value is None
+                   else ' (Value = %i%s)' % (self.value, mod_str))
         drawn_str = '' if not self.is_drawn else ' (DRAWN)'
         self.text = '%s Die%s%s' % (self.NAME, drawn_str, val_str)
 

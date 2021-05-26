@@ -17,7 +17,7 @@ class Pillage(MinorPower):
         self.N_MV = 1
         self.N_CYC = 1
 
-    def use(self, die):
+    def _use(self, die):
         """
         Re-use an artifact you've used this game. Gain a Cycle Die Token.
         :param die:

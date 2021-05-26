@@ -10,7 +10,7 @@ class ArcaneVolley(MajorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.MAX_HITS = 10
 
-    def use(self, die):
+    def _use(self, die):
         target_info = TargetingInfo(self.hero.position,
                                     [3, 4],
                                     self.hero.attack.target_validity,

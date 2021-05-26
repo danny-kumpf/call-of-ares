@@ -6,11 +6,12 @@ import call_of_ares.abstract.Hero as Hero
 class Move(DiceAction):
     def __init__(self, hero):
         super().__init__(hero.player)
+        self.NAME = 'MOVE'
         self.hero = hero
         self.text = '%s: MOVE' % self.hero.NAME
         self.roll_type = 'MOVE'
 
-    def use(self, die=None, max_move=None, cancel_effect='FAIL'):
+    def _use(self, die=None, max_move=None, cancel_effect='FAIL'):
         """
         :param die: Die to use for movement. None if max_move is supplied
         :param max_move: Number of squares to move. None if die is supplied
@@ -56,7 +57,6 @@ class Move(DiceAction):
             ):
                 self.player.used_wild_move = True
             result = 1
-
         return result
 
     def target_validity(self, entities):
@@ -79,3 +79,7 @@ class Move(DiceAction):
 
         valid = obstruction is None
         return valid, obstruction
+
+    # def link_graphic(self):
+    #     self.graphic = self.hero.hero_card_graphic.move
+    #     self.graphic.game_obj = self

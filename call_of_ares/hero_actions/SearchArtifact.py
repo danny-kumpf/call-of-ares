@@ -7,11 +7,12 @@ from call_of_ares.misc.TargetingInfo import TargetingInfo
 class SearchArtifact(DiceAction):
     def __init__(self, hero):
         super().__init__(hero.player)
+        self.NAME = 'SEARCH ARTIFACT'
         self.hero = hero
         self.text = '%s: SEARCH ARTIFACT' % self.hero.NAME
         self.roll_type = 'SEARCH_ARTIFACT'
 
-    def use(self, die):
+    def _use(self, die):
         target_info = TargetingInfo(self.hero.position,
                                     [0, 1],
                                     self.target_validity,
@@ -26,7 +27,6 @@ class SearchArtifact(DiceAction):
             roll, result = die.perform_roll(self.roll_type, self.hero.BLUE)
             if result == 1:
                 self.player.add_artifact(artifact)
-
         return int(result)
 
     def target_validity(self, entities):
@@ -41,6 +41,7 @@ class SearchArtifact(DiceAction):
         """
         artifact = None
         valid = False
+
         for item in entities:
             if isinstance(item, Artifact):
                 artifact = item

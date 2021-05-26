@@ -1,7 +1,7 @@
 from call_of_ares.abstract.Hero import Hero
 from call_of_ares.hero_actions.minor_powers.FerventWorship import FerventWorship
 from call_of_ares.hero_actions.major_powers.HolySmite import HolySmite
-from call_of_ares.graphics.BoardGraphic import BoardGraphic
+from call_of_ares.graphics.BoardObjectGraphic import BoardObjectGraphic
 
 
 class Templar(Hero):

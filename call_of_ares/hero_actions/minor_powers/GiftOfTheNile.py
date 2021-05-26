@@ -8,7 +8,7 @@ class GiftOfTheNile(MinorPower):
         self.NAME = 'GIFT OF THE NILE'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
-    def use(self, die):
+    def _use(self, die):
         """
         Draw a die and place it in your Ready pool. Up to 2 times, you may move
         a hero one space.

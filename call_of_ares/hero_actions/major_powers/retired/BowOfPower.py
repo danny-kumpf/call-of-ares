@@ -9,7 +9,7 @@ class BowOfPower(MajorPower):
         self.NAME = 'BOW OF POWER'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
-    def use(self, die):
+    def _use(self, die):
         """
         Range 4 attack. If this hero has not moved, you may attack a second
         time. If you do, this hero may not move this turn.

@@ -14,7 +14,7 @@ class DrawAndGain(Artifact):
             2: 'Do not gain any die'
         }
 
-    def use(self):
+    def _use(self):
         self.player.draw_dice(1)
         choice = self.ui.prompt_consumable_choice(self.choices,
                                                   cancel_effect='FORCE')

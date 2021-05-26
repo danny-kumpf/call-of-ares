@@ -10,7 +10,7 @@ class PushThroughThePain(MajorPower):
         #self.dice_used_this_turn = []
         #self.drawn = []
 
-    def use(self, die):
+    def _use(self, die):
         """
         Lost one life token. You may take up to three dice used this turn and
         place them back in your ready pool. For the remainder of the turn, you
@@ -46,8 +46,7 @@ class PushThroughThePain(MajorPower):
                 die = self.player.purchase_pool[validated_input]
 
                 # Remove the die from purchase pool, place in ready pool
-                self.player.find_die(die).remove(die)
-                self.player.ready_pool.append(die)
+                self.player.move_die_to(die, 'READY')
 
                 # Cant use dice drawn by PTTP to use PTTP
                 die.temp_roll_type_restriction = {'MAJOR_POWER'}

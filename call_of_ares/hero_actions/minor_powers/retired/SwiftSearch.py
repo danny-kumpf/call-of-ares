@@ -9,7 +9,7 @@ class SwiftSearch(MinorPower):
         self.NAME = 'SWIFT SEARCH'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
-    def use(self, die):
+    def _use(self, die):
         """
         Move this hero up to three spaces. You may pick up an adjacent artifact
         during movement.

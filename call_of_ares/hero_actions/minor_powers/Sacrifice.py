@@ -10,7 +10,7 @@ class Sacrifice(MinorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.active_die = None
 
-    def use(self, die):
+    def _use(self, die):
         self.active_die = die
         target_info = TargetingInfo(self.hero.position,
                                     [1],
@@ -30,9 +30,7 @@ class Sacrifice(MinorPower):
                 if i == 0:
                     # first attack was canceled
                     result = -1
-                    break
-                else:
-                    pass  # no op, if second attack is cancelled
+                break
             elif this_res == 0:
                 # The player may sacrifice a die to make the attack hit
                 self.ui.display_sacrifice_fail()
@@ -42,7 +40,7 @@ class Sacrifice(MinorPower):
                     sacable,
                     'Dice to SACRIFICE:',
                     'Choose a die to SACRIFICE (or any other input to continue)',
-                    cancel_effect=None)
+                    cancel_effect='CONT')
                 if validated_input is not None:
                     # Hit the hero
                     self.player.hit(self.hero.attack.last_hero_targeted)

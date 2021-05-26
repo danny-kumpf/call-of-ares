@@ -9,7 +9,7 @@ class UpgradeWhiteBlueOrRed(Artifact):
                      ' Ready Pool, Purchase Pool, or Spent Pool')
         self.PHASE = 'PLAYER_ACTION'
 
-    def use(self):
+    def _use(self):
         dice = self.player.get_valid_dice(self.validity_fn)
         upgrade_actions = []
         for die in dice:
@@ -44,3 +44,32 @@ class UpgradeWhiteBlueOrRed(Artifact):
 
     def upgrade_validity(self, upgrade):
         return not upgrade.is_restricted
+
+
+# From UserInterface:
+def prompt_in_place_upgrade(self, dice, player, cancel_effect=None):
+    """
+    Separate prompt for this guy, because we need to know where the die
+    comes from. Sigh, lol.
+    """
+    # DEPRECATED function? Only used in old upgrade artifact? But we could
+    # Make a new major altar that does this, probably
+
+    self.active_prompt_list = dice
+    print('\nAvailable Dice (Ready Pool):')
+    for idx, die in enumerate(dice):
+        if die in player.ready_pool:
+            print('    %i: %s' % (idx, die.text))
+    print('Available Dice (Purchase Pool):')
+    for idx, die in enumerate(dice):
+        if die in player.purchase_pool:
+            print('    %i: %s' % (idx, die.text))
+    raw_input = self.get_raw_input('Select a die to upgrade >> ')
+    validated_input = self.validate_response(
+        raw_input,
+        range(len(dice)),
+        cancel_effect,
+        self.prompt_in_place_upgrade,
+        *[dice, player, cancel_effect]
+    )
+    return validated_input

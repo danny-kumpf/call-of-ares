@@ -86,7 +86,7 @@ class CommsMaster:
         self.client.send(send_length)
         self.client.send(encoded_message)
 
-    def get_other_player_input(self):
+    def get_other_player_input(self, mutable):
         """
         Given a message from the server, figure out whether it's a valid
         user input and log index. If it is, return it; otherwise, return None
@@ -95,6 +95,7 @@ class CommsMaster:
         message = self.receive_message().split(',')
         input_idx = int(message[0])
         raw_input = message[1]
+        mutable[0] = raw_input
         return raw_input
 
     def wait_for_players(self):

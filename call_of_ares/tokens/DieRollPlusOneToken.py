@@ -7,11 +7,12 @@ class DieRollPlusOneToken(Token):
         self.PHASE = 'FAILED_ROLL'
         self.NAME = 'DIE ROLL PLUS ONE TOKEN'
         self.set_text()
+        self.link_graphic()
 
-    def use(self, die):
-        n = self.ui.prompt_n_tokens(self)
+    def _use(self, die):
+        n = 1  # self.ui.prompt_n_tokens(self)
         if n is not None:
-            die.value += n  # Default I guess
+            die.set_value(die.value + n)
             self.consume(n)
 
     def get_valid_roll_types(self):

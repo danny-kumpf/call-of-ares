@@ -11,7 +11,7 @@ class SkyShakingThunder(MinorPower):
         self.NAME = 'SKY-SHAKING THUNDER'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
-    def use(self, die):
+    def _use(self, die):
         """
         Pick a tile up to 3 spaces in a straight line. Use this die to attack
         each figure on or adjacent to the targeted space. Roll each attack
@@ -22,7 +22,7 @@ class SkyShakingThunder(MinorPower):
         """
         origin_target_info = TargetingInfo(
             self.hero.position,
-            [1, 2, 3],
+            [0, 1, 2, 3],
             self.origin_target_validity,
             linear=True,
             los=True,

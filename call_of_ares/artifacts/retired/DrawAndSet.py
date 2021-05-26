@@ -7,7 +7,7 @@ class DrawAndSet(Artifact):
         self.text = 'Artifact: Draw a die and set it to any value'
         self.PHASE = 'PLAYER_ACTION'
 
-    def use(self):
+    def _use(self):
         drawn = self.player.draw_dice(1)
         for die in drawn:
             # User cannot cancel the set action once he's seen the die

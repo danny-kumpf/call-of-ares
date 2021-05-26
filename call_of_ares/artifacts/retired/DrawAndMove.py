@@ -9,7 +9,7 @@ class DrawAndMove(Artifact):
                      '       RED die from your Spent Pool to your Ready Pool.')
         self.PHASE = 'PLAYER_ACTION'
 
-    def use(self):
+    def _use(self):
         self.player.draw_dice(1)
 
         # Give the player a function to execute at the end of turn

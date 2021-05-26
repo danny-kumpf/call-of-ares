@@ -9,7 +9,7 @@ class FerventWorship(MinorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.N_BLESSINGS = 2
 
-    def use(self, die):
+    def _use(self, die):
         """
         Take two available blessing cards.
         :param die:
@@ -23,12 +23,15 @@ class FerventWorship(MinorPower):
 
                 # Take a blessing
                 if len(self.master.available_blessings) > 0:
-                    validated_input = self.ui.prompt_blessing(
+                    validated_input = self.ui.prompt_from_list(
                         self.master.available_blessings,
+                        'Available Blessings (for %s):' % self.NAME,
+                        'Take a Blessing (%i/%i)' % (i+1, self.N_BLESSINGS),
                         cancel_effect='FORCE'
                     )
                     if validated_input is None:  # turn timed out
                         validated_input = 0
+
                     blessing = self.master.available_blessings[validated_input]
                     self.player.add_blessing(blessing)
 

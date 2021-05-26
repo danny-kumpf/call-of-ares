@@ -11,11 +11,13 @@ class DrawTwoAltar(Altar):
         self.REQUIRED_ROLL = 3
 
         # Create and link the graphic
-        self.sprite_path = os.path.join(
-            'graphics', 'board_objects', 'major_altar.png')
-        self.link_graphic()
+        self.link_graphic(
+            os.path.join(self.GRAPHIC_DIR, 'major_altar.png'),
+            os.path.join(self.GRAPHIC_DIR, 'draw_two_altar_unused.png'),
+            os.path.join(self.GRAPHIC_DIR, 'draw_two_altar_used.png')
+        )
 
-    def use(self):
+    def _use(self):
         dice = self.player.draw_dice(2)
         for die in dice:
             die.set_is_drawn(True)

@@ -10,7 +10,7 @@ class BowOfPower(MajorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.already_targeted = []
 
-    def use(self, die):
+    def _use(self, die):
         """
         Range 2-4 triple attack on unique targets. If this hero has moved this
         turn, you may add 2 to the die roll.
