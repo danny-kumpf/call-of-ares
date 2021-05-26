@@ -19,13 +19,6 @@ class ValiantCharge(MajorPower):
         if result == 1:
             # Player accepted the roll
             self.ui.display_valiant_charge(roll, self.required_roll)
-            hero_only = TargetingInfo(
-                self.hero.position,
-                [1],
-                self.hero.attack.target_validity,
-                linear=False,
-                los=True,
-                wrap=False)
 
             if roll < self.required_roll[0]:
                 # Fail
@@ -42,7 +35,14 @@ class ValiantCharge(MajorPower):
                     result = 0
                     return result
 
-                tile, target = self.master.get_target(hero_only,
+                target_info = TargetingInfo(
+                    self.hero.position,
+                    [1],
+                    self.hero.attack.target_validity,
+                    linear=False,
+                    los=True,
+                    wrap=False)
+                tile, target = self.master.get_target(target_info,
                                                       cancel_effect='FAIL')
                 if target is None:
                     # User cancelled this action, or there were no targets
@@ -82,8 +82,15 @@ class ValiantCharge(MajorPower):
                         result = 0 if i == 0 else result
                         return result
 
+                    target_info = TargetingInfo(
+                        self.hero.position,
+                        [1],
+                        self.hero.attack.target_validity,
+                        linear=False,
+                        los=True,
+                        wrap=False)
                     tile, target = self.master.get_target(
-                        hero_only, cancel_effect='END')
+                        target_info, cancel_effect='END')
 
                     if target is None:
                         # User cancelled this action or there were no targets
