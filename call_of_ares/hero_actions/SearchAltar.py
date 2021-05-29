@@ -6,7 +6,7 @@ import call_of_ares.abstract.Hero as Hero
 
 class SearchAltar(DiceAction):
     def __init__(self, hero):
-        super().__init__(hero.player)
+        super().__init__(hero.master)
         self.hero = hero
         self.text = '%s: SEARCH ALTAR' % self.hero.NAME
         self.roll_type = 'SEARCH_ALTAR'

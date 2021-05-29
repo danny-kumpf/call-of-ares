@@ -17,7 +17,7 @@ class BoardGraphic(Graphical):
         super().__init__(graphics_master, size=(829, 863))
         self.BKGD_CLR = (255, 255, 255)  # gray
         self.BORDER_CLR = (0, 0, 0)
-        self.BORDER_WIDTH = 7
+        self.BORDER_WIDTH = 10
         self.BOARD_SPRITE_WIDTH = 65  # in pixels
         self.WALL_CLR = (20, 20, 20)  # slate gray
         self.PPH = 71.5  # pixels per hex from flat to flat

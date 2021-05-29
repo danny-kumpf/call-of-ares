@@ -133,7 +133,7 @@ class Player:
 
         # # ----------------------------- TESTING --------------------------------
         # from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
-        # from call_of_ares.artifacts.AnyDieAsYellow import AnyDieAsYellow
+        # from call_of_ares.artifacts.SprintOneHero import SprintOneHero
         # from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellow
         # from call_of_ares.altars.WildDieAltar import WildDieAltar
         # from call_of_ares.altars.HealAltar import HealAltar
@@ -144,7 +144,7 @@ class Player:
         # altr = WildDieAltar(self.master, None)
         # altr.set_player(self)
         # self.altars.append(altr)
-        # afct = AnyDieAsYellow(self.master)
+        # afct = SprintOneHero(self.master)
         # afct.set_player(self)
         # self.artifacts.append(afct)
         # blsg = ModifyYellow(self.master)

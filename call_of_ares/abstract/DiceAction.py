@@ -2,8 +2,8 @@ from call_of_ares.abstract.Action import Action
 
 
 class DiceAction(Action):
-    def __init__(self, player):
-        super().__init__(player)
+    def __init__(self, master):
+        super().__init__(None, master=master)
         self.PHASE = 'DICE_ACTION'
 
     def _use(self, die):

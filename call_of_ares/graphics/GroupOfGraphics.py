@@ -14,6 +14,18 @@ class GroupOfGraphics:
         self.names.append(name)
         self.dict[name] = self.n - 1
 
+    def remove(self, name):
+        try:
+            idx = self.dict.pop(name)
+            removed = self.graphics.pop(idx)
+            self.rects.pop(idx)
+            self.names.pop(idx)
+            self.n -= 1
+            return removed
+        except KeyError:
+            return None
+
+
     def find(self, graphic):
         try:
             return self.graphics.index(graphic)

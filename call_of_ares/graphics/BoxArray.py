@@ -22,6 +22,7 @@ class BoxArray(OutlinedBox):
         )
         self.n_along_x = dimensions[0]
         self.n_along_y = dimensions[1]
+        self.n_added = 0
         self.GAP = gap  # nominal gap between items
 
         # self.bounding_rects[idx][jdx] is the pygame.Rect within this object
@@ -50,7 +51,7 @@ class BoxArray(OutlinedBox):
                                 bb_y_wdth)
                 )
 
-    def add(self, graphic, idx, jdx, name=None):
+    def add(self, graphic, idx=None, jdx=None, name=None):
         """
         Transform the graphic so that it fits in its bounding_rect, then place
         it in its correct location
@@ -59,6 +60,10 @@ class BoxArray(OutlinedBox):
         :param jdx:
         :return:
         """
+        if idx is None and jdx is None:
+            idx = self.n_added % self.n_along_x
+            jdx = self.n_added // self.n_along_x
+
         if name is None:
             name = 'item_%i_%i' % (idx, jdx)
         self.add_child(name,
@@ -66,6 +71,7 @@ class BoxArray(OutlinedBox):
                        self.scale_and_center(graphic,
                                              self.bounding_rects[idx][jdx])
         )
+        self.n_added += 1
         self.redraw()
 
     def get_clicked(self, pos):

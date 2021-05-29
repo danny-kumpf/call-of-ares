@@ -1,5 +1,6 @@
 from call_of_ares.graphics.LeftPanelGroup import LeftPanelGroup
 from call_of_ares.graphics.BoardGraphic import BoardGraphic
+from call_of_ares.graphics.HeroDraftGraphic import HeroDraftGraphic
 from call_of_ares.graphics.Graphical import Graphical
 from call_of_ares.graphics.conversions import Coordinate
 import copy
@@ -68,6 +69,7 @@ class GraphicsMaster(Graphical):
         self.add_child('board', self.board, self.BOARD_RECT)
         self.left_panel = LeftPanelGroup(self)
         self.add_child('left_panel', self.left_panel, self.LEFT_PANEL_RECT)
+        self.right_panel_shows_board = True
 
         # Sounds
         self.hitmarker_sound = pygame.mixer.Sound(
@@ -86,6 +88,22 @@ class GraphicsMaster(Graphical):
             os.path.join('graphics', 'sounds', 'fail.wav'))
 
         self.redraw()
+
+    def add_hero_draft(self):
+        """
+        I don't know exactly how to solve this. These lines require the
+        draftable_heroes list in master to be compiled, but those heroes require
+        that the graphics master exist in order to be instantiated.
+        :return:
+        """
+        hero_draft = HeroDraftGraphic(self)
+        self.add_child('hero_draft', hero_draft, self.BOARD_RECT)
+        self.right_panel_shows_board = False
+        self.redraw()
+
+    def remove_hero_draft(self):
+        self.children.remove('hero_draft')
+        self.right_panel_shows_board = True
 
     def redraw(self):
         """
@@ -115,8 +133,9 @@ class GraphicsMaster(Graphical):
         :return:
         """
         self.board.update()
-        self.blit(self.board.image, self.BOARD_RECT[0:2])
-        pygame.display.update()
+        if self.right_panel_shows_board:
+            self.blit(self.board.image, self.BOARD_RECT[0:2])
+            pygame.display.update()
 
     def redraw_board(self):
         self.blit(self.board.image, self.BOARD_RECT[0:2])
@@ -213,17 +232,19 @@ class GraphicsMaster(Graphical):
 
         # Figure out which panel the click was on
         if self.BOARD_RECT.collidepoint(pos):
-            coord = Coordinate.from_pgpix(
-                np.array([pos[0] - self.BOARD_RECT[0],
-                          pos[1] - self.BOARD_RECT[1]])
-            )
-            print(coord.hex)
-            obj_list = [coord.hex]
-            # obj_list = self.board.get_clicked(coord)
-            # print('%s: %s' % (coord.hex,
-            #                   ', '.join([obj.NAME for obj in obj_list])))
-            #self.board.draw_hexagon(coord.hex, (255, 125, 0), 3)
-            #self.update()
+            if not self.right_panel_shows_board:
+                # We're still drafting, so the baord isn't visible
+                inner_pos = (pos[0] - self.BOARD_RECT[0],
+                             pos[1] - self.BOARD_RECT[1])
+                obj_list = self.children['hero_draft'][0].get_clicked(inner_pos)
+            else:
+                coord = Coordinate.from_pgpix(
+                    np.array([pos[0] - self.BOARD_RECT[0],
+                              pos[1] - self.BOARD_RECT[1]])
+                )
+                print(coord.hex)
+                obj_list = [coord.hex]
+
         elif self.LEFT_PANEL_RECT.collidepoint(pos):
             inner_pos = (pos[0] - self.LEFT_PANEL_RECT[0],
                          pos[1] - self.LEFT_PANEL_RECT[1])
@@ -235,6 +256,7 @@ class GraphicsMaster(Graphical):
                 print('%s: %s' % (inner_pos,
                                   ', '.join([obj.NAME for obj in obj_list])))
         return obj_list
+
 
     def update_active_player(self):
         """

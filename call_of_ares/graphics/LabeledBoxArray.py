@@ -42,7 +42,7 @@ class LabeledBoxArray(Graphical):
 
         self.redraw()
 
-    def add(self, graphic, idx, jdx, name=None):
+    def add(self, graphic, idx=None, jdx=None, name=None):
         self.children['array'][0].add(graphic, idx, jdx, name)
 
     def get_bounding_rect_size(self):

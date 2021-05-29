@@ -60,6 +60,7 @@ class GameMaster:
     """
 
     def __init__(self, args):
+        self.ui = UserInterface(self)
 
         # Constants
         # Maps [min path distance from the players' two start zones] to [the
@@ -109,8 +110,6 @@ class GameMaster:
 
         random.seed(self.seed)  # sets globally.
 
-        self.ui = UserInterface(self)
-
         # Player board colors and start zones
         self.PLAYER_COLORS = ['RED', 'GREEN', 'BLUE', 'BLACK']
 
@@ -121,6 +120,22 @@ class GameMaster:
         self.resolving = []
 
         self.grm = GraphicsMaster(self)
+
+        self.draftable_heroes = [
+            Aztec(self),
+            Assyrian(self),
+            Templar(self),
+            Celt(self),
+            Viking(self),
+            Spartan(self),
+            Egyptian(self),
+            Samurai(self),
+            Centurion(self),
+            Mongol(self),
+        ]
+        for h in self.draftable_heroes:
+            h.link_draft_graphic()
+        self.grm.add_hero_draft()  # hacky?
 
         self.winner = None
         self.game_end = False
@@ -173,21 +188,6 @@ class GameMaster:
 
         self.player_idx = -1  # increments to zero in next_player()
         self.round = 1
-
-        self.hero_dict = {
-            'AZTEC': Aztec,
-            'ASSYRIAN': Assyrian,
-            'TEMPLAR': Templar,
-            'CELT': Celt,
-            'VIKING': Viking,
-            'SPARTAN': Spartan,
-            'EGYPTIAN': Egyptian,
-            'SAMURAI': Samurai,
-            'CENTURION': Centurion,
-            'MONGOL': Mongol,
-        }
-
-
 
         self.turn_start = None
 
@@ -335,20 +335,20 @@ class GameMaster:
                        + list(range(self.N_PLAYERS-1, -1, -1)))
         for i in snake_draft:
             self.select_next_player(incr_round=False, idx=i)
-            hero_names = list(self.hero_dict.keys())
             player = self.player_list[self.player_idx]
             validated_input = self.ui.prompt_from_list(
-                hero_names,
+                self.draftable_heroes,
                 'Available heroes (Drafting: %s):' % player.NAME,
                 'Player %s: Select a hero' % player.NAME,
                 cancel_effect='FORCE',
-                to_string=(lambda x: x)
+                to_string=(lambda x: x.NAME)
             )
             if validated_input is None:  # turn timed out
                 validated_input = 0
-            hero_name = hero_names[validated_input]
-            hero = self.hero_dict.pop(hero_name)(player)
+            hero = self.draftable_heroes.pop(validated_input).__class__(self)
+            hero.set_player(player)
             player.add_hero(hero)
+        self.grm.remove_hero_draft()
 
     def spawn_all_heroes(self):
         self.player_idx = -1
@@ -379,6 +379,7 @@ class GameMaster:
 
         if self.mode == 'MULTIPLAYER':
             self.is_our_turn = self.player_idx == (self.player_number - 1)
+
         self.grm.update()
 
     def execute_one_round(self):

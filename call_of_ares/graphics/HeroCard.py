@@ -12,21 +12,27 @@ class HeroCard(OutlinedBox):
     """
     Graphical hero card. Clickable Actions.
     """
-    def __init__(self, grm, hero):
+    def __init__(self, grm, hero, size=(180, 450)):
         super().__init__(
             grm,
-            size=(180, 450),
+            size=size,
             color=(255, 255, 255),  # base img gets fully overwritten
             border_w=5
         )
-        player_idx = self.master.player_list.index(hero.player)
+        if hero.player is not None:
+            player_idx = self.master.player_list.index(hero.player)
+            CARD_HEADER_CLR = self.grm.DARK_PLAYER_COLORS[player_idx]
+        else:
+            # Eg, for the hero draft
+            CARD_HEADER_CLR = (60, 60, 60)
 
         # constants
         CARD_BOX_CLR = (150, 150, 150)
-        CARD_HEADER_CLR = self.grm.DARK_PLAYER_COLORS[player_idx]
+
         WHITE = (255, 255, 255)
         BLACK = (0, 0, 0)
 
+        self.game_obj = hero
         self.hero = hero
         self.INNER_BW = 2
         self.children = GroupOfGraphics()
@@ -39,7 +45,7 @@ class HeroCard(OutlinedBox):
                              size=header_rect[2:],
                              color=CARD_HEADER_CLR,
                              text='THE %s' % hero.NAME,
-                             text_sz=28,
+                             text_sz=self.HEADER_TEXT_SZ,
                              text_clr=WHITE,
                              border_w=self.BORDER_WIDTH)
         self.add_child('header', header, header_rect)
