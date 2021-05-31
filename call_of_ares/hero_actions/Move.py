@@ -5,7 +5,7 @@ import call_of_ares.abstract.Hero as Hero
 
 class Move(DiceAction):
     def __init__(self, hero):
-        super().__init__(hero.player)
+        super().__init__(hero.master)
         self.NAME = 'MOVE'
         self.hero = hero
         self.text = '%s: MOVE' % self.hero.NAME

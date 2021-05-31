@@ -11,6 +11,10 @@ class AdeptAttack(MinorPower):
         self.NAME = 'ADEPT ATTACK'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.N_DRP1 = 2
+        self.choices = []
+
+    def set_player(self, player):
+        super().set_player(player)
         self.choices = [PopUpAction(self.player, 'FAIL'),
                         PopUpAction(self.player, 'KEEP')]
 

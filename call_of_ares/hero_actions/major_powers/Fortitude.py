@@ -12,6 +12,10 @@ class Fortitude(MajorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.drawn_dice = []
         self.uses_this_turn = 0
+        self.choices = []
+
+    def set_player(self, player):
+        super().set_player(player)
         self.choices = [PopUpAction(self.player, 'BAG'),
                         PopUpAction(self.player, 'SPENT')]
 

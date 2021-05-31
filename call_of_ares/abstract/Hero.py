@@ -13,12 +13,12 @@ class Hero:
     Abstract class representing a Hero
     """
 
-    def __init__(self, player, position=None):
+    def __init__(self, master, position=None):
 
         # Game objects
-        self.master = player.master
-        self.ui = player.ui
-        self.player = player
+        self.master = master
+        self.ui = master.ui
+        self.player = None
 
         # Hero constants
         self.BASE_HEALTH = None
@@ -47,13 +47,33 @@ class Hero:
         self.graphic = None
         self.hero_card_graphic = None
 
+    def set_player(self, player):
+        self.player = player
+        self.search_statue.set_player(player)
+        self.search_artifact.set_player(player)
+        self.search_altar.set_player(player)
+        self.move.set_player(player)
+        self.attack.set_player(player)
+        self.minor_power.set_player(player)
+        self.major_power.set_player(player)
+        self.link_graphic()  # requires player for correct colors
+
     def link_graphic(self):
-        sprite_path = os.path.join(
-            'graphics',
-            'hero_headshots',
-            '%s_%s.png' % (self.NAME.lower(), self.player.color.lower()))
-        self.graphic = BoardObjectGraphic(self, sprite_path)
-        self.hero_card_graphic = HeroCard(self.master.grm, self)
+        if self.player is not None:
+            sprite_path = os.path.join(
+                'graphics',
+                'hero_headshots',
+                '%s_%s.png' % (self.NAME.lower(), self.player.color.lower()))
+            self.graphic = BoardObjectGraphic(self, sprite_path)
+            self.hero_card_graphic = HeroCard(self.master.grm, self)
+
+    def link_draft_graphic(self):
+        """
+        This function is only called when Hero objects are created for display
+        in the hero draft
+        :return:
+        """
+        self.graphic = HeroCard(self.master.grm, self, size=(160, 390))
 
     def un_restrict_all(self):
         """

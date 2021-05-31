@@ -5,7 +5,7 @@ from call_of_ares.misc.Crown import Crown
 
 class SearchStatue(DiceAction):
     def __init__(self, hero):
-        super().__init__(hero.player)
+        super().__init__(hero.master)
         self.hero = hero
         self.text = '%s: SEARCH CROWN' % self.hero.NAME
         self.roll_type = 'SEARCH_CROWN'

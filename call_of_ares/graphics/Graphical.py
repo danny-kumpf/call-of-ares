@@ -91,6 +91,16 @@ class Graphical:
         graphic.parents.append(self)
         self.children.add(name, graphic, rect)
 
+    def remove_child(self, name, delete=False):
+        """
+        Remove a child graphic, and optionally delete it entirely
+        :param name:
+        :return:
+        """
+        removed = self.children.remove(name)
+        if delete:
+            del removed
+
     def redraw_child(self, graphic):
         """
         Draw this particular child graphic, if it is one of our children,

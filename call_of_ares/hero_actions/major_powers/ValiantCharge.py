@@ -11,6 +11,10 @@ class ValiantCharge(MajorPower):
         self.required_roll = [1, 3, 6]
         self.NAME = 'VALIANT CHARGE'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
+        self.choices = []
+
+    def set_player(self, player):
+        super().set_player(player)
         self.choices = [PopUpAction(self.player, 'HIT'),
                         PopUpAction(self.player, 'ARTIFACT')]
 
