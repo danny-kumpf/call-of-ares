@@ -9,6 +9,12 @@ class AnyDieAsAttackOrSearch(Blessing):
         self.valid_dice = {'WHITE', 'BLUE', 'RED', 'YELLOW', 'GREEN', 'PINK'}
         self.link_graphic('blessing_any_die_atk_search.png')
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Use any die to ATTACK or SEARCH.'
+                % (self.NAME))
+
     def _use(self):
         valid_dice = self.player.get_valid_dice(self.dice_validity)
         validated_input = self.ui.prompt_from_list(

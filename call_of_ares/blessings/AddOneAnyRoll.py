@@ -8,6 +8,12 @@ class AddOneAnyRoll(Blessing):
         self.text = 'Blessing: Add one to any die roll'
         self.link_graphic('blessing_plus_one_any.png')
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Add 1 to any die roll.'
+                % (self.NAME))
+
     def _use(self, die):
         die.set_value(die.value + 1)
         self.consume()

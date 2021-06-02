@@ -10,6 +10,15 @@ class PushThroughThePain(MajorPower):
         #self.dice_used_this_turn = []
         #self.drawn = []
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                ' Roll: %i\n'
+                '\n'
+                'Lose one life. Move up to 3 dice from your USED pool to'
+                ' your READY pool. For the remainder of the turn, you may only'
+                ' use dice on the CELT.'
+                % (self.hero.NAME, self.NAME, self.required_roll))
+
     def _use(self, die):
         """
         Lost one life token. You may take up to three dice used this turn and

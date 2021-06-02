@@ -11,6 +11,13 @@ class Move(DiceAction):
         self.text = '%s: MOVE' % self.hero.NAME
         self.roll_type = 'MOVE'
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                '\n'
+                'MOVE the %s up to the number of tiles indicated for this roll'
+                ' value.'
+                % (self.hero.NAME, self.NAME, self.hero.NAME))
+
     def _use(self, die=None, max_move=None, cancel_effect='FAIL'):
         """
         :param die: Die to use for movement. None if max_move is supplied

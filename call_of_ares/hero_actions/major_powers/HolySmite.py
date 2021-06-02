@@ -11,6 +11,22 @@ class HolySmite(MajorPower):
         self.N_ATTACKS = 3
         self.BLESSING_LIMIT = 7
 
+    def get_description(self):
+        n_blessings = (0 if self.player is None
+                       else (len(self.player.blessings)
+                             + len(self.player.used_blessings)))
+        return ('(%s) %s\n'
+                '     Roll: %i/%i/%i\n'
+                '    Range: 1 (NLR, LOS)\n'
+                'BLESSINGS: %i/%i\n'
+                '\n'
+                'Three times, perform an ATTACK. If you have %i or more'
+                ' BLESSINGS, then: Before each attack, you may use any'
+                ' of your BLESSINGS to move the %s one tile each.'
+                % (self.hero.NAME, self.NAME, self.required_roll,
+                   self.required_roll, self.required_roll, n_blessings,
+                   self.BLESSING_LIMIT, self.BLESSING_LIMIT, self.hero.NAME))
+
     def _use(self, die):
         """
         Range 1 triple attack. If you have >=7 blessings, you may flip over

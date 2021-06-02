@@ -11,6 +11,15 @@ class TwirlingAttack(MinorPower):
         self.NAME = 'TWIRLING ATTACK'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                ' Roll: %i\n'
+                'Range: 1-2 (NLR, LOS)\n'
+                '\n'
+                'Perform a separate ATTACK on every hero within range'
+                ' (including allies).'
+                % (self.hero.NAME, self.NAME, self.required_roll))
+
     def _use(self, die):
         target_info = TargetingInfo(self.hero.position,
                                     [1, 2],

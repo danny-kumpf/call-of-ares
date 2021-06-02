@@ -6,7 +6,7 @@ class HealAltar(Altar):
     def __init__(self, master, tile):
         super().__init__(master, tile)
         self.NAME = 'MINOR ALTAR'
-        self.text = 'Minor Altar: Heal a hero to full health'
+        self.text = 'Minor Altar: Attach GUARDIAN ANGEL to a hero'
         self.PHASE = 'PLAYER_ACTION'
         self.REQUIRED_ROLL = 2
 
@@ -17,11 +17,21 @@ class HealAltar(Altar):
             os.path.join(self.GRAPHIC_DIR, 'heal_altar_used.png')
         )
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Attach to one of your heroes. The next time that hero dies,'
+                ' you do not take a death token, and the hero may respawn'
+                ' adjacent to where they died.'
+                % (self.NAME))
+
     def _use(self):
         hero = self.master.get_hero(self.player, self.validity_fn)
         if hero is not None:
-            hero.heal()
+            hero.n_heal_altars += 1
+            self.ui.display_heal_altar(hero, self)
+            #hero.heal()
             self.consume()
 
     def validity_fn(self, hero):
-        return hero.is_alive and hero.health < hero.BASE_HEALTH
+        return hero.is_alive# and hero.health < hero.BASE_HEALTH

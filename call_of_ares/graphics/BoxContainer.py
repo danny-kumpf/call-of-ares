@@ -11,13 +11,15 @@ class BoxContainer(OutlinedBox):
     added or removed, and the box will arrange them nicely
     """
     def __init__(self, grm, size, orientation, color, border_w=4,
-                 border_clr=(0, 0, 0), gap=10):
+                 border_clr=(0, 0, 0), gap=10, invisible=False, game_obj=None):
         super().__init__(
             grm,
             size,
             color,
             border_w=border_w,
-            border_clr=border_clr
+            border_clr=border_clr,
+            invisible=invisible,
+            game_obj=game_obj
         )
         self.orientation = orientation  # 0 for x, 1 for y
         self.GAP = gap  # nominal gap between items
@@ -81,10 +83,16 @@ class BoxContainer(OutlinedBox):
 
     def redraw(self):
         """
-        Redraw all children
+        Clear the image first, then redraw all children
         :return:
         """
-        self.blit(self.get_empty_image(), (0, 0))
+        if not self.invisible:
+            self.blit(self.get_empty_image(), (0, 0))
+        else:
+            self.base_image = self.get_empty_image()
+            self.image = self.get_empty_image()
+            if self.is_highlighted:
+                self.image.blit(self.highlight_layer, (0, 0))
         self.create_pixel_map()  # clear
         for idx in range(self.children.n):
             self.draw_at(idx)
@@ -109,7 +117,7 @@ class BoxContainer(OutlinedBox):
             for j in range(rect[1], rect[1] + rect[3] + 1):
                 self.pixel_map[(i, j)] = [self.children.graphics[idx].game_obj]
 
-    def get_clicked(self, pos):
+    def get_clicked(self, pos, **kwargs):
         return self.pixel_map[pos]
 
     @staticmethod

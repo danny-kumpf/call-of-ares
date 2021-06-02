@@ -9,6 +9,12 @@ class MovementToken(Token):
         self.set_text()
         self.link_graphic()
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Move 1 of your heroes 1 tile.'
+                % (self.NAME))
+
     def _use(self):
         hero = self.master.get_hero(self.player,
                                     self.hero_validity,

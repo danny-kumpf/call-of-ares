@@ -13,6 +13,16 @@ class AdeptAttack(MinorPower):
         self.N_DRP1 = 2
         self.choices = []
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                ' Roll: %i\n'
+                'Range: 1 (NLR, LoS)\n'
+                '\n'
+                'ATTACK an enemy hero within range. Then, gain 2 DIE ROLL PLUS'
+                ' ONE Tokens. You may use this ability when there are no heroes'
+                ' within range.'
+                % (self.hero.NAME, self.NAME, self.required_roll))
+
     def set_player(self, player):
         super().set_player(player)
         self.choices = [PopUpAction(self.player, 'FAIL'),

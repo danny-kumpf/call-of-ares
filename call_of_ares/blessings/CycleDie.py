@@ -8,6 +8,13 @@ class CycleDie(Blessing):
         self.PHASE = 'PLAYER_ACTION'
         self.link_graphic('blessing_cycle.png')
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Draw 1 die, and then move 1 die from your READY pool to your'
+                ' SPENT pool.'
+                % (self.NAME))
+
     def _use(self):
         drawn = self.player.draw_dice(1)
         if len(drawn) > 0:

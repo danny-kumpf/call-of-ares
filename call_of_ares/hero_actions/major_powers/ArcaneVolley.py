@@ -10,6 +10,20 @@ class ArcaneVolley(MajorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.MAX_HITS = 10
 
+    def get_description(self):
+        n_afct = (0 if self.player is None
+                  else (len(self.player.artifacts)
+                        + len(self.player.used_artifacts)))
+        return ('(%s) %s\n'
+                '     Roll: %i\n'
+                '    Range: 3-4 (WRAP)\n'
+                'ARTIFACTS: %i/%i\n'
+                '\n'
+                'For each ARTIFACT you own, up to a maximum of %i, perform an'
+                ' ATTACK.'
+                % (self.hero.NAME, self.NAME, self.required_roll, n_afct,
+                   self.MAX_HITS, self.MAX_HITS))
+
     def _use(self, die):
         target_info = TargetingInfo(self.hero.position,
                                     [3, 4],

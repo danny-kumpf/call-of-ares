@@ -9,6 +9,15 @@ class FerventWorship(MinorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.N_BLESSINGS = 2
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                'Roll: %i\n'
+                '\n'
+                'Gain %i BLESSINGS. You may still gain a BLESSING this turn'
+                ' as a HIT reward.'
+                % (self.hero.NAME, self.NAME, self.required_roll,
+                   self.N_BLESSINGS))
+
     def _use(self, die):
         """
         Take two available blessing cards.

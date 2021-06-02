@@ -23,6 +23,7 @@ from call_of_ares.misc.DicePurchasing import GreenIntoPink
 from call_of_ares.blessings.GainMoney import GainMoney
 from call_of_ares.misc.BackAction import BackAction
 from call_of_ares.misc.PopUpAction import PopUpAction
+from call_of_ares.misc.TargetingInfo import TargetingInfo
 
 
 class Player:
@@ -206,6 +207,7 @@ class Player:
         return [die for die in all_dice if validity_fn(die)]
 
     def add_hero(self, hero):
+        hero.set_player(self)
         self.heroes.append(hero)
         self.hero_actions = self.hero_actions + [
             hero.move,
@@ -391,13 +393,13 @@ class Player:
     def add_altar(self, altar):
         if self.master.items_are_hidden_for(self) and altar.NAME == 'MAJOR ALTAR':
             altar.is_hidden = True
+        if altar.NAME == 'MINOR ALTAR':
+            self.add_minor_reward(Reward('MINOR'))
         altar.set_player(self)
-        #altar.is_restricted = True
         self.altars.append(altar)
         self.master.board.remove(altar.position, altar)
         altar.position = None
         self.ui.display_add_altar(self, altar)
-        self.add_minor_reward(Reward('MINOR'))
 
     def add_token(self, TokenClass, n):
         tkn = next((x for x in self.tokens
@@ -560,6 +562,19 @@ class Player:
                 targets = [[tile, None] for tile in self.start_zone
                            if hero.move.target_validity(
                                self.master.board.entities[tile])[0]]
+                if len(hero.unused_heal_altars) > 0:
+                    targets = targets + self.master.board.get_valid_targets(
+                        TargetingInfo(hero.respawn_position,
+                                      range_list=[0, 1],
+                                      target_validity=hero.move.target_validity,
+                                      linear=False,
+                                      los=False,
+                                      wrap=True,
+                                      hero=hero)
+                    )
+                    hero.respawn_position = None
+                    altar = hero.unused_heal_altars.pop(0)
+                    self.ui.display_spend_heal_altar(hero, altar)
                 validated_input = self.ui.prompt_hero_start(
                     targets,
                     hero,

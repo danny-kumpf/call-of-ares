@@ -13,6 +13,12 @@ class GainRerollTokens(Artifact):
             os.path.join(self.GRAPHIC_DIR, 'gain_reroll_tokens_unused.png'),
             os.path.join(self.GRAPHIC_DIR, 'gain_reroll_tokens_used.png'))
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Gain %i REROLL TOKENS.'
+                % (self.NAME, self.N_TOKENS))
+
     def _use(self):
         self.player.add_token(RerollToken, self.N_TOKENS)
         self.consume()

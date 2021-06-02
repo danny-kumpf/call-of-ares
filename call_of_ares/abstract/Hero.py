@@ -3,6 +3,7 @@ import call_of_ares.hero_actions.Move as Move
 import call_of_ares.hero_actions.SearchArtifact as SearchArtifact
 import call_of_ares.hero_actions.SearchStatue as SearchStatue
 import call_of_ares.hero_actions.SearchAltar as SearchAltar
+from call_of_ares.misc.TargetingInfo import TargetingInfo
 from call_of_ares.graphics.BoardObjectGraphic import BoardObjectGraphic
 from call_of_ares.graphics.HeroCard import HeroCard
 import os
@@ -42,6 +43,9 @@ class Hero:
         self.position = position
         self.is_alive = False  # start de-spawned
         self.moved_this_turn = False  # used for Assyrian only as of now
+        self.n_heal_altars = 0
+        self.unused_heal_altars = []
+        self.respawn_position = None
 
         # Graphic objects
         self.graphic = None
@@ -109,10 +113,14 @@ class Hero:
         self.ui.display_heal(self, orig_hp)
 
     def pass_into_the_great_beyond(self):
+        if len(self.unused_heal_altars) == 0:
+            self.respawn_position = None  # it's set elsewhere, but just in case
+            self.player.death_tokens += 1
+            self.player.victory_points -= 2
+        else:
+            self.respawn_position = self.position
         self.is_alive = False
         self.master.board.remove(self.position, self)
-        self.player.death_tokens += 1
-        self.player.victory_points -= 2
         self.ui.display_hero_death(self)
 
         # Make sure dead heroes can take no actions. Would only be relevant if

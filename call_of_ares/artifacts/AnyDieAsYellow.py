@@ -12,6 +12,12 @@ class AnyDieAsYellow(Artifact):
             os.path.join(self.GRAPHIC_DIR, 'any_die_as_minor_unused.png'),
             os.path.join(self.GRAPHIC_DIR, 'any_die_as_minor_used.png'))
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Use any die for a MINOR POWER or SEARCH ALTAR roll.'
+                % (self.NAME))
+
     def _use(self):
         valid_dice = self.player.get_valid_dice(self.dice_validity)
         validated_input = self.ui.prompt_from_list(

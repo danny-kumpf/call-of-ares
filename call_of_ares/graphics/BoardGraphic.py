@@ -64,7 +64,7 @@ class BoardGraphic(Graphical):
         self.image.blit(self.wall_layer, (0, 0))
         self.draw_active_player_outline()
 
-    def get_clicked(self, coord):
+    def get_clicked(self, coord, **kwargs):
         return coord.hex
         #return self.master.board.entities[coord.hex]
         #return self.pixel_map[pos]

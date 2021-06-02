@@ -17,6 +17,15 @@ class Pillage(MinorPower):
         self.N_MV = 1
         self.N_CYC = 1
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                'Roll: %i\n'
+                '\n'
+                'Gain $%i, %i REROLL Token, %i DIE ROLL PLUS ONE Token, %i'
+                ' CYCLE DIE Token, and %i MOVEMENT Token.'
+                % (self.hero.NAME, self.NAME, self.required_roll, self.N_MONEY,
+                   self.N_RR, self.N_DRP1, self.N_CYC, self.N_MV))
+
     def _use(self, die):
         """
         Re-use an artifact you've used this game. Gain a Cycle Die Token.

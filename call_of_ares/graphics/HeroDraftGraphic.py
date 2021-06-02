@@ -22,7 +22,7 @@ class HeroDraftGraphic(LabeledBoxArray):
         for h in self.master.draftable_heroes:
             self.add(h.graphic)
 
-    # def get_clicked(self, pos):
+    # def get_clicked(self, pos, **kwargs):
     #     """
     #     Given the mouse position of a click (internal coordinates for the click
     #     within this object's image), return the list of game objects that the

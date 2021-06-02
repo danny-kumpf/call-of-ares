@@ -3,6 +3,7 @@ from call_of_ares.graphics.BoxWithText import BoxWithText
 from call_of_ares.graphics.BoxWithImage import BoxWithImage
 from call_of_ares.graphics.LabeledBoxText import LabeledBoxText
 from call_of_ares.graphics.GroupOfGraphics import GroupOfGraphics
+from call_of_ares.graphics.BoxContainer import BoxContainer
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -118,7 +119,7 @@ class HeroCard(OutlinedBox):
             LEFT,
             search_rect[1] + search_rect[3] - self.INNER_BW,
             self.size[0] - 2*self.BORDER_WIDTH + 2*self.INNER_BW,
-            75
+            life_rect[3]#75
         )
         move_text = ('%i | %i | %i | %i | %i | %i'
                     % (hero.MOVES[0], hero.MOVES[1], hero.MOVES[2],
@@ -130,7 +131,7 @@ class HeroCard(OutlinedBox):
                               header_text_clr=WHITE,
                               header_clr=CARD_HEADER_CLR,
                               box_text=move_text,
-                              box_text_sz=28,
+                              box_text_sz=24,
                               box_text_clr=BLACK,
                               box_clr=CARD_BOX_CLR,
                               border_w=self.INNER_BW,
@@ -205,15 +206,56 @@ class HeroCard(OutlinedBox):
                                border_w=self.INNER_BW)
         self.add_child('picture', picture, picture_rect)
 
+        # TODO
+        altars_rect = pygame.Rect(
+            picture_rect[0],
+            picture_rect[1],
+            80,
+            picture_rect[3])
+        altars = BoxContainer(grm,
+                              size=altars_rect[2:],
+                              orientation=1,
+                              color=(0, 0, 0, 0),
+                              border_clr=(0, 0, 0, 0),
+                              gap=0,
+                              invisible=True)
+        self.add_child('altars', altars, altars_rect)
+
         self.redraw()
 
-    def get_clicked(self, pos):
+    def get_clicked(self, pos, draft_selection=False, **kwargs):
+        if draft_selection:
+            return [self.hero]
+
         idx = self.which_rect_clicked(pos)
         if idx < 0:  # -1 is not found.
             obj_list = []
+        elif idx == self.children.graphics.index(self.children['altars'][0]):
+            # This is a BoxArray, so we just want to pretend we're any old
+            # Graphical object with a BoxArray child.
+            return super().get_clicked(pos)
         else:
             if self.children.graphics[idx].game_obj is None:
                 obj_list = [self.hero]
             else:
                 obj_list = [self.children.graphics[idx].game_obj]
         return obj_list
+
+    def add_heal_altar(self, altar_graphic):
+        self.children['altars'][0].add(altar_graphic)
+
+    def use_heal_altar(self, heal_altar):
+        heal_altar.graphic.switch_to_used()
+
+    def redraw_child(self, graphic):
+        """
+        Bad hack here. The altar graphic has a transparent background, so we
+        have to also re-draw the thing below it in order to clear it. Ugh.
+        :param graphic:
+        :return:
+        """
+        if self.accepting_updates:
+            if graphic is self.children['altars'][0]:
+                idx1 = self.children.graphics.index(self.children['picture'][0])
+                self.draw_at(idx1)
+            super().redraw_child(graphic)

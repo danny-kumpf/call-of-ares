@@ -128,11 +128,11 @@ class BoardObjectGraphic(Graphical):
 
     def switch_to_unused(self):
         #self.base_image = self.unused_image.copy()
-        self.blit(self.unused_image, (0, 0))
+        self.blit(self.unused_image, (0, 0))  # modifies base image
         for p in self.parents:
             p.redraw_child(self)
 
     def switch_to_used(self):
-        self.blit(self.used_image, (0, 0))
+        self.blit(self.used_image, (0, 0))  # modifies base image
         for p in self.parents:
             p.redraw_child(self)

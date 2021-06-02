@@ -11,6 +11,15 @@ class SkyShakingThunder(MinorPower):
         self.NAME = 'SKY-SHAKING THUNDER'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                ' Roll: %i\n'
+                'Range: 1-3 (LR, LoS)\n'
+                '\n'
+                'Perform a separate ATTACK on every hero within 1 tile of the'
+                ' target tile (including allies). AoE also requires LoS.'
+                % (self.hero.NAME, self.NAME, self.required_roll))
+
     def _use(self, die):
         """
         Pick a tile up to 3 spaces in a straight line. Use this die to attack

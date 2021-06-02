@@ -8,6 +8,13 @@ class GiftOfTheNile(MinorPower):
         self.NAME = 'GIFT OF THE NILE'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                'Roll: %i\n'
+                '\n'
+                'Draw a die. Twice, move one of your heroes one tile.'
+                % (self.hero.NAME, self.NAME, self.required_roll))
+
     def _use(self, die):
         """
         Draw a die and place it in your Ready pool. Up to 2 times, you may move

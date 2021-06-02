@@ -12,6 +12,12 @@ class GainMoneyArtifact(Artifact):
             os.path.join(self.GRAPHIC_DIR, 'gain_money_unused.png'),
             os.path.join(self.GRAPHIC_DIR, 'gain_money_used.png'))
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Gain $%i'
+                % (self.NAME, self.MONEY))
+
     def _use(self):
         self.player.money += self.MONEY
         self.ui.display_gain_money(self.MONEY, self.player)

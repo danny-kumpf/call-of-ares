@@ -13,6 +13,22 @@ class ValiantCharge(MajorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.choices = []
 
+    def get_description(self):
+        roll_str = ['%i-%i' % (self.required_roll[0], self.required_roll[1]-1),
+                    '%i-%i' % (self.required_roll[1], self.required_roll[2]-1),
+                    '%i+' % self.required_roll[2]]
+        return ('(%s) %s\n'
+                ' Roll: %s\n'
+                'Range: 1 (NLR, LoS)\n'
+                '\n'
+                'Roll %3s: HIT or COPY\n'
+                'Roll %3s: HIT and COPY\n'
+                'Roll %3s: HIT twice and COPY\n'
+                '\"COPY\": Immediately copy the effect of one artifact owned by'
+                ' the target hero\'s player'
+                % (self.hero.NAME, self.NAME, ', '.join(roll_str),
+                   roll_str[0], roll_str[1], roll_str[2]))
+
     def set_player(self, player):
         super().set_player(player)
         self.choices = [PopUpAction(self.player, 'HIT'),

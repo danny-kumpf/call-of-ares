@@ -8,6 +8,14 @@ class VersatileSkills(MajorPower):
         self.NAME = 'VERSATILE SKILLS'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                '\n'
+                'Twice, use the MINOR POWER of any Hero drafted this game.'
+                ' You may not use the same power more than once per turn'
+                ' (even across separate uses of this ability).'
+                % (self.hero.NAME, self.NAME))
+
     def _use(self, die):
         #die.modifier -= 1  # Subtract one from the die roll?
 

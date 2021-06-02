@@ -12,6 +12,15 @@ class SearchArtifact(DiceAction):
         self.text = '%s: SEARCH ARTIFACT' % self.hero.NAME
         self.roll_type = 'SEARCH_ARTIFACT'
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                ' Roll:  %i\n'
+                'Range:  0-1 (NLR, LoS)\n'
+                '\n'
+                'COLLECT an artifact within range that does not share a tile'
+                ' with an enemy hero.'
+                % (self.hero.NAME, self.NAME, self.hero.BLUE))
+
     def _use(self, die):
         target_info = TargetingInfo(self.hero.position,
                                     [0, 1],

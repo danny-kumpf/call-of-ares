@@ -47,3 +47,6 @@ class DicePurchaseIcon(BoxArray):
         :return:
         """
         self.children['price'][0].set_text('$%i' % self.game_obj.get_cost())
+
+    def get_clicked(self, pos, **kwargs):
+        return [self.game_obj]

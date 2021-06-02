@@ -12,6 +12,14 @@ class Attack(DiceAction):
         self.last_hero_targeted = None
         self.roll_type = 'ATTACK'
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                ' Roll:  %i\n'
+                'Range:  1 (NLR, LoS)\n'
+                '\n'
+                'HIT an enemy hero.'
+                % (self.hero.NAME, self.NAME, self.hero.RED))
+
     def _use(self, die, target_info=None, required_roll=None, roll_type=None,
             cancel_effect=None, target_hero=None, allow_fail=False, allow_mods=None):
         """

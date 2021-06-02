@@ -9,6 +9,15 @@ class SwiftAttack(MinorPower):
         self.NAME = 'SWIFT ATTACK'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                ' Roll: %i\n'
+                'Range: 1 (NLR, LoS)\n'
+                '\n'
+                'Move up to 3 spaces. Once in between moves, you may HIT an'
+                ' enemy hero within range.'
+                % (self.hero.NAME, self.NAME, self.required_roll))
+
     def _use(self, die):
         """
         Move this hero up to three spaces. You may hit a hero in an adjacent

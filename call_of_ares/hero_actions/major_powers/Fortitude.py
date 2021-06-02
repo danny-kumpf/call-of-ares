@@ -14,6 +14,17 @@ class Fortitude(MajorPower):
         self.uses_this_turn = 0
         self.choices = []
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                '          Roll: %i\n'
+                'Used this turn: %i\n'
+                '\n'
+                'Choose 1: Draw 2 dice, or move 2 dice from your SPENT pool to'
+                ' your READY pool. Then (for either choice), set one of them to'
+                ' any value. You may use this power up to twice per turn.'
+                % (self.hero.NAME, self.NAME, self.required_roll,
+                   self.uses_this_turn))
+
     def set_player(self, player):
         super().set_player(player)
         self.choices = [PopUpAction(self.player, 'BAG'),

@@ -121,8 +121,10 @@ class UserInterface:
                     other_input_thread.start()
                     while mutable[0] == '!NO_INPUT':
                         for event in pygame.fastevent.get():
-                            if hasattr(event, 'pos'):
+                            if event.type == pygame.MOUSEBUTTONDOWN: #hasattr(event, 'pos'):
                                 self.master.grm.get_clicked(event.pos)
+                            elif event.type == pygame.MOUSEMOTION:
+                                self.master.grm.on_hover(event.pos)
                     raw_input = mutable[0]
                     other_input_thread.join()
                 self.master.input_log.append(raw_input)
@@ -156,18 +158,11 @@ class UserInterface:
 
             # Get inputs from mouse selections
             for event in pygame.fastevent.get():
-                if hasattr(event, 'pos'):
+                if event.type == pygame.MOUSEMOTION:
+                    self.master.grm.on_hover(event.pos)
+                elif event.type == pygame.MOUSEBUTTONDOWN:
                     obj_list = self.master.grm.get_clicked(event.pos)
-                    # if self.master.grm.left_panel.idx == self.master.player_idx:
-                    #     # Only set the obj_list if the click is coming from the
-                    #     # tableu of the active player
-                    #     obj_list = self.master.grm.get_clicked(event.pos)
-                    # else:
-                    #     # But, we still need to call get_clicked to allow you to
-                    #     # click on things for other tableus. Just dont want it
-                    #     # to affect our selections.
-                    #     self.master.grm.get_clicked(event.pos)
-                    #     obj_list = []
+
                     selectable = []
                     for o in obj_list:
                         if o in self.active_prompt_list:
@@ -1146,3 +1141,11 @@ class UserInterface:
     def display_discount_and_money(self, player):
         self.master.grm.update_dice_store(player)
         self.master.grm.update_money(player.index)
+
+    def display_heal_altar(self, hero, heal_altar):
+        self.master.grm.move_heal_altar(heal_altar, hero)
+        #hero.hero_card_graphic.add_heal_altar(heal_altar)
+        #self.master.grm.remove_altar()
+
+    def display_spend_heal_altar(self, hero, heal_altar):
+        hero.hero_card_graphic.use_heal_altar(heal_altar)

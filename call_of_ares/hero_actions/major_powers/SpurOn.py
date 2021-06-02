@@ -9,6 +9,13 @@ class SpurOn(MajorPower):
         self.NAME = 'SPUR ON'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                '\n'
+                'Add one to the die roll, and gain that many MOVEMENT'
+                ' Tokens. Then, draw a die.'
+                % (self.hero.NAME, self.NAME))
+
     def _use(self, die):
         drawn = self.player.draw_dice(1)
         if len(drawn) > 0:

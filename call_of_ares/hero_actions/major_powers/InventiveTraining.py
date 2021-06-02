@@ -11,6 +11,16 @@ class InventiveTraining(MajorPower):
         self.uses_this_turn = 0
         self.N_DICE = 3
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                '          Roll: %i\n'
+                'Used this turn: %i\n'
+                '\n'
+                'Draw %i dice, and then move one of them to your SPENT pool.'
+                ' You may use this power up to twice per turn.'
+                % (self.hero.NAME, self.NAME, self.required_roll,
+                   self.uses_this_turn, self.N_DICE))
+
     def _use(self, die):
         """
         Draw three dice. Choose one and move it to your spent pool.
