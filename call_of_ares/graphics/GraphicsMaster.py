@@ -315,12 +315,26 @@ class GraphicsMaster(Graphical):
         if action.graphic is not None:
             action.graphic.un_highlight()
 
-    def update_info_box(self, header_str, prompt_str, info=None):
-        idx = self.master.active_player.index
-        text = 'Highlighted: %s\n<< %s >>' % (header_str, prompt_str)
-        if info is not None:
-            text = '%s\n%s' % (info, text)
-        self.left_panel[idx].children['info'][0].set_text(text)
+    def update_info_box(self, header_str, prompt_str, info=None, override=None,
+                        for_player=None):
+        if override is not None:
+            text = override
+        else:
+            text = 'Highlighted: %s\n<< %s >>' % (header_str, prompt_str)
+            if info is not None:
+                text = '%s\n%s' % (info, text)
+            # if len(self.master.resolving) > 0:
+            #     text = 'Resolving: %s\n%s' % (self.master.resolving[-1].NAME, text)
+            if self.master.ui.latest_info is not None:
+                text = '%s\n%s' % (self.master.ui.latest_info, text)
+
+        idx = None
+        if for_player is not None:
+            idx = for_player
+        elif self.master.active_player is not None:
+            idx = self.master.active_player.index
+        if idx is not None:
+            self.left_panel[idx].children['info'][0].set_text(text)
 
     def move_heal_altar(self, heal_altar, hero):
         """
@@ -329,7 +343,9 @@ class GraphicsMaster(Graphical):
         :param hero:
         :return:
         """
-        # this 'new_altar' stuff is a bit of a hack
+        # this 'new_altar' stuff is a bit of a hack. Why can't we just move the
+        # old one, exactly? We want it to stay in used_altars I guess? But do
+        # we?
         new_altar = heal_altar.__class__(self.master, tile=None)
         new_altar.graphic.switch_to_unused()
         hero.unused_heal_altars.append(new_altar)

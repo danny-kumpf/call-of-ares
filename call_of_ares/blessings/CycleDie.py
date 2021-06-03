@@ -31,7 +31,7 @@ class CycleDie(Blessing):
             die.consume(-1)
             self.consume()
         else:
-            self.ui.display_no_targets()
+            self.ui.display_no_targets(self)
 
     def validity_fn(self, die):
         """

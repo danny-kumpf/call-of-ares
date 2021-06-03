@@ -30,6 +30,7 @@ class VersatileSkills(MajorPower):
 
             if minor_power is not None:
                 power_copy = minor_power.__class__(self.hero)
+                power_copy.set_player(self.player)
                 power_copy.roll_type = 'MAJOR_POWER'
                 this_res = power_copy.use(die)
                 if this_res >= 0:

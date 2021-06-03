@@ -164,7 +164,7 @@ class Player:
         # # self.add_token(DieRollPlusOneToken, 25)
         # # self.add_token(CycleDieToken, 25)
         # # self.add_token(RerollToken, 50)
-        # for i in range(5):
+        # for i in range(7):
         #     self.add_die(PinkDie(self.master))
         #
         # #self.victory_tokens = 5
@@ -555,6 +555,7 @@ class Player:
         """
         for hero in self.heroes:
             if not hero.is_alive:
+                self.ui.display_hero_spawn(hero)
                 hero.is_alive = True
                 hero.health = hero.BASE_HEALTH
 

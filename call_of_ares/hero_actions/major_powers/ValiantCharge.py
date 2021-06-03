@@ -84,7 +84,9 @@ class ValiantCharge(MajorPower):
                     need_to_target = ['ARTIFACT', 'HERO', 'HERO']
 
                 result = 0
+                n = len(need_to_target)
                 for i in range(len(need_to_target)):
+                    self.ui.display_valiant_charge(roll, self.required_roll, i, n)
                     if 'ARTIFACT' in need_to_target and 'HERO' in need_to_target:
                         validated_input = self.ui.prompt_from_list(
                             self.choices,
