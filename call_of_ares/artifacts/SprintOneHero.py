@@ -12,6 +12,12 @@ class SprintOneHero(Artifact):
             os.path.join(self.GRAPHIC_DIR, 'sprint_unused.png'),
             os.path.join(self.GRAPHIC_DIR, 'sprint_used.png'))
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Move 1 of your heroes up to %i tiles.'
+                % (self.NAME, self.MAX_MOVE))
+
     def _use(self):
         cancel_effect = None
         hero = self.master.get_hero(self.player,

@@ -13,6 +13,12 @@ class GainMovementTokens(Artifact):
             os.path.join(self.GRAPHIC_DIR, 'gain_move_tokens_unused.png'),
             os.path.join(self.GRAPHIC_DIR, 'gain_move_tokens_used.png'))
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Gain %i MOVEMENT TOKENS.'
+                % (self.NAME, self.N_TOKENS))
+
     def _use(self):
         self.player.add_token(MovementToken, self.N_TOKENS)
         self.consume()

@@ -14,6 +14,14 @@ class Flipper(Artifact):
             os.path.join(self.GRAPHIC_DIR, 'flipper_unused.png'),
             os.path.join(self.GRAPHIC_DIR, 'flipper_used.png'))
 
+    def get_description(self):
+        return ('%s\n'
+                'Range: 3 (LR)\n'
+                '\n'
+                'Twice, choose one of your heroes to perform an ATTACK.'
+                ' Each ATTACK has a 50%% chance to HIT.'
+                % (self.NAME))
+
     def _use(self):
         result = 0
         for i in range(self.num_flips):

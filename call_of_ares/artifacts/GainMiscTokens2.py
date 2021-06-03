@@ -15,6 +15,12 @@ class GainMiscTokens2(Artifact):
             os.path.join(self.GRAPHIC_DIR, 'misc_tokens_2_unused.png'),
             os.path.join(self.GRAPHIC_DIR, 'misc_tokens_2_used.png'))
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Gain %i CYCLE DIE TOKEN and %i DIE ROLL PLUS ONE TOKEN.'
+                % (self.NAME, self.N_TOKENS, self.N_TOKENS))
+
     def _use(self):
         self.player.add_token(CycleDieToken, self.N_TOKENS)
         self.player.add_token(DieRollPlusOneToken, self.N_TOKENS)

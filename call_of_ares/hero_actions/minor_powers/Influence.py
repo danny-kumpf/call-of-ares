@@ -9,6 +9,14 @@ class Influence(MinorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.drawn_dice = []
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                'Roll: %i\n'
+                '\n'
+                'Draw 2 dice. Choose 1 of them, and set it to any value. Move'
+                ' the other to your SPENT pool.'
+                % (self.hero.NAME, self.NAME, self.required_roll))
+
     def _use(self, die):
         """
         Draw two dice. Choose one and set it to any value. Place the other in

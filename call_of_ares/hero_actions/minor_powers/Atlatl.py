@@ -9,6 +9,15 @@ class Atlatl(MinorPower):
         self.NAME = 'ATLATL'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                ' Roll: %i/%i\n'
+                'Range: 2-5 (LR, LOS)\n'
+                '\n'
+                'Twice, perform an ATTACK.'
+                % (self.hero.NAME, self.NAME, self.required_roll[0],
+                   self.required_roll[1]))
+
     def _use(self, die):
 
         target_info = TargetingInfo(self.hero.position,

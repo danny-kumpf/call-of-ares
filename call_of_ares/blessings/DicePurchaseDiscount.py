@@ -10,6 +10,12 @@ class DicePurchaseDiscount(Blessing):
         self.PURCHASER = True
         self.link_graphic('blessing_purchase_discount.png')
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Your dice purchases (not upgrades) cost $1 less.'
+                % (self.NAME))
+
     def _use(self):
         # Note: blessing will never show up because its phase is 'NONE'
         self.player.purchase_discount += self.DISCOUNT

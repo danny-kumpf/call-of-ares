@@ -18,6 +18,12 @@ class WildDieAltar(Altar):
             os.path.join(self.GRAPHIC_DIR, 'wild_die_altar_used.png')
         )
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Use any die for any action.'
+                % (self.NAME))
+
     def _use(self):
         valid_dice = self.player.get_valid_dice(self.dice_validity)
         validated_input = self.ui.prompt_from_list(

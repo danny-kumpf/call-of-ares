@@ -135,7 +135,7 @@ class GameMaster:
         ]
         for h in self.draftable_heroes:
             h.link_draft_graphic()
-        self.grm.add_hero_draft()  # hacky?
+        #self.grm.add_hero_draft()  # hacky?
 
         self.winner = None
         self.game_end = False
@@ -330,6 +330,7 @@ class GameMaster:
             self.add_player(name)
 
     def draft_heroes(self):
+        self.grm.add_hero_draft()
         self.player_idx = -1
         snake_draft = (list(range(self.N_PLAYERS))
                        + list(range(self.N_PLAYERS-1, -1, -1)))
@@ -346,7 +347,6 @@ class GameMaster:
             if validated_input is None:  # turn timed out
                 validated_input = 0
             hero = self.draftable_heroes.pop(validated_input).__class__(self)
-            hero.set_player(player)
             player.add_hero(hero)
         self.grm.remove_hero_draft()
 

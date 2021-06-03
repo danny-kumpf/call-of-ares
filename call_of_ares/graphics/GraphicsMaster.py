@@ -1,4 +1,5 @@
 from call_of_ares.graphics.LeftPanelGroup import LeftPanelGroup
+from call_of_ares.graphics.BoxParagraph import BoxParagraph
 from call_of_ares.graphics.BoardGraphic import BoardGraphic
 from call_of_ares.graphics.HeroDraftGraphic import HeroDraftGraphic
 from call_of_ares.graphics.Graphical import Graphical
@@ -25,10 +26,10 @@ class GraphicsMaster(Graphical):
         # Some constants
         self.BOARD_RECT = pygame.Rect(771, 0, 829, 863)  # in pixels
         self.LEFT_PANEL_RECT = pygame.Rect(0, 0, 1600-829, 863)
-
         self.BKGD_CLR = (255, 255, 255)  # white
-
         self.PPH = 71.5  # pixels per hex from flat to flat
+        self.HOVER_BOX_SZ = (220, 150)
+        self.currently_hovered = None
 
         self.PLAYER_COLORS = (
             (255, 0, 0),
@@ -113,6 +114,8 @@ class GraphicsMaster(Graphical):
         """
         for idx in range(self.children.n):
             self.draw_at(idx)
+        if self.currently_hovered is not None:
+            self.image.blit(self.highlight_layer, (0, 0))
         pygame.display.update()
 
     def redraw_child(self, graphic):
@@ -227,7 +230,7 @@ class GraphicsMaster(Graphical):
     def update_money(self, player_idx):
         self.left_panel[player_idx].children['store'][0].update_money()
 
-    def get_clicked(self, pos):
+    def get_clicked(self, pos, is_hover=False, **kwargs):
         obj_list = []
 
         # Figure out which panel the click was on
@@ -236,27 +239,59 @@ class GraphicsMaster(Graphical):
                 # We're still drafting, so the baord isn't visible
                 inner_pos = (pos[0] - self.BOARD_RECT[0],
                              pos[1] - self.BOARD_RECT[1])
-                obj_list = self.children['hero_draft'][0].get_clicked(inner_pos)
+                obj_list = self.children['hero_draft'][0].get_clicked(
+                    inner_pos, draft_selection=(not is_hover))
             else:
                 coord = Coordinate.from_pgpix(
                     np.array([pos[0] - self.BOARD_RECT[0],
                               pos[1] - self.BOARD_RECT[1]])
                 )
-                print(coord.hex)
+                #print(coord.hex)
                 obj_list = [coord.hex]
 
         elif self.LEFT_PANEL_RECT.collidepoint(pos):
             inner_pos = (pos[0] - self.LEFT_PANEL_RECT[0],
                          pos[1] - self.LEFT_PANEL_RECT[1])
             obj_list = self.left_panel.active.get_clicked(inner_pos)
-            if len(obj_list) == 0:
+            if len(obj_list) == 0 and not is_hover:
                 self.left_panel.increment_active_panel()
-                #self.redraw()
-            else:
-                print('%s: %s' % (inner_pos,
-                                  ', '.join([obj.NAME for obj in obj_list])))
+            # else:
+            #     print('%s: %s' % (inner_pos,
+            #                       ', '.join([obj.NAME for obj in obj_list])))
         return obj_list
 
+    def on_hover(self, pos):
+        obj_list = self.get_clicked(pos, is_hover=True)
+        found_hoverable = False
+        for obj in obj_list:
+            if hasattr(obj, 'get_description'):
+                found_hoverable = True
+                if obj is not self.currently_hovered:
+                    self.clear_hover()
+                    text_box = BoxParagraph(
+                        self,
+                        size=self.HOVER_BOX_SZ,
+                        color=self.WHITE,
+                        text=obj.get_description(),
+                        text_sz=15,
+                        text_clr=self.BLACK
+                    )
+                    blit_pos = list(pos)
+                    if blit_pos[0] + self.HOVER_BOX_SZ[0] > self.LEFT_PANEL_RECT[2]:
+                        blit_pos[0] -= self.HOVER_BOX_SZ[0]
+                    if blit_pos[1] + self.HOVER_BOX_SZ[1] > self.LEFT_PANEL_RECT[3]:
+                        blit_pos[1] -= self.HOVER_BOX_SZ[1]
+                    self.highlight_layer.blit(text_box.image, tuple(blit_pos))
+                    self.currently_hovered = obj
+                    self.redraw()
+        if not found_hoverable and self.currently_hovered is not None:
+            self.clear_hover()
+        return obj_list
+
+    def clear_hover(self):
+        self.currently_hovered = None
+        self.highlight_layer.fill((0, 0, 0, 0))
+        self.redraw()
 
     def update_active_player(self):
         """
@@ -280,12 +315,43 @@ class GraphicsMaster(Graphical):
         if action.graphic is not None:
             action.graphic.un_highlight()
 
-    def update_info_box(self, header_str, prompt_str, info=None):
-        idx = self.master.active_player.index
-        text = 'Highlighted: %s\n<< %s >>' % (header_str, prompt_str)
-        if info is not None:
-            text = '%s\n%s' % (info, text)
-        self.left_panel[idx].children['info'][0].set_text(text)
+    def update_info_box(self, header_str, prompt_str, info=None, override=None,
+                        for_player=None):
+        if override is not None:
+            text = override
+        else:
+            text = 'Highlighted: %s\n<< %s >>' % (header_str, prompt_str)
+            if info is not None:
+                text = '%s\n%s' % (info, text)
+            # if len(self.master.resolving) > 0:
+            #     text = 'Resolving: %s\n%s' % (self.master.resolving[-1].NAME, text)
+            if self.master.ui.latest_info is not None:
+                text = '%s\n%s' % (self.master.ui.latest_info, text)
+
+        idx = None
+        if for_player is not None:
+            idx = for_player
+        elif self.master.active_player is not None:
+            idx = self.master.active_player.index
+        if idx is not None:
+            self.left_panel[idx].children['info'][0].set_text(text)
+
+    def move_heal_altar(self, heal_altar, hero):
+        """
+        Attach the heal altar to the hero. Move it out of the Consumables box.
+        :param heal_altar:
+        :param hero:
+        :return:
+        """
+        # this 'new_altar' stuff is a bit of a hack. Why can't we just move the
+        # old one, exactly? We want it to stay in used_altars I guess? But do
+        # we?
+        new_altar = heal_altar.__class__(self.master, tile=None)
+        new_altar.graphic.switch_to_unused()
+        hero.unused_heal_altars.append(new_altar)
+        idx = hero.player.index
+        self.left_panel[idx].children['consumables'][0].remove(heal_altar.graphic)
+        hero.hero_card_graphic.add_heal_altar(new_altar.graphic)
 
     # Sounds
     def play_hitmarker(self):

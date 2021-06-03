@@ -10,6 +10,17 @@ class Sacrifice(MinorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.active_die = None
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                ' Roll: %i/%i\n'
+                'Range: 1 (NLR, LOS)\n'
+                '\n'
+                'Twice, perform an ATTACK. If the roll fails, you may move a'
+                ' die from your READY pool to your USED pool to make the roll'
+                ' succeed.'
+                % (self.hero.NAME, self.NAME, self.required_roll[0],
+                   self.required_roll[1]))
+
     def _use(self, die):
         self.active_die = die
         target_info = TargetingInfo(self.hero.position,

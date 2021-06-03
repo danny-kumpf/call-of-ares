@@ -15,7 +15,9 @@ class Graphical:
         self.master = graphics_master.master
         self.size = size  # subclasses override
         self.image = pygame.Surface(size).convert_alpha()  # subclasses override
+        self.image.fill((0, 0, 0, 0))
         self.base_image = pygame.Surface(size).convert_alpha()
+        self.base_image.fill((0, 0, 0, 0))
         self.highlight_layer = pygame.Surface(size).convert_alpha()
         self.highlight_layer.fill((0, 0, 0, 0))
         self.old_image = None
@@ -23,6 +25,7 @@ class Graphical:
         self.children = GroupOfGraphics()
         self.pixel_map = {}
         self.is_highlighted = False
+        self.game_obj = None
 
         # If False, we wont redraw children when they tell us to
         self.accepting_updates = True
@@ -137,17 +140,17 @@ class Graphical:
 
     def which_rect_clicked(self, pos):
         """
-        Determine which of our children contains this position. Assumes no
-        overlaps.
+        Determine which of our children contains this position. Assumes that if
+        there is an overlap, then you want the LATER child, ie the one on top.
         :param pos:
         :return:
         """
-        for idx in range(self.children.n):
+        for idx in range(self.children.n-1, -1, -1):
             if self.children.rects[idx].collidepoint(pos):
                 return idx
         return -1
 
-    def get_clicked(self, pos):
+    def get_clicked(self, pos, **kwagrs):
         """
         Given the mouse position of a click (internal coordinates for the click
         within this object's image), return the list of game objects that the
@@ -155,13 +158,17 @@ class Graphical:
         :param pos:
         :return:
         """
+        if self.children.n == 0:
+            return [] if self.game_obj is None else [self.game_obj]
+
         idx = self.which_rect_clicked(pos)
         if idx < 0:
             obj_list = []
         else:
             inner_pos = (pos[0] - self.children.rects[idx][0],
                          pos[1] - self.children.rects[idx][1])
-            obj_list = self.children.graphics[idx].get_clicked(inner_pos)
+            obj_list = self.children.graphics[idx].get_clicked(inner_pos,
+                                                               **kwagrs)
         return obj_list
 
     def blit(self, surface, position):

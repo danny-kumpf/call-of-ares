@@ -23,7 +23,10 @@ class BoxParagraph(OutlinedBox):
         self.TEXT_COLOR = text_clr  # white
         self.TEXT_HEIGHT = text_sz
         self.smaller_text_height = self.TEXT_HEIGHT
-        self.FONT = pygame.font.Font(None, self.TEXT_HEIGHT)
+        self.font_path = os.path.join('graphics', 'fonts',
+                                      'JetBrainsMono-Regular.ttf')
+        #self.FONT = pygame.font.SysFont('couriernew', self.TEXT_HEIGHT)
+        self.FONT = pygame.font.Font(self.font_path, self.TEXT_HEIGHT)
         self.text = text
         self.set_text(text)
 
@@ -133,8 +136,9 @@ class BoxParagraph(OutlinedBox):
                     surface.blit(tempSurface, (0, accumulatedHeight))
                 accumulatedHeight += font.size(line)[1]
             elif self.smaller_text_height > 4:
-                self.smaller_text_height -= 2
-                smaller_font = pygame.font.Font(None, self.smaller_text_height)
+                self.smaller_text_height -= 1
+                smaller_font = pygame.font.Font(self.font_path,
+                                                self.smaller_text_height)
                 return self.multiLineSurface(string, smaller_font, rect,
                                              fontColour, BGColour,
                                              justification)

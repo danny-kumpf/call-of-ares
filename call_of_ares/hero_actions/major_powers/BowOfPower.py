@@ -9,6 +9,17 @@ class BowOfPower(MajorPower):
         self.NAME = 'BOW OF POWER'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
+    def get_description(self):
+        return ('(%s) %s\n'
+                ' Roll: %i/%i\n'
+                'Range: 2-4 (WRAP)\n'
+                '\n'
+                'Twice, perform an ATTACK. On the first roll, before choosing'
+                ' a target, move the %s up to the number of tiles shown on the'
+                ' die.'
+                % (self.hero.NAME, self.NAME, self.required_roll[0],
+                   self.required_roll[1], self.hero.NAME))
+
     def _use(self, die):
         """
         Range 2-4 double attack. After the first roll, you may move the Assyrian

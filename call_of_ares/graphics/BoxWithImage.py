@@ -61,5 +61,5 @@ class BoxWithImage(OutlinedBox):
         )
         return final_img
 
-    def get_clicked(self, pos):
+    def get_clicked(self, pos, **kwargs):
         return [self.game_obj]

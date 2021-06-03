@@ -23,6 +23,12 @@ class TokenAltar(Altar):
             os.path.join(self.GRAPHIC_DIR, 'token_altar_used.png')
         )
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Gain %s DIE ROLL PLUS ONE TOKENS and %i MOVEMENT TOKENS.'
+                % (self.NAME, self.N_DR_TOKENS, self.N_MV_TOKENS))
+
     def _use(self):
         self.player.add_token(MovementToken, self.N_MV_TOKENS)
         self.player.add_token(DieRollPlusOneToken, self.N_DR_TOKENS)

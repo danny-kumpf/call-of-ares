@@ -9,7 +9,7 @@ class OutlinedBox(Graphical):
     Box with a header with centered text. Two different background colors.
     """
     def __init__(self, grm, size, color, border_w=3, border_clr=(0, 0, 0),
-                 game_obj=None):
+                 game_obj=None, invisible=False):
         """
 
         :param grm:
@@ -21,6 +21,7 @@ class OutlinedBox(Graphical):
         """
         super().__init__(grm, size)
         self.game_obj = game_obj
+        self.invisible = invisible
 
         # Constant
         self.BOX_BKG_CLR = color   # light gray
@@ -31,12 +32,16 @@ class OutlinedBox(Graphical):
         self.image.blit(self.base_image, (0, 0))
 
     def get_empty_image(self):
-        img = pygame.Surface(self.size).convert()
-        img.fill(self.BOX_BKG_CLR)
-        pygame.draw.rect(
-            img,
-            self.BORDER_CLR,
-            (0, 0, self.size[0], self.size[1]),
-            self.BORDER_WIDTH*2-1
-        )
+
+        img = pygame.Surface(self.size).convert_alpha()
+        if self.invisible:
+            img.fill((0, 0, 0, 0))
+        else:
+            img.fill(self.BOX_BKG_CLR)
+            pygame.draw.rect(
+                img,
+                self.BORDER_CLR,
+                (0, 0, self.size[0], self.size[1]),
+                self.BORDER_WIDTH*2-1
+            )
         return img

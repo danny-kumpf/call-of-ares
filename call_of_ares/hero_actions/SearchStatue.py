@@ -9,6 +9,7 @@ class SearchStatue(DiceAction):
         self.hero = hero
         self.text = '%s: SEARCH CROWN' % self.hero.NAME
         self.roll_type = 'SEARCH_CROWN'
+        self.NAME = 'SEARCH CROWN'
 
     def _use(self, die):
         target_info = TargetingInfo(self.hero.position,

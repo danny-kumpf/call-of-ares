@@ -10,6 +10,16 @@ class DiceModifier(Blessing):
 
         self.text = None
 
+    def get_description(self):
+        if self.get_valid_dice() is not None:
+            to_mod = ' or '.join(self.get_valid_dice()) + ' die'
+        elif self.get_valid_roll_types() is not None:
+            to_mod = ' or '.join(self.get_valid_roll_types()) + ' roll'
+        return ('%s\n'
+                '\n'
+                'Choose 1: Reroll or add 1 to a %s'
+                % (self.NAME, to_mod))
+
     def set_player(self, player):
         self.player = player
         for c in self.choices:

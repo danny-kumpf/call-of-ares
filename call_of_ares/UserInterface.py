@@ -70,6 +70,7 @@ class UserInterface:
             ['Show game-end-relevant stats', self.display_game_end_stats],
         )
         self.active_prompt_list = []
+        self.latest_info = None
 
     def flush_input(self):
         """
@@ -94,7 +95,18 @@ class UserInterface:
         :return:
         """
         if self.master.playback_mode == 'LIVE':
+            # Update the info box for non-acting players
+            if self.master.active_player is not None:
+                info_str = ('[Waiting for %s\'s input...]'
+                            % self.master.active_player.NAME)
+                for player_idx in range(self.master.N_PLAYERS):
+                    if player_idx != self.master.active_player.index:
+                        self.master.grm.update_info_box(None, None,
+                                                        override=info_str,
+                                                        for_player=player_idx)
+
             if self.master.mode == 'SINGLEPLAYER':
+                # Handle the user input
                 self.flush_input()
                 raw_input = self.input_with_timeout(
                     prompt_str, input_for).replace(',', '')
@@ -112,6 +124,9 @@ class UserInterface:
                         else self.master.active_player.NAME
                     )
                     print('[Waiting for %s\'s input...]' % player_str)
+                    # self.master.grm.update_info_box(None, None,
+                    #     override='[Waiting for %s\'s input...]' % player_str,
+                    #     for_player=(self.master.player_number - 1))
 
                     # Start a new thread, so that we can click around
                     mutable = ['!NO_INPUT']
@@ -121,13 +136,16 @@ class UserInterface:
                     other_input_thread.start()
                     while mutable[0] == '!NO_INPUT':
                         for event in pygame.fastevent.get():
-                            if hasattr(event, 'pos'):
+                            if event.type == pygame.MOUSEBUTTONDOWN: #hasattr(event, 'pos'):
                                 self.master.grm.get_clicked(event.pos)
+                            elif event.type == pygame.MOUSEMOTION:
+                                self.master.grm.on_hover(event.pos)
                     raw_input = mutable[0]
                     other_input_thread.join()
                 self.master.input_log.append(raw_input)
 
         else:
+            # We're in PLAYBACK mode
             if self.master.input_idx < len(self.master.input_log):
                 raw_input = self.master.input_log[self.master.input_idx]
                 print(prompt_str, raw_input)
@@ -156,18 +174,11 @@ class UserInterface:
 
             # Get inputs from mouse selections
             for event in pygame.fastevent.get():
-                if hasattr(event, 'pos'):
+                if event.type == pygame.MOUSEMOTION:
+                    self.master.grm.on_hover(event.pos)
+                elif event.type == pygame.MOUSEBUTTONDOWN:
                     obj_list = self.master.grm.get_clicked(event.pos)
-                    # if self.master.grm.left_panel.idx == self.master.player_idx:
-                    #     # Only set the obj_list if the click is coming from the
-                    #     # tableu of the active player
-                    #     obj_list = self.master.grm.get_clicked(event.pos)
-                    # else:
-                    #     # But, we still need to call get_clicked to allow you to
-                    #     # click on things for other tableus. Just dont want it
-                    #     # to affect our selections.
-                    #     self.master.grm.get_clicked(event.pos)
-                    #     obj_list = []
+
                     selectable = []
                     for o in obj_list:
                         if o in self.active_prompt_list:
@@ -221,7 +232,7 @@ class UserInterface:
         end_prompt, its index in this list is returned as the user input.
         The items in the list can be a number of types:
         - Game objects with a .graphic member. The graphic will be highlighted.
-        - Tuples representing hex tiles. The tile will be highlighted (TODO)
+        - Tuples representing hex tiles. The tile will be highlighted
         - Anything else: Nothing will be displayed graphically (YET, TODO). Use
           these as placeholders in the list to make the indexes work out
         :return:
@@ -256,6 +267,7 @@ class UserInterface:
         player = self.master.active_player
         if player is not None:
             self.master.grm.reset_misc_actions(player)
+        self.latest_info = None
 
     def prompt_action(self, valid_actions, cancel_effect=None):
         """
@@ -298,6 +310,9 @@ class UserInterface:
             First element is the selected target's position. Second is the target
             object itself
         """
+        if len(self.master.resolving) > 0 and self.latest_info is None:
+            self.latest_info = 'Targeting: %s' % self.master.resolving[-1].NAME
+
         # TODO: Make this prompt_from_list once we figure out board highlihting
         # Display the targets graphically
         self.master.grm.board.display_targets(targets)
@@ -410,13 +425,13 @@ class UserInterface:
 
     def prompt_dice_modification(self, die, required, success, fail_actions,
                                  allow_fail=False, cancel_effect=None):
-        header_str = 'Your Dice Modification Actions'
+        header_str = 'Your Roll Modification Actions'
         prompt_str = 'Choose to modify or Accept'
         if success is None:
             success_str = ''
         else:
             success_str = ' (=SUCCESS)' if success else ' (=FAIL)'
-        roll_str = self.display_roll(die, required, success)
+        roll_str = self.display_roll(die, required, success).strip('\n')
         prompt_list = []
         if allow_fail:
             print('    0: Fail die')
@@ -807,8 +822,15 @@ class UserInterface:
         self.master.grm.add_artifact(player, artifact)
         self.master.grm.update()  # remove artifact
 
-    def display_no_targets(self):
-        print('\nNo valid targets for this action')
+    def display_no_targets(self, obj=None):
+        if obj is not None:
+            self.latest_info = 'No valid targets for %s' % obj.NAME
+        elif len(self.master.resolving) > 0:
+            self.latest_info = ('No valid targets for %s'
+                                % self.master.resolving[-1].NAME)
+        else:
+            self.latest_info = 'No valid targets for this action'
+        print('\n%s' % self.latest_info)
 
     def display_dice_draw(self, player, dice_list):
         print('\n%s drew the following dice:' % player.NAME)
@@ -858,8 +880,10 @@ class UserInterface:
 
     def display_bow_of_power(self, i):
         if i == 0:
+            self.latest_info = 'BOW OF POWER: MOVE'
             print('\nBOW OF POWER: Move up to the number shown on the die')
         else:
+            self.latest_info = 'BOW OF POWER: ATTACK (%i/%i)' % (i, 2)
             print('\nBOW OF POWER: Ranged attack (%i/%i)' % (i, 2))
 
     def display_influence_text(self):
@@ -874,22 +898,32 @@ class UserInterface:
         print('Choose a die to DISCARD, or use any other input to continue'
               ' without discarding')
 
-    def display_valiant_charge(self, roll, required):
+    def display_valiant_charge(self, roll, required, i=None, n=None):
+        progress_str = '' if i is None else ' (%i/%i)' % (i+1, n)
         if roll < required[0]:
+            self.latest_info = 'VALIANT CHARGE (<%i): FAIL' % required[0]
             print('\nVALIANT CHARGE (<%i): Roll failed'
                   % required[0])
         elif roll < required[1]:
+            self.latest_info = ('VALIANT CHARGE (%i-%i): HIT or COPY'
+                                % (required[0], required[1]-1))
             print('\nVALIANT CHARGE (>=%i, <%i): Collect an artifact OR hit a hero'
                   % (required[0], required[1]))
         elif roll < required[2]:
+            self.latest_info = ('VALIANT CHARGE (%i-%i): HIT and COPY%s'
+                                % (required[1], required[2]-1, progress_str))
             print('\nVALIANT CHARGE (>=%i, <%i): Collect an artifact AND hit a hero'
                   % (required[1], required[2]))
         else:
+            self.latest_info = ('VALIANT CHARGE (%i+): HIT twice and COPY%s'
+                                % (required[2], progress_str))
             print('\nVALIANT CHARGE (>=%i): Collect an artifact and perform TWO hits'
                   % required[2])
 
     def display_swift_attack(self, i, has_hit):
-        print('\nSWIFT ATTACK: Move %i of 3. Hit used? %s' % (i+1, has_hit))
+        self.latest_info = ('SWIFT ATTACK: Move %i of 3. Hit used? %s'
+                            % (i+1, has_hit))
+        print('\n%s' % self.latest_info)
 
     def display_hero_to_hit(self):
         print('\nSelect a hero to hit. Any other selection postpones this hit')
@@ -898,11 +932,13 @@ class UserInterface:
         print('\nSWIFT SAERCH: Move %i of 3. Collect used? %s' % (i+1, has_hit))
 
     def display_artifact_to_collect(self):
-        print('\nSelect an artifact to collect. Any other selection postpones this collection')
+        print('\nSelect an artifact to collect. Any other selection postpones'
+              ' this collection')
 
     def display_gift_of_the_nile(self, i):
         print('\nGIFT OF THE NILE: Up to two times, move a hero one space'
               ' (%i of 2)' % (i+1))
+        self.latest_info = 'GIFT OF THE NILE: Move (%i/2)' % (i+1)
 
     def display_fortitude_text(self):
         print('\nChoose one die, and set it to any value')
@@ -911,6 +947,7 @@ class UserInterface:
         print('\nVERSATILE SKILLS (%i of 2): Use the minor power of any\n'
               'hero drafted this game. You may not use the same minor power \n'
               'more than once per turn.' % (i+1))# Subtract 1 from all die rolls.' % (i+1))
+        self.latest_info = 'VERSATILE SKILLS: Power (%i/2)' % (i+1)
 
     def display_revive_hero(self, hero):
         print('\nHero %s has spawned at position %s!'
@@ -953,7 +990,10 @@ class UserInterface:
         print('\nPlayer %s: Move a die from your Spent Pool to your Ready Pool.'
               % player.NAME)
 
-    def display_flipper(self, i=None, tot=None):
+    def display_flipper(self, i, tot):
+        info = 'FLIPPER ATTACK (%i/%i)' % (i, tot)
+        self.latest_info = (info if self.latest_info is None
+                            else '%s\n%s' % (self.latest_info, info))
         progress_str = ' (%i/%i)' % (i, tot) if i is not None else ''
         print('\nChoose a hero and then a target for this Flipper attack%s:' % progress_str)
 
@@ -963,6 +1003,7 @@ class UserInterface:
         if not result:
             self.master.grm.play_fail()
         print(success_str if result else fail_str)
+        self.latest_info = 'Flip SUCCESS' if result else 'FLip FAILED'
 
     def display_player_dice(self, player=None):
         if player is None:
@@ -1123,9 +1164,11 @@ class UserInterface:
         print('\nYou may use any of your blessings to move the TEMPLAR one space')
 
     def display_arcane_volley(self, i, n_hits):
-        print('\nARCANE VOLLEY (%i/%i)' % (i+1, n_hits))
+        self.latest_info = 'ARCANE VOLLEY (%i/%i)' % (i+1, n_hits)
+        print('\n%s' % self.latest_info)
 
     def display_fervent_worship(self, i, n_blessings):
+        self.latest_info = 'FERVENT WORSHIP (%i/%i)' % (i+1, n_blessings)
         print('\nFERVENT WORSHIP: Take a blessing (%i/%i)' % (i+1, n_blessings))
 
     def display_adept_attack(self):
@@ -1146,3 +1189,15 @@ class UserInterface:
     def display_discount_and_money(self, player):
         self.master.grm.update_dice_store(player)
         self.master.grm.update_money(player.index)
+
+    def display_heal_altar(self, hero, heal_altar):
+        self.master.grm.move_heal_altar(heal_altar, hero)
+        #hero.hero_card_graphic.add_heal_altar(heal_altar)
+        #self.master.grm.remove_altar()
+
+    def display_spend_heal_altar(self, hero, heal_altar):
+        hero.hero_card_graphic.use_heal_altar(heal_altar)
+
+    def display_hero_spawn(self, hero):
+        self.latest_info = 'SPAWNING hero: %s' % hero.NAME
+        print('\n%s' % self.latest_info)

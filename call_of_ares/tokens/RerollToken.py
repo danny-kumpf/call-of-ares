@@ -9,6 +9,12 @@ class RerollToken(Token):
         self.set_text()
         self.link_graphic()
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Reroll any die.'
+                % (self.NAME))
+
     def _use(self, die):
         die.roll()  # re-roll the die
         self.consume()

@@ -9,6 +9,12 @@ class DieRollPlusOneToken(Token):
         self.set_text()
         self.link_graphic()
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Add 1 to any die roll.'
+                % (self.NAME))
+
     def _use(self, die):
         n = 1  # self.ui.prompt_n_tokens(self)
         if n is not None:

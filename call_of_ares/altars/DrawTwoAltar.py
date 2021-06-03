@@ -17,6 +17,12 @@ class DrawTwoAltar(Altar):
             os.path.join(self.GRAPHIC_DIR, 'draw_two_altar_used.png')
         )
 
+    def get_description(self):
+        return ('%s\n'
+                '\n'
+                'Draw 2 dice.'
+                % (self.NAME))
+
     def _use(self):
         dice = self.player.draw_dice(2)
         for die in dice:
