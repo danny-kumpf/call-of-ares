@@ -128,3 +128,6 @@ class Hero:
         for action in self.player.hero_actions:
             if action.hero is self:
                 action.is_restricted = True
+
+        if self.player.is_turn:
+            self.player.spawn_heroes()
