@@ -24,7 +24,8 @@ class CycleDieToken(Token):
                 self.player.ready_pool,
                 'Your dice (to DISCARD):',
                 'Select a die to DISCARD',
-                cancel_effect='FORCE'
+                cancel_effect='FORCE',
+                discard=True
             )
             if validated_input is None:
                 validated_input = 0

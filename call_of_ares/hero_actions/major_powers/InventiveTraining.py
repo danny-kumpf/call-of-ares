@@ -43,7 +43,8 @@ class InventiveTraining(MajorPower):
                     self.drawn_dice,
                     'Drawn dice (to DISCARD)',
                     'Select a drawn die to DISCARD',
-                    cancel_effect='FORCE'
+                    cancel_effect='FORCE',
+                    discard=True
                 )
                 if validated_input is None:  # turn timed out
                     validated_input = 0

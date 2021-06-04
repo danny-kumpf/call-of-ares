@@ -5,6 +5,7 @@ from call_of_ares.abstract.Token import Token
 from call_of_ares.abstract.Artifact import Artifact
 from call_of_ares.abstract.Altar import Altar
 from call_of_ares.abstract.Blessing import Blessing
+from call_of_ares.abstract.Die import Die
 import random
 import copy
 import time
@@ -225,7 +226,7 @@ class UserInterface:
         return user_input
 
     def begin_prompt(self, prompt_list, header_str=None, prompt_str=None,
-                     cancel_effect=None, info=None):
+                     cancel_effect=None, info=None, discard=False):
         """
         The things in prompt_list are the items we can select for this prompt.
         If an object is clicked after we call begin_prompt and before we call
@@ -257,7 +258,8 @@ class UserInterface:
 
         for item in self.active_prompt_list:
             if hasattr(item, 'graphic') and not item.graphic is None:
-                item.graphic.highlight()
+                discard = discard and isinstance(item, Die)
+                item.graphic.highlight(discard=discard)
 
     def end_prompt(self):
         for item in self.active_prompt_list:
@@ -625,7 +627,7 @@ class UserInterface:
         return validated_input
 
     def prompt_from_list(self, items, header_str, prompt_str, to_string=None,
-                         input_for=None, cancel_effect=None):
+                         input_for=None, cancel_effect=None, discard=False):
         """
         Prompt from a generic list of objects. The prompt prints like this:
 
@@ -656,7 +658,8 @@ class UserInterface:
             valid_inputs.append(input_for_item)
             print('    %s: %s' % (input_for_item, to_string(item)))
 
-        self.begin_prompt(items, header_str, prompt_str, cancel_effect)
+        self.begin_prompt(items, header_str, prompt_str, cancel_effect,
+                          discard=discard)
         raw_input = self.get_raw_input('%s >> ' % prompt_str, input_for)
         self.end_prompt()
 

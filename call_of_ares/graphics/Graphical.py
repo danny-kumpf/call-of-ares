@@ -41,7 +41,7 @@ class Graphical:
             for jdx in range(self.size[1]):
                 self.pixel_map[(idx, jdx)] = []
 
-    def highlight(self, color=None):
+    def highlight(self, color=None, discard=False):
         """
         Display a highlighted border for this object's image
         :return:
@@ -54,6 +54,39 @@ class Graphical:
         OW = 7
         IW = 3
         amt_in = int(OW/2)
+
+        # Draw the X. Black first, then colored
+        if discard:
+            pygame.draw.line(
+                self.highlight_layer,
+                (0, 0, 0),
+                (0, 0),
+                (self.size[0], self.size[1]),
+                OW
+            )
+            pygame.draw.line(
+                self.highlight_layer,
+                (0, 0, 0),
+                (self.size[0], 0),
+                (0, self.size[1]),
+                OW
+            )
+            pygame.draw.line(
+                self.highlight_layer,
+                color,
+                (0, 0),
+                (self.size[0], self.size[1]),
+                IW
+            )
+            pygame.draw.line(
+                self.highlight_layer,
+                color,
+                (self.size[0], 0),
+                (0, self.size[1]),
+                IW
+            )
+
+        # Draw the box outlines. Black first then colored.
         pygame.draw.rect(
             self.highlight_layer,
             (0, 0, 0),
@@ -66,6 +99,7 @@ class Graphical:
             (amt_in, amt_in, self.size[0]-2*amt_in, self.size[1]-2*amt_in),
             IW
         )
+
         self.image.blit(self.highlight_layer, (0, 0))
         self.is_highlighted = True
 

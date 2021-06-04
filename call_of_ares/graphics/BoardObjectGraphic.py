@@ -111,9 +111,9 @@ class BoardObjectGraphic(Graphical):
                 if self not in self.grm.board.pixel_map[abs_pos]:
                     self.grm.board.pixel_map[abs_pos].append(self.game_obj)
 
-    def highlight(self, color=None):
+    def highlight(self, color=None, **kwargs):
         if self.game_obj.position is None:
-            super().highlight(color)
+            super().highlight(color, **kwargs)
         else:
             board = self.grm.children['board'][0]
             board.highlight_at(self.game_obj.position)

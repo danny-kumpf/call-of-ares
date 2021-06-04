@@ -51,7 +51,9 @@ class Sacrifice(MinorPower):
                     sacable,
                     'Dice to SACRIFICE:',
                     'Choose a die to SACRIFICE (or any other input to continue)',
-                    cancel_effect='CONT')
+                    cancel_effect='CONT',
+                    discard=True
+                )
                 if validated_input is not None:
                     # Hit the hero
                     self.player.hit(self.hero.attack.last_hero_targeted)
