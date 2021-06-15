@@ -32,7 +32,7 @@ from call_of_ares.dice.PinkDie import PinkDie
 from call_of_ares.misc.Crown import Crown
 from call_of_ares.altars.HealAltar import HealAltar
 from call_of_ares.altars.TokenAltar import TokenAltar
-from call_of_ares.altars.WildDieAltar import WildDieAltar
+from call_of_ares.altars.UpgradeAltar import UpgradeAltar
 from call_of_ares.altars.DrawTwoAltar import DrawTwoAltar
 from call_of_ares.altars.DoubleFlipper import DoubleFlipper
 from call_of_ares.misc.Reward import Reward
@@ -179,7 +179,7 @@ class GameMaster:
             DoubleFlipper(self, None),
             DrawTwoAltar(self, None),
             TokenAltar(self, None),
-            WildDieAltar(self, None)
+            UpgradeAltar(self, None),
         ]
         self.board.add_all_altars()
 

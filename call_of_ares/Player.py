@@ -165,7 +165,7 @@ class Player:
         # # self.add_token(CycleDieToken, 25)
         # # self.add_token(RerollToken, 50)
         # for i in range(7):
-        #     self.add_die(GreenDie(self.master))
+        #     self.add_die(YellowDie(self.master))
         #
         # #self.victory_tokens = 5
         # self.successful_hits = 3
