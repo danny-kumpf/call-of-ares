@@ -162,20 +162,14 @@ class UpgradeAction(Action):
         self.COST = None
         self.upgrades_into = None
 
-    def _use(self, apply_cost=True, die=None):
+    def _use(self, apply_cost=True):
         if apply_cost:
             self.player.money -= self.get_cost()
 
-        if die is None:
-            # Find the die we're upgrading. Could be any of the right color.
-            # We're guaranteed to have at least one, if we're being used.
-            upgradable = self.player.get_valid_dice(self.dice_validity)
-
-            # TODO: This is where we'd have to do another prompt, if we want the
-            # user to be able to select WHICH die to upgrade.
-            die_to_ug = upgradable[0]
-        else:
-            die_to_ug = die
+        # Find the die we're upgrading. Could be any of the right color.
+        # We're guaranteed to have at least one, if we're being used.
+        upgradable = self.player.get_valid_dice(self.dice_validity)
+        die_to_ug = upgradable[0]
 
         # Perform the upgrade
         new_die = self.upgrades_into(self.master)

@@ -15,11 +15,11 @@ class SprintOneHero(Artifact):
     def get_description(self):
         if self.is_hidden:
             return self.NAME
-
-        return ('%s\n'
+        used_str = ' (USED)' if self in self.player.used_artifacts else ''
+        return ('%s%s\n'
                 '\n'
                 'Move 1 of your heroes up to %i tiles.'
-                % (self.NAME, self.MAX_MOVE))
+                % (self.NAME, used_str, self.MAX_MOVE))
 
     def _use(self):
         cancel_effect = None
