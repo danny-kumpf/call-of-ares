@@ -18,10 +18,13 @@ class DrawTwoAltar(Altar):
         )
 
     def get_description(self):
-        return ('%s\n'
+        if self.is_hidden:
+            return self.NAME
+        used_str = ' (USED)' if self in self.player.used_altars else ''
+        return ('%s%s\n'
                 '\n'
                 'Draw 2 dice.'
-                % (self.NAME))
+                % (self.NAME, used_str))
 
     def _use(self):
         dice = self.player.draw_dice(2)

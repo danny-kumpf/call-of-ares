@@ -122,7 +122,7 @@ class Fortitude(MajorPower):
         """
         return die in self.player.spent_pool and die not in self.drawn_dice
 
-
+# OBSOLETE below here, I believe
 class DrawFromBag(Action):
     """
     Set a die to this value

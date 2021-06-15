@@ -4,7 +4,7 @@ from call_of_ares.graphics.BoxWithText import BoxWithText
 
 class PopUpAction(Action):
     """
-    Accept a die roll without further modification
+    This class lets you put options in the "MISC" box, eg for Fortitude
     """
     def __init__(self, player, name, master=None):
         super().__init__(player, master=master)
@@ -16,7 +16,7 @@ class PopUpAction(Action):
         return self.text
 
     def use(self):
-        return -1 # ?
+        return -1  # dont think these ever get used? they're just for graphics
 
     def link_grpahic(self):
         self.graphic = BoxWithText(

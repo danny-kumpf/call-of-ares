@@ -70,19 +70,22 @@ class Die(Consumable):
         :param result:
         :return:
         """
-        self.is_set = False
-        self.set_value(None)
-        self.temp_roll_type_restriction = {}
+        # If this die isn't in any of the player's pools, then it's slated
+        # for garbage collection and we can just do nothing.
+        if self in self.player.get_valid_dice(lambda x: True):
+            self.is_set = False
+            self.set_value(None)
+            self.temp_roll_type_restriction = {}
 
-        if result in [0, 1]:  # succes
-            mv_to = 'USED'
-        elif result == -1:
-            # When we consume for -1, we're going into spent pool. We can only
-            # remove "spend_for" and "drawn" modifications here
-            self.set_is_drawn(False)
-            self.spend_for = None
-            mv_to = 'SPENT'
-        self.player.move_die_to(self, mv_to)
+            if result in [0, 1]:  # succes
+                mv_to = 'USED'
+            elif result == -1:
+                # When we consume for -1, we're going into spent pool. We can
+                # only remove "spend_for" and "drawn" modifications here
+                self.set_is_drawn(False)
+                self.spend_for = None
+                mv_to = 'SPENT'
+            self.player.move_die_to(self, mv_to)
 
     def perform_roll(self, roll_type, required_roll=None, allow_fail=None,
                      allow_mods=None):
@@ -239,6 +242,7 @@ class Die(Consumable):
         other.set_is_drawn(self.is_drawn)
         other.set_value(self.value)
         other.spend_for = self.spend_for
+        other.is_being_used = self.is_being_used
 
     def get_valid_roll_types(self):
         roll_types = copy.copy(self.BASE_VALID_ROLL_TYPES)

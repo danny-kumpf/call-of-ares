@@ -13,10 +13,13 @@ class AnyDieAsYellow(Artifact):
             os.path.join(self.GRAPHIC_DIR, 'any_die_as_minor_used.png'))
 
     def get_description(self):
-        return ('%s\n'
+        if self.is_hidden:
+            return self.NAME
+        used_str = ' (USED)' if self in self.player.used_artifacts else ''
+        return ('%s%s\n'
                 '\n'
                 'Use any die for a MINOR POWER or SEARCH ALTAR roll.'
-                % (self.NAME))
+                % (self.NAME, used_str))
 
     def _use(self):
         valid_dice = self.player.get_valid_dice(self.dice_validity)

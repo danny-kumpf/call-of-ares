@@ -29,6 +29,19 @@ class StatsGraphic(LabeledBoxArray):
         text_sz = (min(sz) - 2)
         bw = 2
         box_clr = self.children['array'][0].BOX_BKG_CLR
+
+        rnd_num = BoxWithText(
+            self.grm,
+            size=sz,
+            color=box_clr,
+            text='RND: %i' % self.master.round,
+            text_sz=text_sz,
+            text_clr=(0, 0, 0),
+            border_w=bw,
+            border_clr=self.children['array'][0].BOX_BKG_CLR
+        )
+        self.add(rnd_num, 0, 0, 'rnd')
+
         N_label = BoxWithText(
             self.grm,
             size=sz,
@@ -203,6 +216,7 @@ class StatsGraphic(LabeledBoxArray):
             (est_vp, crown_pts, maj_r_pts,
              min_r_pts, hits_pts, dt_pts) = player.calculate_est_vp()
             array = self.children['array'][0]
+            array.children['rnd'][0].set_text('RND: %i' % self.master.round)
             array.children['vp'][0].set_text('%s' % est_vp)
             array.children['cn'][0].set_text(
                 '%i (%i)' % (len(player.crowns), crown_pts))
