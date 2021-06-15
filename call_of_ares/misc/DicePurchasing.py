@@ -8,6 +8,7 @@ import call_of_ares.dice.PinkDie as PinkDie
 from call_of_ares.graphics.DicePurchaseIcon import DicePurchaseIcon
 from call_of_ares.graphics.DiceUpgradeIcon import DiceUpgradeIcon
 
+
 class PurchaseDice(Action):
     def __init__(self, player):
         super().__init__(player)
@@ -31,8 +32,6 @@ class PurchaseDice(Action):
                     to_string=lambda item: item.get_text(),
                     cancel_effect='END TURN'
                 )
-                # validated_input = self.ui.prompt_purchase(purchase_actions,
-                #                                           cancel_effect='END TURN')
                 if validated_input is not None:
                     purchase_actions[validated_input].use()
                 else:

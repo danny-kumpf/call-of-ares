@@ -15,12 +15,15 @@ class Flipper(Artifact):
             os.path.join(self.GRAPHIC_DIR, 'flipper_used.png'))
 
     def get_description(self):
-        return ('%s\n'
+        if self.is_hidden:
+            return self.NAME
+        used_str = ' (USED)' if self in self.player.used_artifacts else ''
+        return ('%s%s\n'
                 'Range: 3 (LR)\n'
                 '\n'
                 'Twice, choose one of your heroes to perform an ATTACK.'
                 ' Each ATTACK has a 50%% chance to HIT.'
-                % (self.NAME))
+                % (self.NAME, used_str))
 
     def _use(self):
         result = 0

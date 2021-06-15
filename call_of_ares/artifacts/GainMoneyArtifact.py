@@ -13,10 +13,13 @@ class GainMoneyArtifact(Artifact):
             os.path.join(self.GRAPHIC_DIR, 'gain_money_used.png'))
 
     def get_description(self):
-        return ('%s\n'
+        if self.is_hidden:
+            return self.NAME
+        used_str = ' (USED)' if self in self.player.used_artifacts else ''
+        return ('%s%s\n'
                 '\n'
                 'Gain $%i'
-                % (self.NAME, self.MONEY))
+                % (self.NAME, used_str, self.MONEY))
 
     def _use(self):
         self.player.money += self.MONEY

@@ -24,10 +24,13 @@ class TokenAltar(Altar):
         )
 
     def get_description(self):
-        return ('%s\n'
+        if self.is_hidden:
+            return self.NAME
+        used_str = ' (USED)' if self in self.player.used_altars else ''
+        return ('%s%s\n'
                 '\n'
                 'Gain %s DIE ROLL PLUS ONE TOKENS and %i MOVEMENT TOKENS.'
-                % (self.NAME, self.N_DR_TOKENS, self.N_MV_TOKENS))
+                % (self.NAME, used_str, self.N_DR_TOKENS, self.N_MV_TOKENS))
 
     def _use(self):
         self.player.add_token(MovementToken, self.N_MV_TOKENS)

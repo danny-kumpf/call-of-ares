@@ -32,7 +32,7 @@ from call_of_ares.dice.PinkDie import PinkDie
 from call_of_ares.misc.Crown import Crown
 from call_of_ares.altars.HealAltar import HealAltar
 from call_of_ares.altars.TokenAltar import TokenAltar
-from call_of_ares.altars.WildDieAltar import WildDieAltar
+from call_of_ares.altars.UpgradeAltar import UpgradeAltar
 from call_of_ares.altars.DrawTwoAltar import DrawTwoAltar
 from call_of_ares.altars.DoubleFlipper import DoubleFlipper
 from call_of_ares.misc.Reward import Reward
@@ -118,6 +118,7 @@ class GameMaster:
         self.board = Board(self)
 
         self.resolving = []
+        self.round = 1
 
         self.grm = GraphicsMaster(self)
 
@@ -178,7 +179,7 @@ class GameMaster:
             DoubleFlipper(self, None),
             DrawTwoAltar(self, None),
             TokenAltar(self, None),
-            WildDieAltar(self, None)
+            UpgradeAltar(self, None),
         ]
         self.board.add_all_altars()
 
@@ -187,13 +188,12 @@ class GameMaster:
         self.active_player = None
 
         self.player_idx = -1  # increments to zero in next_player()
-        self.round = 1
 
         self.turn_start = None
 
     def set_playback_mode(self, args):
         """
-        Sets self.seed, self.save_name, self.input_log, and self.playback_mode,
+        Sets self.seed, self.save_name, self.input_log, self.playback_mode,
         and self.player_number
         Behavior is different depending on singleplayer vs multiplayer
         :return:
@@ -566,7 +566,7 @@ class GameMaster:
         """
         Create a new list of actions created by calling action.transform()
         on each action in action_list. This allows us to do things like
-        returning the actions targets, or not showing an action if it has no
+        returning the action's targets, or not showing an action if it has no
         targets. Returns a dict of [index of original action in action_list] :
         [list of transformed actions]
         """
