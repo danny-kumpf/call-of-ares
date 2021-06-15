@@ -70,7 +70,7 @@ if __name__ == '__main__':
         game.add_player('Charles')
 
         # Create a bunch of living heroes with defined positions
-        a1 = Templar(game)
+        a1 = Centurion(game)
         a1.is_alive = True
         a1.position = (0, 1)
         a2 = Celt(game)
@@ -120,12 +120,6 @@ if __name__ == '__main__':
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 exited = True
-
-            # if event.type == pygame.MOUSEMOTION:
-            #     mouse_position = pygame.mouse.get_pos()
-            #     obj_list = game.grm.pixel_map[mouse_position]
-            #     if len(obj_list) > 0:
-            #         print(obj_list)
 
             if event.type in {pygame.MOUSEBUTTONDOWN, pygame.MOUSEMOTION}:
                 pygame.fastevent.post(event)

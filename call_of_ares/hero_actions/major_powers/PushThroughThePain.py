@@ -15,9 +15,10 @@ class PushThroughThePain(MajorPower):
                 ' Roll: %i\n'
                 '\n'
                 'Lose one life. Move up to 3 dice from your USED pool to'
-                ' your READY pool. For the remainder of the turn, you may only'
-                ' use dice on the CELT.'
-                % (self.hero.NAME, self.NAME, self.required_roll))
+                ' your READY pool. You may not use dice moved this way to use'
+                ' %s. For the remainder of the turn, you may only use dice on'
+                ' the CELT.'
+                % (self.hero.NAME, self.NAME, self.required_roll, self.NAME))
 
     def _use(self, die):
         """

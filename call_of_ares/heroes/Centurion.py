@@ -1,6 +1,6 @@
 from call_of_ares.abstract.Hero import Hero
 from call_of_ares.hero_actions.minor_powers.AdeptAttack import AdeptAttack
-from call_of_ares.hero_actions.major_powers.Fortitude import Fortitude
+from call_of_ares.hero_actions.major_powers.RomanEngineering import RomanEngineering
 
 
 class Centurion(Hero):
@@ -12,7 +12,7 @@ class Centurion(Hero):
         self.RED = 2
         self.BLUE = 4
         self.minor_power = AdeptAttack(self)
-        self.major_power = Fortitude(self)
+        self.major_power = RomanEngineering(self)
         self.health = self.BASE_HEALTH
         self.link_graphic()
 

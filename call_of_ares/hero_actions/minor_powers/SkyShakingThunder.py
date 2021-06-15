@@ -14,7 +14,7 @@ class SkyShakingThunder(MinorPower):
     def get_description(self):
         return ('(%s) %s\n'
                 ' Roll: %i\n'
-                'Range: 1-3 (LR, LoS)\n'
+                'Range: 0-3 (LR, LoS)\n'
                 '\n'
                 'Perform a separate ATTACK on every hero within 1 tile of the'
                 ' target tile (including allies). AoE also requires LoS.'

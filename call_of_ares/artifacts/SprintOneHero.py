@@ -13,6 +13,9 @@ class SprintOneHero(Artifact):
             os.path.join(self.GRAPHIC_DIR, 'sprint_used.png'))
 
     def get_description(self):
+        if self.is_hidden:
+            return self.NAME
+
         return ('%s\n'
                 '\n'
                 'Move 1 of your heroes up to %i tiles.'

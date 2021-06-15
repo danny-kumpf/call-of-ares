@@ -165,7 +165,7 @@ class Player:
         # # self.add_token(CycleDieToken, 25)
         # # self.add_token(RerollToken, 50)
         # for i in range(7):
-        #     self.add_die(PinkDie(self.master))
+        #     self.add_die(GreenDie(self.master))
         #
         # #self.victory_tokens = 5
         # self.successful_hits = 3
@@ -331,9 +331,6 @@ class Player:
         self.die_locs[loc].remove(die)
         self.ui.display_remove_die(self, die, loc)
 
-        # We don't need the die object floating around anymore
-        del die
-
     def replace_die(self, rmv_die, die_to_add):
         """
         Find rmv_die, wherever it is in the player's inventory, and replace it
@@ -345,9 +342,6 @@ class Player:
         loc = self.find_die(rmv_die)
         self.remove_die(rmv_die)
         self.add_die(die_to_add, loc)
-
-        # We don't need the die object floating around anymore
-        del rmv_die
 
     def add_blessing(self, blessing):
         blessing.set_player(self)

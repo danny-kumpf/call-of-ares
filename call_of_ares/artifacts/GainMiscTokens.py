@@ -16,10 +16,13 @@ class GainMiscTokens(Artifact):
             os.path.join(self.GRAPHIC_DIR, 'misc_tokens_1_used.png'))
 
     def get_description(self):
-        return ('%s\n'
+        if self.is_hidden:
+            return self.NAME
+        used_str = ' (USED)' if self in self.player.used_artifacts else ''
+        return ('%s%s\n'
                 '\n'
                 'Gain %i MOVEMENT TOKEN and %i REROLL TOKEN.'
-                % (self.NAME, self.N_TOKENS, self.N_TOKENS))
+                % (self.NAME, used_str, self.N_TOKENS, self.N_TOKENS))
 
     def _use(self):
         self.player.add_token(MovementToken, self.N_TOKENS)

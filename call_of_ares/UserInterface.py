@@ -763,6 +763,8 @@ class UserInterface:
 
     def display_round_start(self):
         print('\n--- CURRENT ROUND: %i ---' % self.master.round)
+        for p in self.master.player_list:
+            self.master.grm.update_stats(p)
 
     def display_move(self, hero, origin, destination):
         self.master.grm.play_move()
@@ -821,9 +823,10 @@ class UserInterface:
     def display_add_artifact(self, player, artifact):
         disp_str = artifact.NAME if artifact.is_hidden else artifact.text
         print('\n%s picked up: %s' % (player.NAME, disp_str))
-        artifact.graphic.switch_to_unused()
+        if not artifact.is_hidden:
+            artifact.graphic.switch_to_unused()
         self.master.grm.add_artifact(player, artifact)
-        self.master.grm.update()  # remove artifact
+        self.master.grm.update()  # remove artifact from board
 
     def display_no_targets(self, obj=None):
         if obj is not None:
@@ -869,7 +872,8 @@ class UserInterface:
     def display_add_altar(self, player, altar):
         disp_str = altar.NAME if altar.is_hidden else altar.text
         print('\n%s received %s' % (player.NAME, disp_str))
-        altar.graphic.switch_to_unused()
+        if not altar.is_hidden:
+            altar.graphic.switch_to_unused()
         self.master.grm.add_altar(player, altar)
         self.master.grm.update()  # remove altar
 
