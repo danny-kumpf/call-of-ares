@@ -111,7 +111,7 @@ class Die(Consumable):
             success = self.determine_thresholded_result(required_roll,
                                                         allow_fail,
                                                         allow_mods)
-        roll = self.value + self.modifier
+        roll = min(6, self.value + self.modifier)
         self.is_set = False    # Sets only stay for a SINGLE roll
         self.roll_type = None  # this is only set during a roll
 
@@ -162,8 +162,11 @@ class Die(Consumable):
         :return:
         """
         # Non-thresholded roll
+        if self.value + self.modifier >= 6:
+            allow_mods = False
         validated_input = self.allow_dice_modification(allow_fail=allow_fail,
                                                        allow_mods=allow_mods)
+
         if validated_input not in [0, 1]:
             success = self.determine_non_thresholded_result(allow_fail,
                                                             allow_mods)
@@ -186,9 +189,14 @@ class Die(Consumable):
         else:
             fail_actions = []
 
-        validated_input = self.ui.prompt_dice_modification(
-            self, required, success, fail_actions, allow_fail, cancel_effect='FORCE')
-        if validated_input is None:  # timeout; just accept the die
+        if len(fail_actions) > 0 or allow_fail:
+            validated_input = self.ui.prompt_dice_modification(
+                self, required, success, fail_actions, allow_fail,
+                cancel_effect='FORCE')
+        else:
+            validated_input = None
+
+        if validated_input is None:  # timeout or no options; just accept the die
             validated_input = 1
             
         if validated_input not in [0, 1]:  # 0 and 1 for raw fail and accept

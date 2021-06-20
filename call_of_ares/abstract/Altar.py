@@ -11,6 +11,7 @@ class Altar(Consumable):
         self.text = None
         self.PHASE = None
         self.graphic = None
+        self.is_hidden = True
         self.position = tile
         self.GRAPHIC_DIR = os.path.join('graphics', 'board_objects')
 

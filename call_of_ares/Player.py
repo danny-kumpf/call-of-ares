@@ -136,13 +136,13 @@ class Player:
         # from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
         # from call_of_ares.artifacts.SprintOneHero import SprintOneHero
         # from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellow
-        # from call_of_ares.altars.WildDieAltar import WildDieAltar
+        # from call_of_ares.altars.UpgradeAltar import UpgradeAltar
         # from call_of_ares.altars.HealAltar import HealAltar
         # from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
         # from call_of_ares.dice.YellowDie import YellowDie
         # from call_of_ares.dice.GreenDie import GreenDie
         # from call_of_ares.dice.PinkDie import PinkDie
-        # altr = WildDieAltar(self.master, None)
+        # altr = UpgradeAltar(self.master, None)
         # altr.set_player(self)
         # self.altars.append(altr)
         # afct = SprintOneHero(self.master)
@@ -165,7 +165,7 @@ class Player:
         # # self.add_token(CycleDieToken, 25)
         # # self.add_token(RerollToken, 50)
         # for i in range(7):
-        #     self.add_die(YellowDie(self.master))
+        #     self.add_die(PinkDie(self.master))
         #
         # #self.victory_tokens = 5
         # self.successful_hits = 3
@@ -352,22 +352,22 @@ class Player:
         self.master.refresh_blessings()
 
     def add_minor_reward(self, reward):
-        if self.master.items_are_hidden_for(self):
-            reward.is_hidden = True
+        if not self.master.items_are_hidden_for(self):
+            reward.is_hidden = False
         self.minor_rewards.append(reward)
         self.victory_points += reward.points
         self.ui.display_add_reward(self, reward)
 
     def add_major_reward(self, reward):
-        if self.master.items_are_hidden_for(self):
-            reward.is_hidden = True
+        if not self.master.items_are_hidden_for(self):
+            reward.is_hidden = False
         self.major_rewards.append(reward)
         self.victory_points += reward.points
         self.ui.display_add_reward(self, reward)
 
     def add_artifact(self, artifact):
-        if self.master.items_are_hidden_for(self):
-            artifact.is_hidden = True
+        if not self.master.items_are_hidden_for(self):
+            artifact.is_hidden = False
         artifact.set_player(self)
         #artifact.is_restricted = True
         self.artifacts.append(artifact)
@@ -385,8 +385,8 @@ class Player:
         self.ui.display_add_crown(self, crown)
 
     def add_altar(self, altar):
-        if self.master.items_are_hidden_for(self) and altar.NAME == 'MAJOR ALTAR':
-            altar.is_hidden = True
+        if altar.NAME == 'MINOR ALTAR' or not self.master.items_are_hidden_for(self):
+            altar.is_hidden = False
         if altar.NAME == 'MINOR ALTAR':
             self.add_minor_reward(Reward('MINOR'))
         altar.set_player(self)

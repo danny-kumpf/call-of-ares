@@ -7,7 +7,7 @@ class Centurion(Hero):
     def __init__(self, player, position=None):
         self.NAME = 'CENTURION'  # need to call before super()
         super().__init__(player, position)
-        self.BASE_HEALTH = 7
+        self.BASE_HEALTH = 9
         self.MOVES = (1, 2, 3, 4, 4, 4)
         self.RED = 2
         self.BLUE = 4

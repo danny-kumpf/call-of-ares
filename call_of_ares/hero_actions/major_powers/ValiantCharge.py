@@ -19,7 +19,7 @@ class ValiantCharge(MajorPower):
                     '%i+' % self.required_roll[2]]
         return ('(%s) %s\n'
                 ' Roll: %s\n'
-                'Range: 1 (NLR, LoS)\n'
+                'Range: 0-1 (NLR, LoS)\n'
                 '\n'
                 'Roll %3s: HIT or COPY\n'
                 'Roll %3s: HIT and COPY\n'
@@ -32,7 +32,7 @@ class ValiantCharge(MajorPower):
     def set_player(self, player):
         super().set_player(player)
         self.choices = [PopUpAction(self.player, 'HIT'),
-                        PopUpAction(self.player, 'ARTIFACT')]
+                        PopUpAction(self.player, 'COPY')]
 
     def _use(self, die):
         roll, result = die.perform_roll(self.roll_type)
@@ -55,13 +55,7 @@ class ValiantCharge(MajorPower):
                     result = 0
                     return result
 
-                target_info = TargetingInfo(
-                    self.hero.position,
-                    [1],
-                    self.hero.attack.target_validity,
-                    linear=False,
-                    los=True,
-                    wrap=False)
+                target_info = self.get_target_info(validated_input)
                 tile, target = self.master.get_target(target_info,
                                                       cancel_effect='FAIL')
                 if target is None:
@@ -104,13 +98,7 @@ class ValiantCharge(MajorPower):
                         result = 0 if i == 0 else result
                         return result
 
-                    target_info = TargetingInfo(
-                        self.hero.position,
-                        [1],
-                        self.hero.attack.target_validity,
-                        linear=False,
-                        los=True,
-                        wrap=False)
+                    target_info = self.get_target_info(validated_input)
                     tile, target = self.master.get_target(
                         target_info, cancel_effect='END')
 
@@ -133,7 +121,7 @@ class ValiantCharge(MajorPower):
         validated_input = self.ui.prompt_from_list(
             artifacts,
             'Player %s\'s Artifacts:' % player.NAME,
-            'Choose an artifact to copy',
+            'Choose an artifact to COPY',
             cancel_effect=cancel_effect
         )
         if validated_input is None:  # turn timeout
@@ -143,3 +131,42 @@ class ValiantCharge(MajorPower):
         to_use.set_player(self.player)
         to_use.use()
         del to_use
+
+    def artifact_owner_validity(self, entities):
+        """
+        What targets can we select for steal_artifact_effect? Any hero, even
+        our own.
+        :param entities:
+        :return:
+        """
+        hero = next((item for item in entities
+                     if isinstance(item, Hero)), None)
+        valid = hero is not None
+        return valid, hero
+
+    def get_target_info(self, validated_input):
+        """
+
+        :param validated_input: (int)
+            0: We're hitting a hero
+            1: We're COPYing an artifact
+        :return:
+            TargetingInfo object
+        """
+        if validated_input == 0:
+            target_info = TargetingInfo(
+                self.hero.position,
+                [1],
+                self.hero.attack.target_validity,
+                linear=False,
+                los=True,
+                wrap=False)
+        else:
+            target_info = TargetingInfo(
+                self.hero.position,
+                [0, 1],
+                self.artifact_owner_validity,
+                linear=False,
+                los=True,
+                wrap=False)
+        return target_info

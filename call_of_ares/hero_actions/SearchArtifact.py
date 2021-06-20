@@ -17,7 +17,7 @@ class SearchArtifact(DiceAction):
                 ' Roll:  %i\n'
                 'Range:  0-1 (NLR, LoS)\n'
                 '\n'
-                'COLLECT an artifact within range that does not share a tile'
+                'COLLECT an artifact within range that does not share its tile'
                 ' with an enemy hero.'
                 % (self.hero.NAME, self.NAME, self.hero.BLUE))
 
