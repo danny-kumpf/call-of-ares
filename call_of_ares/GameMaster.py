@@ -494,8 +494,13 @@ class GameMaster:
         if len(transformed) == 0:
             action = None
         else:
-            validated_input = self.ui.prompt_action(transformed,
-                                                    cancel_effect)
+            # validated_input = self.ui.prompt_action(transformed,
+            #                                         cancel_effect)
+            validated_input = self.ui.prompt_from_list(
+                transformed,
+                'Your available Actions',
+                'Select an Action',
+                cancel_effect=cancel_effect)
             action = (None if validated_input is None
                       else originals[validated_input])
         return action

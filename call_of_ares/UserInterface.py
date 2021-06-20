@@ -638,7 +638,7 @@ class UserInterface:
         prompt_str >>
 
         Default to_string is just item.text, which is valid for most objects in
-        this project. Default idx_str is just the index number of that item in
+        this project. Default input_for is just the index number of that item in
         the list.
         """
         if len(items) == 0:
@@ -646,7 +646,11 @@ class UserInterface:
             return None
 
         if to_string is None:
-            to_string = lambda item: item.text
+            to_string = lambda item: (item.NAME
+                                      if (hasattr(item, 'is_hidden')
+                                          and item.is_hidden)
+                                      else item.text)
+            # to_string = lambda item: item.text
 
         if input_for is None:
             input_for = lambda idx, item: idx

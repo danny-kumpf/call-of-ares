@@ -77,7 +77,7 @@ class Hero:
         in the hero draft
         :return:
         """
-        self.graphic = HeroCard(self.master.grm, self, size=(160, 390))
+        self.graphic = HeroCard(self.master.grm, self, size=(160, 400))
 
     def un_restrict_all(self):
         """

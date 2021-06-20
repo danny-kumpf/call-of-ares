@@ -13,6 +13,7 @@ class Artifact(Consumable):
         self.graphic = None
         self.position = None
         self.GRAPHIC_DIR = os.path.join('graphics', 'board_objects')
+        self.is_hidden = True
 
     def _use(self, *args):
         # Subclasses must implement

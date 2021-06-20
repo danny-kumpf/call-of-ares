@@ -73,7 +73,7 @@ if __name__ == '__main__':
         a1 = Centurion(game)
         a1.is_alive = True
         a1.position = (0, 1)
-        a2 = Celt(game)
+        a2 = Aztec(game)
         a2.is_alive = True
         a2.position = (-1, 2)
         b1 = Templar(game)

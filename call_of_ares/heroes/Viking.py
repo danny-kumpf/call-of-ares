@@ -7,7 +7,7 @@ class Viking(Hero):
     def __init__(self, player, position=None):
         self.NAME = 'VIKING'  # need to call before super()
         super().__init__(player, position)
-        self.BASE_HEALTH = 6
+        self.BASE_HEALTH = 8
         self.MOVES = (1, 3, 3, 3, 3, 4)
         self.RED = 2
         self.BLUE = 3
