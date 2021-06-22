@@ -14,14 +14,13 @@ from call_of_ares.artifacts.GainMiscTokens2 import GainMiscTokens2
 from call_of_ares.blessings.AddOneAnyRoll import AddOneAnyRoll
 from call_of_ares.blessings.CycleDie import CycleDie
 from call_of_ares.blessings.GainMoney import GainMoney
-from call_of_ares.blessings.DiceModifiersWithChoices import ModifyGreenOrPink
-from call_of_ares.blessings.DiceModifiersWithChoices import ModifyMajorPowerRoll
-from call_of_ares.blessings.DiceModifiersWithChoices import ModifyMinorPowerRoll
-from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellow
-from call_of_ares.blessings.DiceModifiersWithChoices import ModifyRedOrBlue
-from call_of_ares.blessings.DiceModifiersWithChoices import ModifySearchOrAttack
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellowGreenPink
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifyMajorMinorPowerRoll
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifyWhiteRedOrBlue
+from call_of_ares.blessings.DiceModifiersWithChoices import ModifyMoveSearchOrAttack
 from call_of_ares.blessings.AnyDieAsAttackOrSearch import AnyDieAsAttackOrSearch
 from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
+from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
 from call_of_ares.blessings.RerollAnyDie import RerollAnyDie
 from call_of_ares.dice.WhiteDie import WhiteDie
 from call_of_ares.dice.BlueDie import BlueDie
@@ -159,17 +158,16 @@ class GameMaster:
         # Compile the blessing deck and display available blessings
         self.blessing_deck = (
                 [AddOneAnyRoll(self) for i in range(2)]
-                + [CycleDie(self) for i in range(2)]
-                + [GainMoney(self) for i in range(2)]
-                + [ModifyGreenOrPink(self) for i in range(2)]
-                + [ModifyMajorPowerRoll(self) for i in range(2)]
-                + [ModifyMinorPowerRoll(self) for i in range(2)]
-                + [ModifyYellow(self) for i in range(2)]
-                + [ModifyRedOrBlue(self) for i in range(2)]
-                + [ModifySearchOrAttack(self) for i in range(2)]
-                + [AnyDieAsAttackOrSearch(self) for i in range(2)]
-                + [DicePurchaseDiscount(self) for i in range(2)]
                 + [RerollAnyDie(self) for i in range(2)]
+                + [ModifyYellowGreenPink(self) for i in range(2)]
+                + [ModifyMajorMinorPowerRoll(self) for i in range(2)]
+                + [ModifyWhiteRedOrBlue(self) for i in range(2)]
+                + [ModifyMoveSearchOrAttack(self) for i in range(2)]
+                + [AnyDieAsAttackOrSearch(self) for i in range(2)]
+                + [UpgradeDiscount(self) for i in range(2)]
+                + [DicePurchaseDiscount(self) for i in range(2)]
+                + [GainMoney(self) for i in range(2)]
+                + [CycleDie(self) for i in range(2)]
         )
         self.available_blessings = []
 

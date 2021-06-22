@@ -49,87 +49,88 @@ class DiceModifier(Blessing):
         pass
 
 
-class ModifyGreenOrPink(DiceModifier):
+# class ModifyGreenOrPink(DiceModifier):
+#     def __init__(self, player):
+#         super().__init__(player)
+#         self.text = 'Blessing: Re-roll or add 1 to a GREEN or PINK die'
+#         self.link_graphic('blessing_mod_green_pink.png')
+#
+#     def get_valid_roll_types(self):
+#         # Any roll type is valid
+#         return None
+#
+#     def get_valid_dice(self):
+#         return {'GREEN', 'PINK'}
+#
+#
+# class ModifyMajorPowerRoll(DiceModifier):
+#     def __init__(self, player):
+#         super().__init__(player)
+#         self.text = 'Blessing: Re-roll or add 1 to a MAJOR POWER roll'
+#         self.link_graphic('blessing_mod_major_power.png')
+#
+#     def get_valid_roll_types(self):
+#         return {'MAJOR_POWER'}
+#
+#     def get_valid_dice(self):
+#         # Any die is valid
+#         return None
+
+
+class ModifyMajorMinorPowerRoll(DiceModifier):
     def __init__(self, player):
         super().__init__(player)
-        self.text = 'Blessing: Re-roll or add 1 to a GREEN or PINK die'
-        self.link_graphic('blessing_mod_green_pink.png')
+        self.text = ('Blessing: Re-roll or add 1 to a MINOR POWER,'
+                     ' SEARCH ALTAR, or MAJOR POWER roll')
+        self.link_graphic('blessing_mod_mp_altar_MP.png')
 
     def get_valid_roll_types(self):
-        # Any roll type is valid
-        return None
-
-    def get_valid_dice(self):
-        return {'GREEN', 'PINK'}
-
-
-class ModifyMajorPowerRoll(DiceModifier):
-    def __init__(self, player):
-        super().__init__(player)
-        self.text = 'Blessing: Re-roll or add 1 to a MAJOR POWER roll'
-        self.link_graphic('blessing_mod_major_power.png')
-
-    def get_valid_roll_types(self):
-        return {'MAJOR_POWER'}
-
-    def get_valid_dice(self):
-        # Any die is valid
-        return None
-
-
-class ModifyMinorPowerRoll(DiceModifier):
-    def __init__(self, player):
-        super().__init__(player)
-        self.text = ('Blessing: Re-roll or add 1 to a MINOR POWER roll or'
-                     ' SEARCH ALTAR roll')
-        self.link_graphic('blessing_mod_mp_altar.png')
-
-    def get_valid_roll_types(self):
-        return {'MINOR_POWER', 'SEARCH_ALTAR'}
-
-    def get_valid_dice(self):
-        # Any die is valid
-        return None
-
-
-class ModifyRedOrBlue(DiceModifier):
-    def __init__(self, player):
-        super().__init__(player)
-        self.text = 'Blessing: Re-roll or add one to a RED or BLUE die'
-        self.link_graphic('blessing_modify_red_or_blue.png')
-
-    def get_valid_roll_types(self):
-        # Any roll type is valid
-        return None
-
-    def get_valid_dice(self):
-        return {'RED', 'BLUE'}
-
-
-class ModifySearchOrAttack(DiceModifier):
-    def __init__(self, player):
-        super().__init__(player)
-        self.text = 'Blessing: Re-roll or add one to a SEARCH or ATTACK roll'
-        self.link_graphic('blessing_modify_atk_or_search.png')
-
-    def get_valid_roll_types(self):
-        # Any roll type is valid
-        return {'ATTACK', 'SEARCH_ARTIFACT', 'SEARCH_CROWN'}
+        return {'MINOR_POWER', 'SEARCH_ALTAR', 'MAJOR_POWER'}
 
     def get_valid_dice(self):
         # Any die is valid
         return None
 
 
-class ModifyYellow(DiceModifier):
+class ModifyWhiteRedOrBlue(DiceModifier):
     def __init__(self, player):
         super().__init__(player)
-        self.text = 'Blessing: Re-roll or add 1 to a YELLOW die'
-        self.link_graphic('blessing_modify_yellow.png')
+        self.text = 'Blessing: Re-roll or add one to a WHITE, RED, or BLUE die'
+        self.link_graphic('blessing_mod_white_red_blue.png')
 
     def get_valid_roll_types(self):
         # Any roll type is valid
         return None
 
     def get_valid_dice(self):
-        return {'YELLOW'}
+        return {'WHITE', 'RED', 'BLUE'}
+
+
+class ModifyMoveSearchOrAttack(DiceModifier):
+    def __init__(self, player):
+        super().__init__(player)
+        self.text = ('Blessing: Re-roll or add one to a MOVE, SEARCH, or'
+                     ' ATTACK roll')
+        self.link_graphic('blessing_modify_mv_atk_search.png')
+
+    def get_valid_roll_types(self):
+        # Any roll type is valid
+        return {'MOVE', 'ATTACK', 'SEARCH_ARTIFACT', 'SEARCH_CROWN'}
+
+    def get_valid_dice(self):
+        # Any die is valid
+        return None
+
+
+class ModifyYellowGreenPink(DiceModifier):
+    def __init__(self, player):
+        super().__init__(player)
+        self.text = 'Blessing: Re-roll or add 1 to a YELLOW, GREEN, or PINK die'
+        self.link_graphic('blessing_mod_yellow_green_pink.png')
+
+    def get_valid_roll_types(self):
+        # Any roll type is valid
+        return None
+
+    def get_valid_dice(self):
+        return {'YELLOW', 'GREEN', 'PINK'}
