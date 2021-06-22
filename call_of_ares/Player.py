@@ -135,7 +135,7 @@ class Player:
         # # ----------------------------- TESTING --------------------------------
         # from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
         # from call_of_ares.artifacts.SprintOneHero import SprintOneHero
-        # from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellow
+        # from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellowGreenPink
         # from call_of_ares.altars.UpgradeAltar import UpgradeAltar
         # from call_of_ares.altars.HealAltar import HealAltar
         # from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
@@ -148,10 +148,10 @@ class Player:
         # afct = SprintOneHero(self.master)
         # afct.set_player(self)
         # self.artifacts.append(afct)
-        # blsg = ModifyYellow(self.master)
+        # blsg = ModifyYellowGreenPink(self.master)
         # blsg.set_player(self)
         # self.blessings.append(blsg)
-        # blsg = ModifyYellow(self.master)
+        # blsg = ModifyYellowGreenPink(self.master)
         # blsg.set_player(self)
         # self.blessings.append(blsg)
         #
@@ -286,7 +286,7 @@ class Player:
 
         for blessing in self.blessings:
             if isinstance(blessing, GainMoney):
-                addl_money += 1
+                addl_money += blessing.N_MONEY
 
         best_four = []
         for die in (self.purchase_pool + self.ready_pool):
