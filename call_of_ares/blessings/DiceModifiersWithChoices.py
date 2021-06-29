@@ -17,7 +17,7 @@ class DiceModifier(Blessing):
             to_mod = ' or '.join(self.get_valid_roll_types()) + ' roll'
         return ('%s\n'
                 '\n'
-                'Choose 1: Reroll or add 1 to a %s'
+                'Reroll or add 1 to a %s'
                 % (self.NAME, to_mod))
 
     def set_player(self, player):

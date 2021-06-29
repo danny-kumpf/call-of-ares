@@ -59,6 +59,13 @@ class GameMaster:
     """
 
     def __init__(self, args):
+        # NOTE: The order of statements in this init matters, because various
+        #       object instantiations require that the GameMaster has certain
+        #       fields populated. This is unfortunate, bc these dependencies
+        #       are not intuitive or documented anywhere, and it's possible that
+        #       a circular dependency may crop up in the future. It's
+        #       something I'd like to try to fix at some point.
+
         self.ui = UserInterface(self)
 
         # Constants
@@ -135,7 +142,6 @@ class GameMaster:
         ]
         for h in self.draftable_heroes:
             h.link_draft_graphic()
-        #self.grm.add_hero_draft()  # hacky?
 
         self.winner = None
         self.game_end = False
@@ -465,11 +471,10 @@ class GameMaster:
             self.available_blessings.append(blessing)
             self.grm.add_available_blessing(blessing)
         self.ui.display_available_blessings()
-        # TODO: what if we're out?
 
     def cycle_oldest_blessing(self):
         # New blessings are APPENDED, so the earliest one is the first one
-        if len(self.available_blessings) > 0:
+        if len(self.available_blessings) > 0 and len(self.blessing_deck) > 0:
             blessing = self.available_blessings.pop(0)
             self.grm.remove_available_blessing(blessing)
             self.refresh_blessings()

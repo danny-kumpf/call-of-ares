@@ -49,7 +49,7 @@ class VersatileSkills(MajorPower):
                 else:
                     # if the second mP is cancelled outright, we need to just
                     # return whatever the result of the first roll was. No-op.
-                    pass
+                    break
 
         #die.modifier += 1  # reset the die's modifier
         return result

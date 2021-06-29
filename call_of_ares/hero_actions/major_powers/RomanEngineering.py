@@ -19,8 +19,6 @@ class RomanEngineering(MajorPower):
                 % (self.hero.NAME, self.NAME))
 
     def _use(self, die):
-        # TODO: Allow cancelling white upgrade. Test normal upgrades without
-        # dice deletion
         roll, unused = die.perform_roll(self.roll_type, allow_fail=False)
         n_upgrades = roll - 2
         consume_after = None
@@ -68,13 +66,14 @@ class RomanEngineering(MajorPower):
                 die_to_ug.copy_mods_onto(new_die)
                 if new_die.is_being_used:
                     consume_after = new_die
-                self.player.replace_die(die_to_ug, new_die)  # deletes old die
+                self.player.replace_die(die_to_ug, new_die)
                 n_upgraded += 1
                 result = 1
             else:
                 break
 
-        # We have to do this here, since the die that was being used got deleted
+        # We have to do this here, since the new die is NOT within its use()
+        # method, and therefore will not be naturally consumed
         if consume_after is not None:
             consume_after.consume(result)
 

@@ -171,3 +171,36 @@ class DrawFromSpent(Action):
             text_clr=(0, 0, 0),
             game_obj=self
         )
+
+
+# From UserInterface. Moved here when this power was retired.
+def prompt_fortitude(self, choices, player, cancel_effect=None):
+    info_str = 'Draw 2 dice, or place 2 dice from your spent pool into your ready pool'
+    header_str = 'FORTITUDE choices'
+    prompt_str = 'Select an option'
+    print('\n%s:' % info_str)
+    print('    0: Draw 2 dice')
+    spent_strs = [player.spent_pool[idx].text
+                  for idx in range(len(player.spent_pool))]
+    if len(spent_strs) == 0:
+        spent_str = '    1: (No dice in Spent Pool)'
+    else:
+        print_strs = ['    1: Choose two dice from Spent Pool. Dice:']
+        for idx in range(len(spent_strs)):
+            print_strs.append('       %s' % spent_strs[idx])
+        spent_str = '\n'.join(print_strs)
+    print(spent_str)
+
+    self.begin_prompt(choices, header_str, prompt_str, info=info_str,
+                      cancel_effect=cancel_effect)
+    raw_input = self.get_raw_input('%s >> ' % prompt_str)
+    self.end_prompt()
+
+    validated_input = self.validate_response(
+        raw_input,
+        [0, 1],
+        cancel_effect,
+        self.prompt_fortitude,
+        *[player, cancel_effect]
+    )
+    return validated_input

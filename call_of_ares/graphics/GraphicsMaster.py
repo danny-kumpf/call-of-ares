@@ -95,6 +95,11 @@ class GraphicsMaster(Graphical):
         I don't know exactly how to solve this. These lines require the
         draftable_heroes list in master to be compiled, but those heroes require
         that the graphics master exist in order to be instantiated.
+        [EDIT - pretty sure this was solved, since it's working. I think the
+                resolution was to make heroes not require the graphics master.
+                But see note in GameMaster's __init__, this is one of the
+                circular dependencies I'm talking about
+        ]
         :return:
         """
         hero_draft = HeroDraftGraphic(self)
@@ -202,7 +207,7 @@ class GraphicsMaster(Graphical):
 
     def move_die(self, die, mv_from, mv_to):
         """
-        Move a die from mv_from to mv_to. If mv_from is None, then we're addding
+        Move a die from mv_from to mv_to. If mv_from is None, then we're adding
         a totally new die. If mv_to is None, then we're removing a die.
         :param die:
         :param mv_from:
@@ -348,7 +353,7 @@ class GraphicsMaster(Graphical):
         # we?
         new_altar = heal_altar.__class__(self.master, tile=None)
         new_altar.graphic.switch_to_unused()
-        hero.unused_heal_altars.append(new_altar)
+        hero.unused_heal_altars.append(new_altar)  # TODO: grm modifies game state
         idx = hero.player.index
         self.left_panel[idx].children['consumables'][0].remove(heal_altar.graphic)
         hero.hero_card_graphic.add_heal_altar(new_altar.graphic)

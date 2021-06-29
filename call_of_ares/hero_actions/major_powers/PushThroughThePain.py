@@ -46,7 +46,7 @@ class PushThroughThePain(MajorPower):
                 # print(self.dice_used_this_turn)
                 validated_input = self.ui.prompt_from_list(
                     self.player.purchase_pool,
-                    'Dice used this turn (PUSH THROUGH THE PAIN):',
+                    'Dice used this turn (%s):' % self.NAME,
                     'Select a die to bring back (%i/3)' % (i+1),
                     cancel_effect='FORCE'
                 )

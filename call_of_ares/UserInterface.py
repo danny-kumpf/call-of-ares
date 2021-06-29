@@ -160,7 +160,8 @@ class UserInterface:
 
     def input_with_timeout(self, prompt_str, input_for=None):
         """
-        Can probably replace this with pygame down the road.
+        Retrieve a single string from the user, on a timeout. Can probably
+        replace this with pygame down the road.
         Only works on WINDOWS
         :param prompt_str:
         :return:
@@ -271,9 +272,59 @@ class UserInterface:
             self.master.grm.reset_misc_actions(player)
         self.latest_info = None
 
+    def prompt_from_list(self, items, header_str, prompt_str, to_string=None,
+                         input_for=None, cancel_effect=None, discard=False):
+        """
+        Prompt from a generic list of objects. The prompt prints like this:
+
+        header_str:
+            input_for(0, items[0]): to_string(items[0])
+            input_for(1, items[1]): to_string(items[1])
+            ...
+        prompt_str >>
+
+        Default to_string is just item.text, which is valid for most objects in
+        this project. Default input_for is just the index number of that item in
+        the list.
+        """
+        if len(items) == 0:
+            print('%s: No valid targets' % prompt_str)
+            return None
+
+        if to_string is None:
+            to_string = lambda item: (item.NAME
+                                      if (hasattr(item, 'is_hidden')
+                                          and item.is_hidden)
+                                      else item.text)
+            # to_string = lambda item: item.text
+
+        if input_for is None:
+            input_for = lambda idx, item: idx
+
+        valid_inputs = []
+        print('\n%s' % header_str)
+        for idx, item in enumerate(items):
+            input_for_item = input_for(idx, item)
+            valid_inputs.append(input_for_item)
+            print('    %s: %s' % (input_for_item, to_string(item)))
+
+        self.begin_prompt(items, header_str, prompt_str, cancel_effect,
+                          discard=discard)
+        raw_input = self.get_raw_input('%s >> ' % prompt_str, input_for)
+        self.end_prompt()
+
+        validated_input = self.validate_response(
+            raw_input,
+            valid_inputs,
+            cancel_effect,
+            self.prompt_from_list,
+            *[items, header_str, prompt_str, to_string, input_for, cancel_effect]
+        )
+        return validated_input
+
     def prompt_action(self, valid_actions, cancel_effect=None):
         """
-
+        [OBSOLETE, except prompt_from_list doesnt hide indexes]
         :param valid_actions: List of Actions from which to select
         :return:
             None if user cancels, else an integer index into the action list
@@ -552,37 +603,6 @@ class UserInterface:
         self.master.grm.update()
         return validated_input
 
-    def prompt_fortitude(self, choices, player, cancel_effect=None):
-        info_str = 'Draw 2 dice, or place 2 dice from your spent pool into your ready pool'
-        header_str = 'FORTITUDE choices'
-        prompt_str = 'Select an option'
-        print('\n%s:' % info_str)
-        print('    0: Draw 2 dice')
-        spent_strs = [player.spent_pool[idx].text
-                      for idx in range(len(player.spent_pool))]
-        if len(spent_strs) == 0:
-            spent_str = '    1: (No dice in Spent Pool)'
-        else:
-            print_strs = ['    1: Choose two dice from Spent Pool. Dice:']
-            for idx in range(len(spent_strs)):
-                print_strs.append('       %s' % spent_strs[idx])
-            spent_str = '\n'.join(print_strs)
-        print(spent_str)
-
-        self.begin_prompt(choices, header_str, prompt_str, info=info_str,
-                          cancel_effect=cancel_effect)
-        raw_input = self.get_raw_input('%s >> ' % prompt_str)
-        self.end_prompt()
-
-        validated_input = self.validate_response(
-            raw_input,
-            [0, 1],
-            cancel_effect,
-            self.prompt_fortitude,
-            *[player, cancel_effect]
-        )
-        return validated_input
-
     def prompt_hero_start(self, targets, hero, cancel_effect=None):
         print('\nPlayer %s: Place the hero %s into one of your start tiles:'
               % (hero.player.NAME, hero.NAME))
@@ -605,7 +625,6 @@ class UserInterface:
             self.INFO_OPTIONS[validated_input][1]()
 
     def prompt_fail_adept_attack(self, choices, cancel_effect=None):
-
         header_str = 'Choices for ADEPT ATTACK cancel'
         prompt_str = 'Select a choice'
         print('\n%s:' % header_str)
@@ -623,56 +642,6 @@ class UserInterface:
             cancel_effect,
             self.prompt_fail_adept_attack,
             *[cancel_effect]
-        )
-        return validated_input
-
-    def prompt_from_list(self, items, header_str, prompt_str, to_string=None,
-                         input_for=None, cancel_effect=None, discard=False):
-        """
-        Prompt from a generic list of objects. The prompt prints like this:
-
-        header_str:
-            input_for(0, items[0]): to_string(items[0])
-            input_for(1, items[1]): to_string(items[1])
-            ...
-        prompt_str >>
-
-        Default to_string is just item.text, which is valid for most objects in
-        this project. Default input_for is just the index number of that item in
-        the list.
-        """
-        if len(items) == 0:
-            print('%s: No valid targets' % prompt_str)
-            return None
-
-        if to_string is None:
-            to_string = lambda item: (item.NAME
-                                      if (hasattr(item, 'is_hidden')
-                                          and item.is_hidden)
-                                      else item.text)
-            # to_string = lambda item: item.text
-
-        if input_for is None:
-            input_for = lambda idx, item: idx
-
-        valid_inputs = []
-        print('\n%s' % header_str)
-        for idx, item in enumerate(items):
-            input_for_item = input_for(idx, item)
-            valid_inputs.append(input_for_item)
-            print('    %s: %s' % (input_for_item, to_string(item)))
-
-        self.begin_prompt(items, header_str, prompt_str, cancel_effect,
-                          discard=discard)
-        raw_input = self.get_raw_input('%s >> ' % prompt_str, input_for)
-        self.end_prompt()
-
-        validated_input = self.validate_response(
-            raw_input,
-            valid_inputs,
-            cancel_effect,
-            self.prompt_from_list,
-            *[items, header_str, prompt_str, to_string, input_for, cancel_effect]
         )
         return validated_input
 
@@ -734,6 +703,8 @@ class UserInterface:
 
     def is_help_request(self, user_input):
         return user_input.lower() in {'help', 'h'}
+
+    # DISPLAY functions below here
 
     def display_cancel(self):
         print('Canceled action: Invalid selection.')
@@ -1170,6 +1141,10 @@ class UserInterface:
         ):
             # Change the graphic from the "unused" version to the "used" version
             obj.graphic.switch_to_used()
+
+            # Handle case where Templar uses spend blessings to move. Awkward.
+            if isinstance(obj, Blessing) and obj.PURCHASER:
+                self.master.grm.update_money(obj.player.index)
 
     def display_determined_attack(self):
         print('\nYou may use any of your blessings to move the TEMPLAR one space')

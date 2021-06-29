@@ -155,17 +155,21 @@ class Player:
         # blsg.set_player(self)
         # self.blessings.append(blsg)
         #
-        # #self.blessings.append(blsg)
-        # # self.blessings.append(blsg)
-        # # self.blessings.append(blsg)
-        # # self.blessings.append(blsg)
-        # # self.blessings.append(blsg)
-        # # self.add_token(MovementToken, 25)
-        # # self.add_token(DieRollPlusOneToken, 25)
-        # # self.add_token(CycleDieToken, 25)
-        # # self.add_token(RerollToken, 50)
-        # for i in range(7):
+        # self.blessings.append(blsg)
+        # self.blessings.append(blsg)
+        # self.blessings.append(blsg)
+        # self.blessings.append(blsg)
+        # self.blessings.append(blsg)
+        # self.add_token(MovementToken, 25)
+        # self.add_token(DieRollPlusOneToken, 25)
+        # self.add_token(CycleDieToken, 25)
+        # self.add_token(RerollToken, 50)
+        # for i in range(2):
         #     self.add_die(PinkDie(self.master))
+        # for i in range(2):
+        #     self.add_die(GreenDie(self.master))
+        # for i in range(2):
+        #     self.add_die(YellowDie(self.master))
         #
         # #self.victory_tokens = 5
         # self.successful_hits = 3
@@ -227,7 +231,6 @@ class Player:
         """
         while len(self.spent_pool) > 0:
             self.move_die_to(self.spent_pool[0], 'BAG')
-        random.shuffle(self.dice_bag)
 
     def move_die_to(self, die, mv_to):
         mv_from = self.find_die(die)
@@ -258,20 +261,20 @@ class Player:
         return just_drawn
 
     def enter_purchase_phase(self):
-        # Use any spend blessings automatically. Dont iterate through self.blessings
-        # directly, because that list gets modified as we consume()
+        # Use any spend blessings automatically. Dont iterate through
+        # self.blessings directly, because that list gets modified as we
+        # consume()
         purchasers = [b for b in self.blessings if b.PURCHASER]
         for blessing in purchasers:
             blessing.use()
-
 
         # Give re-roll tokens for any unused dice, and fail them.
         while len(self.ready_pool) > 0:
             self.ready_pool[0].consume(0)  # removes itself from list
             self.add_token(RerollToken, 1)
 
-        # Calculate how much money we have. AFTER doing all of the above, or else
-        # we'd double count.
+        # Calculate how much money we have. AFTER doing all of the above, or
+        # else we'd double count.
         self.money += self.calculate_money()
         self.in_purchase_phase = True
         self.ui.display_discount_and_money(self)
@@ -346,7 +349,7 @@ class Player:
     def add_blessing(self, blessing):
         blessing.set_player(self)
         self.blessings.append(blessing)
-        self.master.available_blessings.remove(blessing)
+        self.master.available_blessings.remove(blessing)  # messy
         self.master.grm.remove_available_blessing(blessing)
         self.ui.display_add_blessing(self, blessing)
         self.master.refresh_blessings()
@@ -531,8 +534,8 @@ class Player:
         # Draw a new set of dice (visible right when turn ends)
         self.draw_dice(4)
 
-        # If we were given a temporary dice action restriction function (which only
-        # the Celt does right now), clear it. It only applies for one turn.
+        # If we were given a temporary dice action restriction function (which
+        # only the Celt does right now), clear it. It only applies for one turn.
         if hasattr(self, 'temp_dice_action_restriction'):
             del self.temp_dice_action_restriction
 
@@ -544,7 +547,8 @@ class Player:
     def spawn_heroes(self):
         """
         Do everything necessary to spawn a hero in one of this player's start
-        tiles
+        tiles - or, if they have a MINOR ALTAR attached, adjacent to the heroe's
+        death location
         :return:
         """
         for hero in self.heroes:
@@ -582,6 +586,10 @@ class Player:
                 # It's safe to automatically set these False, since no action
                 # will ever be restricted at the start of a turn... but I'm a
                 # little worried.
+                # TODO: I was right to be worried way back then, because now,
+                #       heroes respawn immediately if they die on your turn. So
+                #       In theory, you could kill your own hero to un-restrict
+                #       their actions (eg mongol killing herself)
                 for action in self.hero_actions:
                     if action.hero is hero:
                         action.is_restricted = False

@@ -25,13 +25,12 @@ class Spartan(Hero):
 
     def compile_minor_powers(self):
         """
-        Get a list of all minor powers available for use with Versatile Skills
+        Get a list of all minor powers available for use with Versatile Skills.
+        Versatile Skills creates new instances of these for the Spartan to use.
+        VS removes from this list every time we use a power, and the list is
+        refreshed every turn.
         :return:
         """
-        self.all_minor_powers = []
-        for player in self.master.player_list:
-            for hero in player.heroes:
-                power = hero.minor_power#.__class__(self)
-                #power.roll_type = 'MAJOR_POWER'
-                self.all_minor_powers.append(power)
-
+        self.all_minor_powers = [hero.minor_power
+                                 for player in self.master.player_list
+                                 for hero in player.heroes]

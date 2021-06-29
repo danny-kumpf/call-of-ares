@@ -14,8 +14,7 @@ class Die(Consumable):
         # Subclasses implement these
         self.NAME = None
         self.PURCHASE_COST = None
-        self.FAIL_MONEY = None
-        self.SUCCESS_MONEY = None
+        self.MONEY = None
         self.modifier = 0
         self.roll_type = None
         self.consume_result = None
@@ -28,6 +27,15 @@ class Die(Consumable):
         self.temp_roll_type_restriction = {}
         self.graphic = None
         self.is_set = False
+
+    def get_description(self):
+        return ('%s Die\n'
+                '\n'
+                'Uses:\n'
+                '%s\n'
+                '\n'
+                'Income: $%i'
+                % (self.NAME, ', '.join(self.get_valid_roll_types()), self.MONEY))
 
     def link_graphic(self):
         self.graphic = DieGraphic(self)
