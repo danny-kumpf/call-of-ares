@@ -7,7 +7,7 @@ class GainCycleTokens(Artifact):
     def __init__(self, player):
         super().__init__(player)
         self.PHASE = 'PLAYER_ACTION'
-        self.N_TOKENS = 2
+        self.N_TOKENS = 3
         self.text = 'Artifact: Gain %i CYCLE DIE tokens' % self.N_TOKENS
         self.link_graphic(
             os.path.join(self.GRAPHIC_DIR, 'gain_cycle_die_tokens_unused.png'),
