@@ -19,7 +19,7 @@ if __name__ == '__main__':
         '--players',
         metavar='<int>',
         type=int,
-        help='Set the number of players (3 [NOT SUPPORTED] or 4)')
+        help='Set the number of players (3 or 4)')
     args = parser.parse_args()
     parser.print_help()
 

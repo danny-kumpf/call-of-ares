@@ -49,34 +49,6 @@ class DiceModifier(Blessing):
         pass
 
 
-# class ModifyGreenOrPink(DiceModifier):
-#     def __init__(self, player):
-#         super().__init__(player)
-#         self.text = 'Blessing: Re-roll or add 1 to a GREEN or PINK die'
-#         self.link_graphic('blessing_mod_green_pink.png')
-#
-#     def get_valid_roll_types(self):
-#         # Any roll type is valid
-#         return None
-#
-#     def get_valid_dice(self):
-#         return {'GREEN', 'PINK'}
-#
-#
-# class ModifyMajorPowerRoll(DiceModifier):
-#     def __init__(self, player):
-#         super().__init__(player)
-#         self.text = 'Blessing: Re-roll or add 1 to a MAJOR POWER roll'
-#         self.link_graphic('blessing_mod_major_power.png')
-#
-#     def get_valid_roll_types(self):
-#         return {'MAJOR_POWER'}
-#
-#     def get_valid_dice(self):
-#         # Any die is valid
-#         return None
-
-
 class ModifyMajorMinorPowerRoll(DiceModifier):
     def __init__(self, player):
         super().__init__(player)

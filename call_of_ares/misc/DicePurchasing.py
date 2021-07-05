@@ -80,7 +80,7 @@ class PurchaseAction(Action):
         self.is_restricted = restricted
 
     def _use(self):
-        self.player.add_die(self.die_type(self.master))
+        self.player.add_die(self.die_type(self.master), loc='BAG')
         self.player.money -= self.get_cost()
 
     def get_text(self):
@@ -163,18 +163,31 @@ class UpgradeAction(Action):
         self.upgrades_into = None
 
     def _use(self, apply_cost=True):
-        if apply_cost:
-            self.player.money -= self.get_cost()
-
-        # Find the die we're upgrading. Could be any of the right color.
+        # Pick the die we're upgrading. Could be any of the right color.
         # We're guaranteed to have at least one, if we're being used.
         upgradable = self.player.get_valid_dice(self.dice_validity)
-        die_to_ug = upgradable[0]
+        if len(upgradable) > 1:
+            validated_input = self.ui.prompt_from_list(
+                upgradable,
+                'Upgradable Dice',
+                'Choose a die to UPGRADE',
+                to_string=lambda die: '(%s) %s' % (self.player.find_die(die),
+                                                   die.NAME),
+                cancel_effect=None
+            )
+        else:
+            validated_input = 0
 
-        # Perform the upgrade
-        new_die = self.upgrades_into(self.master)
-        die_to_ug.copy_mods_onto(new_die)
-        self.player.replace_die(die_to_ug, new_die)  # deletes old die
+        if validated_input is not None:
+            if apply_cost:
+                self.player.money -= self.get_cost()
+
+            die_to_ug = upgradable[validated_input]
+
+            # Perform the upgrade
+            new_die = self.upgrades_into(self.master)
+            die_to_ug.copy_mods_onto(new_die)
+            self.player.replace_die(die_to_ug, new_die)  # deletes old die
 
     def get_text(self, disp_cost=True):
         cost_str = '' if not disp_cost else '($%i) ' % self.get_cost()
@@ -192,9 +205,9 @@ class UpgradeAction(Action):
         """
         Am I able to upgrade this die?
         """
-        return (die.NAME == self.FROM
-                and (die in self.player.purchase_pool
-                     or die in self.player.spent_pool))
+        return (die.NAME == self.FROM)
+                # and (die in self.player.purchase_pool
+                #      or die in self.player.spent_pool))
 
     def link_graphic(self):
         self.graphic = DiceUpgradeIcon(self.master.grm, self)

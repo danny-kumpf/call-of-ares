@@ -73,11 +73,12 @@ class HolySmite(MajorPower):
     def move_with_blessings(self, i):
         # You may use any blessing to move the TEMPLAR one space
         moved = False
-        while len(self.player.blessings) > 0:
+        blessings = [b for b in self.player.blessings if not b.is_being_used]
+        while len(blessings) > 0:
             # flip over a blessing to move
             self.ui.display_determined_attack()
             validated_input = self.ui.prompt_from_list(
-                self.player.blessings,
+                blessings,
                 'Your unused blessings:',
                 ('Use a blessing to MOVE (any other input continues attack)'
                  ' (%i/%i)' % (i+1, self.N_ATTACKS)),
@@ -85,9 +86,10 @@ class HolySmite(MajorPower):
             if validated_input is not None:
                 move_res = self.hero.move.use(max_move=1, cancel_effect=None)
                 if move_res == 1:
-                    self.player.blessings[validated_input].consume()
+                    blessings[validated_input].consume()
                     moved = True
             else:
                 break
+            blessings = [b for b in self.player.blessings if not b.is_being_used]
         return moved
 
