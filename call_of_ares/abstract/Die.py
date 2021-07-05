@@ -40,20 +40,33 @@ class Die(Consumable):
     def link_graphic(self):
         self.graphic = DieGraphic(self)
 
-    def _use(self, roll_types=None):
+    def _use(self, roll_types=None, use_for=None):
+        """
+
+        :param roll_types: (set of str)
+            What roll types we can use the die for. The player will be prompted.
+            MOVE, ATTACK, SEARCH_ARTIFACT, SEARCH_CROWN, MINOR_POWER,
+            SEARCH_ALTAR, or MAJOR_POWER
+        :param use_for:
+            An Action object. The die will be used for this action. roll_types
+            is not used if this arg is not None.
+        :return:
+        """
         self.is_being_used = True
 
-        if roll_types is None:
-            self.this_roll_valid_types = self.get_valid_roll_types()
-        else:
-            self.this_roll_valid_types = roll_types
+        if use_for is None:
+            if roll_types is None:
+                self.this_roll_valid_types = self.get_valid_roll_types()
+            else:
+                self.this_roll_valid_types = roll_types
 
-        action = self.master.get_action(self.player, self.dice_action_validity)
-        self.this_roll_valid_types = None  # reset this; not really necessary
+            use_for = self.master.get_action(self.player,
+                                             self.dice_action_validity)
+            self.this_roll_valid_types = None  # reset this; not really necessary
 
         result = -1
-        if action is not None:
-            result = action.use(self)
+        if use_for is not None:  # selected action COULD be None
+            result = use_for.use(self)
             if result >= 0:
                 self.consume(result)
 

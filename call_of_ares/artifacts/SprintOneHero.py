@@ -5,9 +5,10 @@ import os
 class SprintOneHero(Artifact):
     def __init__(self, master):
         super().__init__(master)
-        self.text = 'Artifact: Move one of your heroes up to 5 spaces.'
         self.PHASE = 'PLAYER_ACTION'
-        self.MAX_MOVE = 5
+        self.MAX_MOVE = 6
+        self.text = ('Artifact: Move one of your heroes up to %i spaces.'
+                     % self.MAX_MOVE)
         self.link_graphic(
             os.path.join(self.GRAPHIC_DIR, 'sprint_unused.png'),
             os.path.join(self.GRAPHIC_DIR, 'sprint_used.png'))

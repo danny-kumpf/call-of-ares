@@ -1,16 +1,15 @@
 from call_of_ares.UserInterface import UserInterface
 from call_of_ares.Player import Player
 from call_of_ares.Board import Board
-from call_of_ares.artifacts.GainCycleTokens import GainCycleTokens
-from call_of_ares.artifacts.GainRerollTokens import GainRerollTokens
-from call_of_ares.artifacts.GainMovementTokens import GainMovementTokens
+from call_of_ares.artifacts.GainMixedTokens import PlusOneAndMovement
+from call_of_ares.artifacts.GainMixedTokens import PlusOneAndCycle
+from call_of_ares.artifacts.GainMixedTokens import RerollAndMovement
+from call_of_ares.artifacts.GainMixedTokens import RerollAndCycle
 from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
 from call_of_ares.artifacts.Flipper import Flipper
+from call_of_ares.artifacts.RainOfFire import RainOfFireArtifact
 from call_of_ares.artifacts.SprintOneHero import SprintOneHero
 from call_of_ares.artifacts.AnyDieAsYellow import AnyDieAsYellow
-from call_of_ares.artifacts.GainDieRollTokens import GainDieRollTokens
-from call_of_ares.artifacts.GainMiscTokens import GainMiscTokens
-from call_of_ares.artifacts.GainMiscTokens2 import GainMiscTokens2
 from call_of_ares.blessings.AddOneAnyRoll import AddOneAnyRoll
 from call_of_ares.blessings.CycleDie import CycleDie
 from call_of_ares.blessings.GainMoney import GainMoney
@@ -18,10 +17,14 @@ from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellowGreenPin
 from call_of_ares.blessings.DiceModifiersWithChoices import ModifyMajorMinorPowerRoll
 from call_of_ares.blessings.DiceModifiersWithChoices import ModifyWhiteRedOrBlue
 from call_of_ares.blessings.DiceModifiersWithChoices import ModifyMoveSearchOrAttack
-from call_of_ares.blessings.AnyDieAsAttackOrSearch import AnyDieAsAttackOrSearch
 from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
-from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
 from call_of_ares.blessings.RerollAnyDie import RerollAnyDie
+from call_of_ares.blessings.MoveOne import MoveOne
+from call_of_ares.blessings.TransmuterBlessing import AnyDieAsAttack
+from call_of_ares.blessings.TransmuterBlessing import AnyDieAsSearch
+from call_of_ares.blessings.TransmuterBlessing import BlueAsYellow
+from call_of_ares.blessings.TransmuterBlessing import RedAsYellow
+from call_of_ares.blessings.TransmuterBlessing import YellowAsWild
 from call_of_ares.dice.WhiteDie import WhiteDie
 from call_of_ares.dice.BlueDie import BlueDie
 from call_of_ares.dice.RedDie import RedDie
@@ -74,21 +77,21 @@ class GameMaster:
         self.CROWN_POINTS = {
             4: {
                 5: 4,
-                6: 5,
-                7: 6,
-                8: 7,
+                6: 4,  #5,
+                7: 4,  #6,
+                8: 4,  #7,
                 11: 9,
                 12: 10,
             },
             3: {
                 4: 4,
-                5: 4,
-                6: 5,
-                8: 6,
+                5: 4,  #4,
+                6: 4,  #5,
+                8: 4,  #6,
                 11: 9,
             }
         }
-        self.CENTER_CROWN_3P_POINTS = 7  # yay, hardcoded
+        self.CENTER_CROWN_3P_POINTS = 5  # yay, hardcoded
         self.N_CROWNS_BEFORE_VT = 4
         self.MONEY_CARRYOVER = 999
         self.VICTORY_TOKENS_TO_END = 6
@@ -148,16 +151,15 @@ class GameMaster:
 
         # Add artifacts to the board
         self.artifact_deck = (
-            [GainMovementTokens(self) for i in range(5)]
-            + [GainMoneyArtifact(self) for i in range(5)]
-            + [GainRerollTokens(self) for i in range(5)]
-            + [GainCycleTokens(self) for i in range(5)]
+            [PlusOneAndMovement(self) for i in range(5)]
+            + [PlusOneAndCycle(self) for i in range(5)]
+            + [RerollAndMovement(self) for i in range(5)]
+            + [RerollAndCycle(self) for i in range(5)]
             + [Flipper(self) for i in range(5)]
-            + [SprintOneHero(self) for i in range(5)]
-            + [AnyDieAsYellow(self) for i in range(5)]
-            + [GainDieRollTokens(self) for i in range(5)]
-            + [GainMiscTokens(self) for i in range(3)]
-            + [GainMiscTokens2(self) for i in range(3)]
+            + [RainOfFireArtifact(self) for i in range(5)]
+            + [GainMoneyArtifact(self) for i in range(3)]
+            + [SprintOneHero(self) for i in range(3)]
+            + [AnyDieAsYellow(self) for i in range(4)]
         )
         self.board.add_all_artifacts()
 
@@ -165,15 +167,19 @@ class GameMaster:
         self.blessing_deck = (
                 [AddOneAnyRoll(self) for i in range(2)]
                 + [RerollAnyDie(self) for i in range(2)]
-                + [ModifyYellowGreenPink(self) for i in range(2)]
-                + [ModifyMajorMinorPowerRoll(self) for i in range(2)]
-                + [ModifyWhiteRedOrBlue(self) for i in range(2)]
-                + [ModifyMoveSearchOrAttack(self) for i in range(2)]
-                + [AnyDieAsAttackOrSearch(self) for i in range(2)]
-                + [UpgradeDiscount(self) for i in range(2)]
+                + [ModifyYellowGreenPink(self) for i in range(1)]
+                + [ModifyMajorMinorPowerRoll(self) for i in range(1)]
+                + [ModifyWhiteRedOrBlue(self) for i in range(1)]
+                + [ModifyMoveSearchOrAttack(self) for i in range(1)]
                 + [DicePurchaseDiscount(self) for i in range(2)]
                 + [GainMoney(self) for i in range(2)]
                 + [CycleDie(self) for i in range(2)]
+                + [MoveOne(self) for i in range(2)]
+                + [AnyDieAsAttack(self) for i in range(1)]
+                + [AnyDieAsSearch(self) for i in range(1)]
+                + [RedAsYellow(self) for i in range(1)]
+                + [BlueAsYellow(self) for i in range(1)]
+                + [YellowAsWild(self) for i in range(2)]
         )
         self.available_blessings = []
 
@@ -568,7 +574,10 @@ class GameMaster:
         return reward
 
     def action_validity(self, action):
-        return action.PHASE == 'PLAYER_ACTION' and not action.is_restricted
+        return (action.PHASE == 'PLAYER_ACTION'
+                and not action.is_restricted
+                and (not hasattr(action, 'get_cost')
+                     or action.get_cost() <= self.active_player.money))
 
     def transform_actions(self, action_list):
         """

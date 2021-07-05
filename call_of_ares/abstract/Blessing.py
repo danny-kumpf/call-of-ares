@@ -9,6 +9,7 @@ class Blessing(Consumable):
         super().__init__(None, master=master)
         self.PURCHASER = False
         self.NAME = 'BLESSING'
+        self.is_being_used = False
 
     def _use(self, *args):
         pass

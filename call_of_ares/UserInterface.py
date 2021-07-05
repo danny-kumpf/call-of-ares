@@ -1166,6 +1166,10 @@ class UserInterface:
         # print('\nPlayer %s gained $%i! Money: %i'i
         #       % (player.NAME, n, player.money+player.calculate_money()))
 
+    def display_spend_money(self, n, player):
+        print('\nPlayer %s spent $%i' % (player.NAME, n))
+        self.master.grm.update_money(player.index)
+
     def display_move_die(self, die, mv_from, mv_to):
         print('Player %s: Moved %s die from %s to %s'
               % (die.player.NAME, die.NAME, mv_from, mv_to))
@@ -1186,4 +1190,8 @@ class UserInterface:
 
     def display_hero_spawn(self, hero):
         self.latest_info = 'SPAWNING hero: %s' % hero.NAME
+        print('\n%s' % self.latest_info)
+
+    def display_rain_of_fire(self, i, n_hits):
+        self.latest_info = 'RAIN OF FIRE (%i/%i)' % (i+1, n_hits)
         print('\n%s' % self.latest_info)
