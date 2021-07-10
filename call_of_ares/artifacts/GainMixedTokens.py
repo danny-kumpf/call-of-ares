@@ -71,7 +71,7 @@ class RerollAndMovement(GainMixedTokens):
         super().__init__(player)
         self.modifier_type = RerollToken
         self.utility_type = MovementToken
-        self.modifier_name = 'REROLL'
+        self.modifier_name = 'REROLL TOKEN'
         self.utility_name = 'MOVEMENT TOKEN'
         self.link_graphic(
             os.path.join(self.GRAPHIC_DIR, 'reroll_and_movement_unused.png'),

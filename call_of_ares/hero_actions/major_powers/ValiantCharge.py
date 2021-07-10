@@ -21,13 +21,13 @@ class ValiantCharge(MajorPower):
                 ' Roll: %s\n'
                 'Range: 0-1 (NLR, LoS)\n'
                 '\n'
-                'Roll %3s: HIT or COPY\n'
-                'Roll %3s: HIT and COPY\n'
-                'Roll %3s: HIT twice and COPY\n'
+                'Roll %3s: Once, HIT or COPY\n'
+                'Roll %3s: Twice, HIT or COPY\n'
+                'Roll %3s: Three times, HIT or COPY\n'
                 '\"COPY\": Immediately copy the effect of one artifact owned by'
-                ' the target hero\'s player'
+                ' the target hero\'s player. The %s may target himself.'
                 % (self.hero.NAME, self.NAME, ', '.join(roll_str),
-                   roll_str[0], roll_str[1], roll_str[2]))
+                   roll_str[0], roll_str[1], roll_str[2], self.hero.NAME))
 
     def set_player(self, player):
         super().set_player(player)
@@ -36,101 +36,68 @@ class ValiantCharge(MajorPower):
 
     def _use(self, die):
         roll, result = die.perform_roll(self.roll_type)
+
         if result == 1:
             # Player accepted the roll
             self.ui.display_valiant_charge(roll, self.required_roll)
 
-            if roll < self.required_roll[0]:
-                # Fail
-                result = 0
-            elif roll < self.required_roll[1]:
-                # Artifact OR hit
+            n_actions = next((idx for idx in range(len(self.required_roll))
+                             if roll < self.required_roll[idx]), 3)
+            used_actions = 0
+            while used_actions < n_actions:
+                self.ui.display_valiant_charge(roll,
+                                               self.required_roll,
+                                               used_actions,
+                                               n_actions)
                 validated_input = self.ui.prompt_from_list(
                     self.choices,
                     'Choices for %s' % self.NAME,
                     'Select a choice',
-                    cancel_effect='FORCE'
+                    cancel_effect='END'
                 )
+
                 if validated_input is None:
-                    result = 0
-                    return result
+                    # User cancelled. Return whatever's happened so far.
+                    result = 0 if used_actions == 0 else result
+                    break
 
                 target_info = self.get_target_info(validated_input)
-                tile, target = self.master.get_target(target_info,
-                                                      cancel_effect='FAIL')
+                tile, target = self.master.get_target(
+                    target_info, cancel_effect=None)
+
                 if target is None:
-                    # User cancelled this action, or there were no targets
-                    result = 0
-                    return result
-
-                if validated_input == 0:
-                    # Single hit
-                    self.player.hit(target)
-                elif validated_input == 1:
-                    # Copy one of their artifacts' effects
-                    self.steal_artifact_effect(target.player,
-                                               cancel_effect='FORCE')
-            else:
-                # Roll is 4 or greater, so we're doing a multiple action
-                if roll < self.required_roll[2]:
-                    need_to_target = ['ARTIFACT', 'HERO']
+                    # Hit Back after selecting HIT or COPY
+                    continue
                 else:
-                    need_to_target = ['ARTIFACT', 'HERO', 'HERO']
+                    if validated_input == 0:  # hit
+                        self.player.hit(target)
+                        used_actions += 1
+                        result = 1
+                    elif validated_input == 1:  # copy
+                        used_afct = self.steal_artifact_effect(target.player)
+                        if used_afct:
+                            used_actions += 1
+                            result = 1
+                        else:
+                            continue
 
-                result = 0
-                n = len(need_to_target)
-                for i in range(len(need_to_target)):
-                    self.ui.display_valiant_charge(roll, self.required_roll, i, n)
-                    if 'ARTIFACT' in need_to_target and 'HERO' in need_to_target:
-                        validated_input = self.ui.prompt_from_list(
-                            self.choices,
-                            'Choices for %s' % self.NAME,
-                            'Select a choice',
-                            cancel_effect='END'
-                        )
-                    elif 'HERO' in need_to_target:
-                        validated_input = 0
-                    else:
-                        validated_input = 1
-
-                    if validated_input is None:
-                        # User cancelled. Return whatever's happened so far.
-                        result = 0 if i == 0 else result
-                        return result
-
-                    target_info = self.get_target_info(validated_input)
-                    tile, target = self.master.get_target(
-                        target_info, cancel_effect='END')
-
-                    if target is None:
-                        # User cancelled this action or there were no targets
-                        result = 0 if i == 0 else result
-                        return result
-                    else:
-                        if validated_input == 0:
-                            need_to_target.remove('HERO')
-                            self.player.hit(target)
-                        elif validated_input == 1:
-                            need_to_target.remove('ARTIFACT')
-                            self.steal_artifact_effect(target.player,
-                                                       cancel_effect='FORCE')
         return result
 
-    def steal_artifact_effect(self, player, cancel_effect=None):
+    def steal_artifact_effect(self, player):
         artifacts = player.artifacts + player.used_artifacts
         validated_input = self.ui.prompt_from_list(
             artifacts,
             'Player %s\'s Artifacts:' % player.NAME,
             'Choose an artifact to COPY',
-            cancel_effect=cancel_effect
+            cancel_effect=None
         )
         if validated_input is None:  # turn timeout
-            validated_input = 0
-
-        to_use = artifacts[validated_input].__class__(self.master)
-        to_use.set_player(self.player)
-        to_use.use()
-        del to_use
+            return False
+        else:
+            to_use = artifacts[validated_input].__class__(self.master)
+            to_use.set_player(self.player)
+            to_use.use()
+            return True
 
     def artifact_owner_validity(self, entities):
         """

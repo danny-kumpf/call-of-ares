@@ -161,16 +161,26 @@ class GameMaster:
             + [SprintOneHero(self) for i in range(3)]
             + [AnyDieAsYellow(self) for i in range(4)]
         )
+        if self.N_PLAYERS == 4:
+            self.artifact_deck = (self.artifact_deck
+                                  + [PlusOneAndMovement(self) for i in range(1)]
+                                  + [PlusOneAndCycle(self) for i in range(1)]
+                                  + [RerollAndMovement(self) for i in range(1)]
+                                  + [RerollAndCycle(self) for i in range(1)]
+                                  + [Flipper(self) for i in range(1)]
+                                  + [RainOfFireArtifact(self) for i in range(1)]
+                                  + [GainMoneyArtifact(self) for i in range(1)]
+                                  + [SprintOneHero(self) for i in range(1)])
         self.board.add_all_artifacts()
 
         # Compile the blessing deck and display available blessings
         self.blessing_deck = (
                 [AddOneAnyRoll(self) for i in range(2)]
                 + [RerollAnyDie(self) for i in range(2)]
-                + [ModifyYellowGreenPink(self) for i in range(1)]
-                + [ModifyMajorMinorPowerRoll(self) for i in range(1)]
-                + [ModifyWhiteRedOrBlue(self) for i in range(1)]
-                + [ModifyMoveSearchOrAttack(self) for i in range(1)]
+                + [ModifyYellowGreenPink(self) for i in range(2)]
+                + [ModifyMajorMinorPowerRoll(self) for i in range(2)]
+                + [ModifyWhiteRedOrBlue(self) for i in range(2)]
+                + [ModifyMoveSearchOrAttack(self) for i in range(2)]
                 + [DicePurchaseDiscount(self) for i in range(2)]
                 + [GainMoney(self) for i in range(2)]
                 + [CycleDie(self) for i in range(2)]
@@ -484,6 +494,7 @@ class GameMaster:
             blessing = self.available_blessings.pop(0)
             self.grm.remove_available_blessing(blessing)
             self.refresh_blessings()
+            self.blessing_deck.append(blessing)
 
     def get_action(self, player, validity_fn, cancel_effect=None, actions=None):
         """

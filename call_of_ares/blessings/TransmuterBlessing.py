@@ -87,6 +87,19 @@ class AnyDieAsSearch(TransmuterBlessing):
         return ['SEARCH_ARTIFACT', 'SEARCH_CROWN']
 
 
+class AnyDieAsAttackOrSearch(TransmuterBlessing):
+    def __init__(self, player):
+        super().__init__(player)
+        self.text = self.get_text()
+        self.link_graphic('blessing_any_die_atk_search.png')
+
+    def get_valid_dice(self):
+        return None  # any die
+
+    def get_valid_roll_types(self):
+        return ['ATTACK', 'SEARCH_ARTIFACT', 'SEARCH_CROWN']
+
+
 class BlueAsYellow(TransmuterBlessing):
     def __init__(self, player):
         super().__init__(player)

@@ -6,19 +6,25 @@ from call_of_ares.abstract.Hero import Hero
 class SkyShakingThunder(MinorPower):
     def __init__(self, hero):
         super().__init__(hero)
-        #self.required_roll = [3, 4]
-        self.required_roll = 3
+        self.required_roll = [3, 4]
+        #self.required_roll = 3
         self.NAME = 'SKY-SHAKING THUNDER'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
     def get_description(self):
+        required = ('%i' % self.required_roll[0] if self.master.N_PLAYERS == 3
+                    else '%i/%i' % (self.required_roll[0], self.required_roll[1]))
+        extra_desc = (' Required roll is %i for heroes on the target'
+                      ' tile and %i for heroes adjacent to it.'
+                      % (self.required_roll[0], self.required_roll[1]))
+        extra_desc = '' if self.master.N_PLAYERS == 3 else extra_desc
         return ('(%s) %s\n'
-                ' Roll: %i\n'
+                ' Roll: %s\n'
                 'Range: 0-3 (LR, LoS)\n'
                 '\n'
                 'Perform a separate ATTACK on every hero within 1 tile of the'
-                ' target tile (including allies). AoE also requires LoS.'
-                % (self.hero.NAME, self.NAME, self.required_roll))
+                ' target tile (including allies). AoE also requires LoS.%s'
+                % (self.hero.NAME, self.NAME, required, extra_desc))
 
     def _use(self, die):
         """
@@ -54,36 +60,34 @@ class SkyShakingThunder(MinorPower):
         if len(targets) == 0:
             return -1
 
-        # origin_tile = origin_tiles[validated_input]
+        origin_tile = origin_tiles[validated_input]
         result = 0
         first_roll = True
         while len(targets) > 0:
-            cancel_effect = None if first_roll else 'END'
+            cancel_effect = None if first_roll else 'FORCE'
             validated_input = self.ui.prompt_target(targets,
                                                     cancel_effect)
-            if validated_input is not None:
-                tile, target_hero = targets.pop(validated_input)
-
-                # # Hit for different values depending on range from origin
-                # dist = self.master.board.cube_distance(origin_tile,
-                #                                        tile)
-                # required = (self.required_roll[0] if dist == 0
-                #             else self.required_roll[1])
-
-                this_res = self.hero.attack.use(
-                    die,
-                    target_hero=target_hero,
-                    required_roll=self.required_roll,
-                    roll_type=self.roll_type)
-                result = int(result or this_res)
-
-            else:
-                # User cancelled the action
+            if validated_input is None:
                 if first_roll:
-                    # Abort if the first attack was canceled. Otherwise,
-                    # keep whatever result we had
-                    result = -1
-                break
+                    # Abort if the first attack was canceled.
+                    return -1
+                else:  # turn timeout
+                    validated_input = 0
+
+            tile, target_hero = targets.pop(validated_input)
+
+            # Hit for different values depending on range from origin
+            dist = self.master.board.cube_distance(origin_tile, tile)
+            required = (self.required_roll[1]
+                        if dist == 1 and self.master.N_PLAYERS == 4
+                        else self.required_roll[0])
+
+            this_res = self.hero.attack.use(
+                die,
+                target_hero=target_hero,
+                required_roll=required,
+                roll_type=self.roll_type)
+            result = int(result or this_res)
 
             first_roll = False
 
