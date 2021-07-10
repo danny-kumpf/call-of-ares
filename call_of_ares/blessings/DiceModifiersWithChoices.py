@@ -1,6 +1,7 @@
 from call_of_ares.abstract.Blessing import Blessing
 from call_of_ares.misc.PopUpAction import PopUpAction
 
+
 class DiceModifier(Blessing):
     def __init__(self, master):
         super().__init__(master)
@@ -57,7 +58,7 @@ class ModifyMajorMinorPowerRoll(DiceModifier):
         self.link_graphic('blessing_mod_mp_altar_MP.png')
 
     def get_valid_roll_types(self):
-        return {'MINOR_POWER', 'SEARCH_ALTAR', 'MAJOR_POWER'}
+        return ['MINOR_POWER', 'SEARCH_ALTAR', 'MAJOR_POWER']
 
     def get_valid_dice(self):
         # Any die is valid
@@ -75,7 +76,7 @@ class ModifyWhiteRedOrBlue(DiceModifier):
         return None
 
     def get_valid_dice(self):
-        return {'WHITE', 'RED', 'BLUE'}
+        return ['WHITE', 'RED', 'BLUE']
 
 
 class ModifyMoveSearchOrAttack(DiceModifier):
@@ -87,7 +88,7 @@ class ModifyMoveSearchOrAttack(DiceModifier):
 
     def get_valid_roll_types(self):
         # Any roll type is valid
-        return {'MOVE', 'ATTACK', 'SEARCH_ARTIFACT', 'SEARCH_CROWN'}
+        return ['MOVE', 'ATTACK', 'SEARCH_ARTIFACT', 'SEARCH_CROWN']
 
     def get_valid_dice(self):
         # Any die is valid
@@ -105,4 +106,4 @@ class ModifyYellowGreenPink(DiceModifier):
         return None
 
     def get_valid_dice(self):
-        return {'YELLOW', 'GREEN', 'PINK'}
+        return ['YELLOW', 'GREEN', 'PINK']

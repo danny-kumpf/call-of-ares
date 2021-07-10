@@ -11,7 +11,7 @@ class Pillage(MinorPower):
         self.required_roll = 3
         self.NAME = 'PILLAGE'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
-        self.N_MONEY = 1
+        self.N_MONEY = 3
         self.N_RR = 1
         self.N_DRP1 = 1
         self.N_MV = 1
@@ -27,11 +27,6 @@ class Pillage(MinorPower):
                    self.N_RR, self.N_DRP1, self.N_CYC, self.N_MV))
 
     def _use(self, die):
-        """
-        Re-use an artifact you've used this game. Gain a Cycle Die Token.
-        :param die:
-        :return:
-        """
         roll, result = die.perform_roll(self.roll_type, self.required_roll)
         if result:
             self.player.add_token(MovementToken, self.N_MV)

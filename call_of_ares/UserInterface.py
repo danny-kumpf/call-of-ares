@@ -887,19 +887,19 @@ class UserInterface:
             print('\nVALIANT CHARGE (<%i): Roll failed'
                   % required[0])
         elif roll < required[1]:
-            self.latest_info = ('VALIANT CHARGE (%i-%i): HIT or COPY'
-                                % (required[0], required[1]-1))
-            print('\nVALIANT CHARGE (>=%i, <%i): Collect an artifact OR hit a hero'
+            self.latest_info = ('VALIANT CHARGE (%i-%i): Once, HIT or COPY%s'
+                                % (required[0], required[1]-1, progress_str))
+            print('\nVALIANT CHARGE (>=%i, <%i): Once, HIT or COPY'
                   % (required[0], required[1]))
         elif roll < required[2]:
-            self.latest_info = ('VALIANT CHARGE (%i-%i): HIT and COPY%s'
+            self.latest_info = ('VALIANT CHARGE (%i-%i): Twice, HIT or COPY%s'
                                 % (required[1], required[2]-1, progress_str))
-            print('\nVALIANT CHARGE (>=%i, <%i): Collect an artifact AND hit a hero'
+            print('\nVALIANT CHARGE (>=%i, <%i): Twice, HIT or COPY'
                   % (required[1], required[2]))
         else:
-            self.latest_info = ('VALIANT CHARGE (%i+): HIT twice and COPY%s'
+            self.latest_info = ('VALIANT CHARGE (%i+): Three times, HIT or COPY%s'
                                 % (required[2], progress_str))
-            print('\nVALIANT CHARGE (>=%i): Collect an artifact and perform TWO hits'
+            print('\nVALIANT CHARGE (>=%i): Three times, HIT or COPY'
                   % required[2])
 
     def display_swift_attack(self, i, has_hit):

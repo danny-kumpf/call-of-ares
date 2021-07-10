@@ -70,10 +70,10 @@ if __name__ == '__main__':
         game.add_player('Charles')
 
         # Create a bunch of living heroes with defined positions
-        a1 = Samurai(game)
+        a1 = Mongol(game)
         a1.is_alive = True
         a1.position = (0, 1)
-        a2 = Templar(game)
+        a2 = Samurai(game)
         a2.is_alive = True
         a2.position = (-1, 2)
         b1 = Aztec(game)
