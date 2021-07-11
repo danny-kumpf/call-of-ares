@@ -27,7 +27,9 @@ class Pillage(MinorPower):
                    self.N_RR, self.N_DRP1, self.N_CYC, self.N_MV))
 
     def _use(self, die):
-        roll, result = die.perform_roll(self.roll_type, self.required_roll)
+        roll, result = die.perform_roll(self.roll_type,
+                                        self.required_roll,
+                                        is_hit=False)
         if result:
             self.player.add_token(MovementToken, self.N_MV)
             self.player.add_token(CycleDieToken, self.N_CYC)

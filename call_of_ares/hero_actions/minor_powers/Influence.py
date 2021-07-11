@@ -24,7 +24,9 @@ class Influence(MinorPower):
         :param die:
         :return:
         """
-        roll, result = die.perform_roll(self.roll_type, self.required_roll)
+        roll, result = die.perform_roll(self.roll_type,
+                                        self.required_roll,
+                                        is_hit=False)
         if result:
             # Draw two dice
             self.drawn_dice = self.player.draw_dice(2)  # puts both in ready_pool

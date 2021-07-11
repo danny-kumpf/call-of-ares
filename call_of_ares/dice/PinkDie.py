@@ -13,3 +13,7 @@ class PinkDie(Die):
             'MINOR_POWER', 'MAJOR_POWER'
         }
         self.link_graphic()
+
+    def get_description(self):
+        desc = super().get_description()
+        return desc + '\n\nSpecial: Add 1 to each of this die\'s rolls.'

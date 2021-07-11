@@ -29,13 +29,15 @@ class Die(Consumable):
         self.is_set = False
 
     def get_description(self):
+        uses_str = ('Any action' if self.NAME == 'PINK'
+                    else ', '.join(self.get_valid_roll_types()))
         return ('%s Die\n'
                 '\n'
                 'Uses:\n'
                 '%s\n'
                 '\n'
                 'Income: $%i'
-                % (self.NAME, ', '.join(self.get_valid_roll_types()), self.MONEY))
+                % (self.NAME, uses_str, self.MONEY))
 
     def link_graphic(self):
         self.graphic = DieGraphic(self)
@@ -109,7 +111,7 @@ class Die(Consumable):
             self.player.move_die_to(self, mv_to)
 
     def perform_roll(self, roll_type, required_roll=None, allow_fail=None,
-                     allow_mods=None):
+                     allow_mods=None, is_hit=True):
         """
         1. Roll this die (or just use its set value)
         2. Allow the user to fail (for non-thresholded rolls)
@@ -131,14 +133,16 @@ class Die(Consumable):
             allow_mods = False if allow_mods is None else allow_mods
             success = self.determine_thresholded_result(required_roll,
                                                         allow_fail,
-                                                        allow_mods)
+                                                        allow_mods,
+                                                        is_hit)
         roll = min(6, self.value + self.modifier)
         self.is_set = False    # Sets only stay for a SINGLE roll
         self.roll_type = None  # this is only set during a roll
 
         return roll, success
 
-    def determine_thresholded_result(self, required_roll, allow_fail, allow_mods):
+    def determine_thresholded_result(self, required_roll, allow_fail, allow_mods,
+                                     is_hit=True):
         """
         Determine if this current die's value is high enough for a successful
         roll. Allow the user to use FAILED_ROLL actions if it's not. Return
@@ -154,22 +158,25 @@ class Die(Consumable):
             validated_input = self.allow_dice_modification(required_roll,
                                                            success,
                                                            allow_fail=False,
-                                                           allow_mods=True)
+                                                           allow_mods=True,
+                                                           is_hit=is_hit)
         elif allow_fail or allow_mods:
             # Successful, but we are allowing a choice (eg friendly fire)
             validated_input = self.allow_dice_modification(required_roll,
                                                            success,
                                                            allow_fail,
-                                                           allow_mods)
+                                                           allow_mods,
+                                                           is_hit)
         else:
-            self.ui.display_roll(self, required_roll, success)
+            self.ui.display_roll(self, required_roll, success, is_hit)
 
         if validated_input is not None:
             if validated_input not in [0, 1]:
                 # This means we used an action
                 success = self.determine_thresholded_result(required_roll,
                                                             allow_fail,
-                                                            allow_mods)
+                                                            allow_mods,
+                                                            is_hit)
             else:
                 # 1 means accept, so keep the old value. 0 is fail.
                 success = False if validated_input == 0 else success
@@ -196,7 +203,7 @@ class Die(Consumable):
         return success
 
     def allow_dice_modification(self, required=None, success=None,
-                                allow_fail=False, allow_mods=False):
+                                allow_fail=False, allow_mods=False, is_hit=True):
         """
         Call this method when a die roll fails. It prompts the user for any
         FAILED_ROLL actions. Modifies self.value
@@ -210,12 +217,9 @@ class Die(Consumable):
         else:
             fail_actions = []
 
-        if len(fail_actions) > 0 or allow_fail:
-            validated_input = self.ui.prompt_dice_modification(
-                self, required, success, fail_actions, allow_fail,
-                cancel_effect='FORCE')
-        else:
-            validated_input = None
+        validated_input = self.ui.prompt_dice_modification(
+            self, required, success, fail_actions, allow_fail, is_hit=is_hit,
+            cancel_effect='FORCE')
 
         if validated_input is None:  # timeout or no options; just accept the die
             validated_input = 1

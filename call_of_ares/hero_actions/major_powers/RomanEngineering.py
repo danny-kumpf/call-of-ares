@@ -15,7 +15,7 @@ class RomanEngineering(MajorPower):
         return ('(%s) %s\n'
                 '\n'
                 'Subtract 2 from the die roll. Up to that many times, upgrade'
-                ' any die.'
+                ' any non-YELLOW die.'
                 % (self.hero.NAME, self.NAME))
 
     def _use(self, die):
@@ -98,8 +98,9 @@ class RomanEngineering(MajorPower):
         :param die:
         :return:
         """
-        ug_actions = self.get_ug_actions(die)  # this is empty for pinks
-        return False in [a.is_restricted for a in ug_actions]
+        # ug_actions = self.get_ug_actions(die)  # this is empty for pinks
+        # return False in [a.is_restricted for a in ug_actions]
+        return die.NAME not in ['YELLOW', 'PINK']
 
     def create_choices(self, upgrade_actions):
         choices = []

@@ -150,28 +150,27 @@ class Player:
         # self.artifacts.append(afct)
         # for i in range(10):
         #     self.artifacts.append(afct)
-        # blsg = ModifyYellowGreenPink(self.master)
-        # blsg.set_player(self)
-        # self.blessings.append(blsg)
-        # blsg = ModifyYellowGreenPink(self.master)
-        # blsg.set_player(self)
-        # self.blessings.append(blsg)
-        #
-        # self.blessings.append(blsg)
-        # self.blessings.append(blsg)
-        # self.blessings.append(blsg)
-        # self.blessings.append(blsg)
-        # self.blessings.append(blsg)
+        # # blsg = ModifyYellowGreenPink(self.master)
+        # # blsg.set_player(self)
+        # # self.blessings.append(blsg)
+        # # blsg = ModifyYellowGreenPink(self.master)
+        # # blsg.set_player(self)
+        # # self.blessings.append(blsg)
+        # # self.blessings.append(blsg)
+        # # self.blessings.append(blsg)
+        # # self.blessings.append(blsg)
+        # # self.blessings.append(blsg)
+        # # self.blessings.append(blsg)
         # self.add_token(MovementToken, 9)
         # self.add_token(DieRollPlusOneToken, 9)
         # self.add_token(CycleDieToken, 9)
         # self.add_token(RerollToken, 9)
         # for i in range(6):
-        #     self.add_die(YellowDie(self.master))
+        #     self.add_die(PinkDie(self.master))
         # # for i in range(4):
         # #     self.add_die(BlueDie(self.master))
-        # # for i in range(2):
-        # #     self.add_die(YellowDie(self.master))
+        # for i in range(2):
+        #     self.add_die(YellowDie(self.master))
         #
         # #self.victory_tokens = 5
         # self.successful_hits = 3
