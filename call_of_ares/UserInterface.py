@@ -1,6 +1,7 @@
 import call_of_ares.misc.slugify as slugify
 from call_of_ares.misc.PopUpAction import PopUpAction
 from call_of_ares.misc.BackAction import BackAction
+from call_of_ares.abstract.Action import Action
 from call_of_ares.abstract.Token import Token
 from call_of_ares.abstract.Artifact import Artifact
 from call_of_ares.abstract.Altar import Altar
@@ -477,14 +478,15 @@ class UserInterface:
         return validated_input
 
     def prompt_dice_modification(self, die, required, success, fail_actions,
-                                 allow_fail=False, cancel_effect=None):
+                                 allow_fail=False, is_hit=True,
+                                 cancel_effect=None):
         header_str = 'Your Roll Modification Actions'
         prompt_str = 'Choose to modify or Accept'
         if success is None:
             success_str = ''
         else:
             success_str = ' (=SUCCESS)' if success else ' (=FAIL)'
-        roll_str = self.display_roll(die, required, success).strip('\n')
+        roll_str = self.display_roll(die, required, success, is_hit).strip('\n')
         prompt_list = []
         if allow_fail:
             print('    0: Fail die')
@@ -499,10 +501,13 @@ class UserInterface:
             print('    %i: %s' % (idx+2, fail_actions[idx].text))
         prompt_list = prompt_list + fail_actions
 
-        self.begin_prompt(prompt_list, header_str, prompt_str, info=roll_str,
-                          cancel_effect=cancel_effect)
-        raw_input = self.get_raw_input('Accept or Fail roll >> ')
-        self.end_prompt()
+        if len(fail_actions) == 0 and not allow_fail:
+            raw_input = '1'  # auto-accept
+        else:
+            self.begin_prompt(prompt_list, header_str, prompt_str, info=roll_str,
+                              cancel_effect=cancel_effect)
+            raw_input = self.get_raw_input('Accept or Fail roll >> ')
+            self.end_prompt()
 
         validated_input = self.validate_response(
             raw_input,
@@ -731,6 +736,8 @@ class UserInterface:
     def display_turn_start(self, player):
         print('\n--- CURRENT PLAYER: %s (%s) ---' % (player.NAME, player.color))
         self.master.grm.update_active_player()
+        if self.master.is_our_turn:
+            self.master.grm.play_turn_start()
 
     def display_all_blessings_usable(self, player):
         for b in player.blessings:
@@ -747,7 +754,7 @@ class UserInterface:
         self.master.grm.update()
         self.master.grm.update_money(hero.player.index)
 
-    def display_roll(self, die, required, success):
+    def display_roll(self, die, required, success, is_hit=True):
         modifier_str = ''
         if die.modifier > 0:
             modifier_str = ' (+%i)' % die.modifier
@@ -759,8 +766,13 @@ class UserInterface:
             result_str = ' (Required: %i; %s)' % (required, success_str)
             if not success:
                 self.master.grm.play_fail()
+            elif not is_hit:
+                self.master.grm.play_success_non_hit()
         else:
+            # Non-thresholded roll
             result_str = ''
+            if die.value + die.modifier >= 6:
+                self.master.grm.play_success_non_hit()
         roll_str = ('\n%s roll: %s%s%s'
                     % (die.roll_type, die.value, modifier_str, result_str))
         print(roll_str)
@@ -859,14 +871,6 @@ class UserInterface:
     def display_purchase_phase(self, player):
         print('\nMONEY remaining: %i' % player.money)
         self.master.grm.update_money(player.index)
-
-    def display_bow_of_power(self, i):
-        if i == 0:
-            self.latest_info = 'BOW OF POWER: MOVE'
-            print('\nBOW OF POWER: Move up to the number shown on the die')
-        else:
-            self.latest_info = 'BOW OF POWER: ATTACK (%i/%i)' % (i, 2)
-            print('\nBOW OF POWER: Ranged attack (%i/%i)' % (i, 2))
 
     def display_influence_text(self):
         print('\nChoose one die, and set it to any value '
@@ -1151,6 +1155,11 @@ class UserInterface:
 
     def display_arcane_volley(self, i, n_hits):
         self.latest_info = 'ARCANE VOLLEY (%i/%i)' % (i+1, n_hits)
+        print('\n%s' % self.latest_info)
+
+    def display_bow_of_power(self, i, required):
+        self.latest_info = ('BOW OF POWER (%i/%i) (required=%i)'
+                            % (i+1, len(required), required[i]))
         print('\n%s' % self.latest_info)
 
     def display_fervent_worship(self, i, n_blessings):

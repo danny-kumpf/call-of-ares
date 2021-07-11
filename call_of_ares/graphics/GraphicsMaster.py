@@ -87,6 +87,10 @@ class GraphicsMaster(Graphical):
             os.path.join('graphics', 'sounds', 'victory_fanfare.wav'))
         self.fail_sound = pygame.mixer.Sound(
             os.path.join('graphics', 'sounds', 'fail.wav'))
+        self.success_non_hit_sound = pygame.mixer.Sound(
+            os.path.join('graphics', 'sounds', 'success_non_hit.mp3'))
+        self.turn_start_sound = pygame.mixer.Sound(
+            os.path.join('graphics', 'sounds', 'turn_start.wav'))
 
         self.redraw()
 
@@ -382,3 +386,9 @@ class GraphicsMaster(Graphical):
 
     def play_fail(self):
         pygame.mixer.Sound.play(self.fail_sound)
+
+    def play_success_non_hit(self):
+        pygame.mixer.Sound.play(self.success_non_hit_sound)
+
+    def play_turn_start(self):
+        pygame.mixer.Sound.play(self.turn_start_sound)

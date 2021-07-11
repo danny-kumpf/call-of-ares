@@ -24,7 +24,9 @@ class SearchAltar(DiceAction):
             # User cancelled this search
             result = -1
         else:
-            roll, result = die.perform_roll(self.roll_type, altar.REQUIRED_ROLL)
+            roll, result = die.perform_roll(self.roll_type,
+                                            altar.REQUIRED_ROLL,
+                                            is_hit=False)
             if result == 1:
                 self.player.add_altar(altar)
 
