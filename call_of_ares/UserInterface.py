@@ -662,6 +662,11 @@ class UserInterface:
             None if the action is cancelled or times out
             Otherwise, its an integer index into the valid_inputs list
         """
+        # Temporary hack.
+        if user_input == '!MINOR':
+            player = self.master.active_player
+            if player is not None:
+                player.only_minors = not player.only_minors
 
         try:
             # For valid selections, return the user selection.

@@ -131,6 +131,7 @@ class Player:
         self.blessing_this_turn = False
         self.used_wild_move = False
         self.in_purchase_phase = False
+        self.only_minors = False
 
         # # ----------------------------- TESTING --------------------------------
         # from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
@@ -426,7 +427,7 @@ class Player:
             self.add_successful_hit()
         
             # Handle the reward for this attack
-            if not self.blessing_this_turn:
+            if not self.blessing_this_turn and not self.only_minors:
                 reward = self.master.get_reward()  # prompts user
             else:
                 reward = Reward('MINOR')

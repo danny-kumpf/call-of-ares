@@ -155,11 +155,11 @@ class GameMaster:
             + [PlusOneAndCycle(self) for i in range(5)]
             + [RerollAndMovement(self) for i in range(5)]
             + [RerollAndCycle(self) for i in range(5)]
-            + [Flipper(self) for i in range(5)]
-            + [RainOfFireArtifact(self) for i in range(5)]
-            + [GainMoneyArtifact(self) for i in range(3)]
+            + [Flipper(self) for i in range(7)]
+            + [RainOfFireArtifact(self) for i in range(3)]
+            + [GainMoneyArtifact(self) for i in range(4)]
             + [SprintOneHero(self) for i in range(3)]
-            + [AnyDieAsYellow(self) for i in range(4)]
+            + [AnyDieAsYellow(self) for i in range(3)]
         )
         if self.N_PLAYERS == 4:
             self.artifact_deck = (self.artifact_deck
