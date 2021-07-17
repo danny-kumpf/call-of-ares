@@ -4,6 +4,8 @@ import call_of_ares.graphics.conversions as conv
 import call_of_ares.misc.intersections as isc
 from call_of_ares.abstract.Hero import Hero
 import call_of_ares.misc.dijkstra as djikstra
+import numpy as np
+import copy
 
 
 class Board:
@@ -207,7 +209,7 @@ class Board:
             }
         }
 
-        self.WALL_SEGMENTS = []
+        self.WALL_SEGMENTS = []  # list of tuple of Coordinate
         self.generate_cartesian_wall_segments()
 
         self.heroless_graph_distances = {}
@@ -215,29 +217,72 @@ class Board:
 
         self.one_hero_graph_distances = {}  # see misc.dijkstra.py
 
-    def has_los(self, cartesian_a, tile_b):
+    def has_los(self, a, b):
         """
         Determine whether coord a has line-of-sight to coord b
-        :param a:
-        :param b:
+        :param a: (Coordinate)
+        :param b: (Coordinate)
         :return:
         """
-        cartesian_b = conv.cube_coords_to_cartesian(tile_b)
-        intersect_amount = 0
+        EPS = 1e-10
+        walls_with_endpts = []
         for wall_segment in self.WALL_SEGMENTS:
-            # additional_intersect is:
-            # 0 if the LOS line misses this wall, or if the wall is perfectly
-            #   colinlear with the LOS line
-            # 1 if the wall ENDPOINT is on the LOS line
-            # 2 if the wall passes clear through the LOS line
-            additional_intersect = isc.do_intersect(
-                cartesian_a,
-                cartesian_b,
-                wall_segment[0],
-                wall_segment[1])
-            intersect_amount += additional_intersect
-            if intersect_amount >= 2:
+            intersect_type = isc.do_intersect(
+                a.cpix,
+                b.cpix,
+                wall_segment[0].cpix,
+                wall_segment[1].cpix
+            )
+            if intersect_type == 'INTERSECT':
                 return False
+            elif intersect_type == 'ENDPOINT':
+                walls_with_endpts.append(wall_segment)
+            # other possible types are 'NONE' and '???', both of which are no-op
+
+        if len(walls_with_endpts) > 0:
+            # Convert all wall endpoint coords into a frame where the LoS line
+            # starts at (0,0) and is along the y axis
+            r = -a.cpix
+            a_to_b = b.cpix - a.cpix
+            mag_a_to_b = np.sqrt(a_to_b[0]**2 + a_to_b[1]**2)
+            theta = np.arccos(a_to_b.dot(np.array([0.0, 1.0]))/mag_a_to_b)
+            R = conv.rot_mat_2d(theta)
+            for idx in range(len(walls_with_endpts)):
+                wall = copy.copy(walls_with_endpts[idx])
+                walls_with_endpts[idx] = (
+                    conv.Coordinate.from_cpix(R.dot(r + wall[0].cpix)),
+                    conv.Coordinate.from_cpix(R.dot(r + wall[1].cpix)),
+                )
+
+            # For each pair of walls, see if that pair blocks LoS. They block
+            # LoS if their non-shared endpoints have opposite signs (in the
+            # transformed frame).
+            for idx in range(len(walls_with_endpts)):
+                wall1 = walls_with_endpts[idx]  # len-2 tuple of Coordinate
+                for jdx in range(idx+1, len(walls_with_endpts)):
+                    wall2 = walls_with_endpts[jdx]  # len-2 tuple of Coordinate
+                    shared = next((c for c in wall1 if c in wall2), None)
+                    if shared is not None:
+                        # Find their non-shared endpoints
+                        ns_endpt1 = next((c for c in wall1 if c not in wall2), None)
+                        ns_endpt2 = next((c for c in wall2 if c not in wall1), None)
+                        if ns_endpt1 is None or ns_endpt2 is None:
+                            # No non-shared endpoints? They are the same wall?
+                            continue
+                        elif abs(ns_endpt1.cpix[0]) < EPS or abs(ns_endpt2.cpix[0]) < EPS:
+                            # One of the two walls is colinear with the LoS line.
+                            # The pair does not block LoS.
+                            continue
+                        elif ns_endpt1.cpix[0] * ns_endpt2.cpix[0] > 0:
+                            # The two non-shared endpoints have the same sign.
+                            # The pair does not block LoS.
+                            continue
+                        elif ns_endpt1.cpix[0] * ns_endpt2.cpix[0] < 0:
+                            # The two non-shared endpoints have different signs.
+                            # The pair DOES block LoS.
+                            return False
+                    # Else, they do not share an endpoint, and thus the pair
+                    # does not block LoS.
         return True
 
     def wrap_distance(self, start, end, use_hero=False):
@@ -266,7 +311,7 @@ class Board:
         return any([cube_1[idx] == cube_2[idx]
                     for idx in range(len(cube_2))])
 
-    def is_valid_target(self, tile, rules, cartesian_position=None):
+    def is_valid_target(self, tile, rules, origin_coord=None):
         """
         Determine if tile 'target' contains a valid target, given the rules.
         Return the target if so.
@@ -297,7 +342,8 @@ class Board:
         # This one is computationally expensive, so hope it's already been
         # short-circuited away
         los_condition = (True if not rules.los
-                         else self.has_los(cartesian_position, tile))
+                         else self.has_los(origin_coord,
+                                           conv.Coordinate.from_hex(tile)))
         if not los_condition:
             return False, target
 
@@ -316,9 +362,9 @@ class Board:
             tiles = self.tiles
 
         if rules.los:
-            cartesian_position = conv.cube_coords_to_cartesian(rules.position)
+            origin_coord = conv.Coordinate.from_hex(rules.position)
         else:
-            cartesian_position = None
+            origin_coord = None
 
         if rules.wrap and rules.hero is not None:
             # Need to calculate shortest paths for this particular hero.
@@ -327,7 +373,7 @@ class Board:
 
         valid_targets = []
         for tile in tiles:
-            is_valid, target = self.is_valid_target(tile, rules, cartesian_position)
+            is_valid, target = self.is_valid_target(tile, rules, origin_coord)
             if not isinstance(target, list) and is_valid:
                 valid_targets.append((tile, target))
             elif is_valid:
@@ -441,7 +487,15 @@ class Board:
     def generate_cartesian_wall_segments(self):
         for wall_pair in self.WALL_PAIRS[self.master.N_PLAYERS]:
             cartesian_segment = conv.wall_pair_to_wall_points(wall_pair)
-            self.WALL_SEGMENTS.append(cartesian_segment)
+            pt1 = conv.Coordinate.from_cpix(np.array([
+                cartesian_segment[0][0] * conv.Coordinate.PPH,
+                cartesian_segment[0][1] * conv.Coordinate.PPH,
+            ]))
+            pt2 = conv.Coordinate.from_cpix(np.array([
+                cartesian_segment[1][0] * conv.Coordinate.PPH,
+                cartesian_segment[1][1] * conv.Coordinate.PPH,
+            ]))
+            self.WALL_SEGMENTS.append((pt1, pt2))
 
     def calculate_neighbors(self, tile, hero=None):
         """
@@ -535,3 +589,40 @@ class Board:
         b2 = -(b[0] + b[1])
         return max(abs(a[0] - b[0]), abs(a[1] - b[1]), abs(a2 - b2))
 
+# # Some unit tests. Place in GameMaster right below the board instantiation.
+# # To be run in 3p mode.
+# a = Coordinate.from_cube(np.array([-4, 2]))
+# b = Coordinate.from_cube(np.array([-3, 0]))
+# print('Should be True: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_cube(np.array([-1, 1]))
+# b = Coordinate.from_cube(np.array([1, 0]))
+# print('Should be True: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_cube(np.array([-1, 2]))
+# b = Coordinate.from_cube(np.array([-2, 4]))
+# print('Should be True: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_cube(np.array([2, 0]))
+# b = Coordinate.from_cube(np.array([4, -4]))
+# print('Should be True: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_cube(np.array([2, 2]))
+# b = Coordinate.from_cube(np.array([4, -2]))
+# print('Should be True: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_cube(np.array([-1, 2]))
+# b = Coordinate.from_cube(np.array([-2, 3]))
+# print('Should be False: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_cube(np.array([3, -3]))
+# b = Coordinate.from_cube(np.array([1, -2]))
+# print('Should be False: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_cube(np.array([1, 0]))
+# b = Coordinate.from_cube(np.array([3, -1]))
+# print('Should be False: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_cube(np.array([3, -1]))
+# b = Coordinate.from_cube(np.array([1, 0]))
+# print('Should be False: %s' % self.board.has_los(a, b))
