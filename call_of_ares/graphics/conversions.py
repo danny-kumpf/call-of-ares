@@ -107,13 +107,15 @@ class Coordinate:
     """
     Represents a single point on the board, in any of three coordinate systems:
     "Cartesian Pixels": Coordinate system centered in the middle of the screen,
-                        with x to the left and y upward, units of pixels
+                        with x to the right and y upward, units of pixels
     "Pygame Pixels"   : Centered at the top left of the screen, with x to the
-                        left and y downward, in units of pixels
+                        right and y downward, in units of pixels
     "Cube Coordinates": Centered in the middle of the screen, with x upward-and-
-                        to-the-left at a 30 degree angle (ie, along the
+                        to-the-right at a 30 degree angle (ie, along the
                         flat-to-flat direction of the hexes) and y directly
                         upward, in units of hexagon flat-to-flat length ("h")
+    "Hex Coordinates":  Same as Cube, but rounded to the nearest integer values.
+                        Ie, the cube coordinate of the nearest hex center.
     """
     SIZE_PX = np.array([829, 863])
     PPH = 71.5
@@ -122,6 +124,7 @@ class Coordinate:
          [0.5,          1.0]]
     )
     CPIX_TO_CUBE = np.linalg.inv(CUBE_TO_CPIX)
+    EQ_TOL = 1e-6
 
     def __init__(self, cube, cpix, pgpix):
         self.cube = cube
@@ -146,6 +149,10 @@ class Coordinate:
         cpix = cls.pgpix_to_cpix(pgpix)
         cube = cls.CPIX_TO_CUBE.dot(cpix)
         return cls(cube, cpix, pgpix)
+
+    @classmethod
+    def from_hex(cls, hex):
+        return Coordinate.from_cube(np.array(hex))
 
     def get_cpix(self):
         return self.cpix
@@ -191,6 +198,55 @@ class Coordinate:
         y = Coordinate.SIZE_PX[1] / 2 - cpix[1]
         return np.array([x, y])
 
+    def pgpix_dist_to(self, other):
+        return np.sqrt((self.pgpix[0] - other.pgpix[0])**2
+                       + (self.pgpix[1] - other.pgpix[1])**2)
+
+    def cpix_dist_to(self, other):
+        return np.sqrt((self.cpix[0] - other.cpix[0])**2
+                       + (self.cpix[1] - other.cpix[1])**2)
+
+    def cube_dist_to(self, other):
+        return self.cpix_dist_to(other) / self.PPH
+
+    def mag_cpix(self):
+        """
+        Distance from the center of the screen in pixels
+        """
+        return np.sqrt(self.cpix[0] ** 2 + self.cpix[1] ** 2)
+
+    def mag_cube(self):
+        """
+        Distance the center of the screen in hex flat-to-flat units
+        """
+        return self.mag_cpix() / self.PPH
+
+    def mag_pgpix(self):
+        """
+        Distance from the upper left corner in pixels
+        """
+        return np.sqrt(self.pgpix[0] ** 2 + self.pgpix[1] ** 2)
+
+    def __eq__(self, other):
+        return self.cpix_dist_to(other) < Coordinate.EQ_TOL
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def __hash__(self):
+        # Round to 5th place to make sure equal coords hash to the same thing
+        return hash(round(self.mag_cpix(), 5))
+
+
+def rot_mat_2d(theta):
+    """
+    Return a rotation matrix that rotates theta radians counter-clockwise
+    :param theta:
+    :return:
+    """
+    return np.array([[np.cos(theta), -np.sin(theta)],
+                     [np.sin(theta), np.cos(theta)]])
+
 
 if __name__=='__main__':
     cube = np.array([1, 3])
@@ -208,6 +264,15 @@ if __name__=='__main__':
     print(c_from_pgpix.cube)
     print(c_from_pgpix.hex)
 
+    c1 = Coordinate.from_cpix(np.array([101.123456, 0]))
+    c2 = Coordinate.from_cpix(np.array([101.12345701, 0]))
+    print("c1 == c2? %s" % (c1 == c2))
+    print(hash(c1))
+    print(hash(c2))
+
+    s = set()
+    s.add(c1)
+    print(c2 in s)
 
     # cart_pix = np.array([50, 50])
     # pph = 50

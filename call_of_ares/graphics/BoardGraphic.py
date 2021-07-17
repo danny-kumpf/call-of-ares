@@ -25,9 +25,6 @@ class BoardGraphic(Graphical):
         self.board_size_m = tuple([dim / self.PPH
                                    for dim in self.size])
 
-        self.WALL_SEGMENT_DISP_COORDS = []
-        self.get_wall_segment_disp_coords()
-
         self.money_layer = pygame.Surface(self.size).convert_alpha()
         self.money_layer.fill((0, 0, 0, 0))  # fully transparent
 
@@ -195,25 +192,14 @@ class BoardGraphic(Graphical):
 
     # Initial board construction below here
     def draw_all_walls(self):
-        for wall_segment in self.WALL_SEGMENT_DISP_COORDS:
+        for wall_segment in self.master.board.WALL_SEGMENTS:
             pygame.draw.line(
                 self.wall_layer,
                 self.WALL_CLR,
-                wall_segment[0],
-                wall_segment[1],
+                wall_segment[0].pgpix,
+                wall_segment[1].pgpix,
                 width=9  # width
             )
-
-    def get_wall_segment_disp_coords(self):
-        for wall_segment in self.master.board.WALL_SEGMENTS:
-            disp_segment = []
-            for endpoint in wall_segment:
-                disp_segment.append(conv.real_coords_to_disp_coords(
-                    endpoint,
-                    self.board_size_m,
-                    self.PPH,
-                ))
-            self.WALL_SEGMENT_DISP_COORDS.append(disp_segment)
 
     def draw_board_tiles(self):
         for tile in self.master.board.ARTIFACT_COORDS[self.master.N_PLAYERS]:
