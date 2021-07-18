@@ -99,7 +99,7 @@ class BoardObjectGraphic(Graphical):
                     #if self.image.get_at((idx, jdx))[3] == 255:
                     abs_pos = (idx + int(self.last_update_disp_coords[0]),
                                jdx + int(self.last_update_disp_coords[1]))
-                    if self in self.grm.board.pixel_map[abs_pos]:
+                    if self.game_obj in self.grm.board.pixel_map[abs_pos]:
                         self.grm.board.pixel_map[abs_pos].remove(self.game_obj)
 
         # Add our new position
@@ -108,7 +108,7 @@ class BoardObjectGraphic(Graphical):
                 #if self.image.get_at((idx, jdx))[3] == 255:
                 abs_pos = (idx + int(self.disp_coords[0]),
                            jdx + int(self.disp_coords[1]))
-                if self not in self.grm.board.pixel_map[abs_pos]:
+                if self.game_obj not in self.grm.board.pixel_map[abs_pos]:
                     self.grm.board.pixel_map[abs_pos].append(self.game_obj)
 
     def highlight(self, color=None, **kwargs):

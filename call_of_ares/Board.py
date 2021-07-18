@@ -242,10 +242,11 @@ class Board:
         if len(walls_with_endpts) > 0:
             # Convert all wall endpoint coords into a frame where the LoS line
             # starts at (0,0) and is along the y axis
+            los = b.cpix - a.cpix
+            y_hat = np.array([0.0, 1.0])
+            theta = np.arctan2(los[0]*y_hat[1]-los[1]*y_hat[0],
+                               los[0]*y_hat[0]+los[1]*y_hat[1])
             r = -a.cpix
-            a_to_b = b.cpix - a.cpix
-            mag_a_to_b = np.sqrt(a_to_b[0]**2 + a_to_b[1]**2)
-            theta = np.arccos(a_to_b.dot(np.array([0.0, 1.0]))/mag_a_to_b)
             R = conv.rot_mat_2d(theta)
             for idx in range(len(walls_with_endpts)):
                 wall = copy.copy(walls_with_endpts[idx])
@@ -625,4 +626,8 @@ class Board:
 #
 # a = Coordinate.from_cube(np.array([3, -1]))
 # b = Coordinate.from_cube(np.array([1, 0]))
+# print('Should be False: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_cube(np.array([0, 1]))
+# b = Coordinate.from_cube(np.array([-4, 0]))
 # print('Should be False: %s' % self.board.has_los(a, b))

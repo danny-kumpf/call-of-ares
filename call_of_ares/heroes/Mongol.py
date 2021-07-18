@@ -4,7 +4,7 @@ from call_of_ares.hero_actions.major_powers.InventiveTraining import InventiveTr
 
 
 class Mongol(Hero):
-    def __init__(self, player, position=None):
+    def __init__(self, player, position=(0, 0)):
         self.NAME = 'MONGOL'  # need to call before super()
         super().__init__(player, position)
         self.BASE_HEALTH = 8

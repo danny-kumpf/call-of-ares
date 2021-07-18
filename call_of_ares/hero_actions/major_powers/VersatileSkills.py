@@ -12,12 +12,13 @@ class VersatileSkills(MajorPower):
         return ('(%s) %s\n'
                 '\n'
                 'Twice, use the MINOR POWER of any Hero drafted this game.'
-                ' You may not use the same power more than once per turn'
-                ' (even across separate uses of this ability).'
+                ' Subtract 1 from all die rolls. You may not use the same power'
+                ' more than once per turn (even across separate uses of this'
+                ' ability).'
                 % (self.hero.NAME, self.NAME))
 
     def _use(self, die):
-        #die.modifier -= 1  # Subtract one from the die roll?
+        die.modifier -= 1  # Subtract one from the die roll
 
         result = 0
         completed_mp = 0
@@ -51,5 +52,5 @@ class VersatileSkills(MajorPower):
                     # return whatever the result of the first roll was. No-op.
                     break
 
-        #die.modifier += 1  # reset the die's modifier
+        die.modifier += 1  # reset the die's modifier
         return result

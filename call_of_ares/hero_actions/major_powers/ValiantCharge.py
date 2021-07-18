@@ -111,7 +111,7 @@ class ValiantCharge(MajorPower):
         valid = hero is not None
         return valid, hero
 
-    def get_target_info(self, validated_input):
+    def get_target_info(self, validated_input=0):
         """
 
         :param validated_input: (int)

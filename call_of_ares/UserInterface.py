@@ -7,6 +7,7 @@ from call_of_ares.abstract.Artifact import Artifact
 from call_of_ares.abstract.Altar import Altar
 from call_of_ares.abstract.Blessing import Blessing
 from call_of_ares.abstract.Die import Die
+from call_of_ares.misc.TargetingInfo import TargetingInfo
 import random
 import copy
 import time
@@ -786,7 +787,8 @@ class UserInterface:
         #die.graphic.set_text('%i' % die.value)
 
     def display_die_value(self, die):
-        mod_str = '' if die.modifier == 0 else '+%i' % die.modifier
+        mod_sign = '+' if die.modifier > 0 else ''
+        mod_str = '' if die.modifier == 0 else '%s%i' % (mod_sign, die.modifier)
         val_str = '' if die.value is None else '%i%s' % (die.value, mod_str)
         die.graphic.set_text('%s' % val_str)
 
@@ -811,6 +813,7 @@ class UserInterface:
         print('\nHero was killed: %s' % hero.NAME)
         self.master.grm.update()  # remove dead hero
         self.master.grm.update_stats(hero.player)
+        self.master.grm.update_money(hero.player.index)
 
     def display_add_artifact(self, player, artifact):
         disp_str = artifact.NAME if artifact.is_hidden else artifact.text
@@ -946,6 +949,7 @@ class UserInterface:
         hero.hero_card_graphic.children['life'][0].set_text(
             '%i/%i' % (hero.health, hero.BASE_HEALTH))
         self.master.grm.update()  # show hero
+        self.master.grm.update_money(hero.player.index)
 
     def display_game_end(self, show_winner=True):
 
@@ -1162,9 +1166,10 @@ class UserInterface:
         self.latest_info = 'ARCANE VOLLEY (%i/%i)' % (i+1, n_hits)
         print('\n%s' % self.latest_info)
 
-    def display_bow_of_power(self, i, required):
-        self.latest_info = ('BOW OF POWER (%i/%i) (required=%i)'
-                            % (i+1, len(required), required[i]))
+    def display_bow_of_power(self, i, required, range):
+        range_str = '-'.join([str(r) for r in range[i]])
+        self.latest_info = ('BOW OF POWER (%i/%i) (Range: %s; Roll=%i)'
+                            % (i+1, len(required), range_str, required[i]))
         print('\n%s' % self.latest_info)
 
     def display_fervent_worship(self, i, n_blessings):
@@ -1209,3 +1214,28 @@ class UserInterface:
     def display_rain_of_fire(self, i, n_hits):
         self.latest_info = 'RAIN OF FIRE (%i/%i)' % (i+1, n_hits)
         print('\n%s' % self.latest_info)
+
+    def display_range(self, target_info):
+        """
+        Hihghlight the board tiles in range in cyan. Ignores the "target
+        valididy function" of the target info object; shows ALL tiles reachable
+        using the rest of the range rules.
+        :param target_info:
+        :return:
+        """
+        new_validity = lambda x: (True, None)
+        ti = TargetingInfo(
+            position=target_info.position,
+            range_list=target_info.range,
+            target_validity=new_validity,
+            linear=target_info.linear,
+            los=target_info.los,
+            wrap=target_info.wrap,
+            hero=target_info.hero
+        )
+        valid_targets = self.master.board.get_valid_targets(ti)
+        tiles = [t[0] for t in valid_targets]
+        for t in tiles:
+            self.master.grm.children['board'][0].highlight_at(t, color=(0, 255, 255))
+        self.master.grm.redraw_board()
+        return tiles

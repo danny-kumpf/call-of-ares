@@ -30,6 +30,7 @@ class GraphicsMaster(Graphical):
         self.PPH = 71.5  # pixels per hex from flat to flat
         self.HOVER_BOX_SZ = (220, 150)
         self.currently_hovered = None
+        self.showing_range_for = None
 
         self.PLAYER_COLORS = (
             (255, 0, 0),
@@ -292,7 +293,13 @@ class GraphicsMaster(Graphical):
                         blit_pos[1] -= self.HOVER_BOX_SZ[1]
                     self.highlight_layer.blit(text_box.image, tuple(blit_pos))
                     self.currently_hovered = obj
-                    self.redraw()
+
+                    if hasattr(obj, 'get_target_info') and self.right_panel_shows_board:
+                        self.master.ui.display_range(obj.get_target_info())
+                        self.showing_range_for = obj
+
+                    self.redraw()  # TODO: why does this have to be after?
+
         if not found_hoverable and self.currently_hovered is not None:
             self.clear_hover()
         return obj_list
@@ -301,6 +308,8 @@ class GraphicsMaster(Graphical):
         self.currently_hovered = None
         self.highlight_layer.fill((0, 0, 0, 0))
         self.redraw()
+        if self.showing_range_for is not None:
+            self.update()  # TODO
 
     def update_active_player(self):
         """

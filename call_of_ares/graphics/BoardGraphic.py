@@ -108,7 +108,7 @@ class BoardGraphic(Graphical):
         self.image.blit(self.wall_layer, (0, 0))  # for visibility
         self.grm.redraw_board()
 
-    def highlight_at(self, tile):
+    def highlight_at(self, tile, color=(0, 255, 0)):
         outer_bw = 7
         inner_bw = 3
         offset = 0
@@ -123,7 +123,7 @@ class BoardGraphic(Graphical):
             onto_surf=self.image,
             center=center,
             outer_h=self.PPH - offset - (outer_bw-inner_bw),
-            color=(0, 255, 0),
+            color=color,
             border_w=inner_bw)
 
     # def clear_highlights(self):
@@ -200,6 +200,15 @@ class BoardGraphic(Graphical):
                 wall_segment[1].pgpix,
                 width=9  # width
             )
+        # c1 = Coordinate.from_hex((0, 1))
+        # c2 = Coordinate.from_hex((1, -4))
+        # pygame.draw.line(
+        #     self.wall_layer,
+        #     (255, 0, 0),
+        #     c1.pgpix,
+        #     c2.pgpix,
+        #     width=2  # width
+        # )
 
     def draw_board_tiles(self):
         for tile in self.master.board.ARTIFACT_COORDS[self.master.N_PLAYERS]:

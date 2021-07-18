@@ -20,6 +20,14 @@ class Attack(DiceAction):
                 'HIT an enemy hero.'
                 % (self.hero.NAME, self.NAME, self.hero.RED))
 
+    def get_target_info(self):
+        return TargetingInfo(self.hero.position,
+                             [1],
+                             self.target_validity,
+                             linear=False,
+                             los=True,
+                             wrap=False)
+
     def _use(self, die, target_info=None, required_roll=None, roll_type=None,
             cancel_effect=None, target_hero=None, allow_fail=False, allow_mods=None):
         """
@@ -37,12 +45,8 @@ class Attack(DiceAction):
         """
         if target_info is None:
             # Default RED die attack
-            target_info = TargetingInfo(self.hero.position,
-                                        [1],
-                                        self.target_validity,
-                                        linear=False,
-                                        los=True,
-                                        wrap=False)
+            target_info = self.get_target_info()
+
         if required_roll is None:
             required_roll = self.hero.RED
 

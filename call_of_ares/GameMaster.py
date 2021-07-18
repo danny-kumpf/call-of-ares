@@ -126,6 +126,51 @@ class GameMaster:
         self.CENTER_MONEY_RADIUS = self.N_PLAYERS  # by coincidence
         self.board = Board(self)
 
+        # from call_of_ares.graphics.conversions import Coordinate
+        # a = Coordinate.from_hex((0, 1))
+        # b = Coordinate.from_hex((-4, 0))
+        # print('Should be False: %s' % self.board.has_los(a, b))
+        #
+        # a = Coordinate.from_hex((-4, 2))
+        # b = Coordinate.from_hex((-3, 0))
+        # print('Should be True: %s' % self.board.has_los(a, b))
+        #
+        # a = Coordinate.from_hex((-1, 1))
+        # b = Coordinate.from_hex((1, 0))
+        # print('Should be True: %s' % self.board.has_los(a, b))
+        #
+        # a = Coordinate.from_hex((-1, 2))
+        # b = Coordinate.from_hex((-2, 4))
+        # print('Should be True: %s' % self.board.has_los(a, b))
+        #
+        # a = Coordinate.from_hex((2, 0))
+        # b = Coordinate.from_hex((4, -4))
+        # print('Should be True: %s' % self.board.has_los(a, b))
+        #
+        # a = Coordinate.from_hex((2, 2))
+        # b = Coordinate.from_hex((4, -2))
+        # print('Should be True: %s' % self.board.has_los(a, b))
+        #
+        # a = Coordinate.from_hex((-1, 2))
+        # b = Coordinate.from_hex((-2, 3))
+        # print('Should be False: %s' % self.board.has_los(a, b))
+        #
+        # a = Coordinate.from_hex((3, -3))
+        # b = Coordinate.from_hex((1, -2))
+        # print('Should be False: %s' % self.board.has_los(a, b))
+        #
+        # a = Coordinate.from_hex((1, 0))
+        # b = Coordinate.from_hex((3, -1))
+        # print('Should be False: %s' % self.board.has_los(a, b))
+        #
+        # a = Coordinate.from_hex((3, -1))
+        # b = Coordinate.from_hex((1, 0))
+        # print('Should be False: %s' % self.board.has_los(a, b))
+        #
+        # a = Coordinate.from_hex((0, 1))
+        # b = Coordinate.from_hex((-4, 0))
+        # print('Should be False: %s' % self.board.has_los(a, b))
+
         self.resolving = []
         self.round = 1
 

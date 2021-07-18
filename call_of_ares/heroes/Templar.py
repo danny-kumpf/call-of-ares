@@ -5,7 +5,7 @@ from call_of_ares.graphics.BoardObjectGraphic import BoardObjectGraphic
 
 
 class Templar(Hero):
-    def __init__(self, player, position=None):
+    def __init__(self, player, position=(0, 0)):
         self.NAME = 'TEMPLAR'  # need to call before super()
         super().__init__(player, position)
         self.BASE_HEALTH = 9

@@ -5,30 +5,39 @@ from call_of_ares.abstract.MajorPower import MajorPower
 class BowOfPower(MajorPower):
     def __init__(self, hero):
         super().__init__(hero)
-        self.required_roll = [6, 5, 5, 4]
+        self.required_roll = [6, 5, 4, 3]
+        self.range = [[1, 2], [2, 3], [3, 4], [4, 5]]
         self.NAME = 'BOW OF POWER'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
     def get_description(self):
+        required_str = '/'.join([' %d ' % rr for rr in self.required_roll])
+        range_str = '/'.join(['-'.join([str(r) for r in rng]) for rng in self.range])
         return ('(%s) %s\n'
                 ' Roll: %s\n'
-                'Range: 1-3 (LR, LOS)\n'
+                'Range: %s \n       (NLR, LOS)\n'
                 '\n'
                 'Up to four times, perform an ATTACK.'
-                % (self.hero.NAME, self.NAME,
-                   '/'.join([str(rr) for rr in self.required_roll])))
+                % (self.hero.NAME, self.NAME, required_str, range_str))
+
+    def get_target_info(self, i=0):
+        return TargetingInfo(self.hero.position,
+                             self.range[i],
+                             self.hero.attack.target_validity,
+                             linear=False,
+                             los=True,
+                             wrap=False)
 
     def _use(self, die):
-        target_info = TargetingInfo(self.hero.position,
-                                    [1, 2, 3],
-                                    self.hero.attack.target_validity,
-                                    linear=True,
-                                    los=True,
-                                    wrap=False)
         result = 0
+        n_attempted_hits = 0
         for i in range(len(self.required_roll)):
-            self.ui.display_bow_of_power(i, self.required_roll)
-            cancel_effect = None if i == 0 else 'END'
+            self.ui.display_bow_of_power(i, self.required_roll, self.range)
+
+            cancel_effect = None if n_attempted_hits == 0 else 'SKIP'
+
+            target_info = self.get_target_info(i)
+            self.ui.display_range(target_info)
             this_res = self.hero.attack.use(die,
                                             target_info=target_info,
                                             required_roll=self.required_roll[i],
@@ -36,13 +45,16 @@ class BowOfPower(MajorPower):
                                             cancel_effect=cancel_effect)
             if this_res >= 0:
                 result = int(result or this_res)
-            elif i == 0:
-                # first attack was canceled
-                result = -1
-                break
+                n_attempted_hits += 1
+            elif n_attempted_hits == 0:
+                # attack canceled or no targets, before rolling
+                continue
             else:
-                # if later rolls are cancelled (-1), we need to just return
-                # whatever the result of the earlier rolls were.
-                break
+                # if later rolls are cancelled (-1), that means there was no
+                # target in this particular range. Continue the attack.
+                continue
+
+        if n_attempted_hits == 0:
+            result = -1
 
         return result

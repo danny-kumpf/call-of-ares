@@ -170,8 +170,8 @@ class Player:
         #     self.add_die(PinkDie(self.master))
         # # for i in range(4):
         # #     self.add_die(BlueDie(self.master))
-        # for i in range(2):
-        #     self.add_die(YellowDie(self.master))
+        # for i in range(6):
+        #     self.add_die(GreenDie(self.master))
         #
         # #self.victory_tokens = 5
         # self.successful_hits = 3
@@ -235,6 +235,14 @@ class Player:
             self.move_die_to(self.spent_pool[0], 'BAG')
 
     def move_die_to(self, die, mv_to):
+        """
+        Move a die to this named location, ie 'READY', 'USED', 'SPENT', or 'BAG'
+        This is the ONLY way that dice should ever move around. Never just remove
+        and append them to things.
+        :param die:
+        :param mv_to:
+        :return:
+        """
         mv_from = self.find_die(die)
         if mv_from is None:
             # This die was not in the player's tableu at all. Add it.
@@ -304,7 +312,7 @@ class Player:
 
         addl_money += sum(best_four)
         addl_money += sum([self.master.board.money_for_standing_on(hero.position)
-                           for hero in self.heroes])
+                           for hero in self.heroes if hero.is_alive])
 
         return addl_money
 

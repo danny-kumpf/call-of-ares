@@ -25,6 +25,14 @@ class TwirlingAttack(MinorPower):
                 ' (including allies). %s'
                 % (self.hero.NAME, self.NAME, required, extra_desc))
 
+    def get_target_info(self):
+        return TargetingInfo(self.hero.position,
+                             [1, 2],
+                             self.target_validity,
+                             linear=False,
+                             los=True,
+                             wrap=True)
+
     def _use(self, die):
         target_info = TargetingInfo(self.hero.position,
                                     [1, 2],

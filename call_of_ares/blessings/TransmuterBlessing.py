@@ -105,7 +105,7 @@ class BlueAsYellow(TransmuterBlessing):
         super().__init__(player)
         self.text = self.get_text()
         self.link_graphic('blessing_blue_as_yellow.png')
-        self.COST = 2
+        self.COST = 1
 
     def get_valid_dice(self):
         return ['BLUE']
@@ -119,7 +119,7 @@ class RedAsYellow(TransmuterBlessing):
         super().__init__(player)
         self.text = self.get_text()
         self.link_graphic('blessing_red_as_yellow.png')
-        self.COST = 2
+        self.COST = 1
 
     def get_valid_dice(self):
         return ['RED']
