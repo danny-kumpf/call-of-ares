@@ -139,17 +139,6 @@ class GraphicsMaster(Graphical):
                 self.draw_at(idx)
             pygame.display.update()
 
-    # def update(self):
-    #     """
-    #     Iterate through the board, and for each entity on the board, blit its
-    #     BoardObjectGraphic to the screen
-    #     :return:
-    #     """
-    #     self.board.update()
-    #     if self.right_panel_shows_board:
-    #         self.blit(self.board.image, self.BOARD_RECT[0:2])
-    #         pygame.display.update()
-
     def redraw_board(self):
         self.blit(self.board.image, self.BOARD_RECT[0:2])
         pygame.display.update()

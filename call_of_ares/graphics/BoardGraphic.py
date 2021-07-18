@@ -83,20 +83,6 @@ class BoardGraphic(Graphical):
         self.image.blit(self.wall_layer, (0, 0))
         self.grm.redraw_board()
 
-    # def update(self):
-    #     """
-    #     Iterate through the board, and for each entity on the board, blit its
-    #     BoardObjectGraphic to self.image. Also removes all targets and
-    #     highlihgts.
-    #     :return:
-    #     """
-    #
-    #     self.image.blit(self.BASE_IMAGE, (0, 0))
-    #     for tile in self.game_obj.entities:
-    #         self.draw_obj_list(self.game_obj.entities[tile])
-    #     self.image.blit(self.wall_layer, (0, 0))
-    #     self.draw_active_player_outline()
-
     def get_clicked(self, coord, **kwargs):
         return coord.hex
         #return self.master.board.entities[coord.hex]

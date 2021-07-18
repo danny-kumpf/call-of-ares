@@ -156,7 +156,7 @@ class GameMaster:
             + [RerollAndMovement(self) for i in range(5)]
             + [RerollAndCycle(self) for i in range(5)]
             + [Flipper(self) for i in range(7)]
-            + [RainOfFireArtifact(self) for i in range(333)]
+            + [RainOfFireArtifact(self) for i in range(3)]
             + [GainMoneyArtifact(self) for i in range(4)]
             + [SprintOneHero(self) for i in range(3)]
             + [AnyDieAsYellow(self) for i in range(3)]
