@@ -27,6 +27,7 @@ class Action:
         self.master.add_resolving(self)
         result = self._use(*args, **kwargs)
         self.master.remove_resolving(self)
+        self.ui.clear_displayed_range()
         return result
 
     def _use(self, *args, **kwargs):

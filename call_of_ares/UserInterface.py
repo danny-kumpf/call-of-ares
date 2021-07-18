@@ -394,8 +394,15 @@ class UserInterface:
             *[targets, cancel_effect]  # *args for re-calling this function
         )
 
-        # clear the graphical targets
-        self.master.grm.update()
+        # clear the graphical targets, highlight the selected target red
+        self.master.grm.board.clear_targets(redraw=True)
+        # if validated_input is not None:
+        #     self.master.grm.board.highlight_at(
+        #         self.master.grm.board.target_layer,
+        #         targets[validated_input][0],
+        #         color=(255, 0, 0),
+        #         redraw=True
+        #     )
 
         return validated_input
 
@@ -428,8 +435,7 @@ class UserInterface:
             *[heroes, cancel_effect]  # *args for re-calling this function
         )
 
-        self.master.grm.update()
-
+        self.master.grm.board.clear_targets(redraw=True)
         return validated_input
 
     def prompt_reward(self, blessings, cancel_effect=None):
@@ -606,7 +612,7 @@ class UserInterface:
             *[targets_per_origin, cancel_effect]
         )
 
-        self.master.grm.update()
+        self.master.grm.board.clear_targets(redraw=True)
         return validated_input
 
     def prompt_hero_start(self, targets, hero, cancel_effect=None):
@@ -757,7 +763,7 @@ class UserInterface:
     def display_move(self, hero, origin, destination):
         self.master.grm.play_move()
         print('\nMoved %s from %s to %s' % (hero.NAME, origin, destination))
-        self.master.grm.update()
+        self.master.grm.board.redraw_entities()
         self.master.grm.update_money(hero.player.index)
 
     def display_roll(self, die, required, success, is_hit=True):
@@ -811,7 +817,7 @@ class UserInterface:
     def display_hero_death(self, hero):
         self.master.grm.play_death()
         print('\nHero was killed: %s' % hero.NAME)
-        self.master.grm.update()  # remove dead hero
+        self.master.grm.board.redraw_entities()  # remove dead hero
         self.master.grm.update_stats(hero.player)
         self.master.grm.update_money(hero.player.index)
 
@@ -821,7 +827,7 @@ class UserInterface:
         if not artifact.is_hidden:
             artifact.graphic.switch_to_unused()
         self.master.grm.add_artifact(player, artifact)
-        self.master.grm.update()  # remove artifact from board
+        self.master.grm.board.redraw_entities()  # remove artifact from board
 
     def display_no_targets(self, obj=None):
         if obj is not None:
@@ -861,7 +867,7 @@ class UserInterface:
     def display_add_crown(self, player, crown):
         print('\n%s received a Crown! Points: %i' % (player.NAME, crown.points))
         #self.master.grm.add_crown(player, crown)
-        self.master.grm.update()  # remove crown
+        self.master.grm.board.redraw_entities()  # remove crown
         self.master.grm.update_stats(player)
 
     def display_add_altar(self, player, altar):
@@ -870,7 +876,7 @@ class UserInterface:
         if not altar.is_hidden:
             altar.graphic.switch_to_unused()
         self.master.grm.add_altar(player, altar)
-        self.master.grm.update()  # remove altar
+        self.master.grm.board.redraw_entities()  # remove altar
 
     def display_add_hero(self, player, hero):
         print('\n%s drafted hero %s' % (player.NAME, hero.NAME))
@@ -948,7 +954,7 @@ class UserInterface:
               % (hero.NAME, hero.position))
         hero.hero_card_graphic.children['life'][0].set_text(
             '%i/%i' % (hero.health, hero.BASE_HEALTH))
-        self.master.grm.update()  # show hero
+        self.master.grm.board.redraw_entities()  # show hero
         self.master.grm.update_money(hero.player.index)
 
     def display_game_end(self, show_winner=True):
@@ -1235,7 +1241,8 @@ class UserInterface:
         )
         valid_targets = self.master.board.get_valid_targets(ti)
         tiles = [t[0] for t in valid_targets]
-        for t in tiles:
-            self.master.grm.children['board'][0].highlight_at(t, color=(0, 255, 255))
-        self.master.grm.redraw_board()
+        self.master.grm.board.show_range(tiles, color=(0, 255, 255))
         return tiles
+
+    def clear_displayed_range(self):
+        self.master.grm.board.clear_range(redraw=True)

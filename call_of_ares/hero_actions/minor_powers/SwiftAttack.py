@@ -18,6 +18,14 @@ class SwiftAttack(MinorPower):
                 ' enemy hero within range.'
                 % (self.hero.NAME, self.NAME, self.required_roll))
 
+    def get_target_info(self):
+        return TargetingInfo(self.hero.position,
+                             [1],
+                             self.hero.attack.target_validity,
+                             linear=True,
+                             los=True,
+                             wrap=False)
+
     def _use(self, die):
         """
         Move this hero up to three spaces. You may hit a hero in an adjacent
@@ -39,14 +47,8 @@ class SwiftAttack(MinorPower):
                     # User cancelled the move. Attack is finished.
                     break
                 if not has_hit:
-                    target_info = TargetingInfo(self.hero.position,
-                                                [1],
-                                                self.hero.attack.target_validity,
-                                                linear=True,
-                                                los=True,
-                                                wrap=False)
                     self.ui.display_hero_to_hit()
-                    tile, target = self.master.get_target(target_info,
+                    tile, target = self.master.get_target(self.get_target_info(),
                                                           cancel_effect=None)
                     if target is not None:
                         self.player.hit(target)

@@ -26,6 +26,14 @@ class SkyShakingThunder(MinorPower):
                 ' target tile (including allies). AoE also requires LoS.%s'
                 % (self.hero.NAME, self.NAME, required, extra_desc))
 
+    def get_target_info(self):
+        return TargetingInfo(self.hero.position,
+                             [0, 1, 2, 3],
+                             self.origin_target_validity,
+                             linear=True,
+                             los=True,
+                             wrap=False)
+
     def _use(self, die):
         """
         Pick a tile up to 3 spaces in a straight line. Use this die to attack
@@ -35,13 +43,7 @@ class SkyShakingThunder(MinorPower):
         :param die:
         :return:
         """
-        origin_target_info = TargetingInfo(
-            self.hero.position,
-            [0, 1, 2, 3],
-            self.origin_target_validity,
-            linear=True,
-            los=True,
-            wrap=False)
+        origin_target_info = self.get_target_info()
         aoe_target_info = TargetingInfo(
             None,
             [0, 1],

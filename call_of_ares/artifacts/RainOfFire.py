@@ -25,6 +25,12 @@ class RainOfFireArtifact(Artifact):
                 '%s'
                 % (self.NAME, used_str, self.rain_of_fire.get_description()))
 
+    def get_target_info(self):
+        if self.is_hidden:
+            return None
+        else:
+            return self.rain_of_fire.get_target_info()
+
     def _use(self):
         valid_dice = self.player.get_valid_dice(self.dice_validity)
         validated_input = self.ui.prompt_from_list(
@@ -70,21 +76,23 @@ class RainOfFire(Action):
                 % (self.NAME, '/'.join([str(self.required_roll)]*self.N_HITS),
                    self.N_HITS))
 
+    def get_target_info(self):
+        return TargetingInfo((0, 0),
+                             [0, 1, 2, 3, 4, 5, 6, 7],  # just in case
+                             self.target_validity,
+                             linear=False,
+                             los=False,
+                             wrap=False)
+
     def _use(self, die):
         self.already_targeted = []
         atk = self.player.heroes[0].attack
-        target_info = TargetingInfo((0, 0),
-                                    [0, 1, 2, 3, 4, 5, 6, 7],  # just in case
-                                    self.target_validity,
-                                    linear=False,
-                                    los=False,
-                                    wrap=False)
         result = 0
         for i in range(self.N_HITS):
             self.ui.display_rain_of_fire(i, self.N_HITS)
             cancel_effect = None if i == 0 else 'END'
             this_res = atk.use(die,
-                               target_info=target_info,
+                               target_info=self.get_target_info(),
                                required_roll=self.required_roll,
                                roll_type=self.roll_type,
                                cancel_effect=cancel_effect)

@@ -126,51 +126,6 @@ class GameMaster:
         self.CENTER_MONEY_RADIUS = self.N_PLAYERS  # by coincidence
         self.board = Board(self)
 
-        # from call_of_ares.graphics.conversions import Coordinate
-        # a = Coordinate.from_hex((0, 1))
-        # b = Coordinate.from_hex((-4, 0))
-        # print('Should be False: %s' % self.board.has_los(a, b))
-        #
-        # a = Coordinate.from_hex((-4, 2))
-        # b = Coordinate.from_hex((-3, 0))
-        # print('Should be True: %s' % self.board.has_los(a, b))
-        #
-        # a = Coordinate.from_hex((-1, 1))
-        # b = Coordinate.from_hex((1, 0))
-        # print('Should be True: %s' % self.board.has_los(a, b))
-        #
-        # a = Coordinate.from_hex((-1, 2))
-        # b = Coordinate.from_hex((-2, 4))
-        # print('Should be True: %s' % self.board.has_los(a, b))
-        #
-        # a = Coordinate.from_hex((2, 0))
-        # b = Coordinate.from_hex((4, -4))
-        # print('Should be True: %s' % self.board.has_los(a, b))
-        #
-        # a = Coordinate.from_hex((2, 2))
-        # b = Coordinate.from_hex((4, -2))
-        # print('Should be True: %s' % self.board.has_los(a, b))
-        #
-        # a = Coordinate.from_hex((-1, 2))
-        # b = Coordinate.from_hex((-2, 3))
-        # print('Should be False: %s' % self.board.has_los(a, b))
-        #
-        # a = Coordinate.from_hex((3, -3))
-        # b = Coordinate.from_hex((1, -2))
-        # print('Should be False: %s' % self.board.has_los(a, b))
-        #
-        # a = Coordinate.from_hex((1, 0))
-        # b = Coordinate.from_hex((3, -1))
-        # print('Should be False: %s' % self.board.has_los(a, b))
-        #
-        # a = Coordinate.from_hex((3, -1))
-        # b = Coordinate.from_hex((1, 0))
-        # print('Should be False: %s' % self.board.has_los(a, b))
-        #
-        # a = Coordinate.from_hex((0, 1))
-        # b = Coordinate.from_hex((-4, 0))
-        # print('Should be False: %s' % self.board.has_los(a, b))
-
         self.resolving = []
         self.round = 1
 
@@ -201,7 +156,7 @@ class GameMaster:
             + [RerollAndMovement(self) for i in range(5)]
             + [RerollAndCycle(self) for i in range(5)]
             + [Flipper(self) for i in range(7)]
-            + [RainOfFireArtifact(self) for i in range(3)]
+            + [RainOfFireArtifact(self) for i in range(333)]
             + [GainMoneyArtifact(self) for i in range(4)]
             + [SprintOneHero(self) for i in range(3)]
             + [AnyDieAsYellow(self) for i in range(3)]
@@ -351,7 +306,7 @@ class GameMaster:
 
             # Create crowns and show the board. Need all players before calling
             self.board.add_all_crowns()
-            self.grm.update()
+            self.grm.board.redraw_entities()
 
             # Have the players draft heroes
             self.draft_heroes()
@@ -362,7 +317,7 @@ class GameMaster:
         else:
             # This is a test game. Assume all heroes are added already.
             self.board.add_all_crowns()  # need all players before calling
-            self.grm.update()
+            self.grm.board.redraw_entities()
 
         # Display available blessings
         self.refresh_blessings()
@@ -445,7 +400,7 @@ class GameMaster:
         if self.mode == 'MULTIPLAYER':
             self.is_our_turn = self.player_idx == (self.player_number - 1)
 
-        self.grm.update()
+        #self.grm.update()
 
     def execute_one_round(self):
         """

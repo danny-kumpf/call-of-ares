@@ -27,6 +27,14 @@ class HolySmite(MajorPower):
                    self.required_roll, self.required_roll, n_blessings,
                    self.BLESSING_LIMIT, self.BLESSING_LIMIT, self.hero.NAME))
 
+    def get_target_info(self):
+        return TargetingInfo(self.hero.position,
+                             [1],
+                             self.hero.attack.target_validity,
+                             linear=False,
+                             los=True,
+                             wrap=False)
+
     def _use(self, die):
         """
         Range 1 triple attack. If you have >=7 blessings, you may flip over
@@ -46,15 +54,9 @@ class HolySmite(MajorPower):
                     # If we move, the attack can no longer be cancelled.
                     result = 0
 
-            target_info = TargetingInfo(self.hero.position,
-                                        [1],
-                                        self.hero.attack.target_validity,
-                                        linear=False,
-                                        los=True,
-                                        wrap=False)
             cancel_effect = None if result < 0 else 'END'
             this_res = self.hero.attack.use(die,
-                                            target_info=target_info,
+                                            target_info=self.get_target_info(),
                                             required_roll=self.required_roll,
                                             roll_type=self.roll_type,
                                             cancel_effect=cancel_effect)
