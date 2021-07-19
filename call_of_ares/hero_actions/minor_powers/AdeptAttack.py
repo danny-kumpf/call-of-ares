@@ -23,20 +23,23 @@ class AdeptAttack(MinorPower):
                 ' within range.'
                 % (self.hero.NAME, self.NAME, self.required_roll))
 
+    def get_target_info(self):
+        return TargetingInfo(self.hero.position,
+                             [1],
+                             self.hero.attack.target_validity,
+                             linear=False,
+                             los=True,
+                             wrap=False)
+
     def set_player(self, player):
         super().set_player(player)
         self.choices = [PopUpAction(self.player, 'FAIL'),
                         PopUpAction(self.player, 'KEEP')]
 
     def _use(self, die):
-        target_info = TargetingInfo(self.hero.position,
-                                    [1],
-                                    self.hero.attack.target_validity,
-                                    linear=False,
-                                    los=True,
-                                    wrap=False)
-
         # Attack a hero
+        target_info = self.get_target_info()
+        self.ui.display_range(target_info, targeting=True)
         result = self.hero.attack.use(die,
                                       target_info=target_info,
                                       required_roll=self.required_roll,

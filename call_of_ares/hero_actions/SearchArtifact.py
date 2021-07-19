@@ -21,14 +21,19 @@ class SearchArtifact(DiceAction):
                 ' with an enemy hero.'
                 % (self.hero.NAME, self.NAME, self.hero.BLUE))
 
+    def get_target_info(self):
+        return TargetingInfo(self.hero.position,
+                             [0, 1],
+                             self.target_validity,
+                             linear=False,
+                             los=True,
+                             wrap=False)
+
     def _use(self, die):
-        target_info = TargetingInfo(self.hero.position,
-                                    [0, 1],
-                                    self.target_validity,
-                                    linear=False,
-                                    los=True,
-                                    wrap=False)
-        tile, artifact = self.master.get_target(target_info, cancel_effect=None)
+        target_info = self.get_target_info()
+        self.ui.display_range(target_info, targeting=True)
+        tile, artifact = self.master.get_target(target_info,
+                                                cancel_effect=None)
         if artifact is None:
             # User cancelled this search
             result = -1

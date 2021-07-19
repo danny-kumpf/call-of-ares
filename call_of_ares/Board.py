@@ -242,10 +242,11 @@ class Board:
         if len(walls_with_endpts) > 0:
             # Convert all wall endpoint coords into a frame where the LoS line
             # starts at (0,0) and is along the y axis
+            los = b.cpix - a.cpix
+            y_hat = np.array([0.0, 1.0])
+            theta = np.arctan2(los[0]*y_hat[1]-los[1]*y_hat[0],
+                               los[0]*y_hat[0]+los[1]*y_hat[1])
             r = -a.cpix
-            a_to_b = b.cpix - a.cpix
-            mag_a_to_b = np.sqrt(a_to_b[0]**2 + a_to_b[1]**2)
-            theta = np.arccos(a_to_b.dot(np.array([0.0, 1.0]))/mag_a_to_b)
             R = conv.rot_mat_2d(theta)
             for idx in range(len(walls_with_endpts)):
                 wall = copy.copy(walls_with_endpts[idx])
@@ -589,40 +590,48 @@ class Board:
         b2 = -(b[0] + b[1])
         return max(abs(a[0] - b[0]), abs(a[1] - b[1]), abs(a2 - b2))
 
-# # Some unit tests. Place in GameMaster right below the board instantiation.
-# # To be run in 3p mode.
-# a = Coordinate.from_cube(np.array([-4, 2]))
-# b = Coordinate.from_cube(np.array([-3, 0]))
-# print('Should be True: %s' % self.board.has_los(a, b))
-#
-# a = Coordinate.from_cube(np.array([-1, 1]))
-# b = Coordinate.from_cube(np.array([1, 0]))
-# print('Should be True: %s' % self.board.has_los(a, b))
-#
-# a = Coordinate.from_cube(np.array([-1, 2]))
-# b = Coordinate.from_cube(np.array([-2, 4]))
-# print('Should be True: %s' % self.board.has_los(a, b))
-#
-# a = Coordinate.from_cube(np.array([2, 0]))
-# b = Coordinate.from_cube(np.array([4, -4]))
-# print('Should be True: %s' % self.board.has_los(a, b))
-#
-# a = Coordinate.from_cube(np.array([2, 2]))
-# b = Coordinate.from_cube(np.array([4, -2]))
-# print('Should be True: %s' % self.board.has_los(a, b))
-#
-# a = Coordinate.from_cube(np.array([-1, 2]))
-# b = Coordinate.from_cube(np.array([-2, 3]))
+# Some Unit tests
+# from call_of_ares.graphics.conversions import Coordinate
+# a = Coordinate.from_hex((0, 1))
+# b = Coordinate.from_hex((-4, 0))
 # print('Should be False: %s' % self.board.has_los(a, b))
 #
-# a = Coordinate.from_cube(np.array([3, -3]))
-# b = Coordinate.from_cube(np.array([1, -2]))
+# a = Coordinate.from_hex((-4, 2))
+# b = Coordinate.from_hex((-3, 0))
+# print('Should be True: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_hex((-1, 1))
+# b = Coordinate.from_hex((1, 0))
+# print('Should be True: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_hex((-1, 2))
+# b = Coordinate.from_hex((-2, 4))
+# print('Should be True: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_hex((2, 0))
+# b = Coordinate.from_hex((4, -4))
+# print('Should be True: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_hex((2, 2))
+# b = Coordinate.from_hex((4, -2))
+# print('Should be True: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_hex((-1, 2))
+# b = Coordinate.from_hex((-2, 3))
 # print('Should be False: %s' % self.board.has_los(a, b))
 #
-# a = Coordinate.from_cube(np.array([1, 0]))
-# b = Coordinate.from_cube(np.array([3, -1]))
+# a = Coordinate.from_hex((3, -3))
+# b = Coordinate.from_hex((1, -2))
 # print('Should be False: %s' % self.board.has_los(a, b))
 #
-# a = Coordinate.from_cube(np.array([3, -1]))
-# b = Coordinate.from_cube(np.array([1, 0]))
+# a = Coordinate.from_hex((1, 0))
+# b = Coordinate.from_hex((3, -1))
+# print('Should be False: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_hex((3, -1))
+# b = Coordinate.from_hex((1, 0))
+# print('Should be False: %s' % self.board.has_los(a, b))
+#
+# a = Coordinate.from_hex((0, 1))
+# b = Coordinate.from_hex((-4, 0))
 # print('Should be False: %s' % self.board.has_los(a, b))

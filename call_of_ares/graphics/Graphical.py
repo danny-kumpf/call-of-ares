@@ -10,7 +10,7 @@ class Graphical:
     Abstract base class for graphical objects. These objects have image and
     size members.
     """
-    def __init__(self, graphics_master, size):
+    def __init__(self, graphics_master, size, game_obj=None):
         self.grm = graphics_master
         self.master = graphics_master.master
         self.size = size  # subclasses override
@@ -25,7 +25,7 @@ class Graphical:
         self.children = GroupOfGraphics()
         self.pixel_map = {}
         self.is_highlighted = False
-        self.game_obj = None
+        self.game_obj = game_obj
 
         # If False, we wont redraw children when they tell us to
         self.accepting_updates = True

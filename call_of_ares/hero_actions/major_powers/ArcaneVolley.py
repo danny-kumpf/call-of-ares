@@ -25,20 +25,24 @@ class ArcaneVolley(MajorPower):
                 % (self.hero.NAME, self.NAME, self.required_roll, n_afct,
                    n_afct//2, self.STARTING_HITS))
 
-    def _use(self, die):
-        target_info = TargetingInfo(self.hero.position,
-                                    [3, 4],
-                                    self.hero.attack.target_validity,
-                                    linear=False,
-                                    los=False,
-                                    wrap=True)
+    def get_target_info(self):
+        return TargetingInfo(self.hero.position,
+                             [3, 4],
+                             self.hero.attack.target_validity,
+                             linear=False,
+                             los=False,
+                             wrap=True)
 
+    def _use(self, die):
         n_afct = len(self.player.artifacts) + len(self.player.used_artifacts)
         n_hits = self.STARTING_HITS + n_afct//2
         result = 0 if n_hits > 0 else -1
         for i in range(n_hits):
             self.ui.display_arcane_volley(i, n_hits)
             cancel_effect = None if i == 0 else 'END'
+
+            target_info = self.get_target_info()
+            self.ui.display_range(target_info, targeting=True)
             this_res = self.hero.attack.use(die,
                                             target_info=target_info,
                                             required_roll=self.required_roll,

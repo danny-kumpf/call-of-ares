@@ -18,17 +18,20 @@ class Atlatl(MinorPower):
                 % (self.hero.NAME, self.NAME, self.required_roll[0],
                    self.required_roll[1]))
 
-    def _use(self, die):
+    def get_target_info(self):
+        return TargetingInfo(self.hero.position,
+                             [2, 3, 4, 5],
+                             self.hero.attack.target_validity,
+                             linear=True,
+                             los=True,
+                             wrap=False)
 
-        target_info = TargetingInfo(self.hero.position,
-                                    [2, 3, 4, 5],
-                                    self.hero.attack.target_validity,
-                                    linear=True,
-                                    los=True,
-                                    wrap=False)
+    def _use(self, die):
         result = 0
         for i in range(len(self.required_roll)):
             cancel_effect = None if i == 0 else 'END'
+            target_info = self.get_target_info()
+            self.ui.display_range(target_info, targeting=True)
             this_res = self.hero.attack.use(die,
                                             target_info=target_info,
                                             required_roll=self.required_roll[i],
@@ -44,8 +47,5 @@ class Atlatl(MinorPower):
                 # if the second roll is cancelled (-1), we need to just return
                 # whatever the result of the first roll was. So, no-op.
                 pass
-
-        # if result >= 0:  # if not cancelled
-        #     self.player.add_token(CycleDieToken, 1)
 
         return result

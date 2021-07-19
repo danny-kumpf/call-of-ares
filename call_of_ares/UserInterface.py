@@ -7,6 +7,7 @@ from call_of_ares.abstract.Artifact import Artifact
 from call_of_ares.abstract.Altar import Altar
 from call_of_ares.abstract.Blessing import Blessing
 from call_of_ares.abstract.Die import Die
+from call_of_ares.misc.TargetingInfo import TargetingInfo
 import random
 import copy
 import time
@@ -393,8 +394,15 @@ class UserInterface:
             *[targets, cancel_effect]  # *args for re-calling this function
         )
 
-        # clear the graphical targets
-        self.master.grm.update()
+        # clear the graphical targets, highlight the selected target red
+        self.master.grm.board.clear_targets(redraw=True)
+        # if validated_input is not None:
+        #     self.master.grm.board.highlight_at(
+        #         self.master.grm.board.target_layer,
+        #         targets[validated_input][0],
+        #         color=(255, 0, 0),
+        #         redraw=True
+        #     )
 
         return validated_input
 
@@ -427,8 +435,7 @@ class UserInterface:
             *[heroes, cancel_effect]  # *args for re-calling this function
         )
 
-        self.master.grm.update()
-
+        self.master.grm.board.clear_targets(redraw=True)
         return validated_input
 
     def prompt_reward(self, blessings, cancel_effect=None):
@@ -605,7 +612,7 @@ class UserInterface:
             *[targets_per_origin, cancel_effect]
         )
 
-        self.master.grm.update()
+        self.master.grm.board.clear_targets(redraw=True)
         return validated_input
 
     def prompt_hero_start(self, targets, hero, cancel_effect=None):
@@ -756,7 +763,7 @@ class UserInterface:
     def display_move(self, hero, origin, destination):
         self.master.grm.play_move()
         print('\nMoved %s from %s to %s' % (hero.NAME, origin, destination))
-        self.master.grm.update()
+        self.master.grm.board.redraw_entities()
         self.master.grm.update_money(hero.player.index)
 
     def display_roll(self, die, required, success, is_hit=True):
@@ -786,7 +793,8 @@ class UserInterface:
         #die.graphic.set_text('%i' % die.value)
 
     def display_die_value(self, die):
-        mod_str = '' if die.modifier == 0 else '+%i' % die.modifier
+        mod_sign = '+' if die.modifier > 0 else ''
+        mod_str = '' if die.modifier == 0 else '%s%i' % (mod_sign, die.modifier)
         val_str = '' if die.value is None else '%i%s' % (die.value, mod_str)
         die.graphic.set_text('%s' % val_str)
 
@@ -809,8 +817,9 @@ class UserInterface:
     def display_hero_death(self, hero):
         self.master.grm.play_death()
         print('\nHero was killed: %s' % hero.NAME)
-        self.master.grm.update()  # remove dead hero
+        self.master.grm.board.redraw_entities()  # remove dead hero
         self.master.grm.update_stats(hero.player)
+        self.master.grm.update_money(hero.player.index)
 
     def display_add_artifact(self, player, artifact):
         disp_str = artifact.NAME if artifact.is_hidden else artifact.text
@@ -818,7 +827,7 @@ class UserInterface:
         if not artifact.is_hidden:
             artifact.graphic.switch_to_unused()
         self.master.grm.add_artifact(player, artifact)
-        self.master.grm.update()  # remove artifact from board
+        self.master.grm.board.redraw_entities()  # remove artifact from board
 
     def display_no_targets(self, obj=None):
         if obj is not None:
@@ -858,7 +867,7 @@ class UserInterface:
     def display_add_crown(self, player, crown):
         print('\n%s received a Crown! Points: %i' % (player.NAME, crown.points))
         #self.master.grm.add_crown(player, crown)
-        self.master.grm.update()  # remove crown
+        self.master.grm.board.redraw_entities()  # remove crown
         self.master.grm.update_stats(player)
 
     def display_add_altar(self, player, altar):
@@ -867,7 +876,7 @@ class UserInterface:
         if not altar.is_hidden:
             altar.graphic.switch_to_unused()
         self.master.grm.add_altar(player, altar)
-        self.master.grm.update()  # remove altar
+        self.master.grm.board.redraw_entities()  # remove altar
 
     def display_add_hero(self, player, hero):
         print('\n%s drafted hero %s' % (player.NAME, hero.NAME))
@@ -945,7 +954,8 @@ class UserInterface:
               % (hero.NAME, hero.position))
         hero.hero_card_graphic.children['life'][0].set_text(
             '%i/%i' % (hero.health, hero.BASE_HEALTH))
-        self.master.grm.update()  # show hero
+        self.master.grm.board.redraw_entities()  # show hero
+        self.master.grm.update_money(hero.player.index)
 
     def display_game_end(self, show_winner=True):
 
@@ -1162,9 +1172,10 @@ class UserInterface:
         self.latest_info = 'ARCANE VOLLEY (%i/%i)' % (i+1, n_hits)
         print('\n%s' % self.latest_info)
 
-    def display_bow_of_power(self, i, required):
-        self.latest_info = ('BOW OF POWER (%i/%i) (required=%i)'
-                            % (i+1, len(required), required[i]))
+    def display_bow_of_power(self, i, required, range):
+        range_str = '-'.join([str(r) for r in range[i]])
+        self.latest_info = ('BOW OF POWER (%i/%i) (Range: %s; Roll=%i)'
+                            % (i+1, len(required), range_str, required[i]))
         print('\n%s' % self.latest_info)
 
     def display_fervent_worship(self, i, n_blessings):
@@ -1209,3 +1220,33 @@ class UserInterface:
     def display_rain_of_fire(self, i, n_hits):
         self.latest_info = 'RAIN OF FIRE (%i/%i)' % (i+1, n_hits)
         print('\n%s' % self.latest_info)
+
+    def display_range(self, target_info, targeting=False):
+        """
+        Hihghlight the board tiles in range in cyan. Ignores the "target
+        valididy function" of the target info object; shows ALL tiles reachable
+        using the rest of the range rules.
+        :param target_info:
+        :return:
+        """
+        new_validity = lambda x: (True, None)
+        ti = TargetingInfo(
+            position=target_info.position,
+            range_list=target_info.range,
+            target_validity=new_validity,
+            linear=target_info.linear,
+            los=target_info.los,
+            wrap=target_info.wrap,
+            hero=target_info.hero
+        )
+        valid_targets = self.master.board.get_valid_targets(ti)
+        tiles = [t[0] for t in valid_targets]
+        self.master.grm.board.show_range(tiles,
+                                         targeting=targeting)
+        return tiles
+
+    def clear_displayed_range(self):
+        self.master.grm.board.clear_range(redraw=True)
+
+    def clear_displayed_targets(self):
+        self.master.grm.board.clear_targets(redraw=True)

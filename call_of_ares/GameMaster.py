@@ -306,7 +306,7 @@ class GameMaster:
 
             # Create crowns and show the board. Need all players before calling
             self.board.add_all_crowns()
-            self.grm.update()
+            self.grm.board.redraw_entities()
 
             # Have the players draft heroes
             self.draft_heroes()
@@ -317,7 +317,7 @@ class GameMaster:
         else:
             # This is a test game. Assume all heroes are added already.
             self.board.add_all_crowns()  # need all players before calling
-            self.grm.update()
+            self.grm.board.redraw_entities()
 
         # Display available blessings
         self.refresh_blessings()
@@ -400,7 +400,8 @@ class GameMaster:
         if self.mode == 'MULTIPLAYER':
             self.is_our_turn = self.player_idx == (self.player_number - 1)
 
-        self.grm.update()
+        if self.grm.right_panel_shows_board:
+            self.grm.board.draw_active_player_outline()
 
     def execute_one_round(self):
         """

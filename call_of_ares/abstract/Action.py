@@ -17,16 +17,18 @@ class Action:
             self.ui = ui
 
         # Implemented by subclasses
-        self.PHASE = None
+        self.PHASE = None              # 'PLAYER_ACTION', 'FAILED_ROLL'
         self.text = None
-        self.is_restricted = False
-        self.is_hidden = False
+        self.is_restricted = False     # True when this action cant be used
+        self.is_hidden = False         # True if this action is hidden info
         self.graphic = None
 
     def use(self, *args, **kwargs):
         self.master.add_resolving(self)
         result = self._use(*args, **kwargs)
         self.master.remove_resolving(self)
+        if hasattr(self, 'get_target_info'):
+            self.ui.clear_displayed_targets()
         return result
 
     def _use(self, *args, **kwargs):

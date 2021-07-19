@@ -30,6 +30,7 @@ class GraphicsMaster(Graphical):
         self.PPH = 71.5  # pixels per hex from flat to flat
         self.HOVER_BOX_SZ = (220, 150)
         self.currently_hovered = None
+        self.showing_range_for = None
 
         self.PLAYER_COLORS = (
             (255, 0, 0),
@@ -66,7 +67,7 @@ class GraphicsMaster(Graphical):
 
         self.save_idx = 0
 
-        self.board = BoardGraphic(self)
+        self.board = BoardGraphic(self, game_obj=self.master.board)
         self.add_child('board', self.board, self.BOARD_RECT)
         self.left_panel = LeftPanelGroup(self)
         self.add_child('left_panel', self.left_panel, self.LEFT_PANEL_RECT)
@@ -138,17 +139,6 @@ class GraphicsMaster(Graphical):
                 self.draw_at(idx)
             pygame.display.update()
 
-    def update(self):
-        """
-        Iterate through the board, and for each entity on the board, blit its
-        BoardObjectGraphic to the screen
-        :return:
-        """
-        self.board.update()
-        if self.right_panel_shows_board:
-            self.blit(self.board.image, self.BOARD_RECT[0:2])
-            pygame.display.update()
-
     def redraw_board(self):
         self.blit(self.board.image, self.BOARD_RECT[0:2])
         pygame.display.update()
@@ -202,10 +192,6 @@ class GraphicsMaster(Graphical):
 
     def remove_available_blessing(self, blessing):
         for idx in range(self.master.N_PLAYERS):
-            # blessing_store_graphics = self.left_panel[idx].children[
-            #     'blessing_store'][0].children.graphics
-            # graphic_to_rmv = [g for g in blessing_store_graphics
-            #                   if g.game_obj is blessing]
             self.left_panel[idx].children['blessing_store'][0].remove(
                 blessing.graphic)
 
@@ -292,15 +278,29 @@ class GraphicsMaster(Graphical):
                         blit_pos[1] -= self.HOVER_BOX_SZ[1]
                     self.highlight_layer.blit(text_box.image, tuple(blit_pos))
                     self.currently_hovered = obj
-                    self.redraw()
+                    self.is_highlighted = True
+
+                    if hasattr(obj, 'get_target_info') and self.right_panel_shows_board:
+                        ti = obj.get_target_info()
+                        if ti is not None:
+                            self.master.ui.display_range(ti)
+                            self.showing_range_for = obj
+
+                    self.redraw()  # TODO: why does this have to be after?
+
         if not found_hoverable and self.currently_hovered is not None:
             self.clear_hover()
+
         return obj_list
 
     def clear_hover(self):
         self.currently_hovered = None
+        self.is_highlighted = False
         self.highlight_layer.fill((0, 0, 0, 0))
         self.redraw()
+        if self.showing_range_for is not None:
+            self.board.clear_range(redraw=True)
+            self.showing_range_for = None
 
     def update_active_player(self):
         """

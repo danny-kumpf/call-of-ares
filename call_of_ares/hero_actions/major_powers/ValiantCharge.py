@@ -62,6 +62,7 @@ class ValiantCharge(MajorPower):
                     break
 
                 target_info = self.get_target_info(validated_input)
+                self.ui.display_range(target_info, targeting=True)
                 tile, target = self.master.get_target(
                     target_info, cancel_effect=None)
 
@@ -111,7 +112,7 @@ class ValiantCharge(MajorPower):
         valid = hero is not None
         return valid, hero
 
-    def get_target_info(self, validated_input):
+    def get_target_info(self, validated_input=0):
         """
 
         :param validated_input: (int)

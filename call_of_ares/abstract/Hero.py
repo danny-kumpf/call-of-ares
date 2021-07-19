@@ -7,6 +7,7 @@ from call_of_ares.misc.TargetingInfo import TargetingInfo
 from call_of_ares.graphics.BoardObjectGraphic import BoardObjectGraphic
 from call_of_ares.graphics.HeroCard import HeroCard
 import os
+import copy
 
 
 class Hero:
@@ -14,7 +15,7 @@ class Hero:
     Abstract class representing a Hero
     """
 
-    def __init__(self, master, position=None):
+    def __init__(self, master, position=(0, 0)):
 
         # Game objects
         self.master = master
@@ -118,7 +119,7 @@ class Hero:
             self.player.death_tokens += 1
             self.player.victory_points -= 2
         else:
-            self.respawn_position = self.position
+            self.respawn_position = copy.copy(self.position)
         self.is_alive = False
         self.master.board.remove(self.position, self)
         self.ui.display_hero_death(self)
