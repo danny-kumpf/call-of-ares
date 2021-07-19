@@ -44,6 +44,7 @@ class SkyShakingThunder(MinorPower):
         :return:
         """
         origin_target_info = self.get_target_info()
+        self.ui.display_range(origin_target_info, targeting=True)
         aoe_target_info = TargetingInfo(
             None,
             [0, 1],

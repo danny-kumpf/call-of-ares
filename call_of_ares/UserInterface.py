@@ -1221,7 +1221,7 @@ class UserInterface:
         self.latest_info = 'RAIN OF FIRE (%i/%i)' % (i+1, n_hits)
         print('\n%s' % self.latest_info)
 
-    def display_range(self, target_info):
+    def display_range(self, target_info, targeting=False):
         """
         Hihghlight the board tiles in range in cyan. Ignores the "target
         valididy function" of the target info object; shows ALL tiles reachable
@@ -1241,8 +1241,12 @@ class UserInterface:
         )
         valid_targets = self.master.board.get_valid_targets(ti)
         tiles = [t[0] for t in valid_targets]
-        self.master.grm.board.show_range(tiles, color=(0, 255, 255))
+        self.master.grm.board.show_range(tiles,
+                                         targeting=targeting)
         return tiles
 
     def clear_displayed_range(self):
         self.master.grm.board.clear_range(redraw=True)
+
+    def clear_displayed_targets(self):
+        self.master.grm.board.clear_targets(redraw=True)

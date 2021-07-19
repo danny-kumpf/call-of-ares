@@ -48,7 +48,9 @@ class SwiftAttack(MinorPower):
                     break
                 if not has_hit:
                     self.ui.display_hero_to_hit()
-                    tile, target = self.master.get_target(self.get_target_info(),
+                    target_info = self.get_target_info()
+                    self.ui.display_range(target_info, targeting=True)
+                    tile, target = self.master.get_target(target_info,
                                                           cancel_effect=None)
                     if target is not None:
                         self.player.hit(target)

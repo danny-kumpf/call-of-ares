@@ -30,7 +30,9 @@ class SearchArtifact(DiceAction):
                              wrap=False)
 
     def _use(self, die):
-        tile, artifact = self.master.get_target(self.get_target_info(),
+        target_info = self.get_target_info()
+        self.ui.display_range(target_info, targeting=True)
+        tile, artifact = self.master.get_target(target_info,
                                                 cancel_effect=None)
         if artifact is None:
             # User cancelled this search

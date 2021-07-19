@@ -34,12 +34,8 @@ class TwirlingAttack(MinorPower):
                              wrap=True)
 
     def _use(self, die):
-        target_info = TargetingInfo(self.hero.position,
-                                    [1, 2],
-                                    self.target_validity,
-                                    linear=False,
-                                    los=True,
-                                    wrap=True)
+        target_info = self.get_target_info()
+        self.ui.display_range(target_info, targeting=True)
         targets = self.master.board.get_valid_targets(target_info)
         if len(targets) == 0:
             return -1

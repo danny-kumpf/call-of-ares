@@ -37,7 +37,7 @@ class BowOfPower(MajorPower):
             cancel_effect = None if n_attempted_hits == 0 else 'SKIP'
 
             target_info = self.get_target_info(i)
-            self.ui.display_range(target_info)
+            self.ui.display_range(target_info, targeting=True)
             this_res = self.hero.attack.use(die,
                                             target_info=target_info,
                                             required_roll=self.required_roll[i],

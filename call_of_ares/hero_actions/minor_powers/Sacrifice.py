@@ -34,8 +34,10 @@ class Sacrifice(MinorPower):
         result = 0
         for i in range(len(self.required_roll)):
             cancel_effect = None if i == 0 else 'END'
+            target_info = self.get_target_info()
+            self.ui.display_range(target_info, targeting=True)
             this_res = self.hero.attack.use(die,
-                                            target_info=self.get_target_info(),
+                                            target_info=target_info,
                                             required_roll=self.required_roll[i],
                                             roll_type=self.roll_type,
                                             cancel_effect=cancel_effect)

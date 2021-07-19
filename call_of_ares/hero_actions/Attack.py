@@ -54,6 +54,7 @@ class Attack(DiceAction):
             roll_type = self.roll_type
 
         if target_hero is None:
+            self.ui.display_range(target_info, targeting=True)
             tile, target_hero = self.master.get_target(target_info,
                                                        cancel_effect)
 

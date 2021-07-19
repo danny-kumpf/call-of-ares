@@ -192,10 +192,6 @@ class GraphicsMaster(Graphical):
 
     def remove_available_blessing(self, blessing):
         for idx in range(self.master.N_PLAYERS):
-            # blessing_store_graphics = self.left_panel[idx].children[
-            #     'blessing_store'][0].children.graphics
-            # graphic_to_rmv = [g for g in blessing_store_graphics
-            #                   if g.game_obj is blessing]
             self.left_panel[idx].children['blessing_store'][0].remove(
                 blessing.graphic)
 
@@ -282,6 +278,7 @@ class GraphicsMaster(Graphical):
                         blit_pos[1] -= self.HOVER_BOX_SZ[1]
                     self.highlight_layer.blit(text_box.image, tuple(blit_pos))
                     self.currently_hovered = obj
+                    self.is_highlighted = True
 
                     if hasattr(obj, 'get_target_info') and self.right_panel_shows_board:
                         ti = obj.get_target_info()
@@ -293,10 +290,12 @@ class GraphicsMaster(Graphical):
 
         if not found_hoverable and self.currently_hovered is not None:
             self.clear_hover()
+
         return obj_list
 
     def clear_hover(self):
         self.currently_hovered = None
+        self.is_highlighted = False
         self.highlight_layer.fill((0, 0, 0, 0))
         self.redraw()
         if self.showing_range_for is not None:

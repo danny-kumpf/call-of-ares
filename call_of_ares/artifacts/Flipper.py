@@ -25,6 +25,16 @@ class Flipper(Artifact):
                 ' Each ATTACK has a 50%% chance to HIT.'
                 % (self.NAME, used_str))
 
+    def get_target_info(self, hero=None):
+        if self.is_hidden or hero is None:
+            return None
+        return TargetingInfo(hero.position,
+                             [1, 2, 3],
+                             hero.attack.target_validity,
+                             linear=True,
+                             los=False,
+                             wrap=False)
+
     def _use(self):
         result = 0
         for i in range(self.num_flips):
@@ -37,12 +47,8 @@ class Flipper(Artifact):
                 # Cancelled by user
                 this_res = -1
             else:
-                target_info = TargetingInfo(hero.position,
-                                            [1, 2, 3],
-                                            hero.attack.target_validity,
-                                            linear=True,
-                                            los=False,
-                                            wrap=False)
+                target_info = self.get_target_info(hero)
+                self.ui.display_range(target_info, targeting=True)
                 target = self.master.get_target(target_info,
                                                 cancel_effect=cancel_effect)
                 if target[1] is not None:

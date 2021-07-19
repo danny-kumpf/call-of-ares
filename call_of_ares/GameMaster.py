@@ -400,7 +400,7 @@ class GameMaster:
         if self.mode == 'MULTIPLAYER':
             self.is_our_turn = self.player_idx == (self.player_number - 1)
 
-        #self.grm.update()
+        self.grm.board.draw_active_player_outline()
 
     def execute_one_round(self):
         """

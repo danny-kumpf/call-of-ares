@@ -17,6 +17,8 @@ class BoardGraphic(Graphical):
         super().__init__(graphics_master, size=(829, 863), game_obj=game_obj)
         self.BKGD_CLR = (255, 255, 255)  # gray
         self.BORDER_CLR = (0, 0, 0)
+        self.RANGE_CLR = (0, 255, 255)
+        self.TARGET_CLR = (0, 255, 0)
         self.BORDER_WIDTH = 10
         self.BOARD_SPRITE_WIDTH = 65  # in pixels
         self.WALL_CLR = (20, 20, 20)  # slate gray
@@ -52,6 +54,10 @@ class BoardGraphic(Graphical):
         self.wall_layer.fill((0, 0, 0, 0))  # fully transparent
         self.draw_all_walls()
 
+        # This one goes on top of everything
+        self.overlay_layer = pygame.Surface(self.size).convert_alpha()
+        self.overlay_layer.fill((0, 0, 0, 0))  # fully transparent
+
         # Maps each pixel to the object list at that pixel
         self.create_pixel_map()
 
@@ -70,6 +76,11 @@ class BoardGraphic(Graphical):
         if redraw:
             self.redraw()
 
+    def clear_overlay(self, redraw=False):
+        self.overlay_layer.fill((0, 0, 0, 0))
+        if redraw:
+            self.redraw()
+
     def redraw(self):
         """
         Draw all of our layers onto our image. The displayed image does not
@@ -81,6 +92,7 @@ class BoardGraphic(Graphical):
         self.image.blit(self.range_layer, (0, 0))
         self.image.blit(self.target_layer, (0, 0))
         self.image.blit(self.wall_layer, (0, 0))
+        self.image.blit(self.overlay_layer, (0, 0))
         self.grm.redraw_board()
 
     def get_clicked(self, coord, **kwargs):
@@ -89,7 +101,12 @@ class BoardGraphic(Graphical):
         #return self.pixel_map[pos]
 
     def display_targets(self, targets):
-        self.clear_targets()
+        """
+        :param targets:
+            targets[0]: tuple; board coordinate tile
+            targets[1]: game object on that tile
+        """
+        #self.clear_targets()
         for idx, target in enumerate(targets):
             text_color = (0, 0, 0)
             text_bg = (255, 255, 255)  # white
@@ -130,13 +147,18 @@ class BoardGraphic(Graphical):
             self.highlight_at(self.target_layer, tile)
         self.redraw()
 
-    def show_range(self, tiles, color=(0, 255, 255)):
+    def show_range(self, tiles, targeting=False):
         """
-        Highlight a list of tiles in the range layer.
+        Highlight a list of tiles in the range layer (or target layer, if
+        targeting).
         """
-        self.clear_range()
-        for t in tiles:
-            self.highlight_at(self.range_layer, t, color=color)
+        if not targeting:
+            self.clear_range()
+            for t in tiles:
+                self.highlight_at(self.range_layer, t, color=self.RANGE_CLR)
+        else:
+            for t in tiles:
+                self.highlight_at(self.target_layer, t, color=self.TARGET_CLR)
         self.redraw()
 
     def highlight_at(self, layer, tile, color=(0, 255, 0), redraw=False):
@@ -241,9 +263,11 @@ class BoardGraphic(Graphical):
             text_surface = self.target_font.render(
                 timer_str, True, (0, 0, 0), self.BKGD_CLR).convert()
 
-            self.image.blit(self.text_bg, (10, 10))
-            self.image.blit(text_surface, (10, 10))
-            self.grm.redraw_board()
+            # We draw the text background instead of clearing the layer so that
+            # we don't mess up the outline; but maybe this should be different
+            self.overlay_layer.blit(self.text_bg, (10, 10))
+            self.overlay_layer.blit(text_surface, (10, 10))
+            self.redraw()
 
     def turn_timer_to_str(self):
         """
@@ -261,12 +285,15 @@ class BoardGraphic(Graphical):
             return '%02d:%02d' % (minutes, seconds)
 
     def draw_active_player_outline(self):
+        # Note: don't really need to clear the layer first; all the outlines
+        #       take up the same amount of space, so they clear each other.
         pygame.draw.rect(
-            self.image,
+            self.overlay_layer,
             self.grm.PLAYER_COLORS[self.master.player_idx],
             (0, 0, self.size[0], self.size[1]),
             self.BORDER_WIDTH
         )
+        self.redraw()
 
     # Initial board construction below here
     def draw_all_walls(self):
