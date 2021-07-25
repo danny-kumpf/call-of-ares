@@ -66,6 +66,7 @@ class BoardGraphic(Graphical):
             'entities': self.entity_layer,
             'range': self.range_layer,
             'targets': self.target_layer,
+            'target_nums': self.target_num_layer,
             'walls': self.wall_layer,
             'overlay': self.overlay_layer
         }
