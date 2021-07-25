@@ -1,5 +1,6 @@
 from call_of_ares.abstract.Artifact import Artifact
 from call_of_ares.misc.TargetingInfo import TargetingInfo
+from call_of_ares.abstract.Hero import Hero
 import random
 import os
 
@@ -26,6 +27,8 @@ class Flipper(Artifact):
                 % (self.NAME, used_str))
 
     def get_target_info(self, hero=None):
+        if hero is not None and not isinstance(hero, Hero):
+            raise TypeError('Flipper get_target_info takes Hero')
         if self.is_hidden or hero is None:
             return None
         return TargetingInfo(hero.position,

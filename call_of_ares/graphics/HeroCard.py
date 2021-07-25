@@ -195,6 +195,8 @@ class HeroCard(OutlinedBox):
         # bounding box first
         pic_path = os.path.join('graphics', 'heroes_full',
                                 '%s.png' % self.hero.NAME.lower())
+        if not os.path.isfile(pic_path):
+            pic_path = pic_path.replace('.png', '.jpg')
         picture_rect = pygame.Rect(
             self.BORDER_WIDTH - self.INNER_BW,
             header_rect[1] + header_rect[3] - self.INNER_BW,

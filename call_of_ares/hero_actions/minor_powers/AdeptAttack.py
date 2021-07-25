@@ -39,7 +39,6 @@ class AdeptAttack(MinorPower):
     def _use(self, die):
         # Attack a hero
         target_info = self.get_target_info()
-        self.ui.display_range(target_info, targeting=True)
         result = self.hero.attack.use(die,
                                       target_info=target_info,
                                       required_roll=self.required_roll,

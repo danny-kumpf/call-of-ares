@@ -64,6 +64,12 @@ class GraphicsMaster(Graphical):
             'GREEN': (0, 169, 51),
             'PINK': (255, 135, 217)
         }
+        self.range_colors = [
+            (0, 255, 255),
+            (255, 0, 255),
+            (255, 0, 0),
+            (255, 255, 0)
+        ]
 
         self.save_idx = 0
 
@@ -281,10 +287,12 @@ class GraphicsMaster(Graphical):
                     self.is_highlighted = True
 
                     if hasattr(obj, 'get_target_info') and self.right_panel_shows_board:
-                        ti = obj.get_target_info()
-                        if ti is not None:
-                            self.master.ui.display_range(ti)
-                            self.showing_range_for = obj
+                        ti_list = self.get_all_target_infos(obj)
+                        for idx, ti in enumerate(ti_list):
+                            if ti is not None:
+                                self.master.ui.display_range(
+                                    ti, color=self.range_colors[idx])
+                                self.showing_range_for = obj
 
                     self.redraw()  # TODO: why does this have to be after?
 
@@ -301,6 +309,33 @@ class GraphicsMaster(Graphical):
         if self.showing_range_for is not None:
             self.board.clear_range(redraw=True)
             self.showing_range_for = None
+
+    def get_all_target_infos(self, obj):
+        """
+        Some objects can return more than one target info depending on the
+        argument for get_target_info. This function returns a list of all
+        possible target infos that the object can produce.
+        :param obj:
+        :return:
+        """
+        all_target_infos = []
+        too_many_args = False
+        index_oob = False
+        i = 0
+        while not too_many_args and not index_oob:
+            try:
+                all_target_infos.append(obj.get_target_info(i))
+                i += 1
+            except TypeError:
+                too_many_args = True
+            except IndexError:
+                index_oob = True
+
+        if len(all_target_infos) == 0:
+            # Calling with arguments failed, so it's a no-arg call
+            all_target_infos = [obj.get_target_info()]
+
+        return all_target_infos
 
     def update_active_player(self):
         """

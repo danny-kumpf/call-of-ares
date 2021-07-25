@@ -57,7 +57,6 @@ class HolySmite(MajorPower):
             cancel_effect = None if result < 0 else 'END'
 
             target_info = self.get_target_info()
-            self.ui.display_range(target_info, targeting=True)
             this_res = self.hero.attack.use(die,
                                             target_info=target_info,
                                             required_roll=self.required_roll,

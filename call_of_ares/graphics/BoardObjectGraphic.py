@@ -39,9 +39,7 @@ class BoardObjectGraphic(Graphical):
         if self.game_obj.position is None:
             super().highlight(color, **kwargs)
         else:
-            self.grm.board.highlight_at(
-                self.grm.board.target_layer,
-                self.game_obj.position)
+            self.grm.board.highlight_at('targets', self.game_obj.position)
             self.grm.board.redraw()
 
     def un_highlight(self):
