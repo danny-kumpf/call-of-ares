@@ -26,6 +26,7 @@ class BoardGraphic(Graphical):
         self.target_font = pygame.font.Font(None, 36)
         self.board_size_m = tuple([dim / self.PPH
                                    for dim in self.size])
+        self.n_highlights = self.initialize_n_highlights()
 
         self.text_bg = pygame.Surface((80, 80))
         self.text_bg.fill(self.BKGD_CLR)
@@ -50,6 +51,9 @@ class BoardGraphic(Graphical):
         self.target_layer = pygame.Surface(self.size).convert_alpha()
         self.target_layer.fill((0, 0, 0, 0))  # fully transparent
 
+        self.target_num_layer = pygame.Surface(self.size).convert_alpha()
+        self.target_num_layer.fill((0, 0, 0, 0))  # fully transparent
+
         self.wall_layer = pygame.Surface(self.size).convert_alpha()
         self.wall_layer.fill((0, 0, 0, 0))  # fully transparent
         self.draw_all_walls()
@@ -58,8 +62,25 @@ class BoardGraphic(Graphical):
         self.overlay_layer = pygame.Surface(self.size).convert_alpha()
         self.overlay_layer.fill((0, 0, 0, 0))  # fully transparent
 
+        self.layers = {
+            'entities': self.entity_layer,
+            'range': self.range_layer,
+            'targets': self.target_layer,
+            'walls': self.wall_layer,
+            'overlay': self.overlay_layer
+        }
+        self.highlighted_tiles = {}
+        for key in self.layers:
+            self.highlighted_tiles[key] = []
+
         # Maps each pixel to the object list at that pixel
         self.create_pixel_map()
+
+    def initialize_n_highlights(self):
+        n_highlights = {}
+        for tile in self.game_obj.tiles:
+            n_highlights[tile] = 0
+        return n_highlights
 
     def clear_entities(self, redraw=False):
         self.entity_layer.fill((0, 0, 0, 0))
@@ -68,11 +89,24 @@ class BoardGraphic(Graphical):
 
     def clear_range(self, redraw=False):
         self.range_layer.fill((0, 0, 0, 0))
+        for tile_and_clr in self.highlighted_tiles['range']:
+            self.n_highlights[tile_and_clr[0]] -= 1
+        self.highlighted_tiles['range'] = []
+        self.reset_targets()  # expand any target highlights that were shrunk
+
         if redraw:
             self.redraw()
 
-    def clear_targets(self, redraw=False):
+    def clear_targets(self, redraw=False, and_numbers=False):
         self.target_layer.fill((0, 0, 0, 0))
+        if and_numbers:
+            self.target_num_layer.fill((0, 0, 0, 0))
+
+        for tile_and_clr in self.highlighted_tiles['targets']:
+            self.n_highlights[tile_and_clr[0]] -= 1
+        self.highlighted_tiles['targets'] = []
+        self.reset_range()  # expand any range highlights that were shrunk
+
         if redraw:
             self.redraw()
 
@@ -80,6 +114,28 @@ class BoardGraphic(Graphical):
         self.overlay_layer.fill((0, 0, 0, 0))
         if redraw:
             self.redraw()
+
+    def reset_targets(self):
+        # Redraw any other highlights we have, and expand them if we can
+        targ_hls = self.highlighted_tiles['targets']
+        if len(targ_hls) > 0:
+            self.clear_targets()
+            for tile_and_clr in targ_hls:
+                self.highlight_at('targets',
+                                  tile_and_clr[0],
+                                  tile_and_clr[1],
+                                  redraw=False)
+
+    def reset_range(self):
+        # Redraw any other highlights we have, and expand them if we can
+        rng_hls = self.highlighted_tiles['range']
+        if len(rng_hls) > 0:
+            self.clear_range()
+            for tile_and_clr in rng_hls:
+                self.highlight_at('range',
+                                  tile_and_clr[0],
+                                  tile_and_clr[1],
+                                  redraw=False)
 
     def redraw(self):
         """
@@ -91,6 +147,7 @@ class BoardGraphic(Graphical):
         self.image.blit(self.entity_layer, (0, 0))
         self.image.blit(self.range_layer, (0, 0))
         self.image.blit(self.target_layer, (0, 0))
+        self.image.blit(self.target_num_layer, (0, 0))
         self.image.blit(self.wall_layer, (0, 0))
         self.image.blit(self.overlay_layer, (0, 0))
         self.grm.redraw_board()
@@ -143,41 +200,48 @@ class BoardGraphic(Graphical):
                 self.board_size_m,
                 self.PPH,
                 obj_dim=text_dims)
-            self.target_layer.blit(text_surface, (disp_pos[0] - offset, disp_pos[1]))
-            self.highlight_at(self.target_layer, tile)
+            self.target_num_layer.blit(text_surface,
+                                       (disp_pos[0] - offset, disp_pos[1]))
+            if tile not in [t[0] for t in self.highlighted_tiles['targets']]:
+                self.highlight_at('targets', tile)
         self.redraw()
 
-    def show_range(self, tiles, targeting=False):
+    def show_range(self, tiles, targeting=False, color=None):
         """
         Highlight a list of tiles in the range layer (or target layer, if
         targeting).
         """
         if not targeting:
-            self.clear_range()
+            color = self.RANGE_CLR if color is None else color
             for t in tiles:
-                self.highlight_at(self.range_layer, t, color=self.RANGE_CLR)
+                self.highlight_at('range', t, color=color)
         else:
+            color = self.TARGET_CLR if color is None else color
             for t in tiles:
-                self.highlight_at(self.target_layer, t, color=self.TARGET_CLR)
+                self.highlight_at('targets', t, color=color)
         self.redraw()
 
-    def highlight_at(self, layer, tile, color=(0, 255, 0), redraw=False):
+    def highlight_at(self, layer_name, tile, color=(0, 255, 0), redraw=False):
         outer_bw = 7
         inner_bw = 3
-        offset = 0
+        offset = (2 * self.n_highlights[tile]
+                  * ((outer_bw - inner_bw)//2 + inner_bw))
         center = Coordinate.from_cube(tile)
         self.better_draw_hexagon(
-            onto_surf=layer,
+            onto_surf=self.layers[layer_name],
             center=center,
-            outer_h=self.PPH-offset,
+            outer_h=max(0, self.PPH-offset),
             color=(0, 0, 0),
             border_w=outer_bw)
         self.better_draw_hexagon(
-            onto_surf=layer,
+            onto_surf=self.layers[layer_name],
             center=center,
-            outer_h=self.PPH - offset - (outer_bw-inner_bw),
+            outer_h=max(0, self.PPH - offset - (outer_bw-inner_bw)),
             color=color,
             border_w=inner_bw)
+
+        self.n_highlights[tile] += 1
+        self.highlighted_tiles[layer_name].append((tile, color))
         if redraw:
             self.redraw()
 

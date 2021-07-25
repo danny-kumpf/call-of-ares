@@ -49,6 +49,7 @@ class DoubleFlipper(Altar):
                                             linear=True,
                                             los=False,
                                             wrap=False)
+                self.ui.display_range(target_info, targeting=True)
                 target = self.master.get_target(target_info,
                                                 cancel_effect=cancel_effect)
                 if target[1] is not None:

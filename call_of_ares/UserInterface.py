@@ -395,10 +395,10 @@ class UserInterface:
         )
 
         # clear the graphical targets, highlight the selected target red
-        self.master.grm.board.clear_targets(redraw=True)
+        self.master.grm.board.clear_targets(redraw=True, and_numbers=True)
         # if validated_input is not None:
         #     self.master.grm.board.highlight_at(
-        #         self.master.grm.board.target_layer,
+        #         'targets',
         #         targets[validated_input][0],
         #         color=(255, 0, 0),
         #         redraw=True
@@ -435,7 +435,7 @@ class UserInterface:
             *[heroes, cancel_effect]  # *args for re-calling this function
         )
 
-        self.master.grm.board.clear_targets(redraw=True)
+        self.master.grm.board.clear_targets(redraw=True, and_numbers=True)
         return validated_input
 
     def prompt_reward(self, blessings, cancel_effect=None):
@@ -612,7 +612,7 @@ class UserInterface:
             *[targets_per_origin, cancel_effect]
         )
 
-        self.master.grm.board.clear_targets(redraw=True)
+        self.master.grm.board.clear_targets(redraw=True, and_numbers=True)
         return validated_input
 
     def prompt_hero_start(self, targets, hero, cancel_effect=None):
@@ -1221,7 +1221,7 @@ class UserInterface:
         self.latest_info = 'RAIN OF FIRE (%i/%i)' % (i+1, n_hits)
         print('\n%s' % self.latest_info)
 
-    def display_range(self, target_info, targeting=False):
+    def display_range(self, target_info, targeting=False, color=None):
         """
         Hihghlight the board tiles in range in cyan. Ignores the "target
         valididy function" of the target info object; shows ALL tiles reachable
@@ -1242,11 +1242,12 @@ class UserInterface:
         valid_targets = self.master.board.get_valid_targets(ti)
         tiles = [t[0] for t in valid_targets]
         self.master.grm.board.show_range(tiles,
-                                         targeting=targeting)
+                                         targeting=targeting,
+                                         color=color)
         return tiles
 
     def clear_displayed_range(self):
         self.master.grm.board.clear_range(redraw=True)
 
     def clear_displayed_targets(self):
-        self.master.grm.board.clear_targets(redraw=True)
+        self.master.grm.board.clear_targets(redraw=True, and_numbers=True)

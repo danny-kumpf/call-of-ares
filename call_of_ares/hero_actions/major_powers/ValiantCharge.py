@@ -121,6 +121,9 @@ class ValiantCharge(MajorPower):
         :return:
             TargetingInfo object
         """
+        if validated_input >= 2:
+            raise IndexError('Expected input i < 2')
+
         if validated_input == 0:
             target_info = TargetingInfo(
                 self.hero.position,
