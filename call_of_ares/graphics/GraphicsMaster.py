@@ -286,13 +286,16 @@ class GraphicsMaster(Graphical):
                     self.currently_hovered = obj
                     self.is_highlighted = True
 
-                    if hasattr(obj, 'get_target_info') and self.right_panel_shows_board:
+                    # Range highlighting
+                    if (hasattr(obj, 'get_target_info')
+                        and (not hasattr(obj, 'is_hidden') or not obj.is_hidden)
+                        and self.right_panel_shows_board
+                    ):
                         ti_list = self.get_all_target_infos(obj)
                         for idx, ti in enumerate(ti_list):
-                            if ti is not None:
-                                self.master.ui.display_range(
-                                    ti, color=self.range_colors[idx])
-                                self.showing_range_for = obj
+                            self.master.ui.display_range(
+                                ti, color=self.range_colors[idx])
+                            self.showing_range_for = obj
 
                     self.redraw()  # TODO: why does this have to be after?
 

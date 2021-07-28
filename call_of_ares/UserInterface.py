@@ -1225,26 +1225,31 @@ class UserInterface:
         """
         Hihghlight the board tiles in range in cyan. Ignores the "target
         valididy function" of the target info object; shows ALL tiles reachable
-        using the rest of the range rules.
+        using the rest of the range rules. Returns the list of tiles, though
+        this isn't currently used anywhere. Does nothing if the input target_info
+        is None.
         :param target_info:
         :return:
         """
-        new_validity = lambda x: (True, None)
-        ti = TargetingInfo(
-            position=target_info.position,
-            range_list=target_info.range,
-            target_validity=new_validity,
-            linear=target_info.linear,
-            los=target_info.los,
-            wrap=target_info.wrap,
-            hero=target_info.hero
-        )
-        valid_targets = self.master.board.get_valid_targets(ti)
-        tiles = [t[0] for t in valid_targets]
-        self.master.grm.board.show_range(tiles,
-                                         targeting=targeting,
-                                         color=color)
-        return tiles
+        if target_info is None:
+            tiles = []
+        else:
+            new_validity = lambda x: (True, None)
+            ti = TargetingInfo(
+                position=target_info.position,
+                range_list=target_info.range,
+                target_validity=new_validity,
+                linear=target_info.linear,
+                los=target_info.los,
+                wrap=target_info.wrap,
+                hero=target_info.hero
+            )
+            valid_targets = self.master.board.get_valid_targets(ti)
+            tiles = [t[0] for t in valid_targets]
+            self.master.grm.board.show_range(tiles,
+                                             targeting=targeting,
+                                             color=color)
+        return tiles  # can maybe use this later for better efficiency
 
     def clear_displayed_range(self):
         self.master.grm.board.clear_range(redraw=True)
