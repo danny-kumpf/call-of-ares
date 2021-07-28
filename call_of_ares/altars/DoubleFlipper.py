@@ -31,6 +31,22 @@ class DoubleFlipper(Altar):
                 ' Each ATTACK has a 50%% chance to HIT.'
                 % (self.NAME, used_str))
 
+    def get_target_info(self, hero_idx=0):
+        if hero_idx > 1:
+            raise IndexError('DoubleFlipper get_target_info index oob')
+        if self.player is None or len(self.player.heroes) < 2:
+            # Just in case. Both of those things can be true at times, but I
+            # don't think they'd ever be true if we're here.
+            return None
+
+        hero = self.player.heroes[hero_idx]
+        return TargetingInfo(hero.position,
+                             [1, 2, 3],
+                             hero.attack.target_validity,
+                             linear=True,
+                             los=False,
+                             wrap=False)
+
     def _use(self):
         result = 0
         for i in range(self.num_flips):
@@ -43,12 +59,8 @@ class DoubleFlipper(Altar):
                 # Cancelled by user
                 this_res = -1
             else:
-                target_info = TargetingInfo(hero.position,
-                                            [1, 2, 3],
-                                            hero.attack.target_validity,
-                                            linear=True,
-                                            los=False,
-                                            wrap=False)
+                hero_idx = self.player.heroes.index(hero)
+                target_info = self.get_target_info(hero_idx)
                 self.ui.display_range(target_info, targeting=True)
                 target = self.master.get_target(target_info,
                                                 cancel_effect=cancel_effect)

@@ -26,10 +26,7 @@ class RainOfFireArtifact(Artifact):
                 % (self.NAME, used_str, self.rain_of_fire.get_description()))
 
     def get_target_info(self):
-        if self.is_hidden:
-            return None
-        else:
-            return self.rain_of_fire.get_target_info()
+        return self.rain_of_fire.get_target_info()
 
     def _use(self):
         valid_dice = self.player.get_valid_dice(self.dice_validity)
