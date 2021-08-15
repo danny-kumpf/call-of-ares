@@ -15,6 +15,8 @@ import os
 import argparse
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
+import ctypes
+ctypes.windll.user32.SetProcessDPIAware()
 
 
 def main_game_thread(game, test):
