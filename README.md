@@ -1,5 +1,4 @@
 
-
 # Call Of Ares
 
 This project is a digitized version of the board game Call Of Ares by Soaring Rhino. The project is written in Python, uses pygame for graphics, and is compiled into an exe using pyinstaller. 
@@ -7,6 +6,12 @@ This project is a digitized version of the board game Call Of Ares by Soaring Rh
 [[_TOC_]]
 
 # Playing the Game
+
+## Installing
+- Download the `call_of_ares/dist` folder from this repo to your computer. This is sufficient to play the game; there is no installation.
+    - Note: This directory contains the `main.exe` and `run_server.exe` files referenced below.
+    - Note: You can place the `dist` folder anywhere on your computer, and you can rename it to anything you want. But don't rename, move, or delete any files from inside of it.
+    - Exception to the above: `game_logs` and `server_game_logs` directories get created while playing, and removing/modifying these files won't break the game. These files are used to load existing/past games.
 
 ## Starting a Singleplayer Game
 - Run `main.exe` with the `--singleplayer` command-line argument. You don't need this argument if there is no server running; it will just time out when looking for a server, and then start a singleplayer game by default. But you might as well skip the timeout if you know you want singleplayer.
