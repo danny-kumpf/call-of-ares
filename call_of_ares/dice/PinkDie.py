@@ -8,12 +8,9 @@ class PinkDie(Die):
         self.MONEY = 0
         self.set_text()
         self.modifier = 1
-        self.BASE_VALID_ROLL_TYPES = {
-            'MOVE', 'SEARCH_CROWN', 'SEARCH_ARTIFACT', 'ATTACK', 'SEARCH_ALTAR',
-            'MINOR_POWER', 'MAJOR_POWER'
-        }
+        self.BASE_MODIFIER = 1
+        self.BASE_VALID_ROLL_TYPES = [
+            'MOVE', 'SEARCH_ARTIFACT', 'SEARCH_CROWN', 'ATTACK', 'MINOR_POWER',
+            'SEARCH_ALTAR', 'MAJOR_POWER'
+        ]
         self.link_graphic()
-
-    def get_description(self):
-        desc = super().get_description()
-        return desc + '\n\nSpecial: Add 1 to each of this die\'s rolls.'

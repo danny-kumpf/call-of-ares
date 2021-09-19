@@ -8,7 +8,7 @@ class WhiteDie(Die):
         self.MONEY = 1
         self.set_text()
         self.modifier = 0
-        self.BASE_VALID_ROLL_TYPES = {'MOVE'}
+        self.BASE_VALID_ROLL_TYPES = ['MOVE']
         self.link_graphic()
 
 

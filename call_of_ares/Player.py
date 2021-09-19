@@ -159,14 +159,14 @@ class Player:
         # # self.blessings.append(blsg)
         # # self.blessings.append(blsg)
         # # self.blessings.append(blsg)
-
+        #
         # self.add_token(MovementToken, 9)
         # self.add_token(DieRollPlusOneToken, 9)
         # self.add_token(CycleDieToken, 9)
         # self.add_token(RerollToken, 9)
         #
         # # from call_of_ares.dice.YellowDie import YellowDie
-        # # from call_of_ares.dice.GreenDie import GreenDie
+        # from call_of_ares.dice.GreenDie import GreenDie
         # from call_of_ares.dice.PinkDie import PinkDie
         # for i in range(6):
         #     self.add_die(PinkDie(self.master))
@@ -176,7 +176,7 @@ class Player:
         #     self.add_die(GreenDie(self.master))
         #
         # #self.victory_tokens = 5
-        # self.successful_hits = 3
+        # #self.successful_hits = 3
         # # ----------------------------------------------------------------------
 
     def get_actions(self):
@@ -545,11 +545,6 @@ class Player:
 
         # Draw a new set of dice (visible right when turn ends)
         self.draw_dice(4)
-
-        # If we were given a temporary dice action restriction function (which
-        # only the Celt does right now), clear it. It only applies for one turn.
-        if hasattr(self, 'temp_dice_action_restriction'):
-            del self.temp_dice_action_restriction
 
         # Limit carry-over money
         self.money = min(self.master.MONEY_CARRYOVER, self.money)

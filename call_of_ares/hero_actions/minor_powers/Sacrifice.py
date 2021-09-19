@@ -15,9 +15,9 @@ class Sacrifice(MinorPower):
                 ' Roll: %i/%i\n'
                 'Range: 1 (NLR, LOS)\n'
                 '\n'
-                'Twice, perform an ATTACK. If the roll fails, you may move a'
-                ' die from your READY pool to your USED pool to make the roll'
-                ' succeed.'
+                'Twice, perform an ATTACK. If the roll fails, then after'
+                ' accepting the failed roll, you may move a die from your READY'
+                ' pool to your USED pool to make the roll succeed.'
                 % (self.hero.NAME, self.NAME, self.required_roll[0],
                    self.required_roll[1]))
 

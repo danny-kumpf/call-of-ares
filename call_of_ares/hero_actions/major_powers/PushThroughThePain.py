@@ -15,9 +15,9 @@ class PushThroughThePain(MajorPower):
                 ' Roll: %i\n'
                 '\n'
                 'Lose one life. Move up to 3 dice from your USED pool to'
-                ' your READY pool. You may not use dice moved this way to use'
-                ' %s. For the remainder of the turn, you may only use dice on'
-                ' the CELT.'
+                ' your READY pool. You may only use these dice on the CELT.'
+                ' When rolling these dice, add 1 to the die roll. You may not'
+                ' use these dice to use %s.'
                 % (self.hero.NAME, self.NAME, self.required_roll, self.NAME))
 
     def _use(self, die):
@@ -60,6 +60,12 @@ class PushThroughThePain(MajorPower):
 
                 # Cant use dice drawn by PTTP to use PTTP
                 die.temp_roll_type_restriction = {'MAJOR_POWER'}
+
+                # Can only use dice drawn by PTTP on the celt
+                die.temp_dice_action_restriction = temp_dice_action_restriction
+
+                # Add one to every die roll
+                die.modifier += 1
 
         return result
 
