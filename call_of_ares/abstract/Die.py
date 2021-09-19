@@ -27,17 +27,27 @@ class Die(Consumable):
         self.temp_roll_type_restriction = {}
         self.graphic = None
         self.is_set = False
+        self.BASE_MODIFIER = 0
 
     def get_description(self):
-        uses_str = ('Any action' if self.NAME == 'PINK'
-                    else ', '.join(self.get_valid_roll_types()))
-        return ('%s Die\n'
+        valid_roll_types = self.get_valid_roll_types()
+        uses_str = ('Any action' if len(valid_roll_types) == 7
+                    else ', '.join(valid_roll_types))
+        mod_sign = '+' if self.modifier > 0 else ''
+        mod_str = ('\nModifier: %s%i' % (mod_sign, self.modifier)
+                   if (not self.modifier == self.BASE_MODIFIER
+                       or not self.modifier == 0)
+                   else '')
+        asterisks = (' (*)' if (hasattr(self, 'temp_dice_action_restriction'))
+                     else '')
+        return ('%s Die%s\n'
                 '\n'
                 'Uses:\n'
                 '%s\n'
                 '\n'
-                'Income: $%i'
-                % (self.NAME, uses_str, self.MONEY))
+                'Income: $%i\n'
+                '%s'
+                % (self.NAME, asterisks, uses_str, self.MONEY, mod_str))
 
     def link_graphic(self):
         self.graphic = DieGraphic(self)
@@ -98,7 +108,13 @@ class Die(Consumable):
         if self in self.player.get_valid_dice(lambda x: True):
             self.is_set = False
             self.set_value(None)
-            self.temp_roll_type_restriction = {}
+            self.modifier = self.BASE_MODIFIER
+
+            # If we were given a temporary dice action restriction function
+            # (which  only the Celt does right now), clear it.
+            if hasattr(self, 'temp_dice_action_restriction'):
+                del self.temp_dice_action_restriction
+            self.temp_roll_type_restriction = {}  # only CELT does this too
 
             if result in [0, 1]:  # succes
                 mv_to = 'USED'
@@ -276,11 +292,13 @@ class Die(Consumable):
         other.set_value(self.value)
         other.spend_for = self.spend_for
         other.is_being_used = self.is_being_used
+        other.modifier = (other.BASE_MODIFIER
+                          + (self.modifier - self.BASE_MODIFIER))
 
     def get_valid_roll_types(self):
         roll_types = copy.copy(self.BASE_VALID_ROLL_TYPES)
-        if not self.player.used_wild_move:
-            roll_types.add('MOVE')
+        if not self.player.used_wild_move and 'MOVE' not in roll_types:
+            roll_types.append('MOVE')
         for item in self.temp_roll_type_restriction:
             if item in roll_types:
                 roll_types.remove(item)
@@ -292,8 +310,8 @@ class Die(Consumable):
         :param action:
         :return:
         """
-        if hasattr(self.player, 'temp_dice_action_restriction'):
-            is_special_restricted = self.player.temp_dice_action_restriction(action)
+        if hasattr(self, 'temp_dice_action_restriction'):
+            is_special_restricted = self.temp_dice_action_restriction(action)
         else:
             is_special_restricted = False
 

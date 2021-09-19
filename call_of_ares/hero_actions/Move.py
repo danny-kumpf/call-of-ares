@@ -57,7 +57,7 @@ class Move(DiceAction):
             self.master.board.remove(origin, self.hero)
             self.master.board.add(destination, self.hero)
             self.ui.display_move(self.hero, origin, destination)
-            if (
+            if (  # TODO: This logic is subject to future bugs.
                 die is not None
                 and self.roll_type not in die.BASE_VALID_ROLL_TYPES
                 and self.roll_type in die.get_valid_roll_types()
@@ -86,7 +86,3 @@ class Move(DiceAction):
 
         valid = obstruction is None
         return valid, obstruction
-
-    # def link_graphic(self):
-    #     self.graphic = self.hero.hero_card_graphic.move
-    #     self.graphic.game_obj = self

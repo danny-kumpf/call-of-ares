@@ -8,5 +8,5 @@ class RedDie(Die):
         self.MONEY = 2
         self.set_text()
         self.modifier = 0
-        self.BASE_VALID_ROLL_TYPES = {'ATTACK'}
+        self.BASE_VALID_ROLL_TYPES = ['ATTACK']
         self.link_graphic()
