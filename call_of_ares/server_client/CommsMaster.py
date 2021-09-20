@@ -30,6 +30,7 @@ class CommsMaster:
 
         # Game options
         self.turn_timer = None
+        self.increment = None
         self.n_players = None
 
         # For loading from the server
@@ -120,8 +121,9 @@ class CommsMaster:
         self.seed = float(split_msg[1])
         self.n_players = int(split_msg[2])
         self.turn_timer = None if split_msg[3] == 'None' else float(split_msg[3])
+        self.increment = float(split_msg[4])
 
-        if len(split_msg) > 4:
+        if len(split_msg) > 5:
             # We were given an input log to load
             self.input_log = split_msg[-1].split(',')
 

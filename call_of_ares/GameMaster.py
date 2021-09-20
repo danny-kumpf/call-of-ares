@@ -50,6 +50,7 @@ from call_of_ares.heroes.Samurai import Samurai
 from call_of_ares.heroes.Centurion import Centurion
 from call_of_ares.heroes.Mongol import Mongol
 from call_of_ares.server_client.CommsMaster import CommsMaster
+from call_of_ares.misc.Timer import Timer
 import random
 from datetime import datetime
 import os
@@ -91,7 +92,7 @@ class GameMaster:
                 11: 9,
             }
         }
-        self.CENTER_CROWN_3P_POINTS = 5  # yay, hardcoded
+        self.CENTER_CROWN_3P_POINTS = 5
         self.N_CROWNS_BEFORE_VT = 4
         self.MONEY_CARRYOVER = 999
         self.VICTORY_TOKENS_TO_END = 6
@@ -113,8 +114,8 @@ class GameMaster:
         self.input_log = []
         self.playback_mode = None
         self.seed = None
-        self.TURN_TIMER = args.timer
-        self.N_PLAYERS = 4 if args.players is None else args.players
+        self.timer = Timer(self, args.timer, args.increment)
+        self.N_PLAYERS = args.players
         self.set_playback_mode(args)
 
         random.seed(self.seed)  # sets globally.
@@ -209,8 +210,6 @@ class GameMaster:
 
         self.player_idx = -1  # increments to zero in next_player()
 
-        self.turn_start = None
-
     def set_playback_mode(self, args):
         """
         Sets self.seed, self.save_name, self.input_log, self.playback_mode,
@@ -221,8 +220,10 @@ class GameMaster:
         if self.mode == 'MULTIPLAYER':
             self.player_number = self.comms_master.player_number
             self.seed = self.comms_master.seed
-            self.TURN_TIMER = self.comms_master.turn_timer
             self.N_PLAYERS = self.comms_master.n_players
+            self.timer = Timer(self,
+                               self.comms_master.turn_timer,
+                               self.comms_master.increment)
             if self.comms_master.input_log is not None:
                 self.input_log = self.comms_master.input_log
                 self.playback_mode = 'PLAYBACK'
@@ -444,7 +445,7 @@ class GameMaster:
 
     def activate_next_player(self):
         self.select_next_player(incr_round=True)
-        self.turn_start = time.time()
+        self.timer.new_turn()
 
     def create_artifact(self, tile):
         idx = random.randrange(len(self.artifact_deck))
@@ -639,17 +640,6 @@ class GameMaster:
     def items_are_hidden_for(self, player):
         return (self.mode == 'MULTIPLAYER'
                 and player is not self.player_list[self.player_number-1])
-
-    def turn_time_remaining(self):
-        """
-        Return the time remaining in the current turn, in seconds. A negative
-        value indicates that the turn has elapsed.
-        :return:
-        """
-        if self.TURN_TIMER is not None and self.turn_start is not None:
-            return self.TURN_TIMER - (time.time() - self.turn_start)
-        else:
-            return None
 
     def add_resolving(self, action):
         """

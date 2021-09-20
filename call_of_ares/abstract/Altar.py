@@ -24,6 +24,7 @@ class Altar(Consumable):
         self.player.used_altars.append(self)
         self.is_hidden = False
         self.ui.display_consume(self)
+        self.master.timer.add_increment()
 
     def link_graphic(self, board_path, unused_path, used_path):
         self.graphic = BoardObjectGraphic(

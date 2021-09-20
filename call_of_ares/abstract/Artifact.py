@@ -20,11 +20,13 @@ class Artifact(Consumable):
         pass
 
     def consume(self):
+        # this if... because of viking? not sure
         if self in self.player.artifacts and self not in self.player.used_artifacts:
             self.player.artifacts.remove(self)
             self.player.used_artifacts.append(self)
             self.is_hidden = False
             self.ui.display_consume(self)
+        self.master.timer.add_increment()
 
     def link_graphic(self, unused_img_path, used_img_path):
         sprite_path = os.path.join(self.GRAPHIC_DIR, 'artifact.png')

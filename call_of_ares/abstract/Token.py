@@ -19,9 +19,8 @@ class Token(Consumable):
         self.set_text()
         self.ui.display_consume(self, n)
         if self.num_left <= 0:
-            #self.player.tokens.remove(self)
             self.is_restricted = True
-            #del self
+        self.master.timer.add_increment()
 
     def set_text(self):
         self.text = 'Use %s (%i remaining)' % (self.NAME, self.num_left)

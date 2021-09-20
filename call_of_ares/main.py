@@ -40,19 +40,31 @@ if __name__ == '__main__':
         metavar='<file>',
         type=str,
         help='(Single player only) Load the game log with the given file name'
-             ' (from game_logs directory).')
+             ' (from game_logs directory). Controlled by the server in'
+             ' multiplayer mode')
+    parser.add_argument(
+        '--players',
+        metavar='<int>',
+        type=int,
+        default=3,
+        help='(Single player only) Number of players in the game. Default 3. '
+             'Controlled by the server in multiplayer mode.')
     parser.add_argument(
         '--timer',
         metavar='<float>',
         type=float,
         help='(Single player only) Turn timer duration in seconds. Default is '
-             'no timer. For multiplayer, turn timer is controlled by the server')
+             'no timer. Controlled by the server in multiplayer mode')
     parser.add_argument(
-        '--players',
-        metavar='<int>',
-        type=int,
-        help='(Single player only) Number of players in the game. Default 4. '
-             'For multiplayer, number of players is controlled by the server.')
+        '--increment',
+        metavar='<float>',
+        type=float,
+        default=3.0,
+        help='(Single player only) How many seconds players gain after'
+             ' succeeding a roll, failing a roll, or using a'
+             ' blessing/token/artifact/altar. Default 3.0. Has no effect if'
+             ' --timer arg not specified. Controlled by the server in'
+             ' multiplayer mode.')
     args = parser.parse_args()
     parser.print_help()
 

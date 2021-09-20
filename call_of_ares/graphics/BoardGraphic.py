@@ -322,7 +322,7 @@ class BoardGraphic(Graphical):
         Update the turn timer display on the screen
         :return:
         """
-        timer_str = self.turn_timer_to_str()
+        timer_str = self.master.timer.to_string()
         if timer_str is not None and timer_str != self.last_timer_str:
             self.last_timer_str = timer_str
             text_surface = self.target_font.render(
@@ -333,21 +333,6 @@ class BoardGraphic(Graphical):
             self.overlay_layer.blit(self.text_bg, (10, 10))
             self.overlay_layer.blit(text_surface, (10, 10))
             self.redraw()
-
-    def turn_timer_to_str(self):
-        """
-        Return a string representation of time remaining for the turn
-        :return:
-        """
-        remaining = self.master.turn_time_remaining()
-        if remaining is None:
-            return None
-        else:
-            remaining = int(remaining) + 1
-            remaining = max(remaining, 0)
-            minutes = remaining//60
-            seconds = remaining - 60*minutes
-            return '%02d:%02d' % (minutes, seconds)
 
     def draw_active_player_outline(self):
         # Note: don't really need to clear the layer first; all the outlines
