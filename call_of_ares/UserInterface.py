@@ -74,6 +74,7 @@ class UserInterface:
         )
         self.active_prompt_list = []
         self.latest_info = None
+        self.SPECIAL_INPUTS = {'!MINOR', '!PAUSE', '!RESUME', '!RESET', '!TIMEOUT'}
 
     def flush_input(self):
         """
@@ -135,7 +136,9 @@ class UserInterface:
                     mutable = ['!NO_INPUT']
                     other_input_thread = threading.Thread(
                         target=self.master.comms_master.get_other_player_input,
-                        args=(mutable,))
+                        args=(mutable,),
+                        daemon=True
+                    )
                     other_input_thread.start()
                     while mutable[0] == '!NO_INPUT':
                         for event in pygame.fastevent.get():
@@ -155,6 +158,7 @@ class UserInterface:
                 self.master.input_idx += 1
             else:
                 # We've hit the end of the logged inputs.
+                self.master.timer.reset()  # clear any added increments
                 self.master.playback_mode = 'LIVE'
                 raw_input = self.get_raw_input(prompt_str)
 
@@ -175,8 +179,6 @@ class UserInterface:
         sys.stdout.flush()
         user_input = ''
         while True:
-
-            # Get inputs from mouse selections
             for event in pygame.fastevent.get():
                 if event.type == pygame.MOUSEMOTION:
                     self.master.grm.on_hover(event.pos)
@@ -220,8 +222,7 @@ class UserInterface:
                     user_input += new_chars
                     print(new_chars, end='', flush=True)
 
-            remaining = self.master.turn_time_remaining()
-            if remaining is not None and remaining < 0:
+            if self.master.timer.is_elapsed():
                 print("\n\n** TURN TIMEOUT **")
                 user_input = '!TIMEOUT'
                 break
@@ -666,14 +667,15 @@ class UserInterface:
         :param user_input:
         :param cancel_effect:
         :return:
-            None if the action is cancelled or times out
+            None if the action is cancelled or it times out
             Otherwise, its an integer index into the valid_inputs list
+            NOTE: returning None here will cause the player to END TURN if
+                  cancel_effect=='FORCE'. This is how timeouts are handled.
         """
-        # Temporary hack.
-        if user_input == '!MINOR':
-            player = self.master.active_player
-            if player is not None:
-                player.only_minors = not player.only_minors
+        if user_input in self.SPECIAL_INPUTS:
+            self.handle_special_input(user_input)
+        if user_input == '!TIMEOUT':
+            return None
 
         try:
             # For valid selections, return the user selection.
@@ -684,9 +686,6 @@ class UserInterface:
                 validated_input = int(user_input)
 
         except (ValueError, AssertionError):
-            if user_input == '!TIMEOUT':
-                return None
-
             if self.is_info_request(user_input):
                 self.handle_info_request()
                 return calling_fn(*args)
@@ -714,6 +713,19 @@ class UserInterface:
                 # Invalid selection, but no effect of cancelling
                 validated_input = None
         return validated_input
+
+    def handle_special_input(self, user_input):
+        if user_input == '!MINOR':
+            player = self.master.active_player
+            if player is not None:
+                player.only_minors = not player.only_minors
+        elif user_input == '!PAUSE':
+            self.master.timer.pause()
+        elif user_input == '!RESUME':
+            self.master.timer.resume()
+        elif user_input == '!RESET':
+            self.master.timer.reset()
+        # Note: !TIMEOUT handled separately
 
     def is_info_request(self, user_input):
         return user_input.lower() in {'info', 'i'}

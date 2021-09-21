@@ -16,9 +16,12 @@ class PurchaseDice(Action):
         self.PHASE = 'PLAYER_ACTION'
         self.text = 'Purchase Dice (ends turn)'
         self.link_graphic()
+        self.allow_cancel = True
 
     def _use(self):
-        validated_input = self.ui.prompt_confirm_permanent_effect(self)
+        validated_input = (1 if not self.allow_cancel
+                           else self.ui.prompt_confirm_permanent_effect(self))
+
         if validated_input == 1:
             self.player.enter_purchase_phase()
             while self.player.money > 0:
@@ -35,8 +38,10 @@ class PurchaseDice(Action):
                 if validated_input is not None:
                     purchase_actions[validated_input].use()
                 else:
+                    # Either the player chose to end, or it timed out
                     break
 
+            self.allow_cancel = True  # resets each turn
             self.player.end_turn()
 
     def validity_fn(self, action):
@@ -53,6 +58,9 @@ class PurchaseDice(Action):
     def link_graphic(self):
         self.graphic = self.master.grm.left_panel[self.player.index].children['store'][0]
         self.graphic.game_obj = self
+
+    def dont_allow_cancel(self):
+        self.allow_cancel = False
 
     @staticmethod
     def input_for(idx, action):

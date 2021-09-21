@@ -11,15 +11,33 @@ if __name__ == '__main__':
         help='Load the game log with the given file name (from server_game_logs'
              ' directory). All newly-connecting players will load the game.')
     parser.add_argument(
-        '--timer',
-        metavar='<float>',
-        type=float,
-        help='Set the turn timer to this number of seconds.')
-    parser.add_argument(
         '--players',
         metavar='<int>',
         type=int,
-        help='Set the number of players (3 or 4)')
+        default=3,
+        help='Set the number of players (3 or 4). Default 3.')
+    parser.add_argument(
+        '--timer',
+        metavar='<float>',
+        type=float,
+        help='Set the turn timer to this number of seconds. Default is no'
+             ' timer.')
+    parser.add_argument(
+        '--increment',
+        metavar='<float>',
+        type=float,
+        default=3.0,
+        help='How much time players gain after succeeding a roll, failing a '
+             'roll, or using a blessing/token/artifact/altar. Default 3.0. No'
+             ' effect if --timer arg is not specified.')
+    parser.add_argument(
+        '--grace',
+        metavar='<float>',
+        type=float,
+        default=10.0,
+        help='Grace period (in seconds) added to the clock upon entering the'
+             ' dice shop, whether by choice or after a turn timeout. Default'
+             ' 10.0. No effect if --timer arg is not specified.')
     args = parser.parse_args()
     parser.print_help()
 

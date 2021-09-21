@@ -18,6 +18,7 @@ class Blessing(Consumable):
         self.player.blessings.remove(self)
         self.player.used_blessings.append(self)
         self.ui.display_consume(self)
+        self.master.timer.add_increment()
 
     def link_graphic(self, file_name):
         sprite_path = os.path.join(

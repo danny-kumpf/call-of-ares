@@ -50,6 +50,7 @@ from call_of_ares.heroes.Samurai import Samurai
 from call_of_ares.heroes.Centurion import Centurion
 from call_of_ares.heroes.Mongol import Mongol
 from call_of_ares.server_client.CommsMaster import CommsMaster
+from call_of_ares.misc.Timer import Timer
 import random
 from datetime import datetime
 import os
@@ -91,7 +92,7 @@ class GameMaster:
                 11: 9,
             }
         }
-        self.CENTER_CROWN_3P_POINTS = 5  # yay, hardcoded
+        self.CENTER_CROWN_3P_POINTS = 5
         self.N_CROWNS_BEFORE_VT = 4
         self.MONEY_CARRYOVER = 999
         self.VICTORY_TOKENS_TO_END = 6
@@ -113,8 +114,8 @@ class GameMaster:
         self.input_log = []
         self.playback_mode = None
         self.seed = None
-        self.TURN_TIMER = args.timer
-        self.N_PLAYERS = 4 if args.players is None else args.players
+        self.timer = Timer(self, args.timer, args.increment, args.grace)
+        self.N_PLAYERS = args.players
         self.set_playback_mode(args)
 
         random.seed(self.seed)  # sets globally.
@@ -209,8 +210,6 @@ class GameMaster:
 
         self.player_idx = -1  # increments to zero in next_player()
 
-        self.turn_start = None
-
     def set_playback_mode(self, args):
         """
         Sets self.seed, self.save_name, self.input_log, self.playback_mode,
@@ -221,8 +220,11 @@ class GameMaster:
         if self.mode == 'MULTIPLAYER':
             self.player_number = self.comms_master.player_number
             self.seed = self.comms_master.seed
-            self.TURN_TIMER = self.comms_master.turn_timer
             self.N_PLAYERS = self.comms_master.n_players
+            self.timer = Timer(self,
+                               self.comms_master.turn_timer,
+                               self.comms_master.increment,
+                               self.comms_master.grace_period)
             if self.comms_master.input_log is not None:
                 self.input_log = self.comms_master.input_log
                 self.playback_mode = 'PLAYBACK'
@@ -291,55 +293,60 @@ class GameMaster:
         self.board.add(hero.position, hero)
 
     def start_game(self, test=False):
-        self.ui.display_start_message()
-        if not test:
-            # This is a real game, not a test game. Add players and draft heroes
-
-            # Wait until all players are connected
-            if self.mode == 'MULTIPLAYER':
-                self.comms_master.wait_for_players()
-            else:
-                self.ui.display_singleplayer()
-
-            # Have the players name themselves
-            self.get_player_names()
-
-            # Create crowns and show the board. Need all players before calling
-            self.board.add_all_crowns()
-            self.grm.board.redraw_entities()
-
-            # Have the players draft heroes
-            self.draft_heroes()
-
-            # Have the players place their heroes in their start locations
-            self.spawn_all_heroes()
-
-        else:
-            # This is a test game. Assume all heroes are added already.
-            self.board.add_all_crowns()  # need all players before calling
-            self.grm.board.redraw_entities()
-
-        # Display available blessings
-        self.refresh_blessings()
-
-        # Have every player draw their first set of dice
-        for player in self.player_list:
-            player.draw_dice(4)
-
-        # Get the first player
-        self.player_idx = -1
-        self.activate_next_player()
-
         # Perform the game loop
-        while not self.game_end:
-            self.execute_one_round()
+        try:
+            self.ui.display_start_message()
+            if not test:
+                # This is a real game, not a test game. Add players and draft heroes
 
-        self.determine_winner()
-        self.ui.display_game_end()
+                # Wait until all players are connected
+                if self.mode == 'MULTIPLAYER':
+                    self.comms_master.wait_for_players()
+                else:
+                    self.ui.display_singleplayer()
 
-        # Just continue indefinitely after the official end, because why not.
-        while True:
-            self.execute_one_round()
+                # Have the players name themselves
+                self.get_player_names()
+
+                # Create crowns and show the board. Need all players before calling
+                self.board.add_all_crowns()
+                self.grm.board.redraw_entities()
+
+                # Have the players draft heroes
+                self.draft_heroes()
+
+                # Have the players place their heroes in their start locations
+                self.spawn_all_heroes()
+
+            else:
+                # This is a test game. Assume all heroes are added already.
+                self.board.add_all_crowns()  # need all players before calling
+                self.grm.board.redraw_entities()
+
+            # Display available blessings
+            self.refresh_blessings()
+
+            # Have every player draw their first set of dice
+            for player in self.player_list:
+                player.draw_dice(4)
+
+            # Get the first player
+            self.player_idx = -1
+            self.activate_next_player()
+
+            while not self.game_end:
+                self.execute_one_round()
+
+            self.determine_winner()
+            self.ui.display_game_end()
+
+            # Just continue indefinitely after the official end, because why not.
+            while True:
+                self.execute_one_round()
+
+        except:
+            self.comms_master.client.close()  # sends ConnectionResetError
+            raise
 
     def get_player_names(self):
         # Get four player names
@@ -432,8 +439,12 @@ class GameMaster:
                                      self.action_validity,
                                      cancel_effect='FORCE')
             if action is None:  # turn timed out
-                self.active_player.end_turn()
-                break
+                # Timeout while not in store. Force a switch to the store.
+                self.active_player.purchase_dice.dont_allow_cancel()
+                action = self.active_player.purchase_dice
+
+                # Note: If we timeout while in the store, we'll immediately end
+                #       turn. We won't end up here. So don't have to check that.
 
             action.use()
             if self.playback_mode == 'LIVE':
@@ -444,7 +455,7 @@ class GameMaster:
 
     def activate_next_player(self):
         self.select_next_player(incr_round=True)
-        self.turn_start = time.time()
+        self.timer.reset()
 
     def create_artifact(self, tile):
         idx = random.randrange(len(self.artifact_deck))
@@ -639,17 +650,6 @@ class GameMaster:
     def items_are_hidden_for(self, player):
         return (self.mode == 'MULTIPLAYER'
                 and player is not self.player_list[self.player_number-1])
-
-    def turn_time_remaining(self):
-        """
-        Return the time remaining in the current turn, in seconds. A negative
-        value indicates that the turn has elapsed.
-        :return:
-        """
-        if self.TURN_TIMER is not None and self.turn_start is not None:
-            return self.TURN_TIMER - (time.time() - self.turn_start)
-        else:
-            return None
 
     def add_resolving(self, action):
         """

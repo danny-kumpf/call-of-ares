@@ -55,10 +55,10 @@ class Die(Consumable):
     def _use(self, roll_types=None, use_for=None):
         """
 
-        :param roll_types: (set of str)
+        :param roll_types: (list of str)
             What roll types we can use the die for. The player will be prompted.
             MOVE, ATTACK, SEARCH_ARTIFACT, SEARCH_CROWN, MINOR_POWER,
-            SEARCH_ALTAR, or MAJOR_POWER
+            SEARCH_ALTAR, or MAJOR_POWER. Only use this arg for transmuters.
         :param use_for:
             An Action object. The die will be used for this action. roll_types
             is not used if this arg is not None.
@@ -154,6 +154,9 @@ class Die(Consumable):
         roll = min(6, self.value + self.modifier)
         self.is_set = False    # Sets only stay for a SINGLE roll
         self.roll_type = None  # this is only set during a roll
+
+        # Only after all the recursive calls are done, add an increment
+        self.master.timer.add_increment()
 
         return roll, success
 
