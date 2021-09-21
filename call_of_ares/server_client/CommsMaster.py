@@ -1,4 +1,5 @@
 import socket
+import struct
 
 
 class CommsMaster:
@@ -31,6 +32,7 @@ class CommsMaster:
         # Game options
         self.turn_timer = None
         self.increment = None
+        self.grace_period = None
         self.n_players = None
 
         # For loading from the server
@@ -45,6 +47,7 @@ class CommsMaster:
         try:
             self.client.settimeout(2)
             self.client.connect(self.ADDR)
+            self.set_up_ConnectionResetError()
             self.client.settimeout(None)
             intro_msg = self.receive_message()
             self.parse_intro_message(intro_msg)
@@ -122,8 +125,25 @@ class CommsMaster:
         self.n_players = int(split_msg[2])
         self.turn_timer = None if split_msg[3] == 'None' else float(split_msg[3])
         self.increment = float(split_msg[4])
+        self.grace_period = float(split_msg[5])
 
-        if len(split_msg) > 5:
+        if len(split_msg) > 6:
             # We were given an input log to load
             self.input_log = split_msg[-1].split(',')
+
+    def set_up_ConnectionResetError(self):
+        """
+        This set of lines makes it so that if we call self.client.close(), a
+        ConnectionResetError will be sent to the server. For some reason,
+        closing out of the pygame window was not causing the
+        ConnectionResetError to be sent, and so the server wasn't recognizing
+        that it should be trying to reconnect the player.
+        https://stackoverflow.com/questions/
+            6439790/sending-a-reset-in-tcp-ip-socket-connection/6440364#6440364
+        :return:
+        """
+        l_onoff = 1
+        l_linger = 0
+        self.client.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER,
+                               struct.pack('ii', l_onoff, l_linger))
 

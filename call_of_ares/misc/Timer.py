@@ -2,7 +2,7 @@ import time
 
 
 class Timer:
-    def __init__(self, master, sec_per_turn=None, increment=3):
+    def __init__(self, master, sec_per_turn=None, increment=3, grace_period=10.0):
         """
         Handles the turn timer
         """
@@ -30,7 +30,10 @@ class Timer:
         # have we been paused this turn?
         self.paused_for = 0
 
-    def new_turn(self):
+        # Set the minimum time a player should get for the shopping phase
+        self.min_shop_time = grace_period
+
+    def reset(self):
         """
         Call this fn to start a new turn and reset the timer
         :return:
@@ -90,3 +93,16 @@ class Timer:
             minutes = remaining//60
             seconds = remaining - 60*minutes
             return '%02d:%02d' % (minutes, seconds)
+
+    def add_time_for_shopping(self):
+        """
+        Add min_shop_time to the clock
+        :return:
+        """
+        self.accumulated_incr += self.min_shop_time
+
+        # The code below does not add time if you already had > min_shop_time
+        # left when you entered the shop. But that creates bad incentives.
+        # rem = self.get_remaining()
+        # if rem <= self.min_shop_time:
+        #     self.accumulated_incr += (self.min_shop_time - rem)

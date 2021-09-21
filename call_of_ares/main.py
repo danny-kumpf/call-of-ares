@@ -65,6 +65,15 @@ if __name__ == '__main__':
              ' blessing/token/artifact/altar. Default 3.0. Has no effect if'
              ' --timer arg not specified. Controlled by the server in'
              ' multiplayer mode.')
+    parser.add_argument(
+        '--grace',
+        metavar='<float>',
+        type=float,
+        default=10.0,
+        help='(Single player only) Grace period (in seconds) added to the clock'
+             ' upon entering the dice shop, whether by choice or after a turn'
+             ' timeout. Default 10.0. Has no effect if --timer arg not'
+             ' specified. Controlled by the server in multiplayer mode.')
     args = parser.parse_args()
     parser.print_help()
 
@@ -124,7 +133,9 @@ if __name__ == '__main__':
             game.add_hero('Dennis', d1)
             game.add_hero('Dennis', d2)
 
-    game_thread = threading.Thread(target=main_game_thread, args=(game, test))
+    game_thread = threading.Thread(target=main_game_thread,
+                                   args=(game, test),
+                                   daemon=True)
     game_thread.start()
     exited = False
 
@@ -139,4 +150,5 @@ if __name__ == '__main__':
                 pygame.fastevent.post(event)
 
     pygame.quit()
-    #sys.exit()
+    #game_thread.join()
+    sys.exit()

@@ -58,7 +58,7 @@ class Player:
         for d in spent_pool:
             self.add_die(d)
 
-        self.player_actions = [PurchaseDice(self)]
+        self.purchase_dice = PurchaseDice(self)
 
         # Blessings can give these
         self.upgrade_discount = 0
@@ -190,7 +190,7 @@ class Player:
                 + self.artifacts
                 + self.tokens
                 + self.altars
-                + self.player_actions
+                + [self.purchase_dice]
                 + self.purchase_actions)
 
     def get_valid_actions(self, validity_fn):
@@ -290,6 +290,9 @@ class Player:
         self.money += self.calculate_money()
         self.in_purchase_phase = True
         self.ui.display_discount_and_money(self)
+
+        # Make sure we have some minimum amount of time for shopping
+        self.master.timer.add_time_for_shopping()
 
     def calculate_money(self):
         """

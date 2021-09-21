@@ -74,7 +74,7 @@ class UserInterface:
         )
         self.active_prompt_list = []
         self.latest_info = None
-        self.SPECIAL_INPUTS = {'!MINOR', '!PAUSE', '!RESUME', '!TIMEOUT'}
+        self.SPECIAL_INPUTS = {'!MINOR', '!PAUSE', '!RESUME', '!RESET', '!TIMEOUT'}
 
     def flush_input(self):
         """
@@ -136,7 +136,9 @@ class UserInterface:
                     mutable = ['!NO_INPUT']
                     other_input_thread = threading.Thread(
                         target=self.master.comms_master.get_other_player_input,
-                        args=(mutable,))
+                        args=(mutable,),
+                        daemon=True
+                    )
                     other_input_thread.start()
                     while mutable[0] == '!NO_INPUT':
                         for event in pygame.fastevent.get():
@@ -156,6 +158,7 @@ class UserInterface:
                 self.master.input_idx += 1
             else:
                 # We've hit the end of the logged inputs.
+                self.master.timer.reset()  # clear any added increments
                 self.master.playback_mode = 'LIVE'
                 raw_input = self.get_raw_input(prompt_str)
 
@@ -176,8 +179,6 @@ class UserInterface:
         sys.stdout.flush()
         user_input = ''
         while True:
-
-            # Get inputs from mouse selections
             for event in pygame.fastevent.get():
                 if event.type == pygame.MOUSEMOTION:
                     self.master.grm.on_hover(event.pos)
@@ -722,6 +723,8 @@ class UserInterface:
             self.master.timer.pause()
         elif user_input == '!RESUME':
             self.master.timer.resume()
+        elif user_input == '!RESET':
+            self.master.timer.reset()
         # Note: !TIMEOUT handled separately
 
     def is_info_request(self, user_input):

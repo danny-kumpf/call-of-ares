@@ -41,6 +41,7 @@ class Server:
         self.n_players = args.players
         self.turn_timer = args.timer
         self.increment = args.increment
+        self.grace_period = args.grace
 
         # This overwrites save_name, seed, and input log if necessary
         if args.load is not None:
@@ -76,6 +77,7 @@ class Server:
         try:
             msg = client.recv(length).decode(self.FORMAT)
         except ConnectionResetError:
+            print('*** CONNECTION RESET ERROR ENCOUNTERED ***')
             msg = self.DISCONNECT_MESSAGE
         return msg
 
@@ -223,7 +225,8 @@ class Server:
                         str(self.seed),
                         str(self.n_players),
                         str(self.turn_timer),
-                        str(self.increment)]
+                        str(self.increment),
+                        str(self.grace_period)]
 
         if len(self.input_log) > 0:
             # The game is in progress and we're connecting a player. We need

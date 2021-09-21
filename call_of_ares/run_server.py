@@ -20,14 +20,24 @@ if __name__ == '__main__':
         '--timer',
         metavar='<float>',
         type=float,
-        help='Set the turn timer to this number of seconds.')
+        help='Set the turn timer to this number of seconds. Default is no'
+             ' timer.')
     parser.add_argument(
         '--increment',
         metavar='<float>',
         type=float,
         default=3.0,
         help='How much time players gain after succeeding a roll, failing a '
-             'roll, or using a blessing/token/artifact/altar')
+             'roll, or using a blessing/token/artifact/altar. Default 3.0. No'
+             ' effect if --timer arg is not specified.')
+    parser.add_argument(
+        '--grace',
+        metavar='<float>',
+        type=float,
+        default=10.0,
+        help='Grace period (in seconds) added to the clock upon entering the'
+             ' dice shop, whether by choice or after a turn timeout. Default'
+             ' 10.0. No effect if --timer arg is not specified.')
     args = parser.parse_args()
     parser.print_help()
 
