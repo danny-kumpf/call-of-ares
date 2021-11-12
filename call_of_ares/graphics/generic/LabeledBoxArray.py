@@ -1,7 +1,6 @@
-from call_of_ares.graphics.Graphical import Graphical
-from call_of_ares.graphics.BoxArray import BoxArray
-from call_of_ares.graphics.BoxWithText import BoxWithText
-from call_of_ares.graphics.GroupOfGraphics import GroupOfGraphics
+from call_of_ares.graphics.generic.Graphical import Graphical
+from call_of_ares.graphics.generic.BoxArray import BoxArray
+from call_of_ares.graphics.generic.BoxWithText import BoxWithText
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame

@@ -1,13 +1,11 @@
 from call_of_ares.graphics.LeftPanelGroup import LeftPanelGroup
-from call_of_ares.graphics.BoxParagraph import BoxParagraph
+from call_of_ares.graphics.generic.BoxParagraph import BoxParagraph
 from call_of_ares.graphics.BoardGraphic import BoardGraphic
 from call_of_ares.graphics.HeroDraftGraphic import HeroDraftGraphic
-from call_of_ares.graphics.Graphical import Graphical
+from call_of_ares.graphics.generic.Graphical import Graphical
 from call_of_ares.graphics.conversions import Coordinate
 from call_of_ares.altars.HealAltar import HealAltar
-from call_of_ares.graphics.GroupOfGraphics import GroupOfGraphics
 import call_of_ares.graphics.graphics_constants as gc
-import copy
 import numpy as np
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"

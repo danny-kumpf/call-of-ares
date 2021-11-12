@@ -1,4 +1,4 @@
-from call_of_ares.graphics.OutlinedBox import OutlinedBox
+from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame

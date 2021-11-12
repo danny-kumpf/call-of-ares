@@ -1,11 +1,9 @@
-from call_of_ares.graphics.OutlinedBox import OutlinedBox
-from call_of_ares.graphics.BoxWithText import BoxWithText
-from call_of_ares.graphics.BoxWithImage import BoxWithImage
-from call_of_ares.graphics.BoxArray import BoxArray
+from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
+from call_of_ares.graphics.generic.BoxWithText import BoxWithText
+from call_of_ares.graphics.generic.BoxArray import BoxArray
 import call_of_ares.graphics.graphics_constants as gc
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
-import pygame
 
 
 class DicePurchaseIcon(BoxArray):
