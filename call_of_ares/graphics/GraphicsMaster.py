@@ -23,7 +23,7 @@ class GraphicsMaster(Graphical):
         self.master = master
         size = (1600, 863)
         display = pygame.display.set_mode(size)
-        super().__init__(self, size=size)
+        super().__init__(size=size)
         self.image = display
 
         # Some constants
@@ -279,12 +279,11 @@ class GraphicsMaster(Graphical):
 
             self.clear_hover()
             text_box = BoxParagraph(
-                self,
                 size=self.HOVER_BOX_SZ,
-                color=self.WHITE,
+                color=gc.WHITE,
                 text=obj.get_description(),
                 text_sz=15,
-                text_clr=self.BLACK
+                text_clr=gc.BLACK
             )
             blit_pos = list(pos)
             if blit_pos[0] + self.HOVER_BOX_SZ[0] > self.LEFT_PANEL_RECT[2]:
@@ -368,7 +367,7 @@ class GraphicsMaster(Graphical):
 
     def display_resolving(self, action):
         if action.graphic is not None:
-            action.graphic.highlight(self.ORANGE)
+            action.graphic.highlight(gc.ORANGE)
 
     def not_resolving(self, action):
         if action.graphic is not None:

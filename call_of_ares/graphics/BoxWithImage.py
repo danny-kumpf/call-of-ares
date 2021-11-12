@@ -6,12 +6,11 @@ import pygame
 
 class BoxWithImage(OutlinedBox):
     """
-    Outlined box that contains a single line of centered text
+    Outlined box that contains an image loaded from file
     """
-    def __init__(self, grm, size, img_path, border_w=4, border_clr=(0, 0, 0),
+    def __init__(self, size, img_path, border_w=4, border_clr=(0, 0, 0),
                  game_obj=None, color=(255, 255, 255)):
         super().__init__(
-            grm,
             size,
             color=color,  # will be totally covered, unless transparency
             border_w=border_w,

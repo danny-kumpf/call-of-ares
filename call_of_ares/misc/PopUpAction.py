@@ -20,7 +20,6 @@ class PopUpAction(Action):
 
     def link_grpahic(self):
         self.graphic = BoxWithText(
-            self.master.grm,
             size=(80, 65),
             color=(150, 150, 150),
             text=self.NAME,

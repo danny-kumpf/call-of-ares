@@ -2,6 +2,7 @@ from call_of_ares.graphics.Graphical import Graphical
 from call_of_ares.graphics.BoxWithText import BoxWithText
 from call_of_ares.graphics.BoxArray import BoxArray
 from call_of_ares.graphics.DicePurchaseIcon import DicePurchaseIcon
+import call_of_ares.graphics.graphics_constants as gc
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -9,10 +10,9 @@ import pygame
 
 class StoreGraphic(Graphical):
     def __init__(self, graphics_master, size, player_idx):
-        super().__init__(
-            graphics_master,
-            size=size
-        )
+        super().__init__(size=size)
+        self.grm = graphics_master
+        self.master = graphics_master.master
         self.game_obj = None
         self.player_idx = player_idx
 
@@ -26,12 +26,11 @@ class StoreGraphic(Graphical):
         self.HEADER_TEXT_SZ = 28
         header_rect = pygame.Rect(0, 0, self.size[0],
                                   self.HEADER_TEXT_SZ+5+2*self.BORDER_WIDTH)
-        header = BoxWithText(self.grm,
-                             size=header_rect[2:],
+        header = BoxWithText(size=header_rect[2:],
                              color=STORE_HEADER_CLR,
                              text='STORE (ENDS TURN)',
                              text_sz=self.HEADER_TEXT_SZ,
-                             text_clr=self.WHITE,
+                             text_clr=gc.WHITE,
                              border_w=self.BORDER_WIDTH)
         self.add_child('header', header, header_rect)
 
@@ -42,7 +41,6 @@ class StoreGraphic(Graphical):
             self.size[1] - (header_rect[1] + header_rect[3] - self.BORDER_WIDTH)
         )
         dice_store = BoxArray(
-            self.grm,
             size=dice_store_rect[2:],
             dimensions=(4, 3),
             color=(150, 150, 150),
@@ -52,7 +50,6 @@ class StoreGraphic(Graphical):
         self.add_child('dice_store', dice_store, dice_store_rect)
 
         money = BoxWithText(
-            grm=graphics_master,
             size=(60, 35),
             color=(255, 216, 0),
             text='0',

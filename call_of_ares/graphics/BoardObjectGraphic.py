@@ -9,7 +9,9 @@ import pygame
 class BoardObjectGraphic(Graphical):
     def __init__(self, game_obj, img_path, unused_img_path=None,
                  used_image_path=None):
-        super().__init__(game_obj.master.grm, size=(65, 65))
+        super().__init__(size=(65, 65))
+        self.grm = game_obj.master.grm
+        self.master = game_obj.master
         self.game_obj = game_obj
 
         self.base_image = pygame.image.load(img_path).convert_alpha()

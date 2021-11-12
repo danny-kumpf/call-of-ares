@@ -5,10 +5,9 @@ import pygame
 
 
 class BlessingGraphic(BoxWithImage):
-    def __init__(self, grm, size, img_path, border_w=4, border_clr=(0, 0, 0),
+    def __init__(self, size, img_path, border_w=4, border_clr=(0, 0, 0),
                  game_obj=None, color=(255, 255, 255)):
         super().__init__(
-            grm,
             size,
             img_path,
             border_w=border_w,

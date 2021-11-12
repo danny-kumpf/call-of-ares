@@ -10,10 +10,9 @@ class BoxArray(OutlinedBox):
     columns are configurable, as is space between items. When added, items are
     re-scaled to fit in their spot, with unchanged aspect ratio.
     """
-    def __init__(self, grm, size, dimensions, color, border_w=4,
+    def __init__(self, size, dimensions, color, border_w=4,
                  border_clr=(0, 0, 0), gap=10, game_obj=None):
         super().__init__(
-            grm,
             size,
             color,
             border_w=border_w,

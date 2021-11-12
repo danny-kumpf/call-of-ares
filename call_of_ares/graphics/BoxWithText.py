@@ -6,12 +6,12 @@ import pygame
 
 class BoxWithText(OutlinedBox):
     """
-    Outlined box that contains a single line of centered text
+    Outlined box that contains a single line of centered text. Text is auto-
+    scaled to fit.
     """
-    def __init__(self, grm, size, color, text, text_sz, text_clr, border_w=4,
+    def __init__(self, size, color, text, text_sz, text_clr, border_w=4,
                  border_clr=(0, 0, 0), game_obj=None):
         super().__init__(
-            grm,
             size,
             color,
             border_w=border_w,

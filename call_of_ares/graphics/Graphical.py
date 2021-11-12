@@ -1,4 +1,5 @@
 from call_of_ares.graphics.GroupOfGraphics import GroupOfGraphics
+import call_of_ares.graphics.graphics_constants as gc
 import copy
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
@@ -10,9 +11,7 @@ class Graphical:
     Abstract base class for graphical objects. These objects have image and
     size members.
     """
-    def __init__(self, graphics_master, size, game_obj=None):
-        self.grm = graphics_master
-        self.master = graphics_master.master
+    def __init__(self, size, game_obj=None):
         self.size = size  # subclasses override
         self.image = pygame.Surface(size).convert_alpha()  # subclasses override
         self.image.fill((0, 0, 0, 0))
@@ -30,13 +29,6 @@ class Graphical:
         # If False, we wont redraw children when they tell us to
         self.accepting_updates = True
 
-        # Constants
-        self.WHITE = (255, 255, 255)
-        self.BLACK = (0, 0, 0)
-        self.GREEN = (0, 255, 0)
-        self.ORANGE = (252, 116, 5)
-        self.LIGHTGRAY = (150, 150, 150)
-
     def create_pixel_map(self):
         for idx in range(self.size[0]):
             for jdx in range(self.size[1]):
@@ -50,7 +42,7 @@ class Graphical:
         self.is_highlighted = True
 
         if color is None:
-            color = self.GREEN
+            color = gc.GREEN
 
         OW = 7
         IW = 3
@@ -60,14 +52,14 @@ class Graphical:
             # Draw a corner-to-corner X. Black first, then colored
             pygame.draw.line(
                 self.highlight_layer,
-                self.BLACK,
+                gc.BLACK,
                 (0, 0),
                 (self.size[0], self.size[1]),
                 OW
             )
             pygame.draw.line(
                 self.highlight_layer,
-                self.BLACK,
+                gc.BLACK,
                 (self.size[0], 0),
                 (0, self.size[1]),
                 OW
@@ -90,7 +82,7 @@ class Graphical:
         # Draw the box outlines. Black first then colored.
         pygame.draw.rect(
             self.highlight_layer,
-            self.BLACK,
+            gc.BLACK,
             (0, 0, self.size[0], self.size[1]),
             (OW-1)*2+1
         )

@@ -16,23 +16,18 @@ class HeroCard(OutlinedBox):
     """
     def __init__(self, grm, hero, size=(180, 450)):
         super().__init__(
-            grm,
             size=size,
-            color=(255, 255, 255),  # base img gets fully overwritten
+            color=gc.WHITE,  # base img gets fully overwritten
             border_w=5
         )
+        self.grm = grm
+        self.master = grm.master
         if hero.player is not None:
             player_idx = self.master.player_list.index(hero.player)
             CARD_HEADER_CLR = gc.DARK_PLAYER_COLORS[player_idx]
         else:
             # Eg, for the hero draft
-            CARD_HEADER_CLR = (60, 60, 60)
-
-        # constants
-        CARD_BOX_CLR = (150, 150, 150)
-
-        WHITE = (255, 255, 255)
-        BLACK = (0, 0, 0)
+            CARD_HEADER_CLR = gc.DARK_GRAY
 
         self.game_obj = hero
         self.hero = hero
@@ -43,12 +38,11 @@ class HeroCard(OutlinedBox):
         self.HEADER_TEXT_SZ = 28
         header_rect = pygame.Rect(0, 0, self.size[0],
                                   self.HEADER_TEXT_SZ+5+2*self.INNER_BW)
-        header = BoxWithText(grm,
-                             size=header_rect[2:],
+        header = BoxWithText(size=header_rect[2:],
                              color=CARD_HEADER_CLR,
                              text='THE %s' % hero.NAME,
                              text_sz=self.HEADER_TEXT_SZ,
-                             text_clr=WHITE,
+                             text_clr=gc.WHITE,
                              border_w=self.BORDER_WIDTH)
         self.add_child('header', header, header_rect)
 
@@ -60,19 +54,18 @@ class HeroCard(OutlinedBox):
             TOP,
             (self.size[0]-2*self.BORDER_WIDTH+4*self.INNER_BW)//3,
             60)
-        life = LabeledBoxText(grm,
-                              size=life_rect[2:],
+        life = LabeledBoxText(size=life_rect[2:],
                               header_text='LIFE',
                               header_text_sz=16,
-                              header_text_clr=WHITE,
+                              header_text_clr=gc.WHITE,
                               header_clr=CARD_HEADER_CLR,
                               box_text='%i/%i' % (self.hero.BASE_HEALTH,
                                                   self.hero.BASE_HEALTH),
                               box_text_sz=32,
-                              box_text_clr=BLACK,
-                              box_clr=CARD_BOX_CLR,
+                              box_text_clr=gc.BLACK,
+                              box_clr=gc.LIGHT_GRAY,
                               border_w=self.INNER_BW,
-                              border_clr=BLACK)
+                              border_clr=gc.BLACK)
         self.add_child('life', life, life_rect)
 
         attack_rect = pygame.Rect(
@@ -80,18 +73,17 @@ class HeroCard(OutlinedBox):
             TOP,
             life_rect[2],
             life_rect[3])
-        attack = LabeledBoxText(grm,
-                                size=attack_rect[2:],
+        attack = LabeledBoxText(size=attack_rect[2:],
                                 header_text='ATTACK',
                                 header_text_sz=16,
-                                header_text_clr=WHITE,
+                                header_text_clr=gc.WHITE,
                                 header_clr=CARD_HEADER_CLR,
                                 box_text='%i' % self.hero.RED,
                                 box_text_sz=32,
-                                box_text_clr=BLACK,
-                                box_clr=CARD_BOX_CLR,
+                                box_text_clr=gc.BLACK,
+                                box_clr=gc.LIGHT_GRAY,
                                 border_w=self.INNER_BW,
-                                border_clr=BLACK,
+                                border_clr=gc.BLACK,
                                 game_obj=self.hero.attack)
         self.add_child('attack', attack, attack_rect)
 
@@ -101,18 +93,17 @@ class HeroCard(OutlinedBox):
             (self.size[0]-2*self.BORDER_WIDTH+2*self.INNER_BW) - 2*life_rect[2] + 2*self.INNER_BW,
             life_rect[3]
         )
-        search = LabeledBoxText(grm,
-                                size=search_rect[2:],
+        search = LabeledBoxText(size=search_rect[2:],
                                 header_text='SEARCH',
                                 header_text_sz=16,
-                                header_text_clr=WHITE,
+                                header_text_clr=gc.WHITE,
                                 header_clr=CARD_HEADER_CLR,
                                 box_text='%i' % self.hero.BLUE,
                                 box_text_sz=32,
-                                box_text_clr=BLACK,
-                                box_clr=CARD_BOX_CLR,
+                                box_text_clr=gc.BLACK,
+                                box_clr=gc.LIGHT_GRAY,
                                 border_w=self.INNER_BW,
-                                border_clr=BLACK,
+                                border_clr=gc.BLACK,
                                 game_obj=self.hero.search_artifact)
         self.add_child('search', search, search_rect)
 
@@ -125,18 +116,17 @@ class HeroCard(OutlinedBox):
         move_text = ('%i | %i | %i | %i | %i | %i'
                     % (hero.MOVES[0], hero.MOVES[1], hero.MOVES[2],
                        hero.MOVES[3], hero.MOVES[4], hero.MOVES[5]))
-        move = LabeledBoxText(grm,
-                              size=move_rect[2:],
+        move = LabeledBoxText(size=move_rect[2:],
                               header_text='MOVE',
                               header_text_sz=16,
-                              header_text_clr=WHITE,
+                              header_text_clr=gc.WHITE,
                               header_clr=CARD_HEADER_CLR,
                               box_text=move_text,
                               box_text_sz=24,
-                              box_text_clr=BLACK,
-                              box_clr=CARD_BOX_CLR,
+                              box_text_clr=gc.BLACK,
+                              box_clr=gc.LIGHT_GRAY,
                               border_w=self.INNER_BW,
-                              border_clr=BLACK,
+                              border_clr=gc.BLACK,
                               game_obj=self.hero.move)
         self.add_child('move', move, move_rect)
 
@@ -146,18 +136,17 @@ class HeroCard(OutlinedBox):
             move_rect[2],
             60
         )
-        minor_power = LabeledBoxText(grm,
-                                     size=minor_power_rect[2:],
+        minor_power = LabeledBoxText(size=minor_power_rect[2:],
                                      header_text='MINOR POWER',
                                      header_text_sz=16,
-                                     header_text_clr=WHITE,
+                                     header_text_clr=gc.WHITE,
                                      header_clr=CARD_HEADER_CLR,
                                      box_text=self.hero.minor_power.NAME,
                                      box_text_sz=20,
-                                     box_text_clr=BLACK,
-                                     box_clr=CARD_BOX_CLR,
+                                     box_text_clr=gc.BLACK,
+                                     box_clr=gc.LIGHT_GRAY,
                                      border_w=self.INNER_BW,
-                                     border_clr=BLACK,
+                                     border_clr=gc.BLACK,
                                      game_obj=self.hero.minor_power)
         self.add_child('minor_power', minor_power, minor_power_rect)
 
@@ -167,18 +156,17 @@ class HeroCard(OutlinedBox):
             move_rect[2],
             60
         )
-        major_power = LabeledBoxText(grm,
-                                     size=minor_power_rect[2:],
+        major_power = LabeledBoxText(size=minor_power_rect[2:],
                                      header_text='MAJOR POWER',
                                      header_text_sz=16,
-                                     header_text_clr=WHITE,
+                                     header_text_clr=gc.WHITE,
                                      header_clr=CARD_HEADER_CLR,
                                      box_text=self.hero.major_power.NAME,
                                      box_text_sz=20,
-                                     box_text_clr=BLACK,
-                                     box_clr=CARD_BOX_CLR,
+                                     box_text_clr=gc.BLACK,
+                                     box_clr=gc.LIGHT_GRAY,
                                      border_w=self.INNER_BW,
-                                     border_clr=BLACK,
+                                     border_clr=gc.BLACK,
                                      game_obj=self.hero.major_power)
         self.add_child('major_power', major_power, major_power_rect)
 
@@ -203,8 +191,7 @@ class HeroCard(OutlinedBox):
             header_rect[1] + header_rect[3] - self.INNER_BW,
             self.size[0] - 2*self.BORDER_WIDTH + 2*self.INNER_BW,
             self.offset - header_rect[3] + 2*self.INNER_BW)
-        picture = BoxWithImage(grm,
-                               size=picture_rect[2:],
+        picture = BoxWithImage(size=picture_rect[2:],
                                img_path=pic_path,
                                border_w=self.INNER_BW)
         self.add_child('picture', picture, picture_rect)
@@ -215,8 +202,7 @@ class HeroCard(OutlinedBox):
             picture_rect[1],
             80,
             picture_rect[3])
-        altars = BoxContainer(grm,
-                              size=altars_rect[2:],
+        altars = BoxContainer(size=altars_rect[2:],
                               orientation=1,
                               color=(0, 0, 0, 0),
                               border_clr=(0, 0, 0, 0),

@@ -9,16 +9,15 @@ import pygame
 
 class LabeledBoxArray(Graphical):
     """
-    Combination of a single BoxWithText (representing the box header) and
+    Combination of a BoxWithText (representing the box header) and
     BoxArray (representing the contents)
     """
-    def __init__(self, grm, size, dimensions, text, text_sz, text_clr,
+    def __init__(self, size, dimensions, text, text_sz, text_clr,
                  header_clr, box_clr, border_w, border_clr):
-        super().__init__(grm, size)
+        super().__init__(size)
 
         header_rect = pygame.Rect(0, 0, self.size[0], text_sz + 5)
-        header = BoxWithText(grm,
-                             header_rect[2:],
+        header = BoxWithText(header_rect[2:],
                              header_clr,
                              text,
                              text_sz,
@@ -31,8 +30,7 @@ class LabeledBoxArray(Graphical):
                               header_rect[3] - border_w,
                               self.size[0],
                               self.size[1] - (header_rect[3] - border_w))
-        bc = BoxArray(grm,
-                      bc_rect[2:],
+        bc = BoxArray(bc_rect[2:],
                       dimensions,
                       box_clr,
                       border_w=border_w,

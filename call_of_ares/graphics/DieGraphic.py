@@ -11,7 +11,6 @@ class DieGraphic(BoxWithText):
         self.TEXT_COLOR = ((255, 255, 255) if sum(self.BOX_BKG_CLR) < (3*255/2)
                            else (0, 0, 0))
         super().__init__(
-            game_obj.master.grm,
             size=(50, 50),
             color=self.BOX_BKG_CLR,
             text='',

@@ -6,9 +6,9 @@ import pygame
 
 class OutlinedBox(Graphical):
     """
-    Box with a header with centered text. Two different background colors.
+    Colored box with an outline.
     """
-    def __init__(self, grm, size, color, border_w=3, border_clr=(0, 0, 0),
+    def __init__(self, size, color, border_w=3, border_clr=(0, 0, 0),
                  game_obj=None, invisible=False):
         """
 
@@ -19,7 +19,7 @@ class OutlinedBox(Graphical):
             Border width in pixels, on each edge.
         :param border_clr:
         """
-        super().__init__(grm, size)
+        super().__init__(size)
         self.game_obj = game_obj
         self.invisible = invisible
 

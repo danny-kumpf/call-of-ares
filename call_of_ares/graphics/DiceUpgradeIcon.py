@@ -14,18 +14,18 @@ class DiceUpgradeIcon(BoxArray):
     """
     def __init__(self, grm, game_obj):
         super().__init__(
-            grm,
             size=(60, 35),
             dimensions=(2, 1),
-            color=(150, 150, 150),
+            color=gc.LIGHT_GRAY,
             border_w=2,
             gap=3
         )
+        self.grm = grm
+        self.master = grm.master
         self.game_obj = game_obj
         inner_sz = self.bounding_rects[0][0][2:]
 
         die_icon = TwoColorOutlinedBox(
-            self.grm,
             size=inner_sz,
             left_color=gc.DICE_COLORS[self.game_obj.FROM],
             right_color=gc.DICE_COLORS[self.game_obj.INTO],
@@ -33,7 +33,6 @@ class DiceUpgradeIcon(BoxArray):
         self.add(die_icon, 0, 0, 'die')
 
         price = BoxWithText(
-            self.grm,
             size=inner_sz,
             color=self.BOX_BKG_CLR,
             border_clr=self.BOX_BKG_CLR,  # invisible

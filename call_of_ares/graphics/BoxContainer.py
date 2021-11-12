@@ -10,10 +10,9 @@ class BoxContainer(OutlinedBox):
     Outlined box that contains a single row or column of objects. Objects can be
     added or removed, and the box will arrange them nicely
     """
-    def __init__(self, grm, size, orientation, color, border_w=4,
+    def __init__(self, size, orientation, color, border_w=4,
                  border_clr=(0, 0, 0), gap=10, invisible=False, game_obj=None):
         super().__init__(
-            grm,
             size,
             color,
             border_w=border_w,

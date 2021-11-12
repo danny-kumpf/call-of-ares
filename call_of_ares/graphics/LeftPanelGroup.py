@@ -10,8 +10,7 @@ class LeftPanelGroup(Graphical):
     A container of LeftPanelGraphic, one for each player's tableu
     """
     def __init__(self, graphics_master):
-        super().__init__(graphics_master,
-                         size=graphics_master.LEFT_PANEL_RECT[2:])
+        super().__init__(size=graphics_master.LEFT_PANEL_RECT[2:])
         self.grm = graphics_master
         self.master = self.grm.master
 
