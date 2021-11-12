@@ -12,10 +12,10 @@ class LabeledBoxText(Graphical):
     Combination of a BoxWithText (representing the box header) and another
     BoxWithText (representing the contents of the main box)
     """
-    def __init__(self, grm, size, header_text, header_text_sz, header_text_clr,
+    def __init__(self, size, header_text, header_text_sz, header_text_clr,
                  header_clr, box_text, box_text_sz, box_text_clr,
                  box_clr, border_w, border_clr, game_obj=None):
-        super().__init__(grm, size)
+        super().__init__(size)
 
         self.game_obj = game_obj
         if game_obj is not None:
@@ -25,8 +25,7 @@ class LabeledBoxText(Graphical):
                                   0,
                                   self.size[0],
                                   header_text_sz + 5)
-        header = BoxWithText(grm,
-                             header_rect[2:],
+        header = BoxWithText(header_rect[2:],
                              header_clr,
                              header_text,
                              header_text_sz,
@@ -39,8 +38,7 @@ class LabeledBoxText(Graphical):
                                header_rect[3] - border_w,
                                self.size[0],
                                self.size[1] - (header_rect[3] - border_w))
-        box = BoxWithText(grm,
-                          box_rect[2:],
+        box = BoxWithText(box_rect[2:],
                           box_clr,
                           box_text,
                           box_text_sz,

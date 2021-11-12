@@ -15,11 +15,13 @@ class BoardGraphic(Graphical):
     """
 
     def __init__(self, graphics_master, game_obj):
-        super().__init__(graphics_master, size=(829, 863), game_obj=game_obj)
-        self.BKGD_CLR = (255, 255, 255)  # gray
-        self.BORDER_CLR = (0, 0, 0)
-        self.RANGE_CLR = (0, 255, 255)
-        self.TARGET_CLR = (0, 255, 0)
+        super().__init__(size=(829, 863), game_obj=game_obj)
+        self.grm = graphics_master
+        self.master = graphics_master.master
+        self.BKGD_CLR = gc.WHITE
+        self.BORDER_CLR = gc.BLACK
+        self.RANGE_CLR = gc.CYAN
+        self.TARGET_CLR = gc.GREEN
         self.BORDER_WIDTH = 10
         self.BOARD_SPRITE_WIDTH = 65  # in pixels
         self.WALL_CLR = (20, 20, 20)  # slate gray
@@ -168,8 +170,8 @@ class BoardGraphic(Graphical):
         """
         #self.clear_targets()
         for idx, target in enumerate(targets):
-            text_color = (0, 0, 0)
-            text_bg = (255, 255, 255)  # white
+            text_color = gc.BLACK
+            text_bg = gc.WHITE  # white
             text_surface = self.target_font.render("%i" % idx, True, text_color,
                                                    text_bg).convert()
             text_dims = text_surface.get_rect()[2:4]
@@ -224,7 +226,7 @@ class BoardGraphic(Graphical):
                 self.highlight_at('targets', t, color=color)
         self.redraw()
 
-    def highlight_at(self, layer_name, tile, color=(0, 255, 0), redraw=False):
+    def highlight_at(self, layer_name, tile, color=gc.GREEN, redraw=False):
         outer_bw = 7
         inner_bw = 3
         offset = (2 * self.n_highlights[tile]
@@ -234,7 +236,7 @@ class BoardGraphic(Graphical):
             onto_surf=self.layers[layer_name],
             center=center,
             outer_h=max(0, self.PPH-offset),
-            color=(0, 0, 0),
+            color=gc.BLACK,
             border_w=outer_bw)
         self.better_draw_hexagon(
             onto_surf=self.layers[layer_name],
@@ -328,7 +330,7 @@ class BoardGraphic(Graphical):
         if timer_str is not None and timer_str != self.last_timer_str:
             self.last_timer_str = timer_str
             text_surface = self.target_font.render(
-                timer_str, True, (0, 0, 0), self.BKGD_CLR).convert()
+                timer_str, True, gc.BLACK, self.BKGD_CLR).convert()
 
             # We draw the text background instead of clearing the layer so that
             # we don't mess up the outline; but maybe this should be different

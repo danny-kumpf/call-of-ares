@@ -8,7 +8,6 @@ class HeroDraftGraphic(LabeledBoxArray):
     """
     def __init__(self, grm):
         super().__init__(
-            grm,
             size=grm.BOARD_RECT[2:],
             dimensions=(5, 2),
             text='HERO DRAFT',
@@ -19,6 +18,8 @@ class HeroDraftGraphic(LabeledBoxArray):
             border_w=10,
             border_clr=(0, 0, 0)
         )
+        self.grm = grm
+        self.master = self.grm.master
         for h in self.master.draftable_heroes:
             self.add(h.graphic)
 

@@ -14,24 +14,23 @@ class DicePurchaseIcon(BoxArray):
     """
     def __init__(self, grm, game_obj):
         super().__init__(
-            grm,
             size=(60, 35),
             dimensions=(2, 1),
             color=(150, 150, 150),
             border_w=2,
             gap=3
         )
+        self.grm = grm
+        self.master = grm.master
         self.game_obj = game_obj
         inner_sz = self.bounding_rects[0][0][2:]
 
-        die_icon = OutlinedBox(self.grm,
-                               size=inner_sz,
+        die_icon = OutlinedBox(size=inner_sz,
                                color=gc.DICE_COLORS[self.game_obj.NAME],
                                border_w=2)
         self.add(die_icon, 0, 0, 'die')
 
         price = BoxWithText(
-            self.grm,
             size=inner_sz,
             color=self.BOX_BKG_CLR,
             border_clr=self.BOX_BKG_CLR,  # invisible
