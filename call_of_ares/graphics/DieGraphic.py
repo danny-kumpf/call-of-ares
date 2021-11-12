@@ -1,4 +1,5 @@
 from call_of_ares.graphics.BoxWithText import BoxWithText
+import call_of_ares.graphics.graphics_constants as gc
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -6,7 +7,7 @@ import pygame
 
 class DieGraphic(BoxWithText):
     def __init__(self, game_obj):
-        self.BOX_BKG_CLR = game_obj.master.grm.DICE_COLORS[game_obj.NAME]
+        self.BOX_BKG_CLR = gc.DICE_COLORS[game_obj.NAME]
         self.TEXT_COLOR = ((255, 255, 255) if sum(self.BOX_BKG_CLR) < (3*255/2)
                            else (0, 0, 0))
         super().__init__(

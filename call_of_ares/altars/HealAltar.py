@@ -29,9 +29,10 @@ class HealAltar(Altar):
         hero = self.master.get_hero(self.player, self.validity_fn)
         if hero is not None:
             hero.n_heal_altars += 1
-            self.ui.display_heal_altar(hero, self)
-            #hero.heal()
+            hero.unused_heal_altars.append(self)
+            self.ui.display_attach_heal_altar(hero, self)
             self.consume()
+            self.graphic.switch_to_unused()  # we're on the card now, and unused
 
     def validity_fn(self, hero):
-        return hero.is_alive# and hero.health < hero.BASE_HEALTH
+        return hero.is_alive

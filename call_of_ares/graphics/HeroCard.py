@@ -4,6 +4,7 @@ from call_of_ares.graphics.BoxWithImage import BoxWithImage
 from call_of_ares.graphics.LabeledBoxText import LabeledBoxText
 from call_of_ares.graphics.GroupOfGraphics import GroupOfGraphics
 from call_of_ares.graphics.BoxContainer import BoxContainer
+import call_of_ares.graphics.graphics_constants as gc
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -22,7 +23,7 @@ class HeroCard(OutlinedBox):
         )
         if hero.player is not None:
             player_idx = self.master.player_list.index(hero.player)
-            CARD_HEADER_CLR = self.grm.DARK_PLAYER_COLORS[player_idx]
+            CARD_HEADER_CLR = gc.DARK_PLAYER_COLORS[player_idx]
         else:
             # Eg, for the hero draft
             CARD_HEADER_CLR = (60, 60, 60)

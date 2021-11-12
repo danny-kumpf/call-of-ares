@@ -42,11 +42,11 @@ class LeftPanelGroup(Graphical):
     def redraw_child(self, graphic):
         """
         When one of our panels updates, we don't need to do anything here. This
-        clas is just a container. We just need to notify the parent.
+        class is just a container. We just need to notify the parent.
         :param graphic:
         :return:
         """
-        if graphic == self.active and self.accepting_updates:
+        if graphic == self.active and self.accepting_updates:  # TODO: is, ==
             self.image = self.active.image
             for p in self.parents:
                 p.redraw_child(self)

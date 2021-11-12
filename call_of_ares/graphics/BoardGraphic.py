@@ -2,6 +2,7 @@ import call_of_ares.graphics.conversions as conv
 from call_of_ares.graphics.conversions import Coordinate
 from call_of_ares.abstract.Hero import Hero
 from call_of_ares.graphics.Graphical import Graphical
+import call_of_ares.graphics.graphics_constants as gc
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -339,7 +340,7 @@ class BoardGraphic(Graphical):
         #       take up the same amount of space, so they clear each other.
         pygame.draw.rect(
             self.overlay_layer,
-            self.grm.PLAYER_COLORS[self.master.player_idx],
+            gc.PLAYER_COLORS[self.master.player_idx],
             (0, 0, self.size[0], self.size[1]),
             self.BORDER_WIDTH
         )
@@ -380,7 +381,7 @@ class BoardGraphic(Graphical):
 
         for idx, tile_pair in enumerate(self.master.board.START_ZONES[self.master.N_PLAYERS]):
             for tile in tile_pair:
-                self.draw_hexagon(tile, self.grm.PLAYER_COLORS[idx], 0)
+                self.draw_hexagon(tile, gc.PLAYER_COLORS[idx], 0)
 
         for tile in self.master.board.tiles:
             self.draw_hexagon(tile, (150, 150, 150), 2)
