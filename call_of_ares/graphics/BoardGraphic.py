@@ -1,7 +1,7 @@
 import call_of_ares.graphics.conversions as conv
 from call_of_ares.graphics.conversions import Coordinate
 from call_of_ares.abstract.Hero import Hero
-from call_of_ares.graphics.Graphical import Graphical
+from call_of_ares.graphics.generic.Graphical import Graphical
 import call_of_ares.graphics.graphics_constants as gc
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"

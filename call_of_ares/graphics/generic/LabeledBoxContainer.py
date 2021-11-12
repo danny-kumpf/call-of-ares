@@ -1,17 +1,17 @@
-from call_of_ares.graphics.Graphical import Graphical
-from call_of_ares.graphics.BoxParagraph import BoxParagraph
-from call_of_ares.graphics.BoxWithText import BoxWithText
+from call_of_ares.graphics.generic.Graphical import Graphical
+from call_of_ares.graphics.generic.BoxContainer import BoxContainer
+from call_of_ares.graphics.generic.BoxWithText import BoxWithText
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
 
 
-class LabeledBoxParagraph(Graphical):
+class LabeledBoxContainer(Graphical):
     """
     Combination of a BoxWithText (representing the box header) and
     BoxContainer (representing the contents)
     """
-    def __init__(self, size, text, text_sz, text_clr,
+    def __init__(self, size, orientation, text, text_sz, text_clr,
                  header_clr, box_clr, border_w, border_clr):
         super().__init__(size)
 
@@ -25,20 +25,21 @@ class LabeledBoxParagraph(Graphical):
                              border_clr=border_clr)
         self.add_child('label', header, header_rect)
 
-        bp_rect = pygame.Rect(0,
+        bc_rect = pygame.Rect(0,
                               header_rect[3] - border_w,
                               self.size[0],
                               self.size[1] - (header_rect[3] - border_w))
-        bp = BoxParagraph(bp_rect[2:],
+        bc = BoxContainer(bc_rect[2:],
+                          orientation,
                           box_clr,
-                          text='',
-                          text_sz=25,
-                          text_clr=(0, 0, 0),
                           border_w=border_w,
                           border_clr=border_clr)
-        self.add_child('box', bp, bp_rect)
+        self.add_child('container', bc, bc_rect)
 
         self.redraw()
 
-    def set_text(self, text):
-        self.children['box'][0].set_text(text)
+    def add(self, graphic):
+        self.children['container'][0].add(graphic)
+
+    def remove(self, graphic):
+        self.children['container'][0].remove(graphic)

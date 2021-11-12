@@ -1,8 +1,7 @@
-from call_of_ares.graphics.BoxWithText import BoxWithText
+from call_of_ares.graphics.generic.BoxWithText import BoxWithText
 import call_of_ares.graphics.graphics_constants as gc
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
-import pygame
 
 
 class DieGraphic(BoxWithText):

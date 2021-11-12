@@ -1,6 +1,5 @@
-from call_of_ares.graphics.GroupOfGraphics import GroupOfGraphics
+from call_of_ares.graphics.generic.GroupOfGraphics import GroupOfGraphics
 import call_of_ares.graphics.graphics_constants as gc
-import copy
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame

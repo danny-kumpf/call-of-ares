@@ -1,9 +1,9 @@
-from call_of_ares.graphics.OutlinedBox import OutlinedBox
-from call_of_ares.graphics.BoxWithText import BoxWithText
-from call_of_ares.graphics.BoxWithImage import BoxWithImage
-from call_of_ares.graphics.LabeledBoxText import LabeledBoxText
-from call_of_ares.graphics.GroupOfGraphics import GroupOfGraphics
-from call_of_ares.graphics.BoxContainer import BoxContainer
+from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
+from call_of_ares.graphics.generic.BoxWithText import BoxWithText
+from call_of_ares.graphics.generic.BoxWithImage import BoxWithImage
+from call_of_ares.graphics.generic.LabeledBoxText import LabeledBoxText
+from call_of_ares.graphics.generic.GroupOfGraphics import GroupOfGraphics
+from call_of_ares.graphics.generic.BoxContainer import BoxContainer
 import call_of_ares.graphics.graphics_constants as gc
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"

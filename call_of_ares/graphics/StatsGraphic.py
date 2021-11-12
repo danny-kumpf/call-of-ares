@@ -1,5 +1,5 @@
-from call_of_ares.graphics.LabeledBoxArray import LabeledBoxArray
-from call_of_ares.graphics.BoxWithText import BoxWithText
+from call_of_ares.graphics.generic.LabeledBoxArray import LabeledBoxArray
+from call_of_ares.graphics.generic.BoxWithText import BoxWithText
 import call_of_ares.graphics.graphics_constants as gc
 
 

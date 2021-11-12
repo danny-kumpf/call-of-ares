@@ -1,5 +1,5 @@
 from call_of_ares.graphics.LeftPanelGraphic import LeftPanelGraphic
-from call_of_ares.graphics.Graphical import Graphical
+from call_of_ares.graphics.generic.Graphical import Graphical
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
