@@ -96,18 +96,13 @@ class UserInterface:
         In live mode, get an input from the user. In playback mode, retrieve the
         next input from the stored list. In multiplayer, get the next input
         from the server or the user, depending on whose turn it is.
+        TODO: Modularize this
         :return:
         """
         if self.master.playback_mode == 'LIVE':
             # Update the info box for non-acting players
             if self.master.active_player is not None:
-                info_str = ('[Waiting for %s\'s input...]'
-                            % self.master.active_player.NAME)
-                for player_idx in range(self.master.N_PLAYERS):
-                    if player_idx != self.master.active_player.index:
-                        self.master.grm.update_info_box(None, None,
-                                                        override=info_str,
-                                                        for_player=player_idx)
+                self.update_non_acting_info_boxes()
 
             if self.master.mode == 'SINGLEPLAYER':
                 # Handle the user input
@@ -164,11 +159,24 @@ class UserInterface:
 
         return raw_input
 
+    def update_non_acting_info_boxes(self):
+        """
+        For non-acting players, give the info box a "waiting" message
+        """
+        info_str = ('[Waiting for %s\'s input...]'
+                    % self.master.active_player.NAME)
+        for player_idx in range(self.master.N_PLAYERS):
+            if player_idx != self.master.active_player.index:
+                self.master.grm.update_info_box(None, None,
+                                                override=info_str,
+                                                for_player=player_idx)
+
     def input_with_timeout(self, prompt_str, input_for=None):
         """
         Retrieve a single string from the user, on a timeout. Can probably
         replace this with pygame down the road.
         Only works on WINDOWS
+        TODO: Modularize this and reduce cognitive complexity
         :param prompt_str:
         :return:
         """
@@ -267,7 +275,7 @@ class UserInterface:
 
     def end_prompt(self):
         for item in self.active_prompt_list:
-            if hasattr(item, 'graphic') and not item.graphic is None:
+            if hasattr(item, 'graphic') and item.graphic is not None:
                 item.graphic.un_highlight()
         self.active_prompt_list = []
         player = self.master.active_player
@@ -1217,8 +1225,8 @@ class UserInterface:
         self.master.grm.update_dice_store(player)
         self.master.grm.update_money(player.index)
 
-    def display_heal_altar(self, hero, heal_altar):
-        self.master.grm.move_heal_altar(heal_altar, hero)
+    def display_attach_heal_altar(self, hero, heal_altar):
+        self.master.grm.move_heal_altar_to(heal_altar, hero)
         #hero.hero_card_graphic.add_heal_altar(heal_altar)
         #self.master.grm.remove_altar()
 

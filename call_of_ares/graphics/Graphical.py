@@ -35,6 +35,7 @@ class Graphical:
         self.BLACK = (0, 0, 0)
         self.GREEN = (0, 255, 0)
         self.ORANGE = (252, 116, 5)
+        self.LIGHTGRAY = (150, 150, 150)
 
     def create_pixel_map(self):
         for idx in range(self.size[0]):
@@ -55,18 +56,18 @@ class Graphical:
         IW = 3
         amt_in = int(OW/2)
 
-        # Draw the X. Black first, then colored
         if discard:
+            # Draw a corner-to-corner X. Black first, then colored
             pygame.draw.line(
                 self.highlight_layer,
-                (0, 0, 0),
+                self.BLACK,
                 (0, 0),
                 (self.size[0], self.size[1]),
                 OW
             )
             pygame.draw.line(
                 self.highlight_layer,
-                (0, 0, 0),
+                self.BLACK,
                 (self.size[0], 0),
                 (0, self.size[1]),
                 OW
@@ -89,7 +90,7 @@ class Graphical:
         # Draw the box outlines. Black first then colored.
         pygame.draw.rect(
             self.highlight_layer,
-            (0, 0, 0),
+            self.BLACK,
             (0, 0, self.size[0], self.size[1]),
             (OW-1)*2+1
         )

@@ -51,6 +51,8 @@ from call_of_ares.heroes.Centurion import Centurion
 from call_of_ares.heroes.Mongol import Mongol
 from call_of_ares.server_client.CommsMaster import CommsMaster
 from call_of_ares.misc.Timer import Timer
+#from call_of_ares.menus.GameMenu import GameMenu
+import call_of_ares.graphics.graphics_constants as gc
 import random
 from datetime import datetime
 import os
@@ -119,9 +121,6 @@ class GameMaster:
         self.set_playback_mode(args)
 
         random.seed(self.seed)  # sets globally.
-
-        # Player board colors and start zones
-        self.PLAYER_COLORS = ['RED', 'GREEN', 'BLUE', 'BLACK']
 
         # Create the board
         self.CENTER_MONEY_RADIUS = self.N_PLAYERS  # by coincidence
@@ -274,7 +273,7 @@ class GameMaster:
             name=name,
             ui=self.ui,
             master=self,
-            color=self.PLAYER_COLORS[n_players_so_far],
+            color=gc.PLAYER_COLOR_NAMES[n_players_so_far],
             start_zone=self.board.START_ZONES[self.N_PLAYERS][n_players_so_far],
             index=n_players_so_far
         )
@@ -358,6 +357,8 @@ class GameMaster:
 
     def draft_heroes(self):
         self.grm.add_hero_draft()
+        #self.grm.switch_to_state("DRAFT")
+
         self.player_idx = -1
         snake_draft = (list(range(self.N_PLAYERS))
                        + list(range(self.N_PLAYERS-1, -1, -1)))
@@ -375,7 +376,9 @@ class GameMaster:
                 validated_input = 0
             hero = self.draftable_heroes.pop(validated_input).__class__(self)
             player.add_hero(hero)
+
         self.grm.remove_hero_draft()
+        #self.grm.switch_to_state("PLAY")
 
     def spawn_all_heroes(self):
         self.player_idx = -1

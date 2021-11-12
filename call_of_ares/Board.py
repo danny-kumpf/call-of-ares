@@ -4,6 +4,7 @@ import call_of_ares.graphics.conversions as conv
 import call_of_ares.misc.intersections as isc
 from call_of_ares.abstract.Hero import Hero
 import call_of_ares.misc.dijkstra as djikstra
+import call_of_ares.graphics.graphics_constants as gc
 import numpy as np
 import copy
 
@@ -458,7 +459,7 @@ class Board:
         # Add the string '<color>_START_ZONE' to each start zone tile. This
         # prevents other players from moving into there
         for idx in range(len(self.START_ZONES[self.master.N_PLAYERS])):
-            color = self.master.PLAYER_COLORS[idx]
+            color = gc.PLAYER_COLOR_NAMES[idx]
             for tile in self.START_ZONES[self.master.N_PLAYERS][idx]:
                 self.entities[tile].append('%s_START_ZONE' % color)
 

@@ -2,6 +2,7 @@ from call_of_ares.graphics.OutlinedBox import OutlinedBox
 from call_of_ares.graphics.BoxWithText import BoxWithText
 from call_of_ares.graphics.BoxWithImage import BoxWithImage
 from call_of_ares.graphics.BoxArray import BoxArray
+import call_of_ares.graphics.graphics_constants as gc
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -25,7 +26,7 @@ class DicePurchaseIcon(BoxArray):
 
         die_icon = OutlinedBox(self.grm,
                                size=inner_sz,
-                               color=self.grm.DICE_COLORS[self.game_obj.NAME],
+                               color=gc.DICE_COLORS[self.game_obj.NAME],
                                border_w=2)
         self.add(die_icon, 0, 0, 'die')
 
