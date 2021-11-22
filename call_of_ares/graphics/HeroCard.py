@@ -80,8 +80,8 @@ class HeroCard(OutlinedBox):
                                 header_clr=CARD_HEADER_CLR,
                                 box_text='%i' % self.hero.RED,
                                 box_text_sz=32,
-                                box_text_clr=gc.BLACK,
-                                box_clr=gc.LIGHT_GRAY,
+                                box_text_clr=gc.WHITE,
+                                box_clr=gc.DICE_COLORS["RED"],
                                 border_w=self.INNER_BW,
                                 border_clr=gc.BLACK,
                                 game_obj=self.hero.attack)
@@ -100,8 +100,8 @@ class HeroCard(OutlinedBox):
                                 header_clr=CARD_HEADER_CLR,
                                 box_text='%i' % self.hero.BLUE,
                                 box_text_sz=32,
-                                box_text_clr=gc.BLACK,
-                                box_clr=gc.LIGHT_GRAY,
+                                box_text_clr=gc.WHITE,
+                                box_clr=gc.DICE_COLORS["BLUE"],
                                 border_w=self.INNER_BW,
                                 border_clr=gc.BLACK,
                                 game_obj=self.hero.search_artifact)
@@ -124,7 +124,7 @@ class HeroCard(OutlinedBox):
                               box_text=move_text,
                               box_text_sz=24,
                               box_text_clr=gc.BLACK,
-                              box_clr=gc.LIGHT_GRAY,
+                              box_clr=gc.DICE_COLORS["WHITE"],
                               border_w=self.INNER_BW,
                               border_clr=gc.BLACK,
                               game_obj=self.hero.move)
@@ -144,7 +144,7 @@ class HeroCard(OutlinedBox):
                                      box_text=self.hero.minor_power.NAME,
                                      box_text_sz=20,
                                      box_text_clr=gc.BLACK,
-                                     box_clr=gc.LIGHT_GRAY,
+                                     box_clr=gc.DICE_COLORS["YELLOW"],
                                      border_w=self.INNER_BW,
                                      border_clr=gc.BLACK,
                                      game_obj=self.hero.minor_power)
@@ -163,8 +163,8 @@ class HeroCard(OutlinedBox):
                                      header_clr=CARD_HEADER_CLR,
                                      box_text=self.hero.major_power.NAME,
                                      box_text_sz=20,
-                                     box_text_clr=gc.BLACK,
-                                     box_clr=gc.LIGHT_GRAY,
+                                     box_text_clr=gc.WHITE,
+                                     box_clr=gc.DICE_COLORS["GREEN"],
                                      border_w=self.INNER_BW,
                                      border_clr=gc.BLACK,
                                      game_obj=self.hero.major_power)

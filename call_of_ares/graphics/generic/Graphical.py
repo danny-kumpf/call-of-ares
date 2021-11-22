@@ -38,8 +38,6 @@ class Graphical:
         Display a highlighted border for this object's image
         :return:
         """
-        self.is_highlighted = True
-
         if color is None:
             color = gc.GREEN
 
@@ -92,6 +90,16 @@ class Graphical:
             IW
         )
 
+        self.image.blit(self.highlight_layer, (0, 0))
+        self.is_highlighted = True
+
+        for p in self.parents:
+            p.redraw_child(self)
+
+    def gray_out(self):
+        self.highlight_layer.fill(
+            (gc.LIGHT_GRAY[0], gc.LIGHT_GRAY[1], gc.LIGHT_GRAY[2], 180)
+        )
         self.image.blit(self.highlight_layer, (0, 0))
         self.is_highlighted = True
 

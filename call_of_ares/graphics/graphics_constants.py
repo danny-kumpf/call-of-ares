@@ -60,3 +60,5 @@ RANGE_COLORS = (
     RED,
     YELLOW
 )
+
+SCREEN_SIZE_PX = (1600, 863)

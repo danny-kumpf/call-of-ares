@@ -16,6 +16,9 @@ import argparse
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
 import ctypes
+
+# Allow the window to be true to the given pixel size, even on different-sized
+# displays
 ctypes.windll.user32.SetProcessDPIAware()
 
 
@@ -74,6 +77,30 @@ if __name__ == '__main__':
              ' upon entering the dice shop, whether by choice or after a turn'
              ' timeout. Default 10.0. Has no effect if --timer arg not'
              ' specified. Controlled by the server in multiplayer mode.')
+    parser.add_argument(
+        '--p1_name',
+        metavar='<str>',
+        type=str,
+        default='Player1',
+        help='(Single player only) Name of player 1')
+    parser.add_argument(
+        '--p2_name',
+        metavar='<str>',
+        type=str,
+        default='Player2',
+        help='(Single player only) Name of player 2')
+    parser.add_argument(
+        '--p3_name',
+        metavar='<str>',
+        type=str,
+        default="Player3",
+        help='(Single player only) Name of player 3')
+    parser.add_argument(
+        '--p4_name',
+        metavar='<str>',
+        type=str,
+        default='Player4',
+        help='(Single player only) Name of player 4')
     args = parser.parse_args()
     parser.print_help()
 
@@ -99,6 +126,7 @@ if __name__ == '__main__':
         a2 = Celt(game)
         a2.is_alive = True
         a2.position = (-1, 2)
+        a2.health = 1
         b1 = Spartan(game)
         b1.is_alive = True
         b1.position = (-1, 3)

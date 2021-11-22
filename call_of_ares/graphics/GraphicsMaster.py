@@ -78,6 +78,9 @@ class GraphicsMaster(Graphical):
             os.path.join('graphics', 'sounds', 'success_non_hit.mp3'))
         self.turn_start_sound = pygame.mixer.Sound(
             os.path.join('graphics', 'sounds', 'turn_start.wav'))
+        self.timer_tick_sound = pygame.mixer.Sound(
+            os.path.join('graphics', 'sounds',
+                         '268108__nenadsimic__button-tick.wav'))
 
         self.redraw()
 
@@ -441,3 +444,6 @@ class GraphicsMaster(Graphical):
 
     def play_turn_start(self):
         pygame.mixer.Sound.play(self.turn_start_sound)
+
+    def play_timer_tick(self):
+        pygame.mixer.Sound.play(self.timer_tick_sound)
