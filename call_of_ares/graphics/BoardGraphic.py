@@ -339,7 +339,7 @@ class BoardGraphic(Graphical):
             self.redraw()
 
             if (self.master.is_our_turn
-                    and self.master.timer.get_remaining() < self.TICKER_THRESH
+                and self.master.timer.get_remaining() < self.TICKER_THRESH
             ):
                 self.master.grm.play_timer_tick()
 

@@ -118,6 +118,7 @@ class GameMaster:
         self.seed = None
         self.timer = Timer(self, args.timer, args.increment, args.grace)
         self.N_PLAYERS = args.players
+        self.player_names = []
         self.set_playback_mode(args)
 
         random.seed(self.seed)  # sets globally.
@@ -230,6 +231,11 @@ class GameMaster:
             else:
                 self.playback_mode = 'LIVE'
         else:
+            # Singleplayer Mode
+            self.player_names = [args.p1_name, args.p2_name, args.p3_name]
+            if args.players > 3:
+                self.player_names.append(args.p4_name)
+
             if args.load is not None:
                 self.load(args.load)
             else:
@@ -352,7 +358,8 @@ class GameMaster:
         self.player_idx = -1
         for i in range(self.N_PLAYERS):
             self.select_next_player()
-            name = self.ui.prompt_player_name(i+1)
+            #name = self.ui.prompt_player_name(i+1)
+            name = self.player_names[i]
             self.add_player(name)
 
     def draft_heroes(self):

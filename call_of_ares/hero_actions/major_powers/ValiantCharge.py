@@ -70,6 +70,9 @@ class ValiantCharge(MajorPower):
                     # Hit Back after selecting HIT or COPY
                     continue
                 else:
+                    # This move needs its own separate increment
+                    self.master.timer.add_increment()
+
                     if validated_input == 0:  # hit
                         self.player.hit(target)
                         used_actions += 1

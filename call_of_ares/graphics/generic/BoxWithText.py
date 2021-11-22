@@ -1,4 +1,5 @@
 from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
+import call_of_ares.graphics.graphics_constants as gc
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -10,7 +11,7 @@ class BoxWithText(OutlinedBox):
     scaled to fit.
     """
     def __init__(self, size, color, text, text_sz, text_clr, border_w=4,
-                 border_clr=(0, 0, 0), game_obj=None):
+                 border_clr=gc.BLACK, game_obj=None):
         super().__init__(
             size,
             color,
@@ -64,3 +65,7 @@ class BoxWithText(OutlinedBox):
         scale = max(text_rect[2]/target_sz[0], text_rect[3]/target_sz[1])
         new_size = (int(text_rect[2]/scale), int(text_rect[3]/scale))
         return new_size
+
+    def change_bg_color_to(self, clr):
+        self.BOX_BKG_CLR = clr
+        self.set_text(self.text)  # redraws and such

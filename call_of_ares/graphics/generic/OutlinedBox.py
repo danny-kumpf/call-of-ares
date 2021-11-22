@@ -32,7 +32,6 @@ class OutlinedBox(Graphical):
         self.image.blit(self.base_image, (0, 0))
 
     def get_empty_image(self):
-
         img = pygame.Surface(self.size).convert_alpha()
         if self.invisible:
             img.fill((0, 0, 0, 0))
@@ -45,3 +44,10 @@ class OutlinedBox(Graphical):
                 self.BORDER_WIDTH*2-1
             )
         return img
+
+    # def change_bg_color_to(self, clr):
+    #     self.BOX_BKG_CLR = clr
+    #     self.base_image = self.get_empty_image()
+    #     self.image.blit(self.base_image, (0, 0))
+    #     for p in self.parents:
+    #         p.redraw_child(self)
