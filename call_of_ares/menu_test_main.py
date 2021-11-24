@@ -11,16 +11,9 @@ import ctypes
 ctypes.windll.user32.SetProcessDPIAware()
 
 
-class EventOwner:
-    name = "MAIN"
-
-    def switch_to(self, name):
-        self.name = name
-
-
 def main_game_thread(menu):
-    going = True
-    while going:
+    in_menu = True
+    while in_menu:
         for event in pygame.fastevent.get():
             if event.type == pygame.MOUSEBUTTONDOWN:
                 obj_list = menu.get_clicked(event.pos)
@@ -31,6 +24,9 @@ def main_game_thread(menu):
                         #       when the function returns, control will be
                         #       returned here.
                         obj.on_click()
+        #in_menu = not menu.exited_menu
+
+    #menu.game.start(test=False)
 
 
 if __name__ == '__main__':

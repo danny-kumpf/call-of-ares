@@ -3,10 +3,12 @@ from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
 from call_of_ares.graphics.generic.BoxWithText import BoxWithText
 from call_of_ares.graphics.gui.Button import Button
 from call_of_ares.graphics.gui.TextInputBox import TextInputBox
+from call_of_ares.misc.Settings import Settings
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
 import subprocess
+
 
 class NewSingleplayerGame(OutlinedBox):
     """
@@ -20,7 +22,7 @@ class NewSingleplayerGame(OutlinedBox):
         super().__init__(size=gc.SCREEN_SIZE_PX, color=gc.WHITE, border_w=10,
                          border_clr=gc.BLACK)
         self.game_menu = game_menu
-        self.settings = SingleplayerSettings()
+        self.settings = Settings()
 
         title_sz = (1560, 120)
         self.title = BoxWithText(
@@ -412,8 +414,6 @@ class NewSingleplayerGame(OutlinedBox):
         self.add_child("p4_name", self.p4_name, self.p4_name_rect)
         self.p4_name.gray_out()
 
-        # Timer Settings
-
         # Start
         start_sz = (700, 80)
         self.start = Button(
@@ -470,7 +470,7 @@ class NewSingleplayerGame(OutlinedBox):
         self.incr.un_highlight()
         self.grace_label.un_highlight()
         self.grace.un_highlight()
-        self.settings.timer = 60
+        self.settings.timer_on = True
 
     def set_timer_off(self):
         self.timer_on.change_bg_color_to(gc.LIGHT_GRAY)
@@ -481,10 +481,10 @@ class NewSingleplayerGame(OutlinedBox):
         self.incr.gray_out()
         self.grace_label.gray_out()
         self.grace.gray_out()
-        self.settings.timer = None
+        self.settings.timer_on = False
 
     def set_sec_p_turn(self):
-        self.settings.timer = self.sec_p_turn.text
+        self.settings.sec_per_turn = int(self.sec_p_turn.text)
 
     def is_numeric(self, value):
         try:
@@ -500,7 +500,7 @@ class NewSingleplayerGame(OutlinedBox):
         self.settings.increment = self.incr.text
 
     def set_grace(self):
-        self.settings.grace = self.grace.text
+        self.settings.shop_incr = self.grace.text
 
     def set_p1_name(self):
         self.settings.p1_name = self.p1_name.text
@@ -520,31 +520,6 @@ class NewSingleplayerGame(OutlinedBox):
         run_args += self.settings.to_arg_list()
         subprocess.run(run_args)
 
-
-class SingleplayerSettings:
-    n_players = 3
-    timer = None
-    increment = 3
-    grace = 10
-    p1_name = "Player1"
-    p2_name = "Player2"
-    p3_name = "Player3"
-    p4_name = "Player4"
-
-    def to_arg_list(self):
-        arg_list = [
-            "--singleplayer",
-            "--players", str(self.n_players),
-            "--p1_name", self.p1_name,
-            "--p2_name", self.p2_name,
-            "--p3_name", self.p3_name,
-            "--p4_name", self.p4_name
-        ]
-        if self.timer is not None:
-            arg_list.append("--timer")
-            arg_list.append(str(self.timer))
-            arg_list.append("--increment")
-            arg_list.append(str(self.increment))
-            arg_list.append("--grace")
-            arg_list.append(str(self.grace))
-        return arg_list
+        # or something...
+        # self.game_menu.game = GameMaster(args)
+        # self.game_menu.exited_menu = True

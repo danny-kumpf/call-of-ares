@@ -170,14 +170,14 @@ class Player:
         # from call_of_ares.dice.PinkDie import PinkDie
         # for i in range(6):
         #     self.add_die(PinkDie(self.master))
-        # # for i in range(4):
-        # #     self.add_die(BlueDie(self.master))
-        # for i in range(6):
-        #     self.add_die(GreenDie(self.master))
-        #
-        # #self.victory_tokens = 5
-        # #self.successful_hits = 3
-        # # ----------------------------------------------------------------------
+        # # # for i in range(4):
+        # # #     self.add_die(BlueDie(self.master))
+        # # for i in range(6):
+        # #     self.add_die(GreenDie(self.master))
+        # #
+        # # #self.victory_tokens = 5
+        # # #self.successful_hits = 3
+        # # # ----------------------------------------------------------------------
 
     def get_actions(self):
         """
