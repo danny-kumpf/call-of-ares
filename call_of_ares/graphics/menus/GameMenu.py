@@ -23,7 +23,7 @@ class GameMenu(StateManager):
         # Start the menu music
         pygame.mixer.music.load(
             os.path.join("graphics", "sounds", "Chamber-of-Jewels.mp3"))
-        pygame.mixer.music.set_volume(0.00)
+        pygame.mixer.music.set_volume(0.02)
         pygame.mixer.music.play(-1)
 
         self.menu_select = pygame.mixer.Sound(
