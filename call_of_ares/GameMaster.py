@@ -51,7 +51,7 @@ from call_of_ares.heroes.Centurion import Centurion
 from call_of_ares.heroes.Mongol import Mongol
 from call_of_ares.server_client.CommsMaster import CommsMaster
 from call_of_ares.misc.Timer import Timer
-#from call_of_ares.menus.GameMenu import GameMenu
+from call_of_ares.misc.InputLog import InputLog
 import call_of_ares.graphics.graphics_constants as gc
 import random
 from datetime import datetime
@@ -120,6 +120,7 @@ class GameMaster:
         self.N_PLAYERS = args.players
         self.player_names = []
         self.set_playback_mode(args)
+        self.new_input_log = InputLog()
 
         random.seed(self.seed)  # sets globally.
 
@@ -129,6 +130,7 @@ class GameMaster:
 
         self.resolving = []
         self.round = 1
+        self.new_input_log.set_round(self.round)  # increments from 0 to 1
 
         self.grm = GraphicsMaster(self)
 
@@ -210,6 +212,9 @@ class GameMaster:
 
         self.player_idx = -1  # increments to zero in next_player()
 
+    def initialize(self):
+        pass
+
     def set_playback_mode(self, args):
         """
         Sets self.seed, self.save_name, self.input_log, self.playback_mode,
@@ -275,7 +280,7 @@ class GameMaster:
 
     def add_player(self, name):
         n_players_so_far = len(self.player_list)
-        self.players[name] = Player(
+        player = Player(
             name=name,
             ui=self.ui,
             master=self,
@@ -283,7 +288,8 @@ class GameMaster:
             start_zone=self.board.START_ZONES[self.N_PLAYERS][n_players_so_far],
             index=n_players_so_far
         )
-        self.player_list.append(self.players[name])
+        self.players[name] = player
+        self.player_list.append(player)
 
     def add_hero(self, player, hero):
         """
@@ -362,15 +368,18 @@ class GameMaster:
             name = self.player_names[i]
             self.add_player(name)
 
+    def add_all_players(self):
+        for i in range(self.N_PLAYERS):
+            self.add_player(self.player_names[i])
+
     def draft_heroes(self):
         self.grm.add_hero_draft()
         #self.grm.switch_to_state("DRAFT")
 
-        self.player_idx = -1
         snake_draft = (list(range(self.N_PLAYERS))
                        + list(range(self.N_PLAYERS-1, -1, -1)))
         for i in snake_draft:
-            self.select_next_player(incr_round=False, idx=i)
+            self.select_player_by_index(i)
             player = self.player_list[self.player_idx]
             validated_input = self.ui.prompt_from_list(
                 self.draftable_heroes,
@@ -390,33 +399,36 @@ class GameMaster:
     def spawn_all_heroes(self):
         self.player_idx = -1
         for i in range(self.N_PLAYERS):
-            self.select_next_player()
+            self.select_player_by_index(i)
             self.player_list[self.player_idx].spawn_heroes()
 
-    def select_next_player(self, incr_round=False, idx=None):
+    def select_next_player(self):
         """
+        Increment the player index and select that player. Index loops back
+        around and increments the round if necessary.
+        """
+        self.player_idx += 1
+        if self.player_idx >= self.N_PLAYERS:
+            self.player_idx = 0
+            self.round += 1
+            self.new_input_log.set_round(self.round)
+        self.select_player_by_index(self.player_idx)
+
+    def select_player_by_index(self, idx):
+        """
+        Set [the player whose index is idx] to be the acting player. Does NOT
+        increment the round; just sets a particular player to act.
         Maintain the invariant that self.player_idx should be the index into
         self.player_list for the player who is acting; and that self.is_our_turn
         should be True whenever this client is acting.
-        :param incr_round:
-            True if we want the player selection to cause the game round to
-            increment. Things like hero draft don't increment the round.
+        :param idx:
         :return:
         """
-        if idx is None:
-            self.player_idx += 1
-            if self.player_idx >= self.N_PLAYERS:
-                self.player_idx = 0
-                if incr_round:
-                    self.round += 1
-        else:
-            self.player_idx = idx
-        if self.player_idx < len(self.player_list):
-            self.active_player = self.player_list[self.player_idx]
-
+        self.player_idx = idx
+        self.active_player = self.player_list[self.player_idx]
+        self.new_input_log.set_player(self.active_player.NAME)
         if self.mode == 'MULTIPLAYER':
             self.is_our_turn = self.player_idx == (self.player_number - 1)
-
         if self.grm.right_panel_shows_board:
             self.grm.board.draw_active_player_outline()
 
@@ -433,6 +445,9 @@ class GameMaster:
         while self.round == round_num_now:
             self.execute_one_turn()
         self.game_end = True in [player.ends_game() for player in self.player_list]
+
+        # TEMP
+        self.new_input_log.write_to_file("test_input_log_real_game.txt")
 
     def execute_one_turn(self):
         """

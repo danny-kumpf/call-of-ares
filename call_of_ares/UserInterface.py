@@ -110,6 +110,7 @@ class UserInterface:
                 raw_input = self.input_with_timeout(
                     prompt_str, input_for).replace(',', '')
                 self.master.input_log.append(raw_input)
+                self.master.new_input_log.append_input(raw_input)
             else:
                 # MULTIPLAYER mode
                 if self.master.is_our_turn:
@@ -144,11 +145,13 @@ class UserInterface:
                     raw_input = mutable[0]
                     other_input_thread.join()
                 self.master.input_log.append(raw_input)
+                self.master.new_input_log.append_input(raw_input)
 
         else:
             # We're in PLAYBACK mode
             if self.master.input_idx < len(self.master.input_log):
                 raw_input = self.master.input_log[self.master.input_idx]
+                #raw_input = self.master.new_input_log.at(self.master.input_idx)
                 print(prompt_str, raw_input)
                 self.master.input_idx += 1
             else:

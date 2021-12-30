@@ -45,9 +45,9 @@ class OutlinedBox(Graphical):
             )
         return img
 
-    # def change_bg_color_to(self, clr):
-    #     self.BOX_BKG_CLR = clr
-    #     self.base_image = self.get_empty_image()
-    #     self.image.blit(self.base_image, (0, 0))
-    #     for p in self.parents:
-    #         p.redraw_child(self)
+    def change_bg_color_to(self, clr):
+        self.BOX_BKG_CLR = clr
+        self.base_image = self.get_empty_image()
+        self.image.blit(self.base_image, (0, 0))
+        for p in self.parents:
+            p.redraw_child(self)
