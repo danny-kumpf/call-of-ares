@@ -8,7 +8,15 @@ class InputLog:
     """
     def __init__(self):
         self.settings = Settings()
-        self.inputs = []
+
+        # Keys are round and player name. Value is list of inputs for that
+        # player, for that round.
+        self.inputs = []  # List[dict[str:List[str]]
+        self.round = 0
+        self.acting_player = ""
+
+        # Just the raw inputs with no player/round metadata
+        self.flat_inputs = []
 
     def write_to_file(self, file_path):
         f = open(file_path, 'w')
@@ -39,11 +47,43 @@ class InputLog:
             self.settings.increment = float(timer_tokens[5].strip(";"))
             self.settings.shop_incr = float(timer_tokens[8])
 
-    def append_input(self, input):
-        pass
+        self.reset_inputs()
+        for ldx in range(5, len(lines)):
+            tokens = lines[ldx].split()
+            if tokens[0] == "ROUND":
+                self.set_round(int(tokens[1]))
+            else:
+                self.set_player(tokens[0])
+                for raw_input in tokens[1].split(","):
+                    self.append_input(raw_input)
+                    self.flat_inputs.append(raw_input)
 
-    def next_turn(self):
-        pass
+    def reset_inputs(self):
+        self.inputs = {}
+        self.flat_inputs = []
+        self.round = 0
+        self.acting_player = ""
+
+    def append_input(self, input):
+        if len(self.inputs) <= self.round:
+            self.inputs.append({})
+        if self.acting_player not in self.inputs[self.round]:
+            self.inputs[self.round][self.acting_player] = []
+        self.inputs[self.round][self.acting_player].append(input)
+        self.flat_inputs.append(input)
+
+    def set_player(self, player_name):
+        self.acting_player = player_name
+
+    def set_round(self, rnd):
+        self.round = rnd
+
+    def at(self, idx):
+        """
+        Return the input at this index in self.flat_inputs. Used to read each
+        input sequentially in playback mode.
+        """
+        return self.flat_inputs[idx]
 
     def __str__(self):
         lines = list()
@@ -65,16 +105,12 @@ class InputLog:
         else:
             timer_str = "OFF"
         lines.append("Timer: %s" % timer_str)
+        for rnd in self.inputs:
+            lines.append("ROUND %i" % rnd)
+            for plr in self.inputs[rnd]:
+                lines.append("%s %s" % (plr, ",".join(self.inputs[rnd][plr])))
+
         return "\n".join(lines)
-
-
-class Input:
-    """
-    Struct represnting a single user input. Has a unix timestamp and value.
-    """
-    def __init__(self):
-        timestamp = 0
-        value = ""
 
 
 if __name__ == "__main__":

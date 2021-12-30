@@ -2,6 +2,7 @@ from call_of_ares.graphics.StateManager import StateManager
 import call_of_ares.graphics.graphics_constants as gc
 from call_of_ares.graphics.menus.MainMenu import MainMenu
 from call_of_ares.graphics.menus.NewSingleplayerGame import NewSingleplayerGame
+from call_of_ares.graphics.menus.JoinMultiplayerGame import JoinMultiplayerGame
 import subprocess
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
@@ -18,13 +19,15 @@ class GameMenu(StateManager):
         self.add_state("main_menu", self.main_menu)
         self.new_sp_game = NewSingleplayerGame(self)
         self.add_state("new_sp_game", self.new_sp_game)
+        self.join_mp_game = JoinMultiplayerGame(self)
+        self.add_state("join_mp_game", self.join_mp_game)
         self.redraw()
 
         # Start the menu music
         pygame.mixer.music.load(
             os.path.join("graphics", "sounds", "Chamber-of-Jewels.mp3"))
         pygame.mixer.music.set_volume(0.02)
-        pygame.mixer.music.play(-1)
+        pygame.mixer.music.play(-1)  # -1 loops indefinitely
 
         self.menu_select = pygame.mixer.Sound(
             os.path.join("graphics",
@@ -41,6 +44,9 @@ class GameMenu(StateManager):
 
     def new_singleplayer_game(self):
         self.switch_to_state("new_sp_game")
+
+    def join_multiplayer_game(self):
+        self.switch_to_state("join_mp_game")
 
     def back(self):
         self.switch_to_state(self.last_state_name)

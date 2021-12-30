@@ -73,7 +73,7 @@ class NewSingleplayerGame(OutlinedBox):
         self.fourp = Button(
             game_menu=self.game_menu,
             size=fourp_sz,
-            bg_color=gc.LIGHT_GRAY,
+            bg_color=gc.ORANGE,
             text="4",
             text_clr=gc.BLACK,
             border_w=8,
@@ -118,7 +118,7 @@ class NewSingleplayerGame(OutlinedBox):
         self.timer_on = Button(
             game_menu=self.game_menu,
             size=timer_on_sz,
-            bg_color=gc.LIGHT_GRAY,
+            bg_color=gc.ORANGE,
             text="On",
             text_clr=gc.BLACK,
             border_w=8,
@@ -450,38 +450,42 @@ class NewSingleplayerGame(OutlinedBox):
         self.redraw()
 
     def set_three_player(self):
-        self.threep.change_bg_color_to(gc.GREEN)
-        self.fourp.change_bg_color_to(gc.LIGHT_GRAY)
-        self.p4_name.gray_out()
-        self.settings.n_players = 3
+        if self.settings.n_players != 3:
+            self.threep.change_bg_color_to(gc.GREEN)
+            self.fourp.change_bg_color_to(gc.ORANGE)
+            self.p4_name.gray_out()
+            self.settings.n_players = 3
 
     def set_four_player(self):
-        self.threep.change_bg_color_to(gc.LIGHT_GRAY)
-        self.fourp.change_bg_color_to(gc.GREEN)
-        self.p4_name.un_highlight()
-        self.settings.n_players = 4
+        if self.settings.n_players != 4:
+            self.threep.change_bg_color_to(gc.ORANGE)
+            self.fourp.change_bg_color_to(gc.GREEN)
+            self.p4_name.un_highlight()
+            self.settings.n_players = 4
 
     def set_timer_on(self):
-        self.timer_on.change_bg_color_to(gc.GREEN)
-        self.timer_off.change_bg_color_to(gc.LIGHT_GRAY)
-        self.sec_p_turn_label.un_highlight()
-        self.sec_p_turn.un_highlight()
-        self.incr_label.un_highlight()
-        self.incr.un_highlight()
-        self.grace_label.un_highlight()
-        self.grace.un_highlight()
-        self.settings.timer_on = True
+        if not self.settings.timer_on:
+            self.timer_on.change_bg_color_to(gc.GREEN)
+            self.timer_off.change_bg_color_to(gc.ORANGE)
+            self.sec_p_turn_label.un_highlight()
+            self.sec_p_turn.un_highlight()
+            self.incr_label.un_highlight()
+            self.incr.un_highlight()
+            self.grace_label.un_highlight()
+            self.grace.un_highlight()
+            self.settings.timer_on = True
 
     def set_timer_off(self):
-        self.timer_on.change_bg_color_to(gc.LIGHT_GRAY)
-        self.timer_off.change_bg_color_to(gc.GREEN)
-        self.sec_p_turn_label.gray_out()
-        self.sec_p_turn.gray_out()
-        self.incr_label.gray_out()
-        self.incr.gray_out()
-        self.grace_label.gray_out()
-        self.grace.gray_out()
-        self.settings.timer_on = False
+        if self.settings.timer_on:
+            self.timer_on.change_bg_color_to(gc.ORANGE)
+            self.timer_off.change_bg_color_to(gc.GREEN)
+            self.sec_p_turn_label.gray_out()
+            self.sec_p_turn.gray_out()
+            self.incr_label.gray_out()
+            self.incr.gray_out()
+            self.grace_label.gray_out()
+            self.grace.gray_out()
+            self.settings.timer_on = False
 
     def set_sec_p_turn(self):
         self.settings.sec_per_turn = int(self.sec_p_turn.text)

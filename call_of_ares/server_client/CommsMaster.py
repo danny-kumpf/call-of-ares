@@ -1,3 +1,4 @@
+from call_of_ares.misc.Settings import Settings
 import socket
 import struct
 
@@ -7,8 +8,9 @@ class CommsMaster:
     This class handles all socket communication with the server.
     """
 
-    def __init__(self, master, ip=None):
-        self.master = master
+    #def __init__(self, master, ip=None):
+    def __init__(self, ip=None):
+        #self.master = master
 
         if ip is not None:
             self.SERVER = ip
@@ -41,6 +43,9 @@ class CommsMaster:
         self.input_log = None
         self.player_number = None
 
+    def reset_socket(self):
+        self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
     def connect(self, singleplayer=False):
         if singleplayer:
             return 'SINGLEPLAYER'
@@ -53,6 +58,7 @@ class CommsMaster:
             self.parse_intro_message(intro_msg)
             return 'MULTIPLAYER'
         except (ConnectionRefusedError, socket.timeout):
+            self.reset_socket()
             return 'SINGLEPLAYER'
 
     def receive_message(self):
@@ -110,7 +116,7 @@ class CommsMaster:
         message = ''
         while message != self.GAME_START_MESSAGE:
             message = self.receive_message()
-            self.master.ui.display_server_message(message)
+            #self.master.ui.display_server_message(message)
 
     def parse_intro_message(self, intro_message):
         """
@@ -146,4 +152,7 @@ class CommsMaster:
         l_linger = 0
         self.client.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER,
                                struct.pack('ii', l_onoff, l_linger))
+
+    def set_server_ip(self, ip):
+        self.SERVER = ip
 

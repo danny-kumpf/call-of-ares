@@ -40,7 +40,7 @@ class MainMenu(OutlinedBox):
             game_menu=self.game_menu,
             size=new_sp_sz,
             bg_color=gc.ORANGE,
-            text="New Singleplayer Game",
+            text="Singleplayer",
             text_clr=gc.BLACK,
             border_w=8,
             border_clr=gc.BLACK
@@ -48,5 +48,23 @@ class MainMenu(OutlinedBox):
         new_sp.register_on_click_fn(self.game_menu.new_singleplayer_game)
         new_sp_rect = pygame.Rect(450, 300, new_sp_sz[0], new_sp_sz[1])
         self.add_child('new_sp', new_sp, new_sp_rect)
+
+        join_mp_sz = (700, 80)
+        join_mp = Button(
+            game_menu=self.game_menu,
+            size=new_sp_sz,
+            bg_color=gc.ORANGE,
+            text="Join Multiplayer Game",
+            text_clr=gc.BLACK,
+            border_w=8,
+            border_clr=gc.BLACK
+        )
+        join_mp.register_on_click_fn(self.game_menu.join_multiplayer_game)
+        join_mp_rect = pygame.Rect(
+            new_sp_rect[0],
+            new_sp_rect[1] + new_sp_rect[3] + 20,
+            join_mp_sz[0],
+            join_mp_sz[1])
+        self.add_child('join_mp', join_mp, join_mp_rect)
 
         self.redraw()
