@@ -31,6 +31,7 @@ class BoardGraphic(Graphical):
         self.text_bg = pygame.Surface((80, 80))
         self.text_bg.fill(self.BKGD_CLR)
         self.last_timer_str = '00:00'
+        self.TICKER_THRESH = 5  # below this turn timer, play a tick
 
         self.image = pygame.Surface(self.size).convert()
 
@@ -333,6 +334,11 @@ class BoardGraphic(Graphical):
             self.overlay_layer.blit(self.text_bg, (10, 10))
             self.overlay_layer.blit(text_surface, (10, 10))
             self.redraw()
+
+            if (self.master.is_our_turn
+                    and self.master.timer.get_remaining() < self.TICKER_THRESH
+            ):
+                self.master.grm.play_timer_tick()
 
     def draw_active_player_outline(self):
         # Note: don't really need to clear the layer first; all the outlines
