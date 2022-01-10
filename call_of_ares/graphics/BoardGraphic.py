@@ -375,19 +375,19 @@ class BoardGraphic(Graphical):
         # )
 
     def draw_board_tiles(self):
-        for tile in self.master.board.ARTIFACT_COORDS[self.master.N_PLAYERS]:
+        for tile in self.master.board.ARTIFACT_COORDS[self.master.settings.n_players]:
             self.draw_hexagon(tile, (200, 200, 200), 0)
 
-        for tile in self.master.board.MAJOR_ALTAR_COORDS[self.master.N_PLAYERS]:
+        for tile in self.master.board.MAJOR_ALTAR_COORDS[self.master.settings.n_players]:
             self.draw_hexagon(tile, (255, 255, 191), 0)
 
-        for tile in self.master.board.MINOR_ALTAR_COORDS[self.master.N_PLAYERS]:
+        for tile in self.master.board.MINOR_ALTAR_COORDS[self.master.settings.n_players]:
             self.draw_hexagon(tile, (255, 255, 191), 0)
 
-        for tile in self.master.board.STATUE_COORDS[self.master.N_PLAYERS]:
+        for tile in self.master.board.STATUE_COORDS[self.master.settings.n_players]:
             self.draw_hexagon(tile, (60, 60, 60), 0)
 
-        for idx, tile_pair in enumerate(self.master.board.START_ZONES[self.master.N_PLAYERS]):
+        for idx, tile_pair in enumerate(self.master.board.START_ZONES[self.master.settings.n_players]):
             for tile in tile_pair:
                 self.draw_hexagon(tile, gc.PLAYER_COLORS[idx], 0)
 

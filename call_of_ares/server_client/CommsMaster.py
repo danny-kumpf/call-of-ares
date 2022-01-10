@@ -1,4 +1,5 @@
 from call_of_ares.misc.Settings import Settings
+from call_of_ares.misc.GameLog import GameLog
 import socket
 import struct
 
@@ -8,9 +9,9 @@ class CommsMaster:
     This class handles all socket communication with the server.
     """
 
-    #def __init__(self, master, ip=None):
-    def __init__(self, ip=None):
-        #self.master = master
+    #def __init__(self, ip=None):
+    def __init__(self, master, ip=None):
+        self.master = master
 
         if ip is not None:
             self.SERVER = ip
@@ -32,16 +33,13 @@ class CommsMaster:
         self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
         # Game options
-        self.turn_timer = None
-        self.increment = None
-        self.grace_period = None
-        self.n_players = None
+        self.settings = Settings()
+        self.game_log = GameLog(self.settings)
 
         # For loading from the server
         self.log_name = None
-        self.seed = None
-        self.input_log = None
         self.player_number = None
+        self.is_loading = False
 
     def reset_socket(self):
         self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -76,6 +74,21 @@ class CommsMaster:
             message = None
         return message
 
+    def send_game_input(self, raw_user_input):
+        """
+        Send the raw user input string, but also send the acting player's name
+        and the current round. These are required for the server to correctly
+        interpret the input.
+        :return:
+        """
+        message_str = '%s|%s|%s' % (
+            self.master.player_names[self.master.player_idx],
+            self.master.round,
+            raw_user_input
+        )
+        print("[SENDING] %s" % message_str)
+        self.send_message(message_str)
+
     def send_message(self, message):
         """
         Send a message pair. The first message is a header saying how long the
@@ -103,7 +116,7 @@ class CommsMaster:
         :return:
         """
         message = self.receive_message().split(',')
-        input_idx = int(message[0])
+        input_idx = int(message[0])  # not used atm
         raw_input = message[1]
         mutable[0] = raw_input
         return raw_input
@@ -116,7 +129,7 @@ class CommsMaster:
         message = ''
         while message != self.GAME_START_MESSAGE:
             message = self.receive_message()
-            #self.master.ui.display_server_message(message)
+            self.master.ui.display_server_message(message)
 
     def parse_intro_message(self, intro_message):
         """
@@ -127,15 +140,9 @@ class CommsMaster:
         """
         split_msg = intro_message.split('|')
         self.player_number = int(split_msg[0])
-        self.seed = float(split_msg[1])
-        self.n_players = int(split_msg[2])
-        self.turn_timer = None if split_msg[3] == 'None' else float(split_msg[3])
-        self.increment = float(split_msg[4])
-        self.grace_period = float(split_msg[5])
-
-        if len(split_msg) > 6:
-            # We were given an input log to load
-            self.input_log = split_msg[-1].split(',')
+        self.game_log.set_from_string(split_msg[1])
+        self.settings = self.game_log.settings
+        self.is_loading = len(self.game_log.flat_inputs) > 0
 
     def set_up_ConnectionResetError(self):
         """

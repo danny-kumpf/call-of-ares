@@ -2,6 +2,11 @@ from datetime import datetime
 
 
 class Settings:
+    """
+    All of the settings you need for a singleplayer game.
+    This object does NOT handle the distinction between SP and MP, or between
+    LIVE mode and PLAYBACK mode
+    """
     def __init__(self):
         self.n_players = 3
         self.timer_on = False

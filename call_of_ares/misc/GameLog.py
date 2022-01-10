@@ -2,33 +2,33 @@ from call_of_ares.misc.Settings import Settings
 from datetime import datetime
 
 
-class InputLog:
+class GameLog:
     """
     Stores all info needed to save and load a game of Call of Ares
     """
-    def __init__(self):
-        self.settings = Settings()
+    def __init__(self, settings):
+        self.settings = settings
 
         # Keys are round and player name. Value is list of inputs for that
         # player, for that round.
-        self.inputs = []  # List[dict[str:List[str]]
+        self.inputs = {}  # dict[int:dict[str:List[str]]
         self.round = 0
         self.acting_player = ""
 
         # Just the raw inputs with no player/round metadata
         self.flat_inputs = []
 
+        # The index of flat_inputs that is the first input during turn 1 of
+        # the actual game; ie, after the draft and hero placements
+        self.round_1_start_idx = 0
+
     def write_to_file(self, file_path):
         f = open(file_path, 'w')
         f.write(str(self))
         f.close()
 
-    def read_from_file(self, file_path):
-        f = open(file_path, 'r')
-        lines = f.readlines()
-        f.close()
-        lines = [ln.strip("\n") for ln in lines]
-
+    def set_from_string(self, log_string):
+        lines = log_string.split("\n")
         self.settings = Settings()
         self.settings.start_time = datetime.strptime(
             lines[0][6:], "%Y-%m-%d %H:%M:%S.%f")
@@ -48,7 +48,13 @@ class InputLog:
             self.settings.shop_incr = float(timer_tokens[8])
 
         self.reset_inputs()
-        for ldx in range(5, len(lines)):
+
+        if len(lines) > 6:
+            # Read in round 0; only goes into flat inputs
+            self.flat_inputs = lines[6].split(',')
+
+        # Read in the game rounds
+        for ldx in range(7, len(lines)):
             tokens = lines[ldx].split()
             if tokens[0] == "ROUND":
                 self.set_round(int(tokens[1]))
@@ -56,26 +62,37 @@ class InputLog:
                 self.set_player(tokens[0])
                 for raw_input in tokens[1].split(","):
                     self.append_input(raw_input)
-                    self.flat_inputs.append(raw_input)
+
+    def read_from_file(self, file_path):
+        f = open(file_path, 'r')
+        full_str = f.read()
+        f.close()
+        self.set_from_string(full_str)
 
     def reset_inputs(self):
         self.inputs = {}
         self.flat_inputs = []
+        self.round_1_start_idx = 0
         self.round = 0
         self.acting_player = ""
 
     def append_input(self, input):
-        if len(self.inputs) <= self.round:
-            self.inputs.append({})
-        if self.acting_player not in self.inputs[self.round]:
-            self.inputs[self.round][self.acting_player] = []
-        self.inputs[self.round][self.acting_player].append(input)
+        # Note: round == 0 for the pre-game stuff like drafting and hero placing
+        #       For those, we only append to flat_inputs
+        if self.round > 0:
+            if self.round not in self.inputs:
+                self.inputs[self.round] = {}
+            if self.acting_player not in self.inputs[self.round]:
+                self.inputs[self.round][self.acting_player] = []
+            self.inputs[self.round][self.acting_player].append(input)
         self.flat_inputs.append(input)
 
     def set_player(self, player_name):
         self.acting_player = player_name
 
     def set_round(self, rnd):
+        if rnd == 1 and self.round == 0:
+            self.round_1_start_idx = len(self.flat_inputs)
         self.round = rnd
 
     def at(self, idx):
@@ -105,16 +122,21 @@ class InputLog:
         else:
             timer_str = "OFF"
         lines.append("Timer: %s" % timer_str)
-        for rnd in self.inputs:
-            lines.append("ROUND %i" % rnd)
-            for plr in self.inputs[rnd]:
-                lines.append("%s %s" % (plr, ",".join(self.inputs[rnd][plr])))
+
+        lines.append("ROUND 0")
+        if len(self.flat_inputs) > 0:
+            lines.append(",".join(self.flat_inputs[0:self.round_1_start_idx]))
+
+            for rnd in self.inputs:
+                lines.append("ROUND %i" % rnd)
+                for plr in self.inputs[rnd]:
+                    lines.append("%s %s" % (plr, ",".join(self.inputs[rnd][plr])))
 
         return "\n".join(lines)
 
 
 if __name__ == "__main__":
-    log = InputLog()
+    log = GameLog()
     log.settings.timer_on = True
     log.settings.n_players = 4
     log.settings.p1_name = "PLAYER_YO"
@@ -122,7 +144,7 @@ if __name__ == "__main__":
     log.settings.shop_incr = 3.0
     log.write_to_file("test_input_log.txt")
 
-    log2 = InputLog()
+    log2 = GameLog()
     log2.read_from_file("test_input_log.txt")
 
     assert(str(log) == str(log2))

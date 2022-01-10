@@ -178,7 +178,7 @@ class GraphicsMaster(Graphical):
             token.graphic.set_counter()
 
     def add_available_blessing(self, blessing):
-        for idx in range(self.master.N_PLAYERS):
+        for idx in range(self.master.settings.n_players):
             self.left_panel[idx].children['blessing_store'][0].add(
                 blessing.graphic)
 
@@ -200,7 +200,7 @@ class GraphicsMaster(Graphical):
             misc_graphics.remove(g)
 
     def remove_available_blessing(self, blessing):
-        for idx in range(self.master.N_PLAYERS):
+        for idx in range(self.master.settings.n_players):
             self.left_panel[idx].children['blessing_store'][0].remove(
                 blessing.graphic)
 
@@ -358,7 +358,7 @@ class GraphicsMaster(Graphical):
         accepting updates
         :return:
         """
-        for idx in range(self.master.N_PLAYERS):
+        for idx in range(self.master.settings.n_players):
             self.left_panel[idx].children['blessing_store'][
                 0].accepting_updates = (idx == self.master.player_idx)
 

@@ -109,15 +109,14 @@ class UserInterface:
                 self.flush_input()
                 raw_input = self.input_with_timeout(
                     prompt_str, input_for).replace(',', '')
-                self.master.input_log.append(raw_input)
-                self.master.new_input_log.append_input(raw_input)
+                self.master.game_log.append_input(raw_input)
             else:
                 # MULTIPLAYER mode
                 if self.master.is_our_turn:
                     self.flush_input()
                     raw_input = self.input_with_timeout(
                         prompt_str, input_for).replace(',', '')
-                    self.master.comms_master.send_message(raw_input)
+                    self.master.comms_master.send_game_input(raw_input)
                 else:
                     player_str = (
                         'other player' if self.master.active_player is None
@@ -144,14 +143,12 @@ class UserInterface:
                                 self.master.grm.on_hover(event.pos)
                     raw_input = mutable[0]
                     other_input_thread.join()
-                self.master.input_log.append(raw_input)
-                self.master.new_input_log.append_input(raw_input)
+                self.master.game_log.append_input(raw_input)
 
         else:
             # We're in PLAYBACK mode
-            if self.master.input_idx < len(self.master.input_log):
-                raw_input = self.master.input_log[self.master.input_idx]
-                #raw_input = self.master.new_input_log.at(self.master.input_idx)
+            if self.master.input_idx < len(self.master.game_log.flat_inputs):
+                raw_input = self.master.game_log.at(self.master.input_idx)
                 print(prompt_str, raw_input)
                 self.master.input_idx += 1
             else:
@@ -159,7 +156,6 @@ class UserInterface:
                 self.master.timer.reset()  # clear any added increments
                 self.master.playback_mode = 'LIVE'
                 raw_input = self.get_raw_input(prompt_str)
-
         return raw_input
 
     def update_non_acting_info_boxes(self):
@@ -168,7 +164,7 @@ class UserInterface:
         """
         info_str = ('[Waiting for %s\'s input...]'
                     % self.master.active_player.NAME)
-        for player_idx in range(self.master.N_PLAYERS):
+        for player_idx in range(self.master.settings.n_players):
             if player_idx != self.master.active_player.index:
                 self.master.grm.update_info_box(None, None,
                                                 override=info_str,
