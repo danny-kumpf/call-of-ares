@@ -1,3 +1,5 @@
+from call_of_ares.misc.GameLog import GameLog
+from call_of_ares.misc.Settings import Settings
 import socket
 import threading
 from datetime import datetime
@@ -30,20 +32,21 @@ class Server:
         self.dced_player = None
 
         # Game-related things
-        self.input_log = []
+        self.settings = Settings()
+        self.settings.n_players = args.players
+        self.settings.timer_on = (args.timer is not None)
+        self.settings.sec_per_turn = (90 if args.timer is None else args.timer)
+        self.settings.increment = args.increment
+        self.settings.shop_incr = args.grace
+        print("[SEED no-load] %s" % self.settings.seed)
+
+        self.input_log = GameLog(self.settings)
         self.input_idx = -1
-        self.start_time = datetime.now()
-        self.seed = self.start_time.timestamp()
-        time_str = self.start_time.strftime('%Y_%m_%d_%H_%M_%S')
+        time_str = self.settings.start_time.strftime('%Y_%m_%d_%H_%M_%S')
         self.save_name = os.path.join(self.SAVED_GAME_DIR,
                                       'game_log_%s.txt' % time_str)
 
-        self.n_players = args.players
-        self.turn_timer = args.timer
-        self.increment = args.increment
-        self.grace_period = args.grace
-
-        # This overwrites save_name, seed, and input log if necessary
+        # This overwrites save_name, and settings if necessary
         if args.load is not None:
             self.load_game_log(args)
 
@@ -121,14 +124,27 @@ class Server:
                     # The only thing the clients send to the server are inputs
                     # from the user. Add them to the server's log and send them
                     # out to all the other clients
-                    self.input_log.append(msg)
+
+                    player_name, rnd, user_input = self.parse_game_message(msg)
+                    self.input_log.set_player(player_name)
+                    self.input_log.set_round(rnd)
+                    self.input_log.append_input(user_input)
+
                     self.input_idx += 1
                     self.send_all_except(self.get_log_message(), client)
-                    self.save_input_log()
+                    self.save_game_log()
 
                 print(f'[RECV FROM {client_addr}] {msg}')
 
         self.disconnect_player(client, client_addr)
+
+    def parse_game_message(self, message):
+        """
+        Return the player name, round, and raw user input parsed from the
+        message
+        """
+        tokens = message.split("|")
+        return tokens[0], int(tokens[1]), tokens[2]
 
     def start(self):
         self.server.listen()
@@ -144,7 +160,7 @@ class Server:
         :return:
         """
         print('[WAITING FOR PLAYERS]')
-        while self.n_connected < self.n_players:
+        while self.n_connected < self.settings.n_players:
             client, client_addr = self.server.accept()
             self.connect_player(client, client_addr)
 
@@ -153,7 +169,7 @@ class Server:
             thread.start()
 
             self.send_all('\n[SERVER] Waiting for players. Connected: %i/%i ...'
-                          % (self.n_connected, self.n_players))
+                          % (self.n_connected, self.settings.n_players))
 
             print(f'[NEW THREAD] {client_addr} connected.')
             print('[N THREADS] %i' % (threading.active_count()))
@@ -222,38 +238,22 @@ class Server:
 
         # Always send these
         message_list = [str(self.player_numbers[client_addr]),
-                        str(self.seed),
-                        str(self.n_players),
-                        str(self.turn_timer),
-                        str(self.increment),
-                        str(self.grace_period)]
-
-        if len(self.input_log) > 0:
-            # The game is in progress and we're connecting a player. We need
-            # to send them the input log
-            message_list.append(','.join(self.input_log))
+                        str(self.input_log)]
 
         message = '|'.join(message_list)
         self.send_message(message, client)
 
     def get_log_message(self):
-        return '%i,%s' % (self.input_idx, self.input_log[self.input_idx])
+        return '%i,%s' % (self.input_idx, self.input_log.at(self.input_idx))
 
-    def save_input_log(self):
+    def save_game_log(self):
         if not os.path.isdir(self.SAVED_GAME_DIR):
             os.mkdir(self.SAVED_GAME_DIR)
-        f = open(self.save_name, 'w')
-        write_str = 'Seed: %s\n%s' % (self.seed, ','.join(self.input_log))
-        f.write(write_str)
-        f.close()
+        self.input_log.write_to_file(self.save_name)
 
     def load_game_log(self, args):
         file_name = args.load if '.txt' in args.load else '%s.txt' % args.load
         self.save_name = os.path.join(self.SAVED_GAME_DIR, file_name)
-        f = open(self.save_name, 'r')
-        lines = f.readlines()
-        f.close()
-        self.seed = float(lines[0].split()[1])
-        self.input_log = lines[1].split(',')
-        self.input_idx = len(self.input_log) - 1
+        self.input_log.read_from_file(self.save_name)
+        self.settings = self.input_log.settings
 

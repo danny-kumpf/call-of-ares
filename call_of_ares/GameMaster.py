@@ -51,7 +51,8 @@ from call_of_ares.heroes.Centurion import Centurion
 from call_of_ares.heroes.Mongol import Mongol
 from call_of_ares.server_client.CommsMaster import CommsMaster
 from call_of_ares.misc.Timer import Timer
-from call_of_ares.misc.InputLog import InputLog
+from call_of_ares.misc.GameLog import GameLog
+from call_of_ares.misc.Settings import Settings
 import call_of_ares.graphics.graphics_constants as gc
 import random
 from datetime import datetime
@@ -106,31 +107,32 @@ class GameMaster:
 
         # Handle members used for game logging and save/load
         self.SAVED_GAME_DIR = 'game_logs'
-        self.start_time = datetime.now()
         self.input_idx = 0  # used in playback mode. index into input_log.
 
         # Set these defaults. set_playback_mode changes them.
-        # TODO: game settings object? This function is doing too much
         self.save_name = None
         self.player_number = None
-        self.input_log = []
         self.playback_mode = None
-        self.seed = None
-        self.timer = Timer(self, args.timer, args.increment, args.grace)
-        self.N_PLAYERS = args.players
         self.player_names = []
-        self.set_playback_mode(args)
-        self.new_input_log = InputLog()
 
-        random.seed(self.seed)  # sets globally.
+        self.settings = Settings()
+        self.game_log = GameLog(self.settings)  # modifies self.settings
+        self.set_settings_and_game_log(args)
+
+        self.timer = Timer(self,
+                           self.settings.timer_on,
+                           self.settings.sec_per_turn,
+                           self.settings.increment,
+                           self.settings.shop_incr)
+        print("[SEED] %s" % self.settings.seed)
+        random.seed(self.settings.seed)  # sets globally.
 
         # Create the board
-        self.CENTER_MONEY_RADIUS = self.N_PLAYERS  # by coincidence
+        self.CENTER_MONEY_RADIUS = self.settings.n_players  # by coincidence
         self.board = Board(self)
 
         self.resolving = []
-        self.round = 1
-        self.new_input_log.set_round(self.round)  # increments from 0 to 1
+        self.round = 0
 
         self.grm = GraphicsMaster(self)
 
@@ -164,7 +166,7 @@ class GameMaster:
             + [SprintOneHero(self) for i in range(3)]
             + [AnyDieAsYellow(self) for i in range(3)]
         )
-        if self.N_PLAYERS == 4:
+        if self.settings.n_players == 4:
             self.artifact_deck = (self.artifact_deck
                                   + [PlusOneAndMovement(self) for i in range(1)]
                                   + [PlusOneAndCycle(self) for i in range(1)]
@@ -215,41 +217,59 @@ class GameMaster:
     def initialize(self):
         pass
 
-    def set_playback_mode(self, args):
+    def set_settings_and_game_log(self, args):
         """
-        Sets self.seed, self.save_name, self.input_log, self.playback_mode,
-        and self.player_number
-        Behavior is different depending on singleplayer vs multiplayer
-        :return:
+        Use the input arguments, and maybe the comms master, to set
+        self.settings and self.game_log
         """
-        if self.mode == 'MULTIPLAYER':
-            self.player_number = self.comms_master.player_number
-            self.seed = self.comms_master.seed
-            self.N_PLAYERS = self.comms_master.n_players
-            self.timer = Timer(self,
-                               self.comms_master.turn_timer,
-                               self.comms_master.increment,
-                               self.comms_master.grace_period)
-            if self.comms_master.input_log is not None:
-                self.input_log = self.comms_master.input_log
-                self.playback_mode = 'PLAYBACK'
-            else:
-                self.playback_mode = 'LIVE'
-        else:
-            # Singleplayer Mode
-            self.player_names = [args.p1_name, args.p2_name, args.p3_name]
-            if args.players > 3:
-                self.player_names.append(args.p4_name)
+        if self.mode == "SINGLEPLAYER" and args.load is None:
+            # Set the settings object directly from args. Create an empty game
+            # log with these settings. LIVE mode.
+            self.set_settings_from_args(args)
+            self.playback_mode = "LIVE"
 
-            if args.load is not None:
-                self.load(args.load)
+        elif self.mode == "SINGLEPLAYER" and args.load is not None:
+            # Args are irrelevant.  Load the indicated game log.
+            self.load_game_log(args.load)
+            self.playback_mode = 'PLAYBACK'
+
+        elif self.mode == "MULTIPLAYER":
+            # Get the settings and game log from the comms master
+            self.game_log = self.comms_master.game_log
+            self.settings = self.comms_master.settings
+            self.player_number = self.comms_master.player_number
+            if self.comms_master.is_loading:
+                self.playback_mode = "PLAYBACK"
             else:
-                self.seed = self.start_time.timestamp()
-                self.playback_mode = 'LIVE'
+                self.playback_mode = "LIVE"
+
+        # Also set the player names list
+        self.player_names.append(self.settings.p1_name)
+        self.player_names.append(self.settings.p2_name)
+        self.player_names.append(self.settings.p3_name)
+        if self.settings.n_players > 3:
+            self.player_names.append(self.settings.p4_name)
+
+    def set_settings_from_args(self, args):
+        """
+        Set self.settings directly from the input arguments
+        """
+        self.settings.n_players = args.players
+        self.settings.p1_name = args.p1_name
+        self.settings.p2_name = args.p2_name
+        self.settings.p3_name = args.p3_name
+        if args.players > 3:
+            self.settings.p4_name = args.p4_name
+        self.settings.timer_on = (args.timer is not None)
+        self.settings.increment = args.increment
+        self.settings.shop_incr = args.grace
+        if self.settings.timer_on:
+            self.settings.sec_per_turn = args.timer
+        self.game_log.settings = self.settings
 
     def save(self):
         if self.save_name is None:
-            time_str = self.start_time.strftime('%Y_%m_%d_%H_%M_%S')
+            time_str = self.settings.start_time.strftime('%Y_%m_%d_%H_%M_%S')
             names_str = '_'.join([p.NAME for p in self.player_list])
             self.save_name = os.path.join(
                 self.SAVED_GAME_DIR,
@@ -258,25 +278,14 @@ class GameMaster:
 
         if not os.path.isdir(self.SAVED_GAME_DIR):
             os.mkdir(self.SAVED_GAME_DIR)
-        f = open(self.save_name, 'w')
-        write_str = 'Seed: %s\n%s' % (self.seed, ','.join(self.input_log))
-        f.write(write_str)
-        f.close()
 
-    def load(self, load_name):
+        self.game_log.write_to_file(self.save_name)
+
+    def load_game_log(self, load_name):
         load_file = load_name if '.txt' in load_name else '%s.txt' % load_name
         self.save_name = os.path.join(self.SAVED_GAME_DIR, load_file)
-        f = open(self.save_name, 'r')
-        lines = f.readlines()
-        f.close()
-        self.seed = float(lines[0].split()[1])
-        self.input_log = lines[1].split(',')
-        self.playback_mode = 'PLAYBACK'
-
-    def load_from_server(self):
-        self.seed = self.comms_master.seed
-        self.input_log = self.comms_master.input_log
-        self.playback_mode = 'PLAYBACK'
+        self.game_log.read_from_file(self.save_name)
+        self.settings = self.game_log.settings
 
     def add_player(self, name):
         n_players_so_far = len(self.player_list)
@@ -285,7 +294,7 @@ class GameMaster:
             ui=self.ui,
             master=self,
             color=gc.PLAYER_COLOR_NAMES[n_players_so_far],
-            start_zone=self.board.START_ZONES[self.N_PLAYERS][n_players_so_far],
+            start_zone=self.board.START_ZONES[self.settings.n_players][n_players_so_far],
             index=n_players_so_far
         )
         self.players[name] = player
@@ -316,8 +325,9 @@ class GameMaster:
                 else:
                     self.ui.display_singleplayer()
 
-                # Have the players name themselves
-                self.get_player_names()
+                # Create the players. Could this happen earlier maybe, now that
+                # we're not waiting on player inputs for the names?
+                self.add_all_players()
 
                 # Create crowns and show the board. Need all players before calling
                 self.board.add_all_crowns()
@@ -342,7 +352,7 @@ class GameMaster:
                 player.draw_dice(4)
 
             # Get the first player
-            self.player_idx = -1
+            self.player_idx = self.settings.n_players - 1  # so that it wraps around
             self.activate_next_player()
 
             while not self.game_end:
@@ -359,28 +369,29 @@ class GameMaster:
             self.comms_master.client.close()  # sends ConnectionResetError
             raise
 
-    def get_player_names(self):
-        # Get four player names
-        self.player_idx = -1
-        for i in range(self.N_PLAYERS):
-            self.select_next_player()
-            #name = self.ui.prompt_player_name(i+1)
-            name = self.player_names[i]
-            self.add_player(name)
+    # def get_player_names(self):
+    #     # Get four player names
+    #     #self.player_idx = -1
+    #     for i in range(self.settings.n_players):
+    #         #self.select_next_player()
+    #         #name = self.ui.prompt_player_name(i+1)
+    #         name = self.player_names[i]
+    #         self.add_player(name)
 
     def add_all_players(self):
-        for i in range(self.N_PLAYERS):
+        for i in range(self.settings.n_players):
             self.add_player(self.player_names[i])
 
     def draft_heroes(self):
         self.grm.add_hero_draft()
         #self.grm.switch_to_state("DRAFT")
 
-        snake_draft = (list(range(self.N_PLAYERS))
-                       + list(range(self.N_PLAYERS-1, -1, -1)))
+        snake_draft = (list(range(self.settings.n_players))
+                       + list(range(self.settings.n_players-1, -1, -1)))
         for i in snake_draft:
             self.select_player_by_index(i)
             player = self.player_list[self.player_idx]
+            print("[ABOUT TO GET INTO DRAFT PROMPT for player_idx %i]" % i)
             validated_input = self.ui.prompt_from_list(
                 self.draftable_heroes,
                 'Available heroes (Drafting: %s):' % player.NAME,
@@ -398,7 +409,7 @@ class GameMaster:
 
     def spawn_all_heroes(self):
         self.player_idx = -1
-        for i in range(self.N_PLAYERS):
+        for i in range(self.settings.n_players):
             self.select_player_by_index(i)
             self.player_list[self.player_idx].spawn_heroes()
 
@@ -408,10 +419,11 @@ class GameMaster:
         around and increments the round if necessary.
         """
         self.player_idx += 1
-        if self.player_idx >= self.N_PLAYERS:
+        if self.player_idx >= self.settings.n_players:
             self.player_idx = 0
             self.round += 1
-            self.new_input_log.set_round(self.round)
+            #self.new_input_log.set_round(self.round)
+            self.game_log.set_round(self.round)
         self.select_player_by_index(self.player_idx)
 
     def select_player_by_index(self, idx):
@@ -426,7 +438,8 @@ class GameMaster:
         """
         self.player_idx = idx
         self.active_player = self.player_list[self.player_idx]
-        self.new_input_log.set_player(self.active_player.NAME)
+        #self.new_input_log.set_player(self.active_player.NAME)
+        self.game_log.set_player(self.active_player.NAME)
         if self.mode == 'MULTIPLAYER':
             self.is_our_turn = self.player_idx == (self.player_number - 1)
         if self.grm.right_panel_shows_board:
@@ -447,7 +460,7 @@ class GameMaster:
         self.game_end = True in [player.ends_game() for player in self.player_list]
 
         # TEMP
-        self.new_input_log.write_to_file("test_input_log_real_game.txt")
+        self.game_log.write_to_file("test_input_log_real_game.txt")
 
     def execute_one_turn(self):
         """
@@ -479,7 +492,7 @@ class GameMaster:
         self.activate_next_player()
 
     def activate_next_player(self):
-        self.select_next_player(incr_round=True)
+        self.select_next_player()
         self.timer.reset()
 
     def create_artifact(self, tile):
@@ -496,14 +509,14 @@ class GameMaster:
         :return:
         """
         crowns = []
-        for pdx in range(self.N_PLAYERS):
+        for pdx in range(self.settings.n_players):
             player = self.player_list[pdx]
-            start_zone = self.board.START_ZONES[self.N_PLAYERS][pdx]
-            points = self.CROWN_POINTS[self.N_PLAYERS][
+            start_zone = self.board.START_ZONES[self.settings.n_players][pdx]
+            points = self.CROWN_POINTS[self.settings.n_players][
                 min(self.board.wrap_distance(start_zone[0], tile),
                     self.board.wrap_distance(start_zone[1], tile))
             ]
-            if tile == (0, 0) and self.N_PLAYERS == 3:  # TODO, kinda hacky
+            if tile == (0, 0) and self.settings.n_players == 3:  # TODO, kinda hacky
                 points = self.CENTER_CROWN_3P_POINTS
             crowns.append(Crown(player, points, tile))
         return crowns

@@ -14,7 +14,7 @@ class LeftPanelGroup(Graphical):
         self.grm = graphics_master
         self.master = self.grm.master
 
-        for idx in range(self.master.N_PLAYERS):
+        for idx in range(self.master.settings.n_players):
             self.add_child('panel%i' % idx,
                            LeftPanelGraphic(self.grm, idx),
                            pygame.Rect(0, 0, self.size[0], self.size[1]))
@@ -31,7 +31,7 @@ class LeftPanelGroup(Graphical):
 
     def increment_active_panel(self):
         self.idx += 1
-        if self.idx >= self.master.N_PLAYERS:
+        if self.idx >= self.master.settings.n_players:
             self.idx = 0
         self.active = self[self.idx]
         self.image = self.active.image
