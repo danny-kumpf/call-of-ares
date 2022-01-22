@@ -14,6 +14,7 @@ class Button(BoxWithText):
         self.game_menu = game_menu
         self.on_click_fn = self.do_nothing
         self.game_obj = self  # hack for now for get_clicked(). need to refactor
+        self.enabled = True
 
     def register_on_click_fn(self, on_click_fn_handle):
         self.on_click_fn = on_click_fn_handle
@@ -23,8 +24,19 @@ class Button(BoxWithText):
         Abstract function?
         :return:
         """
-        self.game_menu.menu_select.play()
-        self.on_click_fn()
+        if self.enabled:
+            self.game_menu.menu_select.play()
+            self.on_click_fn()
 
     def do_nothing(self):
         pass
+
+    def disable(self):
+        if self.enabled:
+            self.gray_out()
+            self.enabled = False
+
+    def enable(self):
+        if not self.enabled:
+            self.un_highlight()
+            self.enabled = True

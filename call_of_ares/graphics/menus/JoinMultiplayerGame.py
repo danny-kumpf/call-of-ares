@@ -24,7 +24,7 @@ class JoinMultiplayerGame(OutlinedBox):
                          border_clr=gc.BLACK)
         self.game_menu = game_menu
         self.settings = Settings()
-        self.comms_master = CommsMaster()
+        self.comms_master = CommsMaster(None)
 
         title_sz = (1560, 120)
         self.title = BoxWithText(
