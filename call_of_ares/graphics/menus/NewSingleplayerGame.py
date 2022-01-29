@@ -4,6 +4,8 @@ from call_of_ares.graphics.generic.BoxWithText import BoxWithText
 from call_of_ares.graphics.gui.Button import Button
 from call_of_ares.graphics.gui.TextInputBox import TextInputBox
 from call_of_ares.misc.Settings import Settings
+from call_of_ares.misc.GameLog import GameLog
+import tkinter.filedialog
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -23,12 +25,16 @@ class NewSingleplayerGame(OutlinedBox):
                          border_clr=gc.BLACK)
         self.game_menu = game_menu
         self.settings = Settings()
+        self.game_log = GameLog(self.settings)
+
+        self.is_loading = False
+        self.load_name = ''
 
         title_sz = (1560, 120)
         self.title = BoxWithText(
             size=title_sz,
             color=gc.LIGHT_GRAY,
-            text="New Singleplayer Game",
+            text="Singleplayer",
             text_clr=gc.BLACK,
             text_sz=100,
             border_w=10,
@@ -189,7 +195,7 @@ class NewSingleplayerGame(OutlinedBox):
             sec_p_turn_sz[0],
             sec_p_turn_sz[1])
         self.add_child('sec_p_turn', self.sec_p_turn, sec_p_turn_rect)
-        self.sec_p_turn.gray_out()
+        self.sec_p_turn.disable()
 
         incr_label_sz = (250, 80)
         self.incr_label = BoxWithText(
@@ -227,7 +233,7 @@ class NewSingleplayerGame(OutlinedBox):
             incr_sz[0],
             incr_sz[1])
         self.add_child('incr', self.incr, incr_rect)
-        self.incr.gray_out()
+        self.incr.disable()
 
         grace_label_sz = (400, 80)
         self.grace_label = BoxWithText(
@@ -265,7 +271,7 @@ class NewSingleplayerGame(OutlinedBox):
             grace_sz[0],
             grace_sz[1])
         self.add_child('grace', self.grace, grace_rect)
-        self.grace.gray_out()
+        self.grace.disable()
 
         # Player Names
         p1_label_sz = (700, 80)
@@ -304,23 +310,6 @@ class NewSingleplayerGame(OutlinedBox):
             p1_name_sz[1])
         self.add_child('p1_name', self.p1_name, p1_name_rect)
 
-        # p2_label_sz = (500, 80)
-        # self.p2_label = BoxWithText(
-        #     size=p2_label_sz,
-        #     color=gc.LIGHT_GRAY,
-        #     text="Player 2 Name",
-        #     text_clr=gc.BLACK,
-        #     text_sz=75,
-        #     border_w=10,
-        #     border_clr=gc.BLACK
-        # )
-        # p2_label_rect = pygame.Rect(
-        #     p1_label_rect[0],
-        #     p1_label_rect[1] + p1_label_rect[3] + 10,
-        #     p2_label_sz[0],
-        #     p2_label_sz[1])
-        # self.add_child('p2_label', self.p2_label, p2_label_rect)
-
         p2_name_sz = (700, 80)
         self.p2_name = TextInputBox(
             game_menu=self.game_menu,
@@ -339,23 +328,6 @@ class NewSingleplayerGame(OutlinedBox):
             p2_name_sz[0],
             p2_name_sz[1])
         self.add_child('p2_name', self.p2_name, p2_name_rect)
-
-        # p3_label_sz = (500, 80)
-        # self.p3_label = BoxWithText(
-        #     size=p3_label_sz,
-        #     color=gc.LIGHT_GRAY,
-        #     text="Player 3 Name",
-        #     text_clr=gc.BLACK,
-        #     text_sz=75,
-        #     border_w=10,
-        #     border_clr=gc.BLACK
-        # )
-        # p3_label_rect = pygame.Rect(
-        #     p2_label_rect[0],
-        #     p2_label_rect[1] + p2_label_rect[3] + 10,
-        #     p3_label_sz[0],
-        #     p3_label_sz[1])
-        # self.add_child('p3_label', self.p3_label, p3_label_rect)
 
         p3_name_sz = (700, 80)
         self.p3_name = TextInputBox(
@@ -376,24 +348,6 @@ class NewSingleplayerGame(OutlinedBox):
             p3_name_sz[1])
         self.add_child('p3_name', self.p3_name, p3_name_rect)
 
-        # p4_label_sz = (500, 80)
-        # self.p4_label = BoxWithText(
-        #     size=p4_label_sz,
-        #     color=gc.LIGHT_GRAY,
-        #     text="Player 4 Name",
-        #     text_clr=gc.BLACK,
-        #     text_sz=75,
-        #     border_w=10,
-        #     border_clr=gc.BLACK
-        # )
-        # self.p4_label_rect = pygame.Rect(
-        #     p3_label_rect[0],
-        #     p3_label_rect[1] + p3_label_rect[3] + 10,
-        #     p4_label_sz[0],
-        #     p4_label_sz[1])
-        # self.add_child("p4_label", self.p4_label, self.p4_label_rect)
-        # self.p4_label.gray_out()
-
         p4_name_sz = (700, 80)
         self.p4_name = TextInputBox(
             game_menu=self.game_menu,
@@ -412,7 +366,37 @@ class NewSingleplayerGame(OutlinedBox):
             p4_name_sz[0],
             p4_name_sz[1])
         self.add_child("p4_name", self.p4_name, self.p4_name_rect)
-        self.p4_name.gray_out()
+        self.p4_name.disable()
+
+        # New Game vs Load
+        new_game_sz = (325, 80)
+        self.new_game = Button(
+            game_menu=self.game_menu,
+            size=new_game_sz,
+            bg_color=gc.GREEN,
+            text="New Game",
+            text_clr=gc.BLACK,
+            border_w=8,
+            border_clr=gc.BLACK
+        )
+        self.new_game.register_on_click_fn(self.create_new_game)
+        new_game_rect = pygame.Rect(450, 650, new_game_sz[0], new_game_sz[1])
+        self.add_child('new_game', self.new_game, new_game_rect)
+
+        # Load
+        load_sz = (325, 80)
+        self.load = Button(
+            game_menu=self.game_menu,
+            size=load_sz,
+            bg_color=gc.ORANGE,
+            text="Load Game",
+            text_clr=gc.BLACK,
+            border_w=8,
+            border_clr=gc.BLACK
+        )
+        self.load.register_on_click_fn(self.load_game)
+        load_rect = pygame.Rect(825, 650, load_sz[0], load_sz[1])
+        self.add_child('load', self.load, load_rect)
 
         # Start
         start_sz = (700, 80)
@@ -420,7 +404,7 @@ class NewSingleplayerGame(OutlinedBox):
             game_menu=self.game_menu,
             size=start_sz,
             bg_color=gc.GREEN,
-            text="Start Game!",
+            text="Start",
             text_clr=gc.BLACK,
             border_w=8,
             border_clr=gc.BLACK
@@ -429,6 +413,7 @@ class NewSingleplayerGame(OutlinedBox):
         start_rect = pygame.Rect(450, 750, start_sz[0], start_sz[1])
         self.add_child('start', self.start, start_rect)
 
+        # Back
         back_sz = (100, 80)
         self.back = Button(
             game_menu=self.game_menu,
@@ -450,42 +435,53 @@ class NewSingleplayerGame(OutlinedBox):
         self.redraw()
 
     def set_three_player(self):
-        if self.settings.n_players != 3:
-            self.threep.change_bg_color_to(gc.GREEN)
-            self.fourp.change_bg_color_to(gc.ORANGE)
-            self.p4_name.gray_out()
-            self.settings.n_players = 3
+        self.set_3p_graphics()
+        self.settings.n_players = 3
+
+    def set_3p_graphics(self):
+        self.threep.change_bg_color_to(gc.GREEN)
+        self.fourp.change_bg_color_to(gc.ORANGE)
+        self.p4_name.disable()
 
     def set_four_player(self):
-        if self.settings.n_players != 4:
-            self.threep.change_bg_color_to(gc.ORANGE)
-            self.fourp.change_bg_color_to(gc.GREEN)
-            self.p4_name.un_highlight()
-            self.settings.n_players = 4
+        self.set_4p_graphics()
+        self.settings.n_players = 4
+
+    def set_4p_graphics(self):
+        self.threep.change_bg_color_to(gc.ORANGE)
+        self.fourp.change_bg_color_to(gc.GREEN)
+        self.p4_name.enable()
 
     def set_timer_on(self):
-        if not self.settings.timer_on:
-            self.timer_on.change_bg_color_to(gc.GREEN)
-            self.timer_off.change_bg_color_to(gc.ORANGE)
-            self.sec_p_turn_label.un_highlight()
-            self.sec_p_turn.un_highlight()
-            self.incr_label.un_highlight()
-            self.incr.un_highlight()
-            self.grace_label.un_highlight()
-            self.grace.un_highlight()
-            self.settings.timer_on = True
+        self.set_timer_on_graphics()
+        self.settings.timer_on = True
+
+    def set_timer_on_graphics(self):
+        self.timer_on.change_bg_color_to(gc.GREEN)
+        self.timer_off.change_bg_color_to(gc.ORANGE)
+        self.sec_p_turn_label.un_highlight()
+        self.sec_p_turn.enable()
+        self.incr_label.un_highlight()
+        self.incr.enable()
+        self.grace_label.un_highlight()
+        self.grace.enable()
 
     def set_timer_off(self):
-        if self.settings.timer_on:
-            self.timer_on.change_bg_color_to(gc.ORANGE)
-            self.timer_off.change_bg_color_to(gc.GREEN)
-            self.sec_p_turn_label.gray_out()
-            self.sec_p_turn.gray_out()
-            self.incr_label.gray_out()
-            self.incr.gray_out()
-            self.grace_label.gray_out()
-            self.grace.gray_out()
-            self.settings.timer_on = False
+        self.set_timer_off_graphics()
+        self.settings.timer_on = False
+
+    def set_timer_off_graphics(self):
+        self.timer_on.change_bg_color_to(gc.ORANGE)
+        self.timer_off.change_bg_color_to(gc.GREEN)
+        self.sec_p_turn_label.un_highlight()
+        self.sec_p_turn_label.gray_out()
+        self.sec_p_turn.disable()
+        self.incr_label.un_highlight()
+        self.incr_label.gray_out()
+        self.incr.disable()
+        self.grace_label.un_highlight()
+        self.grace_label.gray_out()
+        self.grace.disable()
 
     def set_sec_p_turn(self):
         self.settings.sec_per_turn = int(self.sec_p_turn.text)
@@ -521,9 +517,95 @@ class NewSingleplayerGame(OutlinedBox):
     def start_singleplayer_game(self):
         print("STARTED NEW SP GAME!")
         run_args = [r"D:\Projects\Python\call_of_ares\call_of_ares\dist\main.exe"]
-        run_args += self.settings.to_arg_list()
+
+        if self.is_loading:
+            run_args += ['--load', self.load_name]
+        else:
+            run_args += self.settings.to_arg_list()
+
         subprocess.run(run_args)
 
         # or something...
         # self.game_menu.game = GameMaster(args)
         # self.game_menu.exited_menu = True
+
+    def create_new_game(self):
+        self.load_name = ''
+        self.is_loading = False
+        self.visually_set_new_game()
+
+    def visually_set_new_game(self):
+        self.load.change_bg_color_to(gc.ORANGE)
+        self.new_game.change_bg_color_to(gc.GREEN)
+        self.enable_all()
+        self.visually_set_settings(self.settings)
+
+    def load_game(self):
+        self.visually_set_load()
+        selected = tkinter.filedialog.askopenfile(initialdir='game_logs')
+        try:
+            self.load_name = selected.name
+            self.game_log.read_from_file(self.load_name)
+            self.settings = self.game_log.settings
+            self.visually_set_settings(self.settings)
+            self.disable_all()
+            self.is_loading = True
+        except:
+            print("not a valid game log?")
+            self.create_new_game()
+
+    def visually_set_load(self):
+        self.load.change_bg_color_to(gc.GREEN)
+        self.new_game.change_bg_color_to(gc.ORANGE)
+
+    def disable_all(self):
+        self.sec_p_turn.disable()
+        self.incr.disable()
+        self.grace.disable()
+        self.p1_name.disable()
+        self.p2_name.disable()
+        self.p3_name.disable()
+        self.p4_name.disable()
+        self.timer_on.disable()
+        self.timer_off.disable()
+        self.threep.disable()
+        self.fourp.disable()
+
+    def enable_all(self):
+        self.sec_p_turn.enable()
+        self.incr.enable()
+        self.grace.enable()
+        self.p1_name.enable()
+        self.p2_name.enable()
+        self.p3_name.enable()
+        self.p4_name.enable()
+        self.timer_on.enable()
+        self.timer_off.enable()
+        self.threep.enable()
+        self.fourp.enable()
+
+    def visually_set_settings(self, settings):
+        """
+        Given a Settings object, change the graphics of all displayed settings
+        to match
+        """
+        if settings.n_players == 3:
+            self.set_3p_graphics()
+        elif settings.n_players == 4:
+            self.set_4p_graphics()
+
+        if settings.timer_on:
+            self.set_timer_on_graphics()
+        else:
+            self.set_timer_off_graphics()
+
+        self.p1_name.set_text(settings.p1_name)
+        self.p2_name.set_text(settings.p2_name)
+        self.p3_name.set_text(settings.p3_name)
+        if settings.n_players == 4:
+            self.p4_name.set_text(settings.p4_name)
+        else:
+            self.p4_name.set_text('')
+        self.sec_p_turn.set_text(settings.sec_per_turn)
+        self.incr.set_text(settings.increment)
+        self.grace.set_text(settings.shop_incr)

@@ -49,4 +49,7 @@ class GameMenu(StateManager):
         self.switch_to_state("join_mp_game")
 
     def back(self):
+        # TODO: Probably we should hardcode the place where Back should take us
+        #       for each state individually. Right now, Back cycles between the
+        #       prev two states.
         self.switch_to_state(self.last_state_name)

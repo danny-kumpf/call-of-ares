@@ -8,7 +8,7 @@ import time
 
 class TextInputBox(BoxWithText):
     """
-    Click the box, type some text, hit Enter. The typed text will be diaplyed
+    Click the box, type some text, hit Enter. The typed text will be displyed
     on the box. You can still register an *additional* on_click_fn to be called
     after the user hits Enter.
     """
@@ -23,6 +23,7 @@ class TextInputBox(BoxWithText):
         self.game_obj = self  # hack for now
         self.BEING_USED_CLR = gc.GREEN
         self.NORMAL_CLR = bg_color
+        self.enabled = True
 
     def register_on_click_fn(self, on_click_fn_handle):
         self.on_click_fn = on_click_fn_handle
@@ -36,23 +37,24 @@ class TextInputBox(BoxWithText):
         2. Calls the registered on_click_fn
         :return:
         """
-        self.game_menu.menu_select.play()
-        orig_text = self.text
+        if self.enabled:
+            self.game_menu.menu_select.play()
+            orig_text = self.text
 
-        # Change BG color to indicate that we're receiving input text
-        #self.text = "|"
-        self.change_bg_color_to(self.BEING_USED_CLR)  # calls self.set_text
+            # Change BG color to indicate that we're receiving input text
+            #self.text = "|"
+            self.change_bg_color_to(self.BEING_USED_CLR)  # calls self.set_text
 
-        user_input = self.get_user_input()
+            user_input = self.get_user_input()
 
-        if self.validation_fn(user_input):
-            self.set_text(user_input)
-        else:
-            self.set_text(orig_text)
+            if self.validation_fn(user_input):
+                self.set_text(user_input)
+            else:
+                self.set_text(orig_text)
 
-        self.game_menu.menu_select.play()
-        self.change_bg_color_to(self.NORMAL_CLR)
-        self.on_click_fn()
+            self.game_menu.menu_select.play()
+            self.change_bg_color_to(self.NORMAL_CLR)
+            self.on_click_fn()
 
     def do_nothing(self):
         pass
@@ -76,8 +78,6 @@ class TextInputBox(BoxWithText):
                 self.set_text(user_input + self.cursor_pipe())
         return user_input
 
-
-
     def cursor_pipe(self):
         """
         Returns either "|" or " ", based on the system time. Used to blink the
@@ -92,3 +92,13 @@ class TextInputBox(BoxWithText):
 
     def return_true(self, input):
         return True
+
+    def disable(self):
+        if self.enabled:
+            self.gray_out()
+            self.enabled = False
+
+    def enable(self):
+        if not self.enabled:
+            self.un_highlight()
+            self.enabled = True

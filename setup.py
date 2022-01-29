@@ -15,9 +15,9 @@ setuptools.setup(
     classifiers=[
         "Programming Language :: Python :: 3",
         "License :: OSI Approved :: MIT License",
-        "Operating System :: OS Independent",
+        "Operating System :: Windows",
     ],
     packages=setuptools.find_packages(),
     python_requires='>=3.6',
-    install_requires=['pygame', 'numpy', 'pyinstaller']
+    install_requires=['pygame', 'numpy', 'pyinstaller', 'tk']
 )
