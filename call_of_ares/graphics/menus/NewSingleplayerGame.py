@@ -435,9 +435,8 @@ class NewSingleplayerGame(OutlinedBox):
         self.redraw()
 
     def set_three_player(self):
-        if self.settings.n_players != 3:
-            self.set_3p_graphics()
-            self.settings.n_players = 3
+        self.set_3p_graphics()
+        self.settings.n_players = 3
 
     def set_3p_graphics(self):
         self.threep.change_bg_color_to(gc.GREEN)
@@ -445,9 +444,8 @@ class NewSingleplayerGame(OutlinedBox):
         self.p4_name.disable()
 
     def set_four_player(self):
-        if self.settings.n_players != 4:
-            self.set_4p_graphics()
-            self.settings.n_players = 4
+        self.set_4p_graphics()
+        self.settings.n_players = 4
 
     def set_4p_graphics(self):
         self.threep.change_bg_color_to(gc.ORANGE)
@@ -455,9 +453,8 @@ class NewSingleplayerGame(OutlinedBox):
         self.p4_name.enable()
 
     def set_timer_on(self):
-        if not self.settings.timer_on:
-            self.set_timer_on_graphics()
-            self.settings.timer_on = True
+        self.set_timer_on_graphics()
+        self.settings.timer_on = True
 
     def set_timer_on_graphics(self):
         self.timer_on.change_bg_color_to(gc.GREEN)
@@ -470,17 +467,19 @@ class NewSingleplayerGame(OutlinedBox):
         self.grace.enable()
 
     def set_timer_off(self):
-        if self.settings.timer_on:
-            self.set_timer_off_graphics()
-            self.settings.timer_on = False
+        self.set_timer_off_graphics()
+        self.settings.timer_on = False
 
     def set_timer_off_graphics(self):
         self.timer_on.change_bg_color_to(gc.ORANGE)
         self.timer_off.change_bg_color_to(gc.GREEN)
+        self.sec_p_turn_label.un_highlight()
         self.sec_p_turn_label.gray_out()
         self.sec_p_turn.disable()
+        self.incr_label.un_highlight()
         self.incr_label.gray_out()
         self.incr.disable()
+        self.grace_label.un_highlight()
         self.grace_label.gray_out()
         self.grace.disable()
 
