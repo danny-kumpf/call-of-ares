@@ -13,7 +13,6 @@ class Button(BoxWithText):
                          border_clr)
         self.game_menu = game_menu
         self.on_click_fn = self.do_nothing
-        self.game_obj = self  # hack for now for get_clicked(). need to refactor
         self.enabled = True
 
     def register_on_click_fn(self, on_click_fn_handle):

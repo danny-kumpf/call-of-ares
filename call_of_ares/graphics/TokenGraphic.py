@@ -44,6 +44,3 @@ class TokenGraphic(Graphical):
 
     def set_counter(self):
         self.children['counter'][0].set_text('%i' % self.game_obj.num_left)
-
-    def get_clicked(self, pos, **kwargs):
-        return [self.game_obj]

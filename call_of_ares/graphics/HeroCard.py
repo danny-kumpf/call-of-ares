@@ -212,24 +212,6 @@ class HeroCard(OutlinedBox):
 
         self.redraw()
 
-    def get_clicked(self, pos, draft_selection=False, **kwargs):
-        if draft_selection:
-            return [self.hero]
-
-        idx = self.which_rect_clicked(pos)
-        if idx < 0:  # -1 is not found.
-            obj_list = []
-        elif idx == self.children.graphics.index(self.children['altars'][0]):
-            # This is a BoxArray, so we just want to pretend we're any old
-            # Graphical object with a BoxArray child.
-            return super().get_clicked(pos)
-        else:
-            if self.children.graphics[idx].game_obj is None:
-                obj_list = [self.hero]
-            else:
-                obj_list = [self.children.graphics[idx].game_obj]
-        return obj_list
-
     def add_heal_altar(self, altar_graphic):
         self.children['altars'][0].add(altar_graphic)
 

@@ -20,7 +20,6 @@ class TextInputBox(BoxWithText):
                          border_clr)
         self.on_click_fn = self.do_nothing
         self.validation_fn = self.return_true
-        self.game_obj = self  # hack for now
         self.BEING_USED_CLR = gc.GREEN
         self.NORMAL_CLR = bg_color
         self.enabled = True

@@ -5,6 +5,7 @@ from call_of_ares.graphics.HeroDraftGraphic import HeroDraftGraphic
 from call_of_ares.graphics.generic.Graphical import Graphical
 from call_of_ares.graphics.conversions import Coordinate
 from call_of_ares.altars.HealAltar import HealAltar
+from call_of_ares.graphics.HeroCard import HeroCard
 import call_of_ares.graphics.graphics_constants as gc
 import numpy as np
 import os
@@ -106,6 +107,7 @@ class GraphicsMaster(Graphical):
         ]
         :return:
         """
+        self.remove_child('board')
         hero_draft = HeroDraftGraphic(self)
         self.add_child('hero_draft', hero_draft, self.BOARD_RECT)
         self.right_panel_shows_board = False
@@ -114,6 +116,8 @@ class GraphicsMaster(Graphical):
     def remove_hero_draft(self):
         self.children.remove('hero_draft')
         self.right_panel_shows_board = True
+        self.add_child('board', self.board, self.BOARD_RECT)
+        self.redraw()
 
     def redraw(self):
         """
@@ -235,6 +239,17 @@ class GraphicsMaster(Graphical):
         self.left_panel[player_idx].children['store'][0].update_money()
 
     def get_clicked(self, pos, is_hover=False, **kwargs):
+        """
+        TODO: Lots of spaghetti in here. Have to refactor. This function does
+              like five different things under different conditions.
+        If click on RIGHT PANEL:
+          If drafting, then return a len-1 list containing the Hero obj for the
+          hero card that was clicked (if click on empty space, [])
+          Otherwise, return a len-1 list of the coordinate that was clicked
+        If click on LEFT PANEL:
+          Return the list of game objects sitting under the click
+          If the click was in empty space, increment the panel
+        """
         obj_list = []
 
         # Figure out which panel the click was on
@@ -244,25 +259,31 @@ class GraphicsMaster(Graphical):
                 # We're still drafting, so the baord isn't visible
                 inner_pos = (pos[0] - self.BOARD_RECT[0],
                              pos[1] - self.BOARD_RECT[1])
-                obj_list = self.children['hero_draft'][0].get_clicked(
+                graphic_list = self.children['hero_draft'][0].get_clicked(
                     inner_pos, draft_selection=(not is_hover))
+                hc = next((g for g in graphic_list if isinstance(g, HeroCard)),
+                          None)
+                if not is_hover:
+                    obj_list = [] if hc is None else [hc.hero]
+                else:
+                    obj_list = [g.game_obj for g in graphic_list
+                                if g.game_obj is not None]
+
             else:
                 coord = Coordinate.from_pgpix(
                     np.array([pos[0] - self.BOARD_RECT[0],
                               pos[1] - self.BOARD_RECT[1]])
                 )
-                #print(coord.hex)
                 obj_list = [coord.hex]
 
         elif self.LEFT_PANEL_RECT.collidepoint(pos):
             inner_pos = (pos[0] - self.LEFT_PANEL_RECT[0],
                          pos[1] - self.LEFT_PANEL_RECT[1])
-            obj_list = self.left_panel.active.get_clicked(inner_pos)
-            if len(obj_list) == 0 and not is_hover:
+            graphic_list = self.left_panel.active.get_clicked(inner_pos)
+            if len(graphic_list) == 1 and not is_hover:
                 self.left_panel.increment_active_panel()
-            # else:
-            #     print('%s: %s' % (inner_pos,
-            #                       ', '.join([obj.NAME for obj in obj_list])))
+            obj_list = [g.game_obj for g in graphic_list
+                        if g.game_obj is not None]
         return obj_list
 
     def on_hover(self, pos):

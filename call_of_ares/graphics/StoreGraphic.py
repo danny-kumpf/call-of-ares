@@ -60,16 +60,6 @@ class StoreGraphic(Graphical):
 
         self.redraw()
 
-    def get_clicked(self, pos, **kwargs):
-        if len(self.master.player_list) > self.player_idx:
-            player = self.master.player_list[self.player_idx]
-            if player.in_purchase_phase:
-                return super().get_clicked(pos)
-            else:
-                return [self.game_obj]
-        else:
-            return []
-
     def add_purchase_icon(self, graphic):
         idx = self.n_icons_added % 4
         jdx = self.n_icons_added // 4

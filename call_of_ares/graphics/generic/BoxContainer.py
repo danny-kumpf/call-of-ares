@@ -115,9 +115,6 @@ class BoxContainer(OutlinedBox):
             for j in range(rect[1], rect[1] + rect[3] + 1):
                 self.pixel_map[(i, j)] = [self.children.graphics[idx].game_obj]
 
-    def get_clicked(self, pos, **kwargs):
-        return self.pixel_map[pos]
-
     @staticmethod
     def get_top_lefts_x(outer_size, inner_size, n, buffer=0, nom_gap=0):
         """

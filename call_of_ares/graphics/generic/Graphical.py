@@ -130,13 +130,11 @@ class Graphical:
 
     def remove_child(self, name, delete=False):
         """
-        Remove a child graphic, and optionally delete it entirely
+        Remove a child graphic
         :param name:
         :return:
         """
-        removed = self.children.remove(name)
-        if delete:
-            del removed
+        self.children.remove(name)
 
     def redraw_child(self, graphic):
         """
@@ -187,22 +185,19 @@ class Graphical:
     def get_clicked(self, pos, **kwagrs):
         """
         Given the mouse position of a click (internal coordinates for the click
-        within this object's image), return the list of game objects that the
-        click was on.
+        within this object's image), return the list of Graphical objects whose
+        bounding box the click was within
         :param pos:
         :return:
         """
-        if self.children.n == 0:
-            return [] if self.game_obj is None else [self.game_obj]
+        obj_list = [self]
 
         idx = self.which_rect_clicked(pos)
-        if idx < 0:
-            obj_list = []
-        else:
+        if idx >= 0:
             inner_pos = (pos[0] - self.children.rects[idx][0],
                          pos[1] - self.children.rects[idx][1])
-            obj_list = self.children.graphics[idx].get_clicked(inner_pos,
-                                                               **kwagrs)
+            obj_list += self.children.graphics[idx].get_clicked(inner_pos,
+                                                                **kwagrs)
         return obj_list
 
     def blit(self, surface, position):

@@ -157,11 +157,6 @@ class BoardGraphic(Graphical):
         self.image.blit(self.overlay_layer, (0, 0))
         self.grm.redraw_board()
 
-    def get_clicked(self, coord, **kwargs):
-        return coord.hex
-        #return self.master.board.entities[coord.hex]
-        #return self.pixel_map[pos]
-
     def display_targets(self, targets):
         """
         :param targets:
