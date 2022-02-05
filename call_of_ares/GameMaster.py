@@ -702,3 +702,11 @@ class GameMaster:
         if action in self.resolving:
             self.resolving.remove(action)
             self.grm.not_resolving(action)
+
+    def process_event(self, event):
+        """
+        Process a pygame "event", ie a mouse click or mouse movement
+        """
+        # 1. figure out if we have to call an on_click function
+        # 2. somehow pass the event on to the active prompt, if appropriate
+        pass

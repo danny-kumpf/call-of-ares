@@ -176,6 +176,7 @@ if __name__ == '__main__':
 
             if event.type in {pygame.MOUSEBUTTONDOWN, pygame.MOUSEMOTION}:
                 pygame.fastevent.post(event)
+                #game.process_event(event)
 
     pygame.quit()
     #game_thread.join()
