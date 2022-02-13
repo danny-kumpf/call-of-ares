@@ -174,9 +174,11 @@ if __name__ == '__main__':
             if event.type == pygame.QUIT:
                 exited = True
 
-            if event.type in {pygame.MOUSEBUTTONDOWN, pygame.MOUSEMOTION}:
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                #obj_list = game.grm.get_clicked(event.pos)
                 pygame.fastevent.post(event)
-                #game.process_event(event)
+            elif event.type == pygame.MOUSEMOTION:
+                game.grm.on_hover(event.pos)
 
     pygame.quit()
     #game_thread.join()

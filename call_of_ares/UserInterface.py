@@ -179,7 +179,8 @@ class UserInterface:
     def get_input_from_mouse_clicks(self, input_for):
         for event in pygame.fastevent.get():
             if event.type == pygame.MOUSEMOTION:
-                self.master.grm.on_hover(event.pos)
+                #self.master.grm.on_hover(event.pos)
+                pass
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 obj_list = self.master.grm.get_clicked(event.pos)
 
@@ -245,7 +246,8 @@ class UserInterface:
                 if event.type == pygame.MOUSEBUTTONDOWN: #hasattr(event, 'pos'):
                     self.master.grm.get_clicked(event.pos)
                 elif event.type == pygame.MOUSEMOTION:
-                    self.master.grm.on_hover(event.pos)
+                    #self.master.grm.on_hover(event.pos)
+                    pass
         raw_input = mutable[0]
         other_input_thread.join()
         self.master.game_log.append_input(raw_input)
