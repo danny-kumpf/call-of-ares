@@ -16,7 +16,7 @@ class LeftPanelGraphic(OutlinedBox):
     """
     Holds all of the graphics for a single player's tableu
     """
-    def __init__(self, graphics_master, player_idx):
+    def __init__(self, graphics_master, player_idx, left_panel_group):
         super().__init__(
             size=graphics_master.LEFT_PANEL_RECT[2:],
             color=(255, 255, 255),
@@ -27,6 +27,7 @@ class LeftPanelGraphic(OutlinedBox):
         self.master = graphics_master.master
         self.player_idx = player_idx
         self.children = GroupOfGraphics()
+        self.left_panel_group = left_panel_group
 
         self.GAP = 10
 
@@ -238,6 +239,13 @@ class LeftPanelGraphic(OutlinedBox):
         self.redraw()
         for p in self.parents:
             p.redraw_child(self)
+
+    def on_click(self):
+        """
+        Switch to the next panel (controlled by the parent LeftPanelGroup)
+        :return:
+        """
+        self.left_panel_group.increment_state()
 
 
 

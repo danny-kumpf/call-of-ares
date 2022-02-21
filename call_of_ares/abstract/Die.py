@@ -300,7 +300,9 @@ class Die(Consumable):
 
     def get_valid_roll_types(self):
         roll_types = copy.copy(self.BASE_VALID_ROLL_TYPES)
-        if not self.player.used_wild_move and 'MOVE' not in roll_types:
+        if (self.player is not None
+            and (not self.player.used_wild_move and 'MOVE' not in roll_types)
+        ):
             roll_types.append('MOVE')
         for item in self.temp_roll_type_restriction:
             if item in roll_types:

@@ -78,9 +78,6 @@ class BoardGraphic(Graphical):
         for key in self.layers:
             self.highlighted_tiles[key] = []
 
-        # Maps each pixel to the object list at that pixel
-        self.create_pixel_map()
-
     def initialize_n_highlights(self):
         n_highlights = {}
         for tile in self.game_obj.tiles:
@@ -91,6 +88,7 @@ class BoardGraphic(Graphical):
         self.entity_layer.fill((0, 0, 0, 0))
         if redraw:
             self.redraw()
+        self.children.clear(self)
 
     def clear_range(self, redraw=False):
         self.range_layer.fill((0, 0, 0, 0))
@@ -284,7 +282,7 @@ class BoardGraphic(Graphical):
         :param entity: (BoardObjectGraphic)
         :param area:
             Passed as the third argument to screen.blit. If supplied:
-                area[0:1] is the upper left corner WITHIN self.image of the
+                area[0:1] is the upper left corner WITHIN entity.image of the
                           image subset that we're going to be blitting. Also,
                           we're going to offset the blitted x and y pos by
                           these two values
@@ -311,6 +309,17 @@ class BoardGraphic(Graphical):
             upper_left[0] += area[0]
             upper_left[1] += area[1]
         self.entity_layer.blit(image, tuple(upper_left), area)
+
+        # Only add to children if alpha is None; ie if the image is solid.
+        # We want to hover the thing BELOW the hero if the hero is on top
+        if alpha is None:
+            covered_rect = pygame.Rect(upper_left[0],
+                                       upper_left[1],
+                                       area[2],
+                                       area[3])
+            self.add_child('entity_%i' % self.children.n,
+                           entity,
+                           covered_rect)
 
     def get_upper_left(self, entity):
         return [Coordinate.from_hex(entity.game_obj.position).pgpix[0] - entity.size[0]/2,

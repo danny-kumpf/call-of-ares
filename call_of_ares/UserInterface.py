@@ -112,7 +112,8 @@ class UserInterface:
                 raw_input = self.input_with_timeout(
                     prompt_str, input_for).replace(',', '')
 
-            self.master.comms_master.send_game_input(raw_input)
+            if self.master.mode == 'MULTIPLAYER':
+                self.master.comms_master.send_game_input(raw_input)
 
         else:
             # We're in PLAYBACK mode
@@ -182,7 +183,7 @@ class UserInterface:
                 #self.master.grm.on_hover(event.pos)
                 pass
             elif event.type == pygame.MOUSEBUTTONDOWN:
-                obj_list = self.master.grm.get_clicked(event.pos)
+                obj_list = self.master.grm.old_get_clicked(event.pos)
 
                 selectable = []
                 for o in obj_list:
@@ -244,7 +245,7 @@ class UserInterface:
         while mutable[0] == '!NO_INPUT':
             for event in pygame.fastevent.get():
                 if event.type == pygame.MOUSEBUTTONDOWN: #hasattr(event, 'pos'):
-                    self.master.grm.get_clicked(event.pos)
+                    self.master.grm.old_get_clicked(event.pos)
                 elif event.type == pygame.MOUSEMOTION:
                     #self.master.grm.on_hover(event.pos)
                     pass

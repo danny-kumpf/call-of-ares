@@ -31,6 +31,7 @@ class GraphicsMaster(Graphical):
         self.BKGD_CLR = (255, 255, 255)  # white
         self.PPH = 71.5  # pixels per hex from flat to flat
         self.HOVER_BOX_SZ = (220, 150)
+
         self.currently_hovered = None
         self.showing_range_for = None
 
@@ -39,7 +40,7 @@ class GraphicsMaster(Graphical):
         self.board = BoardGraphic(self, game_obj=self.master.board)
         #self.board.parents.append(self)
         self.add_child('board', self.board, self.BOARD_RECT)
-        self.left_panel = LeftPanelGroup(self)
+        self.left_panel = LeftPanelGroup(self.LEFT_PANEL_RECT[2:], self)
         #self.left_panel.parents.append(self)
         self.add_child('left_panel', self.left_panel, self.LEFT_PANEL_RECT)
         self.right_panel_shows_board = True
@@ -238,8 +239,10 @@ class GraphicsMaster(Graphical):
     def update_money(self, player_idx):
         self.left_panel[player_idx].children['store'][0].update_money()
 
-    def get_clicked(self, pos, is_hover=False, **kwargs):
+    def old_get_clicked(self, pos):
         """
+        This was called "get_clicked" before those were standardized to do
+        something else.
         TODO: Lots of spaghetti in here. Have to refactor. This function does
               like five different things under different conditions.
         If click on RIGHT PANEL:
@@ -248,7 +251,6 @@ class GraphicsMaster(Graphical):
           Otherwise, return a len-1 list of the coordinate that was clicked
         If click on LEFT PANEL:
           Return the list of game objects sitting under the click
-          If the click was in empty space, increment the panel
         """
         obj_list = []
 
@@ -260,14 +262,10 @@ class GraphicsMaster(Graphical):
                 inner_pos = (pos[0] - self.BOARD_RECT[0],
                              pos[1] - self.BOARD_RECT[1])
                 graphic_list = self.children['hero_draft'][0].get_clicked(
-                    inner_pos, draft_selection=(not is_hover))
+                    inner_pos)
                 hc = next((g for g in graphic_list if isinstance(g, HeroCard)),
                           None)
-                if not is_hover:
-                    obj_list = [] if hc is None else [hc.hero]
-                else:
-                    obj_list = [g.game_obj for g in graphic_list
-                                if g.game_obj is not None]
+                obj_list = [] if hc is None else [hc.hero]
 
             else:
                 coord = Coordinate.from_pgpix(
@@ -280,14 +278,14 @@ class GraphicsMaster(Graphical):
             inner_pos = (pos[0] - self.LEFT_PANEL_RECT[0],
                          pos[1] - self.LEFT_PANEL_RECT[1])
             graphic_list = self.left_panel.active.get_clicked(inner_pos)
-            if len(graphic_list) == 1 and not is_hover:
-                self.left_panel.increment_active_panel()
             obj_list = [g.game_obj for g in graphic_list
                         if g.game_obj is not None]
         return obj_list
 
     def on_hover(self, pos):
-        obj_list = self.get_clicked(pos, is_hover=True)
+        graphics_list = self.get_clicked(pos)
+        obj_list = [g.game_obj for g in graphics_list if g.game_obj is not None]
+
         found_hoverable = False
         for obj in obj_list:
             if not hasattr(obj, 'get_description'):
@@ -297,7 +295,7 @@ class GraphicsMaster(Graphical):
             found_hoverable = True
 
             if obj is self.currently_hovered:
-                continue
+                break
 
             self.clear_hover()
             text_box = BoxParagraph(
@@ -328,6 +326,9 @@ class GraphicsMaster(Graphical):
                     self.showing_range_for = obj
 
             self.redraw()  # TODO: why does this have to be after?
+
+            # Only display the hover for the topmost hoverable item in the stack
+            break
 
         if not found_hoverable and self.currently_hovered is not None:
             self.clear_hover()
