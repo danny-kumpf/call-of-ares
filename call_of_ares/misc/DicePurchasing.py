@@ -20,7 +20,7 @@ class PurchaseDice(Action):
 
     def get_description(self):
         return (
-            "Enter the PURCHASE DICE phase.\n\n"
+            "Enter the PURCHASE phase.\n\n"
             "Move all dice from READY to USED, and receive one"
             " REROLL token for each die moved this way.\n\n"
             "Convert all INCOME into MONEY\n\n"

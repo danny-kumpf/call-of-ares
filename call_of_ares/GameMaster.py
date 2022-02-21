@@ -119,23 +119,37 @@ class GameMaster:
         self.game_log = GameLog(self.settings)  # modifies self.settings
         self.set_settings_and_game_log(args)
 
+        # Creat the Timer object, using the settings
         self.timer = Timer(self,
                            self.settings.timer_on,
                            self.settings.sec_per_turn,
                            self.settings.increment,
                            self.settings.shop_incr)
-        print("[SEED] %s" % self.settings.seed)
-        random.seed(self.settings.seed)  # sets globally.
+
+        # Set the global random seed for all RNG calls
+        random.seed(self.settings.seed)
 
         # Create the board
         self.CENTER_MONEY_RADIUS = self.settings.n_players  # by coincidence
         self.board = Board(self)
 
+        # Create these variables before initializing the GraphicsMaster
         self.resolving = []
         self.round = 0
+        self.player_list = []
+        self.active_player = None
+        self.player_idx = -1  # increments to zero in next_player()
 
+        # Create the GraphicsMaster before adding players
         self.grm = GraphicsMaster(self)
 
+        # Create the Player objects for each player in the game (requires the
+        # Board to be instantiated, for suspicious reasons. And requires the
+        # GraphicsMaster to be instantiated.)
+        self.players = {}
+        self.add_all_players()
+
+        # Create stuff for the hero draft
         self.draftable_heroes = [
             Aztec(self),
             Assyrian(self),
@@ -150,9 +164,6 @@ class GameMaster:
         ]
         for h in self.draftable_heroes:
             h.link_draft_graphic()
-
-        self.winner = None
-        self.game_end = False
 
         # Add artifacts to the board
         self.artifact_deck = (
@@ -208,11 +219,8 @@ class GameMaster:
         ]
         self.board.add_all_altars()
 
-        self.players = {}
-        self.player_list = []
-        self.active_player = None
-
-        self.player_idx = -1  # increments to zero in next_player()
+        self.winner = None
+        self.game_end = False
 
     def initialize(self):
         pass
@@ -327,7 +335,7 @@ class GameMaster:
 
                 # Create the players. Could this happen earlier maybe, now that
                 # we're not waiting on player inputs for the names?
-                self.add_all_players()
+                #self.add_all_players()
 
                 # Create crowns and show the board. Need all players before calling
                 self.board.add_all_crowns()

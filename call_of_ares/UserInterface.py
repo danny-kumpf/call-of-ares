@@ -179,33 +179,33 @@ class UserInterface:
 
     def get_input_from_mouse_clicks(self, input_for):
         for event in pygame.fastevent.get():
-            if event.type == pygame.MOUSEMOTION:
-                #self.master.grm.on_hover(event.pos)
-                pass
-            elif event.type == pygame.MOUSEBUTTONDOWN:
-                obj_list = self.master.grm.old_get_clicked(event.pos)
+            # Note: event.type == pygame.MOUSEBUTTONDOWN here. These are the
+            #       only types of events that main.py posts to the fastevents
 
-                selectable = []
-                for o in obj_list:
-                    if o in self.active_prompt_list:
+            obj_list = self.master.grm.old_get_clicked(event.pos)
+
+            selectable = []
+            for o in obj_list:
+                if o in self.active_prompt_list:
+                    selectable.append(o)
+                    idx = self.active_prompt_list.index(o)
+                elif isinstance(o, tuple):
+                    # It's a board coorddinate
+                    valid_pos = [a.position if hasattr(a, 'position') else None
+                                 for a in self.active_prompt_list]
+                    if o in valid_pos:
                         selectable.append(o)
-                        idx = self.active_prompt_list.index(o)
-                    elif isinstance(o, tuple):
-                        # It's a board coorddinate
-                        valid_pos = [a.position if hasattr(a, 'position') else None
-                                     for a in self.active_prompt_list]
-                        if o in valid_pos:
-                            selectable.append(o)
-                            idx = valid_pos.index(o)
+                        idx = valid_pos.index(o)
 
-                # Not sure if len could ever be > 1, but 1 as opposed to 0 means
-                # that there WAS a click on something selectable
-                if len(selectable) == 1:
-                    if isinstance(selectable[0], BackAction):
-                        input_for_item = '!BACK'
-                    else:
-                        input_for_item = input_for(idx, selectable[0])
-                    return '%s' % input_for_item
+            # Not sure if len could ever be > 1, but 1 as opposed to 0 means
+            # that there WAS a click on something selectable
+            if len(selectable) == 1:
+                if isinstance(selectable[0], BackAction):
+                    input_for_item = '!BACK'
+                else:
+                    input_for_item = input_for(idx, selectable[0])
+                return '%s' % input_for_item
+
         return ''
 
     def append_and_print_char_from_keyboard(self, input_so_far):
@@ -225,32 +225,24 @@ class UserInterface:
         return input_so_far, hit_enter
 
     def wait_for_other_client_input(self):
+        """
+        This probably doesnt have to be its own function, now that hovers and
+        on-clicks don't have to be handled in a separate thread here.
+        :return:
+        """
         player_str = (
             'other player' if self.master.active_player is None
             else self.master.active_player.NAME
         )
         print('[Waiting for %s\'s input...]' % player_str)
+
+        # TODO don't know why this is commented
         # self.master.grm.update_info_box(None, None,
         #     override='[Waiting for %s\'s input...]' % player_str,
         #     for_player=(self.master.player_number - 1))
 
-        # Start a new thread, so that we can click around
-        mutable = ['!NO_INPUT']
-        other_input_thread = threading.Thread(
-            target=self.master.comms_master.get_other_player_input,
-            args=(mutable,),
-            daemon=True
-        )
-        other_input_thread.start()
-        while mutable[0] == '!NO_INPUT':
-            for event in pygame.fastevent.get():
-                if event.type == pygame.MOUSEBUTTONDOWN: #hasattr(event, 'pos'):
-                    self.master.grm.old_get_clicked(event.pos)
-                elif event.type == pygame.MOUSEMOTION:
-                    #self.master.grm.on_hover(event.pos)
-                    pass
-        raw_input = mutable[0]
-        other_input_thread.join()
+        raw_input = self.master.comms_master.get_other_player_input()
+
         self.master.game_log.append_input(raw_input)
         return raw_input
 
@@ -1167,7 +1159,7 @@ class UserInterface:
 
     def display_money(self):
         player = self.master.player_list[self.master.player_idx]
-        addl_str = (' (+%i)' % player.calculate_money()
+        addl_str = (' (+%i)' % player.calculate_income()
                     if not player.in_purchase_phase else '')
         print('\nPlayer %s money: %i%s'
               % (player.NAME, player.money, addl_str))

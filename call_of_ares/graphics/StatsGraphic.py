@@ -76,7 +76,7 @@ class StatsGraphic(LabeledBoxArray):
         crown_icon = BoxWithText(
             size=sz,
             color=box_clr,
-            text='CN',
+            text='C',
             text_sz=text_sz,
             text_clr=gc.BLACK,
             border_w=bw
@@ -136,7 +136,7 @@ class StatsGraphic(LabeledBoxArray):
         stashed = BoxWithText(
             size=sz,
             color=box_clr,
-            text='Ht',
+            text='H',
             text_sz=text_sz,
             text_clr=gc.BLACK,
             border_w=bw

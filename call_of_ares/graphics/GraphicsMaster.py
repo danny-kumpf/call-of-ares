@@ -297,35 +297,11 @@ class GraphicsMaster(Graphical):
             if obj is self.currently_hovered:
                 break
 
+            # Show anything we need to for this object
             self.clear_hover()
-            text_box = BoxParagraph(
-                size=self.HOVER_BOX_SZ,
-                color=gc.WHITE,
-                text=obj.get_description(),
-                text_sz=15,
-                text_clr=gc.BLACK
-            )
-            blit_pos = list(pos)
-            if blit_pos[0] + self.HOVER_BOX_SZ[0] > self.LEFT_PANEL_RECT[2]:
-                blit_pos[0] -= self.HOVER_BOX_SZ[0]
-            if blit_pos[1] + self.HOVER_BOX_SZ[1] > self.LEFT_PANEL_RECT[3]:
-                blit_pos[1] -= self.HOVER_BOX_SZ[1]
-            self.highlight_layer.blit(text_box.image, tuple(blit_pos))
-            self.currently_hovered = obj
-            self.is_highlighted = True
-
-            # Range highlighting
-            if (hasattr(obj, 'get_target_info')
-                and (not hasattr(obj, 'is_hidden') or not obj.is_hidden)
-                and self.right_panel_shows_board
-            ):
-                ti_list = self.get_all_target_infos(obj)
-                for idx, ti in enumerate(ti_list):
-                    self.master.ui.display_range(
-                        ti, color=gc.RANGE_COLORS[idx])
-                    self.showing_range_for = obj
-
-            self.redraw()  # TODO: why does this have to be after?
+            self.show_hover_box_for(obj, pos)
+            self.highlight_range_for(obj)
+            self.redraw()
 
             # Only display the hover for the topmost hoverable item in the stack
             break
@@ -334,6 +310,55 @@ class GraphicsMaster(Graphical):
             self.clear_hover()
 
         return obj_list
+
+    def show_hover_box_for(self, obj, pos):
+        """
+        Create a text box with the object description, and blit it onto the
+        highlight layer. Does NOT redraw/update the canvas.
+
+        :param obj:
+            Game object that the player is hovering over
+        :param pos:
+            Position of the player's mouse
+        :return:
+            Sets self.currently_hovered and self.is_highlighted
+        """
+        text_box = BoxParagraph(
+            size=self.HOVER_BOX_SZ,
+            color=gc.WHITE,
+            text=obj.get_description(),
+            text_sz=15,
+            text_clr=gc.BLACK
+        )
+        blit_pos = list(pos)
+        if blit_pos[0] + self.HOVER_BOX_SZ[0] > self.LEFT_PANEL_RECT[2]:
+            blit_pos[0] -= self.HOVER_BOX_SZ[0]
+        if blit_pos[1] + self.HOVER_BOX_SZ[1] > self.LEFT_PANEL_RECT[3]:
+            blit_pos[1] -= self.HOVER_BOX_SZ[1]
+        self.highlight_layer.blit(text_box.image, tuple(blit_pos))
+        self.currently_hovered = obj
+        self.is_highlighted = True
+
+    def highlight_range_for(self, obj):
+        """
+        If obj is a targetable action, highlight the reachable tiles on the
+        board. Does NOT redraw/upate the canvas.
+        :param obj:
+            Object that we want to show range for. If this object is not
+            targetable, then no-op
+        :return:
+            Sets self.showing_range_for if this obj is targetable
+        """
+        # Range highlighting
+        if (hasattr(obj, 'get_target_info')
+                and (not hasattr(obj, 'is_hidden') or not obj.is_hidden)
+                and self.right_panel_shows_board
+        ):
+            ti_list = self.get_all_target_infos(obj)
+            for idx, ti in enumerate(ti_list):
+                self.master.ui.display_range(
+                    ti, color=gc.RANGE_COLORS[idx])
+                self.showing_range_for = obj
 
     def clear_hover(self):
         self.currently_hovered = None
