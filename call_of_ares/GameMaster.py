@@ -219,6 +219,12 @@ class GameMaster:
         ]
         self.board.add_all_altars()
 
+        # Create crowns and show the board. Need all players before calling
+        self.board.add_all_crowns()
+
+        # Call this after all board.add_all_X to show them visibly
+        self.grm.board.redraw_entities()
+
         self.winner = None
         self.game_end = False
 
@@ -325,21 +331,13 @@ class GameMaster:
         try:
             self.ui.display_start_message()
             if not test:
-                # This is a real game, not a test game. Add players and draft heroes
+                # This is a real game, not a test game. Start with hero draft
 
                 # Wait until all players are connected
                 if self.mode == 'MULTIPLAYER':
                     self.comms_master.wait_for_players()
                 else:
                     self.ui.display_singleplayer()
-
-                # Create the players. Could this happen earlier maybe, now that
-                # we're not waiting on player inputs for the names?
-                #self.add_all_players()
-
-                # Create crowns and show the board. Need all players before calling
-                self.board.add_all_crowns()
-                self.grm.board.redraw_entities()
 
                 # Have the players draft heroes
                 self.draft_heroes()
@@ -369,22 +367,13 @@ class GameMaster:
             self.determine_winner()
             self.ui.display_game_end()
 
-            # Just continue indefinitely after the official end, because why not.
+            # Just continue indefinitely after the official end, because why not
             while True:
                 self.execute_one_round()
 
         except:
             self.comms_master.client.close()  # sends ConnectionResetError
             raise
-
-    # def get_player_names(self):
-    #     # Get four player names
-    #     #self.player_idx = -1
-    #     for i in range(self.settings.n_players):
-    #         #self.select_next_player()
-    #         #name = self.ui.prompt_player_name(i+1)
-    #         name = self.player_names[i]
-    #         self.add_player(name)
 
     def add_all_players(self):
         for i in range(self.settings.n_players):
@@ -399,7 +388,6 @@ class GameMaster:
         for i in snake_draft:
             self.select_player_by_index(i)
             player = self.player_list[self.player_idx]
-            print("[ABOUT TO GET INTO DRAFT PROMPT for player_idx %i]" % i)
             validated_input = self.ui.prompt_from_list(
                 self.draftable_heroes,
                 'Available heroes (Drafting: %s):' % player.NAME,
@@ -705,11 +693,3 @@ class GameMaster:
         if action in self.resolving:
             self.resolving.remove(action)
             self.grm.not_resolving(action)
-
-    def process_event(self, event):
-        """
-        Process a pygame "event", ie a mouse click or mouse movement
-        """
-        # 1. figure out if we have to call an on_click function
-        # 2. somehow pass the event on to the active prompt, if appropriate
-        pass
