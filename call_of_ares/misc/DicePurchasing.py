@@ -18,6 +18,16 @@ class PurchaseDice(Action):
         self.link_graphic()
         self.allow_cancel = True
 
+    def get_description(self):
+        return (
+            "Enter the PURCHASE phase.\n\n"
+            "Move all dice from READY to USED, and receive one"
+            " REROLL token for each die moved this way.\n\n"
+            "Convert all INCOME into MONEY\n\n"
+            "PURCHASE or UPGRADE as many times as you want\n\n"
+            "End turn"
+        )
+
     def _use(self):
         validated_input = (1 if not self.allow_cancel
                            else self.ui.prompt_confirm_permanent_effect(self))
@@ -86,6 +96,15 @@ class PurchaseAction(Action):
         self.NAME = None
         self.COST = None
         self.is_restricted = restricted
+
+    def get_description(self):
+        die_description = self.die_type(None).get_description()
+        return (
+                "COST: $%s\n"
+                "\n"
+                "Purchase a %s"
+                % (self.get_cost(), die_description)
+        )
 
     def _use(self):
         self.player.add_die(self.die_type(self.master), loc='BAG')
@@ -169,6 +188,14 @@ class UpgradeAction(Action):
         self.NAME = None
         self.COST = None
         self.upgrades_into = None
+
+    def get_description(self):
+        return (
+            "COST: $%s\n"
+            "\n"
+            "Choose any %s die you own and UPGRADE it into a %s die "
+            % (self.get_cost(), self.FROM, self.INTO)
+        )
 
     def _use(self, apply_cost=True):
         # Pick the die we're upgrading. Could be any of the right color.

@@ -119,23 +119,37 @@ class GameMaster:
         self.game_log = GameLog(self.settings)  # modifies self.settings
         self.set_settings_and_game_log(args)
 
+        # Creat the Timer object, using the settings
         self.timer = Timer(self,
                            self.settings.timer_on,
                            self.settings.sec_per_turn,
                            self.settings.increment,
                            self.settings.shop_incr)
-        print("[SEED] %s" % self.settings.seed)
-        random.seed(self.settings.seed)  # sets globally.
+
+        # Set the global random seed for all RNG calls
+        random.seed(self.settings.seed)
 
         # Create the board
         self.CENTER_MONEY_RADIUS = self.settings.n_players  # by coincidence
         self.board = Board(self)
 
+        # Create these variables before initializing the GraphicsMaster
         self.resolving = []
         self.round = 0
+        self.player_list = []
+        self.active_player = None
+        self.player_idx = -1  # increments to zero in next_player()
 
+        # Create the GraphicsMaster before adding players
         self.grm = GraphicsMaster(self)
 
+        # Create the Player objects for each player in the game (requires the
+        # Board to be instantiated, for suspicious reasons. And requires the
+        # GraphicsMaster to be instantiated.)
+        self.players = {}
+        self.add_all_players()
+
+        # Create stuff for the hero draft
         self.draftable_heroes = [
             Aztec(self),
             Assyrian(self),
@@ -150,9 +164,6 @@ class GameMaster:
         ]
         for h in self.draftable_heroes:
             h.link_draft_graphic()
-
-        self.winner = None
-        self.game_end = False
 
         # Add artifacts to the board
         self.artifact_deck = (
@@ -208,11 +219,14 @@ class GameMaster:
         ]
         self.board.add_all_altars()
 
-        self.players = {}
-        self.player_list = []
-        self.active_player = None
+        # Create crowns and show the board. Need all players before calling
+        self.board.add_all_crowns()
 
-        self.player_idx = -1  # increments to zero in next_player()
+        # Call this after all board.add_all_X to show them visibly
+        self.grm.board.redraw_entities()
+
+        self.winner = None
+        self.game_end = False
 
     def initialize(self):
         pass
@@ -317,21 +331,13 @@ class GameMaster:
         try:
             self.ui.display_start_message()
             if not test:
-                # This is a real game, not a test game. Add players and draft heroes
+                # This is a real game, not a test game. Start with hero draft
 
                 # Wait until all players are connected
                 if self.mode == 'MULTIPLAYER':
                     self.comms_master.wait_for_players()
                 else:
                     self.ui.display_singleplayer()
-
-                # Create the players. Could this happen earlier maybe, now that
-                # we're not waiting on player inputs for the names?
-                self.add_all_players()
-
-                # Create crowns and show the board. Need all players before calling
-                self.board.add_all_crowns()
-                self.grm.board.redraw_entities()
 
                 # Have the players draft heroes
                 self.draft_heroes()
@@ -361,22 +367,13 @@ class GameMaster:
             self.determine_winner()
             self.ui.display_game_end()
 
-            # Just continue indefinitely after the official end, because why not.
+            # Just continue indefinitely after the official end, because why not
             while True:
                 self.execute_one_round()
 
         except:
             self.comms_master.client.close()  # sends ConnectionResetError
             raise
-
-    # def get_player_names(self):
-    #     # Get four player names
-    #     #self.player_idx = -1
-    #     for i in range(self.settings.n_players):
-    #         #self.select_next_player()
-    #         #name = self.ui.prompt_player_name(i+1)
-    #         name = self.player_names[i]
-    #         self.add_player(name)
 
     def add_all_players(self):
         for i in range(self.settings.n_players):
@@ -391,7 +388,6 @@ class GameMaster:
         for i in snake_draft:
             self.select_player_by_index(i)
             player = self.player_list[self.player_idx]
-            print("[ABOUT TO GET INTO DRAFT PROMPT for player_idx %i]" % i)
             validated_input = self.ui.prompt_from_list(
                 self.draftable_heroes,
                 'Available heroes (Drafting: %s):' % player.NAME,
@@ -422,7 +418,6 @@ class GameMaster:
         if self.player_idx >= self.settings.n_players:
             self.player_idx = 0
             self.round += 1
-            #self.new_input_log.set_round(self.round)
             self.game_log.set_round(self.round)
         self.select_player_by_index(self.player_idx)
 
@@ -438,7 +433,6 @@ class GameMaster:
         """
         self.player_idx = idx
         self.active_player = self.player_list[self.player_idx]
-        #self.new_input_log.set_player(self.active_player.NAME)
         self.game_log.set_player(self.active_player.NAME)
         if self.mode == 'MULTIPLAYER':
             self.is_our_turn = self.player_idx == (self.player_number - 1)
@@ -458,9 +452,6 @@ class GameMaster:
         while self.round == round_num_now:
             self.execute_one_turn()
         self.game_end = True in [player.ends_game() for player in self.player_list]
-
-        # TEMP
-        self.game_log.write_to_file("test_input_log_real_game.txt")
 
     def execute_one_turn(self):
         """

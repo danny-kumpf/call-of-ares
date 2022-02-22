@@ -16,6 +16,7 @@ import argparse
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
 import ctypes
+import time
 
 # Allow the window to be true to the given pixel size, even on different-sized
 # displays
@@ -169,13 +170,43 @@ if __name__ == '__main__':
 
     while not exited:
         game.grm.board.update_turn_timer()
-        # Run the event loop so pygame doesnt crash
+
+        # Run the event loop so pygame doesnt crash. Note: This loop CANNOT be
+        # allowed to hang. It must execute quickly.
+
+        # TODO(?) I don't know why, but having this sleep in here *speeds up*
+        #         the game execution by a SIGNIFICANT factor. Like 10x. As far
+        #         as I can tell, the value in the sleep can be anything. Also,
+        #         if this isn't here, the MOUSEBUTTONDOWN events get duplicated
+        #         for some reason, and clicking once causes multiple on_clicks
+        time.sleep(0.001)
+
         for event in pygame.event.get():
+
             if event.type == pygame.QUIT:
                 exited = True
 
-            if event.type in {pygame.MOUSEBUTTONDOWN, pygame.MOUSEMOTION}:
-                pygame.fastevent.post(event)
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                graphic_list = game.grm.get_clicked(event.pos)
+
+                # The first on the list is the one that's "on top"
+                if (len(graphic_list) > 0
+                    and hasattr(graphic_list[0], 'on_click')
+                    and game.playback_mode == 'LIVE'
+                ):
+                    graphic_list[0].on_click()
+
+                # Also post the click to the fastevent queue so that the prompts
+                # can grab the user input from there. Note: weird things happen
+                # if we post these messages even when it's not our turn. I think
+                # that's because we'd be posting them and then never popping
+                # them back off. TODO: what happens if we post, then it becomes
+                #                      not our turn before we pop?
+                if game.mode == "SINGLEPLAYER" or game.is_our_turn:
+                    pygame.fastevent.post(event)
+
+            elif event.type == pygame.MOUSEMOTION:
+                game.grm.on_hover(event.pos)
 
     pygame.quit()
     #game_thread.join()

@@ -14,7 +14,6 @@ class StateManager(Graphical):
     def __init__(self, size):
         super().__init__(size=size)
         self.active = None  # the Graphical obj for our active state
-        self.image = None
         self.idx = 0
         self.state_name = ""
         self.last_state_name = ""
@@ -31,6 +30,15 @@ class StateManager(Graphical):
     def switch_to_state(self, name):
         self.last_state_name = self.state_name
         self.idx = self.children.names.index(name)
+        self.active = self.children.graphics[self.idx]
+        self.state_name = self.children.names[self.idx]
+        self.redraw()
+
+    def increment_state(self):
+        self.last_state_name = self.state_name
+        self.idx += 1
+        if self.idx >= self.children.n:
+            self.idx = 0
         self.active = self.children.graphics[self.idx]
         self.state_name = self.children.names[self.idx]
         self.redraw()

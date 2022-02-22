@@ -73,14 +73,6 @@ class BoxArray(OutlinedBox):
         self.n_added += 1
         self.redraw()
 
-    # def get_clicked(self, pos, **kwargs):
-    #     idx = self.which_rect_clicked(pos)
-    #     if idx < 0:
-    #         obj_list = []
-    #     else:
-    #         obj_list = [self.children.graphics[idx].game_obj]
-    #     return obj_list
-
     def scale_and_center(self, graphic, rect):
         """
         Scale the graphic so that it fits into rect, without changing its aspect
