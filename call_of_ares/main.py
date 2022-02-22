@@ -197,8 +197,13 @@ if __name__ == '__main__':
                     graphic_list[0].on_click()
 
                 # Also post the click to the fastevent queue so that the prompts
-                # can grab the user input from there
-                pygame.fastevent.post(event)
+                # can grab the user input from there. Note: weird things happen
+                # if we post these messages even when it's not our turn. I think
+                # that's because we'd be posting them and then never popping
+                # them back off. TODO: what happens if we post, then it becomes
+                #                      not our turn before we pop?
+                if game.mode == "SINGLEPLAYER" or game.is_our_turn:
+                    pygame.fastevent.post(event)
 
             elif event.type == pygame.MOUSEMOTION:
                 game.grm.on_hover(event.pos)

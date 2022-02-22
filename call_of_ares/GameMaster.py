@@ -430,7 +430,6 @@ class GameMaster:
         if self.player_idx >= self.settings.n_players:
             self.player_idx = 0
             self.round += 1
-            #self.new_input_log.set_round(self.round)
             self.game_log.set_round(self.round)
         self.select_player_by_index(self.player_idx)
 
@@ -446,7 +445,6 @@ class GameMaster:
         """
         self.player_idx = idx
         self.active_player = self.player_list[self.player_idx]
-        #self.new_input_log.set_player(self.active_player.NAME)
         self.game_log.set_player(self.active_player.NAME)
         if self.mode == 'MULTIPLAYER':
             self.is_our_turn = self.player_idx == (self.player_number - 1)
@@ -466,9 +464,6 @@ class GameMaster:
         while self.round == round_num_now:
             self.execute_one_turn()
         self.game_end = True in [player.ends_game() for player in self.player_list]
-
-        # TEMP
-        self.game_log.write_to_file("test_input_log_real_game.txt")
 
     def execute_one_turn(self):
         """

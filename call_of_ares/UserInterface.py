@@ -104,15 +104,18 @@ class UserInterface:
             if self.master.active_player is not None:
                 self.update_non_acting_info_boxes()
 
-            if self.master.mode == 'MULTIPLAYER' and not self.master.is_our_turn:
-                raw_input = self.wait_for_other_client_input()
-            else:
-                # Singleplayer mode, OR [multiplayer and this client's turn]
+            if self.master.mode == "SINGLEPLAYER" or self.master.is_our_turn:
                 self.flush_input()
                 raw_input = self.input_with_timeout(
                     prompt_str, input_for).replace(',', '')
+            else:
+                # Multiplayer AND not our turn
+                raw_input = self.wait_for_other_client_input()
 
-            if self.master.mode == 'MULTIPLAYER':
+            # We always want to append the raw_input to the game log in LIVE
+            self.master.game_log.append_input(raw_input)
+
+            if self.master.mode == "MULTIPLAYER" and self.master.is_our_turn:
                 self.master.comms_master.send_game_input(raw_input)
 
         else:
@@ -235,11 +238,6 @@ class UserInterface:
             else self.master.active_player.NAME
         )
         print('[Waiting for %s\'s input...]' % player_str)
-
-        # TODO don't know why this is commented
-        # self.master.grm.update_info_box(None, None,
-        #     override='[Waiting for %s\'s input...]' % player_str,
-        #     for_player=(self.master.player_number - 1))
 
         raw_input = self.master.comms_master.get_other_player_input()
 
