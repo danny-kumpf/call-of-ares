@@ -287,14 +287,14 @@ class Player:
 
         # Calculate how much money we have. AFTER doing all of the above, or
         # else we'd double count.
-        self.money += self.calculate_money()
+        self.money += self.calculate_income()
         self.in_purchase_phase = True
         self.ui.display_discount_and_money(self)
 
         # Make sure we have some minimum amount of time for shopping
         self.master.timer.add_time_for_shopping()
 
-    def calculate_money(self):
+    def calculate_income(self):
         """
         Calculate how much additional money we would gain, were we to enter the
         Purchase Phase right now.

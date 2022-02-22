@@ -5,6 +5,7 @@ from call_of_ares.graphics.HeroDraftGraphic import HeroDraftGraphic
 from call_of_ares.graphics.generic.Graphical import Graphical
 from call_of_ares.graphics.conversions import Coordinate
 from call_of_ares.altars.HealAltar import HealAltar
+from call_of_ares.graphics.HeroCard import HeroCard
 import call_of_ares.graphics.graphics_constants as gc
 import numpy as np
 import os
@@ -30,6 +31,7 @@ class GraphicsMaster(Graphical):
         self.BKGD_CLR = (255, 255, 255)  # white
         self.PPH = 71.5  # pixels per hex from flat to flat
         self.HOVER_BOX_SZ = (220, 150)
+
         self.currently_hovered = None
         self.showing_range_for = None
 
@@ -38,7 +40,7 @@ class GraphicsMaster(Graphical):
         self.board = BoardGraphic(self, game_obj=self.master.board)
         #self.board.parents.append(self)
         self.add_child('board', self.board, self.BOARD_RECT)
-        self.left_panel = LeftPanelGroup(self)
+        self.left_panel = LeftPanelGroup(self.LEFT_PANEL_RECT[2:], self)
         #self.left_panel.parents.append(self)
         self.add_child('left_panel', self.left_panel, self.LEFT_PANEL_RECT)
         self.right_panel_shows_board = True
@@ -106,6 +108,7 @@ class GraphicsMaster(Graphical):
         ]
         :return:
         """
+        self.remove_child('board')
         hero_draft = HeroDraftGraphic(self)
         self.add_child('hero_draft', hero_draft, self.BOARD_RECT)
         self.right_panel_shows_board = False
@@ -114,6 +117,8 @@ class GraphicsMaster(Graphical):
     def remove_hero_draft(self):
         self.children.remove('hero_draft')
         self.right_panel_shows_board = True
+        self.add_child('board', self.board, self.BOARD_RECT)
+        self.redraw()
 
     def redraw(self):
         """
@@ -234,7 +239,19 @@ class GraphicsMaster(Graphical):
     def update_money(self, player_idx):
         self.left_panel[player_idx].children['store'][0].update_money()
 
-    def get_clicked(self, pos, is_hover=False, **kwargs):
+    def old_get_clicked(self, pos):
+        """
+        This was called "get_clicked" before those were standardized to do
+        something else.
+        TODO: Lots of spaghetti in here. Have to refactor. This function does
+              like five different things under different conditions.
+        If click on RIGHT PANEL:
+          If drafting, then return a len-1 list containing the Hero obj for the
+          hero card that was clicked (if click on empty space, [])
+          Otherwise, return a len-1 list of the coordinate that was clicked
+        If click on LEFT PANEL:
+          Return the list of game objects sitting under the click
+        """
         obj_list = []
 
         # Figure out which panel the click was on
@@ -244,29 +261,31 @@ class GraphicsMaster(Graphical):
                 # We're still drafting, so the baord isn't visible
                 inner_pos = (pos[0] - self.BOARD_RECT[0],
                              pos[1] - self.BOARD_RECT[1])
-                obj_list = self.children['hero_draft'][0].get_clicked(
-                    inner_pos, draft_selection=(not is_hover))
+                graphic_list = self.children['hero_draft'][0].get_clicked(
+                    inner_pos)
+                hc = next((g for g in graphic_list if isinstance(g, HeroCard)),
+                          None)
+                obj_list = [] if hc is None else [hc.hero]
+
             else:
                 coord = Coordinate.from_pgpix(
                     np.array([pos[0] - self.BOARD_RECT[0],
                               pos[1] - self.BOARD_RECT[1]])
                 )
-                #print(coord.hex)
                 obj_list = [coord.hex]
 
         elif self.LEFT_PANEL_RECT.collidepoint(pos):
             inner_pos = (pos[0] - self.LEFT_PANEL_RECT[0],
                          pos[1] - self.LEFT_PANEL_RECT[1])
-            obj_list = self.left_panel.active.get_clicked(inner_pos)
-            if len(obj_list) == 0 and not is_hover:
-                self.left_panel.increment_active_panel()
-            # else:
-            #     print('%s: %s' % (inner_pos,
-            #                       ', '.join([obj.NAME for obj in obj_list])))
+            graphic_list = self.left_panel.active.get_clicked(inner_pos)
+            obj_list = [g.game_obj for g in graphic_list
+                        if g.game_obj is not None]
         return obj_list
 
     def on_hover(self, pos):
-        obj_list = self.get_clicked(pos, is_hover=True)
+        graphics_list = self.get_clicked(pos)
+        obj_list = [g.game_obj for g in graphics_list if g.game_obj is not None]
+
         found_hoverable = False
         for obj in obj_list:
             if not hasattr(obj, 'get_description'):
@@ -276,42 +295,70 @@ class GraphicsMaster(Graphical):
             found_hoverable = True
 
             if obj is self.currently_hovered:
-                continue
+                break
 
+            # Show anything we need to for this object
             self.clear_hover()
-            text_box = BoxParagraph(
-                size=self.HOVER_BOX_SZ,
-                color=gc.WHITE,
-                text=obj.get_description(),
-                text_sz=15,
-                text_clr=gc.BLACK
-            )
-            blit_pos = list(pos)
-            if blit_pos[0] + self.HOVER_BOX_SZ[0] > self.LEFT_PANEL_RECT[2]:
-                blit_pos[0] -= self.HOVER_BOX_SZ[0]
-            if blit_pos[1] + self.HOVER_BOX_SZ[1] > self.LEFT_PANEL_RECT[3]:
-                blit_pos[1] -= self.HOVER_BOX_SZ[1]
-            self.highlight_layer.blit(text_box.image, tuple(blit_pos))
-            self.currently_hovered = obj
-            self.is_highlighted = True
+            self.show_hover_box_for(obj, pos)
+            self.highlight_range_for(obj)
+            self.redraw()
 
-            # Range highlighting
-            if (hasattr(obj, 'get_target_info')
-                and (not hasattr(obj, 'is_hidden') or not obj.is_hidden)
-                and self.right_panel_shows_board
-            ):
-                ti_list = self.get_all_target_infos(obj)
-                for idx, ti in enumerate(ti_list):
-                    self.master.ui.display_range(
-                        ti, color=gc.RANGE_COLORS[idx])
-                    self.showing_range_for = obj
-
-            self.redraw()  # TODO: why does this have to be after?
+            # Only display the hover for the topmost hoverable item in the stack
+            break
 
         if not found_hoverable and self.currently_hovered is not None:
             self.clear_hover()
 
         return obj_list
+
+    def show_hover_box_for(self, obj, pos):
+        """
+        Create a text box with the object description, and blit it onto the
+        highlight layer. Does NOT redraw/update the canvas.
+
+        :param obj:
+            Game object that the player is hovering over
+        :param pos:
+            Position of the player's mouse
+        :return:
+            Sets self.currently_hovered and self.is_highlighted
+        """
+        text_box = BoxParagraph(
+            size=self.HOVER_BOX_SZ,
+            color=gc.WHITE,
+            text=obj.get_description(),
+            text_sz=15,
+            text_clr=gc.BLACK
+        )
+        blit_pos = list(pos)
+        if blit_pos[0] + self.HOVER_BOX_SZ[0] > self.LEFT_PANEL_RECT[2]:
+            blit_pos[0] -= self.HOVER_BOX_SZ[0]
+        if blit_pos[1] + self.HOVER_BOX_SZ[1] > self.LEFT_PANEL_RECT[3]:
+            blit_pos[1] -= self.HOVER_BOX_SZ[1]
+        self.highlight_layer.blit(text_box.image, tuple(blit_pos))
+        self.currently_hovered = obj
+        self.is_highlighted = True
+
+    def highlight_range_for(self, obj):
+        """
+        If obj is a targetable action, highlight the reachable tiles on the
+        board. Does NOT redraw/upate the canvas.
+        :param obj:
+            Object that we want to show range for. If this object is not
+            targetable, then no-op
+        :return:
+            Sets self.showing_range_for if this obj is targetable
+        """
+        # Range highlighting
+        if (hasattr(obj, 'get_target_info')
+                and (not hasattr(obj, 'is_hidden') or not obj.is_hidden)
+                and self.right_panel_shows_board
+        ):
+            ti_list = self.get_all_target_infos(obj)
+            for idx, ti in enumerate(ti_list):
+                self.master.ui.display_range(
+                    ti, color=gc.RANGE_COLORS[idx])
+                self.showing_range_for = obj
 
     def clear_hover(self):
         self.currently_hovered = None

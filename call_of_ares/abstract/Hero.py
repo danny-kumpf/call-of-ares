@@ -27,8 +27,7 @@ class Hero:
         self.MOVES = (None,)*6
         self.RED = None
         self.BLUE = None
-        self.YELLOW = None
-        self.GREEN = None
+        #self.NAME = "UNKNOWN"
 
         # Hero actions
         self.move = Move.Move(self)
@@ -51,6 +50,15 @@ class Hero:
         # Graphic objects
         self.graphic = None
         self.hero_card_graphic = None
+
+    def get_description(self):
+        plr_str = '' if self.player is None else " (%s)" % self.player.NAME
+        return (
+            "%s%s\n"
+            "\n"
+            "Health: %i / %i"
+            %(self.NAME, plr_str, self.health, self.BASE_HEALTH)
+        )
 
     def set_player(self, player):
         self.player = player

@@ -23,7 +23,6 @@ class BoxContainer(OutlinedBox):
         self.GAP = gap  # nominal gap between items
         self.contents = []
         self.contents_size = None
-        self.create_pixel_map()
         self.redraw()
 
     def add(self, graphic):
@@ -91,7 +90,6 @@ class BoxContainer(OutlinedBox):
             self.image = self.get_empty_image()
             if self.is_highlighted:
                 self.image.blit(self.highlight_layer, (0, 0))
-        self.create_pixel_map()  # clear
         for idx in range(self.children.n):
             self.draw_at(idx)
         for p in self.parents:
@@ -111,12 +109,6 @@ class BoxContainer(OutlinedBox):
         """
         rect = self.children.rects[idx]
         self.blit(self.children.graphics[idx].image, rect[0:2])
-        for i in range(rect[0], rect[0] + rect[2] + 1):
-            for j in range(rect[1], rect[1] + rect[3] + 1):
-                self.pixel_map[(i, j)] = [self.children.graphics[idx].game_obj]
-
-    def get_clicked(self, pos, **kwargs):
-        return self.pixel_map[pos]
 
     @staticmethod
     def get_top_lefts_x(outer_size, inner_size, n, buffer=0, nom_gap=0):

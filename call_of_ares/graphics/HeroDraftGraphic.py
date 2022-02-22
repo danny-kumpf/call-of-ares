@@ -21,18 +21,3 @@ class HeroDraftGraphic(LabeledBoxArray):
         self.master = self.grm.master
         for h in self.master.draftable_heroes:
             self.add(h.graphic)
-
-    # def get_clicked(self, pos, **kwargs):
-    #     """
-    #     Given the mouse position of a click (internal coordinates for the click
-    #     within this object's image), return the list of game objects that the
-    #     click was on.
-    #     :param pos:
-    #     :return:
-    #     """
-    #     idx = self.which_rect_clicked(pos)
-    #     if idx < 0:
-    #         obj_list = []
-    #     else:
-    #         obj_list = [self.children.graphics[idx].hero]
-    #     return obj_list
