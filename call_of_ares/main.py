@@ -203,7 +203,12 @@ if __name__ == '__main__':
                 # them back off. TODO: what happens if we post, then it becomes
                 #                      not our turn before we pop?
                 if game.mode == "SINGLEPLAYER" or game.is_our_turn:
+                    print("before: %s" % pygame.event.peek(pygame.MOUSEBUTTONDOWN))
                     pygame.fastevent.post(event)
+                    time.sleep(.01)
+                    print("after: %s" % pygame.event.peek(pygame.MOUSEBUTTONDOWN))
+
+                    #pass
 
             elif event.type == pygame.MOUSEMOTION:
                 game.grm.on_hover(event.pos)

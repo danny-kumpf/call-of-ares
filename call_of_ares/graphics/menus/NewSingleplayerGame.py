@@ -12,6 +12,21 @@ import pygame
 import subprocess
 
 
+class TempArgsStruct:
+    def __init__(self):
+        self.ip = None
+        self.singleplayer = True
+        self.load = None
+        self.players = 3
+        self.timer = None
+        self.increment = 3.0
+        self.grace = 10.0
+        self.p1_name = "Player1"
+        self.p2_name = "Player2"
+        self.p3_name = "Player3"
+        self.p4_name = "Player4"
+
+
 class NewSingleplayerGame(OutlinedBox):
     """
     Menu screen for setting up and starting a singleplayer game.
@@ -516,18 +531,15 @@ class NewSingleplayerGame(OutlinedBox):
 
     def start_singleplayer_game(self):
         print("STARTED NEW SP GAME!")
-        run_args = [r"D:\Projects\Python\call_of_ares\call_of_ares\dist\main.exe"]
-
-        if self.is_loading:
-            run_args += ['--load', self.load_name]
-        else:
-            run_args += self.settings.to_arg_list()
-
-        subprocess.run(run_args)
-
-        # or something...
-        # self.game_menu.game = GameMaster(args)
-        # self.game_menu.exited_menu = True
+        # run_args = [r"D:\Projects\Python\call_of_ares\call_of_ares\dist\main.exe"]
+        #
+        # if self.is_loading:
+        #     run_args += ['--load', self.load_name]
+        # else:
+        #     run_args += self.settings.to_arg_list()
+        #
+        # subprocess.run(run_args)
+        self.game_menu.launcher.start_game(self.TEMP_settings_to_argss_struct())
 
     def create_new_game(self):
         self.load_name = ''
@@ -609,3 +621,27 @@ class NewSingleplayerGame(OutlinedBox):
         self.sec_p_turn.set_text(settings.sec_per_turn)
         self.incr.set_text(settings.increment)
         self.grace.set_text(settings.shop_incr)
+
+    def TEMP_settings_to_argss_struct(self):
+        """
+        Convert a settings object into the args struct that you would have
+        gotten by passing the args through argparse on the command line. This
+        should NOT be a permanent solution. Eventually GameMaster should jusut
+        be reworked to take this function's inputs directly.
+        """
+        args = TempArgsStruct()
+        if self.is_loading:
+            args.load = self.load_name
+        else:
+            args.singleplayer = True  # temp?
+            args.players = self.settings.n_players
+            args.p1_name = self.settings.p1_name
+            args.p2_name = self.settings.p2_name
+            args.p3_name = self.settings.p3_name
+            args.p4_name = self.settings.p4_name
+            if self.settings.timer_on:
+                args.timer = self.settings.sec_per_turn
+                args.increment = self.settings.increment
+                args.grace = self.settings.shop_incr
+        return args
+

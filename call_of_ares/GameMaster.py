@@ -58,6 +58,7 @@ import random
 from datetime import datetime
 import os
 import time
+from collections import deque
 
 
 class GameMaster:
@@ -227,6 +228,10 @@ class GameMaster:
 
         self.winner = None
         self.game_end = False
+
+        # Holds MOUSEBUTTONDOWN events that might be clicks on selectable things
+        # during prompts. ui.begin_prompt clears it.
+        self.event_queue = deque()
 
     def initialize(self):
         pass
@@ -693,3 +698,13 @@ class GameMaster:
         if action in self.resolving:
             self.resolving.remove(action)
             self.grm.not_resolving(action)
+
+    def post_event(self, event):
+        self.event_queue.append(event)
+
+    def generate_event(self):
+        while len(self.event_queue) > 0:
+            yield self.event_queue.popleft()
+
+    def clear_events(self):
+        self.event_queue.clear()
