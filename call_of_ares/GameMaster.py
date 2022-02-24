@@ -66,7 +66,23 @@ class GameMaster:
     Handles the overall flow of the game
     """
 
-    def __init__(self, args):
+    def __init__(self, settings=None, log_to_load=None, comms_master=None):
+        """
+        Create the Call of Ares game instance. There are four types of games
+        that can be created, controlled by the input arguments:
+        SINGLEPLAYER vs MULTIPLAYER, and New Game vs Load Game
+        :param settings:
+            Settings object for a singleplayer game. Only used If log_to_load is
+            None AND we're in singleplayer mode
+        :param log_to_load:
+            File path to a game log to load. If supplied, any passed-in settings
+            will be overridden by those found in the log. Only relevant in
+            singleplayer mode.
+        :param comms_master:
+            CommsMaster object, which should have already established a valid
+            connection with the server by the time it is passed in here (unless
+            this is singleplayer mode, in which case this arg is irrelevant)
+        """
         # NOTE: The order of statements in this init matters, because various
         #       object instantiations require that the GameMaster has certain
         #       fields populated. This is unfortunate, bc these dependencies
@@ -102,9 +118,13 @@ class GameMaster:
         self.VICTORY_TOKENS_TO_END = 6
 
         # Handles socket comms
-        self.comms_master = CommsMaster(self, args.ip)
-        self.mode = self.comms_master.connect(args.singleplayer)
+        self.comms_master = None
+        self.mode = "SINGLEPLAYER"
         self.is_our_turn = True  # Default to True for singleplayer mode
+        if comms_master is not None:
+            self.comms_master = comms_master
+            self.comms_master.link_with_game(self)
+            self.mode = self.comms_master.mode
 
         # Handle members used for game logging and save/load
         self.SAVED_GAME_DIR = 'game_logs'
@@ -116,9 +136,10 @@ class GameMaster:
         self.playback_mode = None
         self.player_names = []
 
+        # Set the Settings and GameLog objects, based on the inputs
         self.settings = Settings()
-        self.game_log = GameLog(self.settings)  # modifies self.settings
-        self.set_settings_and_game_log(args)
+        self.game_log = GameLog(self.settings)
+        self.set_settings_and_game_log(settings, log_to_load)
 
         # Creat the Timer object, using the settings
         self.timer = Timer(self,
@@ -233,27 +254,26 @@ class GameMaster:
         # during prompts. ui.begin_prompt clears it.
         self.event_queue = deque()
 
-    def initialize(self):
-        pass
-
-    def set_settings_and_game_log(self, args):
+    def set_settings_and_game_log(self, settings, log_to_load):
         """
         Use the input arguments, and maybe the comms master, to set
         self.settings and self.game_log
         """
-        if self.mode == "SINGLEPLAYER" and args.load is None:
+        if self.mode == "SINGLEPLAYER" and log_to_load is None:
             # Set the settings object directly from args. Create an empty game
             # log with these settings. LIVE mode.
-            self.set_settings_from_args(args)
+            self.set_settings(settings)
             self.playback_mode = "LIVE"
 
-        elif self.mode == "SINGLEPLAYER" and args.load is not None:
-            # Args are irrelevant.  Load the indicated game log.
-            self.load_game_log(args.load)
+        elif self.mode == "SINGLEPLAYER" and log_to_load is not None:
+            # Input settings are irrelevant. Load the indicated game log, which
+            # also sets self.settings
+            self.load_game_log(log_to_load)
             self.playback_mode = 'PLAYBACK'
 
         elif self.mode == "MULTIPLAYER":
-            # Get the settings and game log from the comms master
+            # Get the settings and game log from the comms master. Both args
+            # are irrelevant in this case.
             self.game_log = self.comms_master.game_log
             self.settings = self.comms_master.settings
             self.player_number = self.comms_master.player_number
@@ -269,21 +289,12 @@ class GameMaster:
         if self.settings.n_players > 3:
             self.player_names.append(self.settings.p4_name)
 
-    def set_settings_from_args(self, args):
+    def set_settings(self, settings):
         """
-        Set self.settings directly from the input arguments
+        Set self.settings, and maintain dependency that game log should have
+        the same settings
         """
-        self.settings.n_players = args.players
-        self.settings.p1_name = args.p1_name
-        self.settings.p2_name = args.p2_name
-        self.settings.p3_name = args.p3_name
-        if args.players > 3:
-            self.settings.p4_name = args.p4_name
-        self.settings.timer_on = (args.timer is not None)
-        self.settings.increment = args.increment
-        self.settings.shop_incr = args.grace
-        if self.settings.timer_on:
-            self.settings.sec_per_turn = args.timer
+        self.settings = settings
         self.game_log.settings = self.settings
 
     def save(self):
@@ -560,8 +571,6 @@ class GameMaster:
         if len(transformed) == 0:
             action = None
         else:
-            # validated_input = self.ui.prompt_action(transformed,
-            #                                         cancel_effect)
             validated_input = self.ui.prompt_from_list(
                 transformed,
                 'Your available Actions',

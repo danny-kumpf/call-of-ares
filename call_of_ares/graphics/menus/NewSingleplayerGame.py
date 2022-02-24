@@ -12,21 +12,6 @@ import pygame
 import subprocess
 
 
-class TempArgsStruct:
-    def __init__(self):
-        self.ip = None
-        self.singleplayer = True
-        self.load = None
-        self.players = 3
-        self.timer = None
-        self.increment = 3.0
-        self.grace = 10.0
-        self.p1_name = "Player1"
-        self.p2_name = "Player2"
-        self.p3_name = "Player3"
-        self.p4_name = "Player4"
-
-
 class NewSingleplayerGame(OutlinedBox):
     """
     Menu screen for setting up and starting a singleplayer game.
@@ -278,7 +263,7 @@ class NewSingleplayerGame(OutlinedBox):
             border_w=8,
             border_clr=gc.BLACK
         )
-        self.grace.register_on_click_fn(self.set_grace)
+        self.grace.register_on_click_fn(self.set_shop_incr)
         self.grace.register_input_validation_fn(self.is_numeric)
         grace_rect = pygame.Rect(
             grace_label_rect[0] + grace_label_rect[2] + 10,
@@ -499,7 +484,7 @@ class NewSingleplayerGame(OutlinedBox):
         self.grace.disable()
 
     def set_sec_p_turn(self):
-        self.settings.sec_per_turn = int(self.sec_p_turn.text)
+        self.settings.sec_per_turn = float(self.sec_p_turn.text)
 
     def is_numeric(self, value):
         try:
@@ -512,10 +497,10 @@ class NewSingleplayerGame(OutlinedBox):
         return len(user_input) > 0
 
     def set_incr(self):
-        self.settings.increment = self.incr.text
+        self.settings.increment = float(self.incr.text)
 
-    def set_grace(self):
-        self.settings.shop_incr = self.grace.text
+    def set_shop_incr(self):
+        self.settings.shop_incr = float(self.grace.text)
 
     def set_p1_name(self):
         self.settings.p1_name = self.p1_name.text
@@ -531,15 +516,8 @@ class NewSingleplayerGame(OutlinedBox):
 
     def start_singleplayer_game(self):
         print("STARTED NEW SP GAME!")
-        # run_args = [r"D:\Projects\Python\call_of_ares\call_of_ares\dist\main.exe"]
-        #
-        # if self.is_loading:
-        #     run_args += ['--load', self.load_name]
-        # else:
-        #     run_args += self.settings.to_arg_list()
-        #
-        # subprocess.run(run_args)
-        self.game_menu.launcher.start_game(self.TEMP_settings_to_argss_struct())
+        load_name = None if not self.is_loading else self.load_name
+        self.game_menu.launcher.start_game(self.settings, load_name)
 
     def create_new_game(self):
         self.load_name = ''
@@ -621,27 +599,3 @@ class NewSingleplayerGame(OutlinedBox):
         self.sec_p_turn.set_text(settings.sec_per_turn)
         self.incr.set_text(settings.increment)
         self.grace.set_text(settings.shop_incr)
-
-    def TEMP_settings_to_argss_struct(self):
-        """
-        Convert a settings object into the args struct that you would have
-        gotten by passing the args through argparse on the command line. This
-        should NOT be a permanent solution. Eventually GameMaster should jusut
-        be reworked to take this function's inputs directly.
-        """
-        args = TempArgsStruct()
-        if self.is_loading:
-            args.load = self.load_name
-        else:
-            args.singleplayer = True  # temp?
-            args.players = self.settings.n_players
-            args.p1_name = self.settings.p1_name
-            args.p2_name = self.settings.p2_name
-            args.p3_name = self.settings.p3_name
-            args.p4_name = self.settings.p4_name
-            if self.settings.timer_on:
-                args.timer = self.settings.sec_per_turn
-                args.increment = self.settings.increment
-                args.grace = self.settings.shop_incr
-        return args
-
