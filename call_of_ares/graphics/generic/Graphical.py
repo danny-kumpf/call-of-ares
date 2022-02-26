@@ -203,7 +203,6 @@ class Graphical:
         """
         self.base_image.blit(surface, position)
         self.image.blit(self.base_image, (0, 0))
-        #self.image = copy.copy(self.base_image).convert_alpha()
         if self.is_highlighted:
             self.image.blit(self.highlight_layer, (0, 0))
 

@@ -20,10 +20,8 @@ class GraphicsMaster(Graphical):
 
     def __init__(self, master):
         self.master = master
-        size = (1600, 863)
-        display = pygame.display.set_mode(size)
+        size = gc.SCREEN_SIZE_PX
         super().__init__(size=size)
-        self.image = display
 
         # Some constants
         self.BOARD_RECT = pygame.Rect(771, 0, 829, 863)  # in pixels
@@ -32,7 +30,6 @@ class GraphicsMaster(Graphical):
         self.PPH = 71.5  # pixels per hex from flat to flat
         self.HOVER_BOX_SZ = (220, 150)
 
-        self.currently_hovered = None
         self.showing_range_for = None
 
         self.save_idx = 0
@@ -120,42 +117,10 @@ class GraphicsMaster(Graphical):
         self.add_child('board', self.board, self.BOARD_RECT)
         self.redraw()
 
-    def redraw(self):
-        """
-        Same as super()'s redraw, except that we have to display.update(), and
-        we don't need to worry about parents
-        :return:
-        """
-        #for idx in range(self.current_state.n):
-        for idx in range(self.children.n):
-            self.draw_at(idx)
-        if self.currently_hovered is not None:
-            self.image.blit(self.highlight_layer, (0, 0))
-        pygame.display.update()
-
-    # def draw_at(self, idx):
-    #     """
-    #     Draw our child sub-graphic at this index onto our image
-    #     :param idx:
-    #     :return:
-    #     """
-    #     self.blit(self.current_state.graphics[idx].image,
-    #               self.current_state.rects[idx][0:2])
-
-    def redraw_child(self, graphic):
-        """
-        Same as super()'s redraw_child, except that we have to display.update()
-        :return:
-        """
-        if self.accepting_updates:
-            idx = self.children.find(graphic)
-            if idx >= 0:
-                self.draw_at(idx)
-            pygame.display.update()
-
     def redraw_board(self):
         self.blit(self.board.image, self.BOARD_RECT[0:2])
-        pygame.display.update()
+        for p in self.parents:
+            p.redraw_child(self)
 
     def add_hero_card(self, hero):
         idx = hero.player.index
