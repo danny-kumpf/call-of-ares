@@ -282,63 +282,6 @@ class GraphicsMaster(Graphical):
                         if g.game_obj is not None]
         return obj_list
 
-    def on_hover(self, pos):
-        graphics_list = self.get_clicked(pos)
-        obj_list = [g.game_obj for g in graphics_list if g.game_obj is not None]
-
-        found_hoverable = False
-        for obj in obj_list:
-            if not hasattr(obj, 'get_description'):
-                continue
-
-            # Objects with the get_description attr are "hoverable"
-            found_hoverable = True
-
-            if obj is self.currently_hovered:
-                break
-
-            # Show anything we need to for this object
-            self.clear_hover()
-            self.show_hover_box_for(obj, pos)
-            self.highlight_range_for(obj)
-            self.redraw()
-
-            # Only display the hover for the topmost hoverable item in the stack
-            break
-
-        if not found_hoverable and self.currently_hovered is not None:
-            self.clear_hover()
-
-        return obj_list
-
-    def show_hover_box_for(self, obj, pos):
-        """
-        Create a text box with the object description, and blit it onto the
-        highlight layer. Does NOT redraw/update the canvas.
-
-        :param obj:
-            Game object that the player is hovering over
-        :param pos:
-            Position of the player's mouse
-        :return:
-            Sets self.currently_hovered and self.is_highlighted
-        """
-        text_box = BoxParagraph(
-            size=self.HOVER_BOX_SZ,
-            color=gc.WHITE,
-            text=obj.get_description(),
-            text_sz=15,
-            text_clr=gc.BLACK
-        )
-        blit_pos = list(pos)
-        if blit_pos[0] + self.HOVER_BOX_SZ[0] > self.LEFT_PANEL_RECT[2]:
-            blit_pos[0] -= self.HOVER_BOX_SZ[0]
-        if blit_pos[1] + self.HOVER_BOX_SZ[1] > self.LEFT_PANEL_RECT[3]:
-            blit_pos[1] -= self.HOVER_BOX_SZ[1]
-        self.highlight_layer.blit(text_box.image, tuple(blit_pos))
-        self.currently_hovered = obj
-        self.is_highlighted = True
-
     def highlight_range_for(self, obj):
         """
         If obj is a targetable action, highlight the reachable tiles on the
@@ -360,11 +303,7 @@ class GraphicsMaster(Graphical):
                     ti, color=gc.RANGE_COLORS[idx])
                 self.showing_range_for = obj
 
-    def clear_hover(self):
-        self.currently_hovered = None
-        self.is_highlighted = False
-        self.highlight_layer.fill((0, 0, 0, 0))
-        self.redraw()
+    def clear_displayed_range(self):
         if self.showing_range_for is not None:
             self.board.clear_range(redraw=True)
             self.showing_range_for = None

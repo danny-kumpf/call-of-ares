@@ -3,6 +3,7 @@ import call_of_ares.graphics.graphics_constants as gc
 from call_of_ares.graphics.menus.GameMenu import GameMenu
 from call_of_ares.GameMaster import GameMaster
 from call_of_ares.server_client.CommsMaster import CommsMaster
+from call_of_ares.graphics.generic.BoxParagraph import BoxParagraph
 import pygame
 import time
 import threading
@@ -26,6 +27,8 @@ class GameLauncher(StateManager):
         self.is_game_running = False
         self.game = None
         self.game_thread = None
+        self.currently_hovered = None
+        self.HOVER_BOX_SZ = (220, 150)
 
     def start_game(self, settings, log_to_load):
         self.game = GameMaster(settings, log_to_load, self.comms_master)
@@ -63,5 +66,71 @@ class GameLauncher(StateManager):
                                          or self.game.is_our_turn):
                 self.game.post_event(event)
 
-        elif event.type == pygame.MOUSEMOTION and self.is_game_running:
-            self.game.grm.on_hover(event.pos)
+        elif event.type == pygame.MOUSEMOTION:
+            self.on_hover(event.pos)
+
+    def on_hover(self, pos):
+        """
+        Given a mouse position, figure out if the mouse is over an object that
+        has a hoverable description or hoverable displayed range.
+        :param pos:
+        :return:
+        """
+        graphics_list = self.get_clicked(pos)
+
+        # Figure out if the click was on any hoverable object
+        obj_to_hover = next(
+            (g for g in graphics_list
+             if (hasattr(g, 'get_description')
+                 or hasattr(g.game_obj, 'get_description'))), None)
+        if obj_to_hover is not None and not hasattr(obj_to_hover, 'get_description'):
+            obj_to_hover = obj_to_hover.game_obj
+
+        if obj_to_hover is not None and obj_to_hover is not self.currently_hovered:
+            # Show anything we need to for this object
+            if self.currently_hovered is not None:
+                self.clear_hover()
+
+            self.show_hover_box_for(obj_to_hover, pos)
+            if self.is_game_running:
+                self.game.grm.highlight_range_for(obj_to_hover)
+            self.redraw()
+            self.currently_hovered = obj_to_hover
+
+        if obj_to_hover is None and self.currently_hovered is not None:
+            self.clear_hover()
+
+    def clear_hover(self):
+        self.currently_hovered = None
+        self.is_highlighted = False
+        self.highlight_layer.fill((0, 0, 0, 0))
+        if self.is_game_running:
+            self.game.grm.clear_displayed_range()
+        self.redraw()
+
+    def show_hover_box_for(self, obj, pos):
+        """
+        Create a text box with the object description, and blit it onto the
+        highlight layer. Does NOT redraw/update the canvas.
+
+        :param obj:
+            Game object that the player is hovering over
+        :param pos:
+            Position of the player's mouse
+        :return:
+            Sets self.currently_hovered and self.is_highlighted
+        """
+        text_box = BoxParagraph(
+            size=self.HOVER_BOX_SZ,
+            color=gc.WHITE,
+            text=obj.get_description(),
+            text_sz=15,
+            text_clr=gc.BLACK
+        )
+        blit_pos = list(pos)
+        if blit_pos[0] + self.HOVER_BOX_SZ[0] > self.size[0]:
+            blit_pos[0] -= self.HOVER_BOX_SZ[0]
+        if blit_pos[1] + self.HOVER_BOX_SZ[1] > self.size[1]:
+            blit_pos[1] -= self.HOVER_BOX_SZ[1]
+        self.highlight_layer.blit(text_box.image, tuple(blit_pos))
+        self.is_highlighted = True
