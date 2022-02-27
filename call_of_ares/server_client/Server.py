@@ -151,6 +151,8 @@ class Server:
         print('[LISTENING] Server is accepting new player connections'
               f' on {self.SERVER}')
         self.wait_for_players()
+        self.send_randomized_player_numbers()
+        self.send_player_names()
         self.send_all(self.GAME_START_MESSAGE)
 
     def wait_for_players(self):
@@ -176,6 +178,23 @@ class Server:
 
         print('[ALL PLAYERS CONNECTED] Server is no longer accepting'
               ' connections')
+
+    def send_randomized_player_numbers(self):
+        """
+        Randomize the player numbers for each player and send them out to the
+        clients (this decides who's player 1, 2, 3, etc)
+        :return:
+        """
+        pass
+
+    def send_player_names(self):
+        """
+        Before starting the game, tell every client what each player's name is
+        TODO: maybe do this when the clients connect, instead? As part of the
+              intro msg for new clients, and part of the "new player connected"
+              msg for existing clients?
+        """
+        pass
 
     def restore_connection(self):
         print('[WAITING FOR D/C PLAYER]')

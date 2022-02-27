@@ -2,6 +2,7 @@ from call_of_ares.misc.Settings import Settings
 from call_of_ares.misc.GameLog import GameLog
 import socket
 import struct
+from collections import deque
 
 
 class CommsMaster:
@@ -42,6 +43,8 @@ class CommsMaster:
         self.is_loading = False
 
         self.mode = "SINGLEPLAYER"
+
+        self.waiting_messages = deque()
 
     def link_with_game(self, game_master):
         self.master = game_master
@@ -95,7 +98,7 @@ class CommsMaster:
             self.master.round,
             raw_user_input
         )
-        print("[SENDING] %s" % message_str)
+        #print("[SENDING] %s" % message_str)
         self.send_message(message_str)
 
     def send_message(self, message):
@@ -137,7 +140,7 @@ class CommsMaster:
         message = ''
         while message != self.GAME_START_MESSAGE:
             message = self.receive_message()
-            self.master.ui.display_server_message(message)
+            self.waiting_messages.append(message)
 
     def parse_intro_message(self, intro_message):
         """

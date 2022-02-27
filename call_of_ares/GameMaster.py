@@ -350,10 +350,10 @@ class GameMaster:
                 # This is a real game, not a test game. Start with hero draft
 
                 # Wait until all players are connected
-                if self.mode == 'MULTIPLAYER':
-                    self.comms_master.wait_for_players()
-                else:
-                    self.ui.display_singleplayer()
+                # if self.mode == 'MULTIPLAYER':
+                #     self.comms_master.wait_for_players()
+                # else:
+                #     self.ui.display_singleplayer()
 
                 # Have the players draft heroes
                 self.draft_heroes()

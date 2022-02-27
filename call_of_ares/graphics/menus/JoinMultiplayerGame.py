@@ -8,7 +8,8 @@ from call_of_ares.server_client.CommsMaster import CommsMaster
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
-import subprocess
+import time
+import threading
 
 
 class JoinMultiplayerGame(OutlinedBox):
@@ -24,7 +25,8 @@ class JoinMultiplayerGame(OutlinedBox):
                          border_clr=gc.BLACK)
         self.game_menu = game_menu
         self.settings = Settings()
-        self.comms_master = CommsMaster(None)
+        self.comms_thread = None
+        self.comms_master = self.game_menu.launcher.comms_master
 
         title_sz = (1560, 120)
         self.title = BoxWithText(
@@ -253,7 +255,29 @@ class JoinMultiplayerGame(OutlinedBox):
         self.find_server.set_text("Looking for server...")
         self.is_connected.change_bg_color_to(gc.YELLOW)
         self.is_connected.un_highlight()
-        mode = self.comms_master.connect()
+
+        # Create a thread for the call to connect to the server. We MUST create
+        # a new thread here, because of the requirement that on_click functions
+        # must not hang
+        connect_thread = threading.Thread(
+            target=self.comms_connect,
+            args=(),
+            daemon=True
+        )
+        connect_thread.start()  # calls finish_connecting when done
+
+    def comms_connect(self):
+        self.comms_master.connect()
+        self.game_menu.launcher.delayed_on_click_effects.append(
+            self.finish_connecting)
+
+    def finish_connecting(self):
+        """
+        This function is to be called AFTER the comms master has attempted to
+        connect.
+        :return:
+        """
+        mode = self.comms_master.mode
         if mode == "SINGLEPLAYER":
             self.find_server.set_text("NOPE LOL")
             self.is_connected.change_bg_color_to(gc.RED)
@@ -261,9 +285,70 @@ class JoinMultiplayerGame(OutlinedBox):
         elif mode == "MULTIPLAYER":
             self.find_server.set_text("CONNECTED. Waiting for players...")
             self.is_connected.change_bg_color_to(gc.GREEN)
+            self.init_connection_indicators()
 
+            # Now wait for the rest of the players to join, and update the
+            # connection indicators any time someome does
+            self.comms_thread = threading.Thread(
+                target=self.comms_master.wait_for_players,
+                args=(),
+                daemon=True
+            )
+            parse_msg_thread = threading.Thread(
+                target=self.display_other_player_connections,
+                args=(),
+                daemon=True
+            )
+            self.comms_thread.start()
+            parse_msg_thread.start()
 
+    def init_connection_indicators(self):
+        self.p1_conn.un_highlight()
+        self.p2_conn.un_highlight()
+        self.p3_conn.un_highlight()
+        self.p4_conn.un_highlight()
+        if self.settings.n_players == 3:
+            self.p4_conn.change_bg_color_to(gc.LIGHT_GRAY)
+            self.p4_conn.gray_out()
+        if self.comms_master.player_number >= 1:
+            self.p1_conn.change_bg_color_to(gc.GREEN)
+        if self.comms_master.player_number >= 2:
+            self.p2_conn.change_bg_color_to(gc.GREEN)
+        if self.comms_master.player_number >= 3:
+            self.p3_conn.change_bg_color_to(gc.GREEN)
+        if self.comms_master.player_number >= 4:
+            self.p4_conn.change_bg_color_to(gc.GREEN)
 
-        # or something...
-        # self.game_menu.game = GameMaster(args)
-        # self.game_menu.exited_menu = True
+    def update_connection_indicators(self, n_conn):
+        if n_conn >= 1:
+            self.p1_conn.change_bg_color_to(gc.GREEN)
+        if n_conn >= 2:
+            self.p2_conn.change_bg_color_to(gc.GREEN)
+        if n_conn >= 3:
+            self.p3_conn.change_bg_color_to(gc.GREEN)
+        if n_conn >= 4:
+            self.p4_conn.change_bg_color_to(gc.GREEN)
+
+    def display_other_player_connections(self):
+        n_conn = self.comms_master.player_number
+        while n_conn < self.settings.n_players:
+            if len(self.comms_master.waiting_messages) > 0:
+                msg = self.comms_master.waiting_messages.popleft()
+                print(msg)
+                n_conn = self.parse_n_conn(msg)
+                self.update_connection_indicators(n_conn)
+
+        # Once all connections are in, tell the main thread to start the game
+        self.game_menu.launcher.delayed_on_click_effects.append(
+            self.start_multiplayer_game)
+
+    def parse_n_conn(self, msg):
+        """
+        Given a server message while waiting for players, parse out the number
+        of connected players
+        """
+        return int(msg.split()[5][0])
+
+    def start_multiplayer_game(self):
+        print("\nSTARTED NEW MULTIPLAYER GAME!")
+        self.game_menu.launcher.start_game(self.settings, log_to_load=None)

@@ -42,3 +42,6 @@ if __name__ == "__main__":
 
             # Handle clicks, mouse movement, keyboard, etc
             launcher.handle_event(event)
+
+        if len(launcher.delayed_on_click_effects) > 0:
+            launcher.delayed_on_click_effects.popleft()()

@@ -7,6 +7,7 @@ from call_of_ares.graphics.generic.BoxParagraph import BoxParagraph
 import pygame
 import threading
 import os
+from collections import deque
 
 
 class GameLauncher(StateManager):
@@ -19,15 +20,21 @@ class GameLauncher(StateManager):
         display = pygame.display.set_mode(gc.SCREEN_SIZE_PX)
         super().__init__(gc.SCREEN_SIZE_PX)
         self.image = display
+        self.comms_master = CommsMaster(ip=None)  # TODO: non-default ip?
         self.menu = GameMenu(self)
         self.add_state("menu", self.menu)
         self.redraw()
-        self.comms_master = CommsMaster(ip=None)  # TODO: non-default ip?
         self.is_game_running = False
         self.game = None
         self.game_thread = None
         self.currently_hovered = None
         self.HOVER_BOX_SZ = (220, 150)
+
+        # If an on_click function wants to return control back to the main loop,
+        # but it wants to execute some function later (eg after a thread that
+        # it just created finishes), then it will post the function handle here
+        # into the queue.
+        self.delayed_on_click_effects = deque()
 
         # Sounds
         self.game_start_sound = pygame.mixer.Sound(
