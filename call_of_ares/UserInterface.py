@@ -21,7 +21,7 @@ except ImportError:
         SYS = 'WINDOWS'
     except ImportError:
         SYS = 'UNKNOWN'
-import pygame
+#import pygame
 import threading
 
 
@@ -181,7 +181,7 @@ class UserInterface:
         return user_input
 
     def get_input_from_mouse_clicks(self, input_for):
-        for event in pygame.fastevent.get():
+        for event in self.master.generate_event():
             # Note: event.type == pygame.MOUSEBUTTONDOWN here. These are the
             #       only types of events that main.py posts to the fastevents
 
@@ -280,6 +280,8 @@ class UserInterface:
                 discard = discard and isinstance(item, Die)
                 item.graphic.highlight(discard=discard)
 
+        self.master.clear_events()
+
     def end_prompt(self):
         for item in self.active_prompt_list:
             if hasattr(item, 'graphic') and item.graphic is not None:
@@ -289,6 +291,7 @@ class UserInterface:
         if player is not None:
             self.master.grm.reset_misc_actions(player)
         self.latest_info = None
+        self.master.clear_events()  # maybe only need to clear on begin_prompt
 
     def prompt_from_list(self, items, header_str, prompt_str, to_string=None,
                          input_for=None, cancel_effect=None, discard=False):
@@ -851,10 +854,10 @@ class UserInterface:
     def display_add_artifact(self, player, artifact):
         disp_str = artifact.NAME if artifact.is_hidden else artifact.text
         print('\n%s picked up: %s' % (player.NAME, disp_str))
-        if not artifact.is_hidden:
-            artifact.graphic.switch_to_unused()
         self.master.grm.add_artifact(player, artifact)
         self.master.grm.board.redraw_entities()  # remove artifact from board
+        if not artifact.is_hidden:
+            artifact.graphic.switch_to_unused()
 
     def display_no_targets(self, obj=None):
         if obj is not None:

@@ -263,7 +263,7 @@ class NewSingleplayerGame(OutlinedBox):
             border_w=8,
             border_clr=gc.BLACK
         )
-        self.grace.register_on_click_fn(self.set_grace)
+        self.grace.register_on_click_fn(self.set_shop_incr)
         self.grace.register_input_validation_fn(self.is_numeric)
         grace_rect = pygame.Rect(
             grace_label_rect[0] + grace_label_rect[2] + 10,
@@ -484,7 +484,7 @@ class NewSingleplayerGame(OutlinedBox):
         self.grace.disable()
 
     def set_sec_p_turn(self):
-        self.settings.sec_per_turn = int(self.sec_p_turn.text)
+        self.settings.sec_per_turn = float(self.sec_p_turn.text)
 
     def is_numeric(self, value):
         try:
@@ -497,10 +497,10 @@ class NewSingleplayerGame(OutlinedBox):
         return len(user_input) > 0
 
     def set_incr(self):
-        self.settings.increment = self.incr.text
+        self.settings.increment = float(self.incr.text)
 
-    def set_grace(self):
-        self.settings.shop_incr = self.grace.text
+    def set_shop_incr(self):
+        self.settings.shop_incr = float(self.grace.text)
 
     def set_p1_name(self):
         self.settings.p1_name = self.p1_name.text
@@ -516,18 +516,8 @@ class NewSingleplayerGame(OutlinedBox):
 
     def start_singleplayer_game(self):
         print("STARTED NEW SP GAME!")
-        run_args = [r"D:\Projects\Python\call_of_ares\call_of_ares\dist\main.exe"]
-
-        if self.is_loading:
-            run_args += ['--load', self.load_name]
-        else:
-            run_args += self.settings.to_arg_list()
-
-        subprocess.run(run_args)
-
-        # or something...
-        # self.game_menu.game = GameMaster(args)
-        # self.game_menu.exited_menu = True
+        load_name = None if not self.is_loading else self.load_name
+        self.game_menu.launcher.start_game(self.settings, load_name)
 
     def create_new_game(self):
         self.load_name = ''
@@ -542,6 +532,7 @@ class NewSingleplayerGame(OutlinedBox):
 
     def load_game(self):
         self.visually_set_load()
+        tkinter.Tk().withdraw()
         selected = tkinter.filedialog.askopenfile(initialdir='game_logs')
         try:
             self.load_name = selected.name

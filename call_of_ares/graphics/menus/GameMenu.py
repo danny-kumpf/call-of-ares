@@ -10,11 +10,9 @@ import pygame
 
 
 class GameMenu(StateManager):
-    def __init__(self):
-        #self.event_owner = event_owner
-        display = pygame.display.set_mode(gc.SCREEN_SIZE_PX)
+    def __init__(self, launcher):
         super().__init__(size=gc.SCREEN_SIZE_PX)
-        self.image = display
+        self.launcher = launcher
         self.main_menu = MainMenu(self)
         self.add_state("main_menu", self.main_menu)
         self.new_sp_game = NewSingleplayerGame(self)
@@ -33,14 +31,6 @@ class GameMenu(StateManager):
             os.path.join("graphics",
                          "sounds",
                          "397599__nightflame__menu-fx-02.wav"))
-
-    def redraw(self):
-        """
-        Same as super()'s redraw, except that we have to display.update(), and
-        we don't need to worry about parents
-        """
-        self.draw_at(self.children.graphics.index(self.active))
-        pygame.display.update()
 
     def new_singleplayer_game(self):
         self.switch_to_state("new_sp_game")

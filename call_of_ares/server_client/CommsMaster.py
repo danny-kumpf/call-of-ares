@@ -8,10 +8,10 @@ class CommsMaster:
     """
     This class handles all socket communication with the server.
     """
-
-    #def __init__(self, ip=None):
-    def __init__(self, master, ip=None):
-        self.master = master
+    def __init__(self, ip=None):
+        # GameMaster object starts out as None, gets set once the game is
+        # instantiated
+        self.master = None
 
         if ip is not None:
             self.SERVER = ip
@@ -41,12 +41,20 @@ class CommsMaster:
         self.player_number = None
         self.is_loading = False
 
+        self.mode = "SINGLEPLAYER"
+
+    def link_with_game(self, game_master):
+        self.master = game_master
+
+    def unlink_from_game(self):
+        self.master = None
+
     def reset_socket(self):
         self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
     def connect(self, singleplayer=False):
         if singleplayer:
-            return 'SINGLEPLAYER'
+            self.mode = "SINGLEPLAYER"
         try:
             self.client.settimeout(2)
             self.client.connect(self.ADDR)
@@ -54,10 +62,11 @@ class CommsMaster:
             self.client.settimeout(None)
             intro_msg = self.receive_message()
             self.parse_intro_message(intro_msg)
-            return 'MULTIPLAYER'
+            self.mode = "MULTIPLAYER"
         except (ConnectionRefusedError, socket.timeout):
             self.reset_socket()
-            return 'SINGLEPLAYER'
+            self.mode = "SINGLEPLAYER"
+        return self.mode
 
     def receive_message(self):
         """
