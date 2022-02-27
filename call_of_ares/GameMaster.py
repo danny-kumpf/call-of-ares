@@ -396,8 +396,7 @@ class GameMaster:
             self.add_player(self.player_names[i])
 
     def draft_heroes(self):
-        self.grm.add_hero_draft()
-        #self.grm.switch_to_state("DRAFT")
+        self.grm.start_hero_draft()  # switch from board to draft
 
         snake_draft = (list(range(self.settings.n_players))
                        + list(range(self.settings.n_players-1, -1, -1)))
@@ -416,8 +415,7 @@ class GameMaster:
             hero = self.draftable_heroes.pop(validated_input).__class__(self)
             player.add_hero(hero)
 
-        self.grm.remove_hero_draft()
-        #self.grm.switch_to_state("PLAY")
+        self.grm.end_hero_draft()  # switch back to the board
 
     def spawn_all_heroes(self):
         self.player_idx = -1
@@ -452,7 +450,7 @@ class GameMaster:
         self.game_log.set_player(self.active_player.NAME)
         if self.mode == 'MULTIPLAYER':
             self.is_our_turn = self.player_idx == (self.player_number - 1)
-        if self.grm.right_panel_shows_board:
+        if self.grm.right_panel.state_name == 'board':
             self.grm.board.draw_active_player_outline()
 
     def execute_one_round(self):

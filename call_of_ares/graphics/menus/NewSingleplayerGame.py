@@ -532,6 +532,7 @@ class NewSingleplayerGame(OutlinedBox):
 
     def load_game(self):
         self.visually_set_load()
+        tkinter.Tk().withdraw()
         selected = tkinter.filedialog.askopenfile(initialdir='game_logs')
         try:
             self.load_name = selected.name

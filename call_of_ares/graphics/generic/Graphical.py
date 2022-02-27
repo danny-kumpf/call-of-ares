@@ -127,7 +127,9 @@ class Graphical:
         :param name:
         :return:
         """
-        self.children.remove(name)
+        obj = self.children.remove(name)
+        if self in obj.parents:
+            obj.parents.remove(self)
 
     def redraw_child(self, graphic):
         """

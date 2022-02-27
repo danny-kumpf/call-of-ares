@@ -6,6 +6,7 @@ from call_of_ares.graphics.generic.Graphical import Graphical
 from call_of_ares.graphics.conversions import Coordinate
 from call_of_ares.altars.HealAltar import HealAltar
 from call_of_ares.graphics.HeroCard import HeroCard
+from call_of_ares.graphics.StateManager import StateManager
 import call_of_ares.graphics.graphics_constants as gc
 import numpy as np
 import os
@@ -30,33 +31,21 @@ class GraphicsMaster(Graphical):
         self.PPH = 71.5  # pixels per hex from flat to flat
         self.HOVER_BOX_SZ = (220, 150)
 
+        # Targetable object whose range is currently highlighted on the board
         self.showing_range_for = None
 
         self.save_idx = 0
 
+        # Add the right panel. It shows the board, except during the hero draft
+        # (draft graphics added later in add_hero_draft())
+        self.right_panel = StateManager(self.BOARD_RECT[2:])
         self.board = BoardGraphic(self, game_obj=self.master.board)
-        #self.board.parents.append(self)
-        self.add_child('board', self.board, self.BOARD_RECT)
-        self.left_panel = LeftPanelGroup(self.LEFT_PANEL_RECT[2:], self)
-        #self.left_panel.parents.append(self)
-        self.add_child('left_panel', self.left_panel, self.LEFT_PANEL_RECT)
-        self.right_panel_shows_board = True
+        self.right_panel.add_state('board', self.board, switch_to=True)
+        self.add_child('right_panel', self.right_panel, self.BOARD_RECT)
 
-        # self.play_state = GroupOfGraphics()
-        # self.play_state.add('left_panel', self.left_panel, self.LEFT_PANEL_RECT)
-        # self.play_state.add('board', self.board, self.BOARD_RECT)
-        #
-        # self.draft_state = GroupOfGraphics()
-        # self.draft_state.add('left_panel', self.left_panel, self.LEFT_PANEL_RECT)
-        # self.draft_state.add('hero_draft', HeroDraftGraphic(self), self.BOARD_RECT)
-        #
-        # self.states = {
-        #     "PLAY": self.play_state,
-        #     "DRAFT": self.draft_state
-        # }
-        #
-        # self.current_state = self.play_state
-        # self.state_name = "PLAY"
+        # Add the left panel. It shows the player tableus
+        self.left_panel = LeftPanelGroup(self.LEFT_PANEL_RECT[2:], self)
+        self.add_child('left_panel', self.left_panel, self.LEFT_PANEL_RECT)
 
         # Sounds
         self.hitmarker_sound = pygame.mixer.Sound(
@@ -83,17 +72,7 @@ class GraphicsMaster(Graphical):
 
         self.redraw()
 
-    # def switch_to_state(self, state_name):
-    #     """
-    #     Switch into the indicated state and redraw
-    #     :param state:
-    #     :return:
-    #     """
-    #     self.current_state = self.states[state_name]
-    #     self.state_name = state_name
-    #     self.redraw()
-
-    def add_hero_draft(self):
+    def start_hero_draft(self):
         """
         I don't know exactly how to solve this. These lines require the
         draftable_heroes list in master to be compiled, but those heroes require
@@ -105,17 +84,11 @@ class GraphicsMaster(Graphical):
         ]
         :return:
         """
-        self.remove_child('board')
         hero_draft = HeroDraftGraphic(self)
-        self.add_child('hero_draft', hero_draft, self.BOARD_RECT)
-        self.right_panel_shows_board = False
-        self.redraw()
+        self.right_panel.add_state('draft', hero_draft, switch_to=True)
 
-    def remove_hero_draft(self):
-        self.children.remove('hero_draft')
-        self.right_panel_shows_board = True
-        self.add_child('board', self.board, self.BOARD_RECT)
-        self.redraw()
+    def end_hero_draft(self):
+        self.right_panel.switch_to_state('board')
 
     def redraw_board(self):
         self.blit(self.board.image, self.BOARD_RECT[0:2])
@@ -221,13 +194,11 @@ class GraphicsMaster(Graphical):
 
         # Figure out which panel the click was on
         if self.BOARD_RECT.collidepoint(pos):
-            #if self.state_name == "DRAFT":
-            if not self.right_panel_shows_board:
+            if self.right_panel.state_name == 'draft':
                 # We're still drafting, so the baord isn't visible
                 inner_pos = (pos[0] - self.BOARD_RECT[0],
                              pos[1] - self.BOARD_RECT[1])
-                graphic_list = self.children['hero_draft'][0].get_clicked(
-                    inner_pos)
+                graphic_list = self.right_panel.active.get_clicked(inner_pos)
                 hc = next((g for g in graphic_list if isinstance(g, HeroCard)),
                           None)
                 obj_list = [] if hc is None else [hc.hero]
@@ -260,7 +231,7 @@ class GraphicsMaster(Graphical):
         # Range highlighting
         if (hasattr(obj, 'get_target_info')
                 and (not hasattr(obj, 'is_hidden') or not obj.is_hidden)
-                and self.right_panel_shows_board
+                and self.right_panel.state_name == 'board'
         ):
             ti_list = self.get_all_target_infos(obj)
             for idx, ti in enumerate(ti_list):
