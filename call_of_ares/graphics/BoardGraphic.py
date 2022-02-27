@@ -78,6 +78,14 @@ class BoardGraphic(Graphical):
         for key in self.layers:
             self.highlighted_tiles[key] = []
 
+        # The BoardGraphic was created before the Graphical heirarchy really
+        # became a thing, and so it's not exactly designed to work with the
+        # standard parent.redraw_child() framework. Our layers are configured
+        # differently from your typical Graphical object. But if we just set
+        # accepting_updates to false, then even if a child (ie, a board entity)
+        # changes its image, we won't ever re-draw it. This is kind of a hack.
+        self.accepting_updates = False
+
     def initialize_n_highlights(self):
         n_highlights = {}
         for tile in self.game_obj.tiles:
@@ -86,9 +94,9 @@ class BoardGraphic(Graphical):
 
     def clear_entities(self, redraw=False):
         self.entity_layer.fill((0, 0, 0, 0))
+        self.children.clear(self)
         if redraw:
             self.redraw()
-        self.children.clear(self)
 
     def clear_range(self, redraw=False):
         self.range_layer.fill((0, 0, 0, 0))

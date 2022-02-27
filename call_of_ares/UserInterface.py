@@ -854,10 +854,10 @@ class UserInterface:
     def display_add_artifact(self, player, artifact):
         disp_str = artifact.NAME if artifact.is_hidden else artifact.text
         print('\n%s picked up: %s' % (player.NAME, disp_str))
-        if not artifact.is_hidden:
-            artifact.graphic.switch_to_unused()
         self.master.grm.add_artifact(player, artifact)
         self.master.grm.board.redraw_entities()  # remove artifact from board
+        if not artifact.is_hidden:
+            artifact.graphic.switch_to_unused()
 
     def display_no_targets(self, obj=None):
         if obj is not None:

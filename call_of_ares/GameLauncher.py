@@ -5,9 +5,8 @@ from call_of_ares.GameMaster import GameMaster
 from call_of_ares.server_client.CommsMaster import CommsMaster
 from call_of_ares.graphics.generic.BoxParagraph import BoxParagraph
 import pygame
-import time
 import threading
-import ctypes
+import os
 
 
 class GameLauncher(StateManager):
@@ -30,6 +29,10 @@ class GameLauncher(StateManager):
         self.currently_hovered = None
         self.HOVER_BOX_SZ = (220, 150)
 
+        # Sounds
+        self.game_start_sound = pygame.mixer.Sound(
+            os.path.join('graphics', 'sounds', '565127__unfa__ui-accept.flac'))
+
     def start_game(self, settings, log_to_load):
         self.game = GameMaster(settings, log_to_load, self.comms_master)
         self.add_state('game', self.game.grm)
@@ -39,6 +42,8 @@ class GameLauncher(StateManager):
                                             args=(),
                                             daemon=True)
         self.game_thread.start()
+        self.play_start_game_sound()
+        pygame.mixer.music.stop()
 
     def redraw(self):
         """
@@ -134,3 +139,6 @@ class GameLauncher(StateManager):
             blit_pos[1] -= self.HOVER_BOX_SZ[1]
         self.highlight_layer.blit(text_box.image, tuple(blit_pos))
         self.is_highlighted = True
+
+    def play_start_game_sound(self):
+        pygame.mixer.Sound.play(self.game_start_sound)
