@@ -26,6 +26,7 @@ class Server:
         self.server.bind(self.ADDR)
 
         self.player_numbers = {}  # maps client address to player number
+        self.player_names = []  # name for each player number
         self.currently_connected = set()  # set of client addresses
         self.n_connected = 0
         self.clients = []
@@ -170,8 +171,9 @@ class Server:
                                       args=(client, client_addr))
             thread.start()
 
-            self.send_all('\n[SERVER] Waiting for players. Connected: %i/%i ...'
-                          % (self.n_connected, self.settings.n_players))
+            self.send_all('\n[SERVER] Waiting for players. Connected: %i/%i [%s]...'
+                          % (self.n_connected, self.settings.n_players,
+                             ','.join(self.player_names)))
 
             print(f'[NEW THREAD] {client_addr} connected.')
             print('[N THREADS] %i' % (threading.active_count()))
@@ -217,6 +219,17 @@ class Server:
             # Re-connect after D/C
             self.player_numbers[client_addr] = self.dced_player
         self.send_player_info(client, client_addr)
+
+        if not re_connect:
+            name = self.receive_message(client)
+            i = 2
+            while name in self.player_names:
+                if not (name + str(i) in self.player_names):
+                    name += str(i)
+                i += 1
+            self.set_player_name(self.n_connected, name)
+            self.send_all("Players: %s" % ','.join(self.player_names))
+
         print('[CONNECTED PLAYERS] %i' % self.n_connected)
 
     def disconnect_player(self, client, client_addr):
@@ -276,3 +289,18 @@ class Server:
         self.input_log.read_from_file(self.save_name)
         self.settings = self.input_log.settings
 
+    def set_player_name(self, player_n, name):
+        if len(self.player_names) >= player_n:
+            self.player_names[player_n - 1] = name
+        else:
+            self.player_names.append(name)
+
+        if player_n == 1:
+            self.settings.p1_name = name
+        elif player_n == 2:
+            self.settings.p2_name = name
+        elif player_n == 3:
+            self.settings.p3_name = name
+        elif player_n == 4:
+            self.settings.p4_name = name
+        self.input_log.settings = self.settings  # probably not necessary

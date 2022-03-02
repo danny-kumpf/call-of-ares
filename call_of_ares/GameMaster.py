@@ -349,12 +349,6 @@ class GameMaster:
             if not test:
                 # This is a real game, not a test game. Start with hero draft
 
-                # Wait until all players are connected
-                # if self.mode == 'MULTIPLAYER':
-                #     self.comms_master.wait_for_players()
-                # else:
-                #     self.ui.display_singleplayer()
-
                 # Have the players draft heroes
                 self.draft_heroes()
 
@@ -362,9 +356,8 @@ class GameMaster:
                 self.spawn_all_heroes()
 
             else:
-                # This is a test game. Assume all heroes are added already.
-                self.board.add_all_crowns()  # need all players before calling
-                self.grm.board.redraw_entities()
+                # TODO: test game... anything to do?
+                pass
 
             # Display available blessings
             self.refresh_blessings()

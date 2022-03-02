@@ -3,7 +3,6 @@ from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
 from call_of_ares.graphics.generic.BoxWithText import BoxWithText
 from call_of_ares.graphics.gui.Button import Button
 from call_of_ares.graphics.gui.TextInputBox import TextInputBox
-from call_of_ares.misc.Settings import Settings
 from call_of_ares.server_client.CommsMaster import CommsMaster
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
@@ -24,10 +23,14 @@ class JoinMultiplayerGame(OutlinedBox):
         super().__init__(size=gc.SCREEN_SIZE_PX, color=gc.WHITE, border_w=10,
                          border_clr=gc.BLACK)
         self.game_menu = game_menu
-        self.settings = Settings()
         self.comms_thread = None
         self.comms_master = self.game_menu.launcher.comms_master
+        self.this_client_player_name = ''
 
+        gap = 20
+        big_gap = 50
+        full_w = 700
+        
         title_sz = (1560, 120)
         self.title = BoxWithText(
             size=title_sz,
@@ -45,8 +48,48 @@ class JoinMultiplayerGame(OutlinedBox):
             title_sz[1])
         self.add_child('title', self.title, title_rect)
 
+        # Player Name
+        player_name_label_sz = (320, 80)
+        self.player_name_label = BoxWithText(
+            size=player_name_label_sz,
+            color=gc.LIGHT_GRAY,
+            text="Your Name",
+            text_clr=gc.BLACK,
+            text_sz=75,
+            border_w=10,
+            border_clr=gc.BLACK
+        )
+        player_name_label_rect = pygame.Rect(
+            450,
+            title_rect[1] + title_sz[1] + big_gap,
+            player_name_label_sz[0],
+            player_name_label_sz[1])
+        self.add_child('player_name_label',
+                       self.player_name_label,
+                       player_name_label_rect)
+
+        player_name_sz = (360, 80)
+        self.player_name = TextInputBox(
+            game_menu=self.game_menu,
+            size=player_name_sz,
+            bg_color=gc.ORANGE,
+            default="Anonymous",
+            text_clr=gc.BLACK,
+            border_w=8,
+            border_clr=gc.BLACK
+        )
+        self.player_name.register_on_click_fn(self.set_player_name)
+        self.player_name.register_input_validation_fn(self.is_not_empty)
+        player_name_rect = pygame.Rect(
+            player_name_label_rect[0] + player_name_label_rect[2] + gap,
+            player_name_label_rect[1],
+            player_name_sz[0],
+            player_name_sz[1])
+        self.add_child('player_name', self.player_name, player_name_rect)
+        self.set_player_name()
+
         # Server IP
-        server_ip_label_sz = (700, 80)
+        server_ip_label_sz = (320, 80)
         self.server_ip_label = BoxWithText(
             size=server_ip_label_sz,
             color=gc.LIGHT_GRAY,
@@ -58,14 +101,14 @@ class JoinMultiplayerGame(OutlinedBox):
         )
         server_ip_label_rect = pygame.Rect(
             450,
-            title_rect[1] + title_sz[1] + 20,
+            player_name_label_rect[1] + player_name_label_sz[1] + big_gap,
             server_ip_label_sz[0],
             server_ip_label_sz[1])
         self.add_child('server_ip_label',
                        self.server_ip_label,
                        server_ip_label_rect)
 
-        server_ip_sz = (700, 80)
+        server_ip_sz = (360, 80)
         self.server_ip = TextInputBox(
             game_menu=self.game_menu,
             size=server_ip_sz,
@@ -78,8 +121,8 @@ class JoinMultiplayerGame(OutlinedBox):
         self.server_ip.register_on_click_fn(self.set_server_ip)
         self.server_ip.register_input_validation_fn(self.is_not_empty)
         server_ip_rect = pygame.Rect(
-            server_ip_label_rect[0],
-            server_ip_label_rect[1] + server_ip_label_rect[3] + 10,
+            server_ip_label_rect[0] + server_ip_label_rect[2] + gap,
+            server_ip_label_rect[1],
             server_ip_sz[0],
             server_ip_sz[1])
         self.add_child('server_ip', self.server_ip, server_ip_rect)
@@ -89,22 +132,22 @@ class JoinMultiplayerGame(OutlinedBox):
         self.found_srv_label = BoxWithText(
             size=found_srv_label_sz,
             color=gc.LIGHT_GRAY,
-            text="Found Server",
+            text="Found Server?",
             text_clr=gc.BLACK,
             text_sz=75,
             border_w=10,
             border_clr=gc.BLACK
         )
         found_srv_label_rect = pygame.Rect(
-            server_ip_rect[0],
-            server_ip_rect[1] + server_ip_rect[3] + 50,
+            server_ip_label_rect[0],
+            server_ip_label_rect[1] + server_ip_label_rect[3] + gap,
             found_srv_label_sz[0],
             found_srv_label_sz[1])
         self.add_child('found_srv_label',
                        self.found_srv_label,
                        found_srv_label_rect)
 
-        is_connected_sz = (server_ip_sz[0] - found_srv_label_sz[0] - 10, 80)
+        is_connected_sz = (700 - found_srv_label_sz[0] - gap, 80)
         self.is_connected = OutlinedBox(
             size=is_connected_sz,
             color=gc.RED,
@@ -114,7 +157,7 @@ class JoinMultiplayerGame(OutlinedBox):
         self.is_connected.gray_out()
 
         is_connected_rect = pygame.Rect(
-            found_srv_label_rect[0] + found_srv_label_rect[2] + 10,
+            found_srv_label_rect[0] + found_srv_label_rect[2] + gap,
             found_srv_label_rect[1],
             is_connected_sz[0],
             is_connected_sz[1])
@@ -133,14 +176,14 @@ class JoinMultiplayerGame(OutlinedBox):
         )
         conn_plrs_label_rect = pygame.Rect(
             450,
-            found_srv_label_rect[1] + found_srv_label_sz[1] + 50,
+            found_srv_label_rect[1] + found_srv_label_sz[1] + gap,
             conn_plrs_label_sz[0],
             conn_plrs_label_sz[1])
         self.add_child('conn_plrs_label',
                        self.conn_plrs_label,
                        conn_plrs_label_rect)
 
-        gap = 10
+        
         sz0 = (conn_plrs_label_sz[0] - 3*gap)//4
         p1_conn_sz = (sz0, 80)
         self.p1_conn = OutlinedBox(
@@ -238,6 +281,10 @@ class JoinMultiplayerGame(OutlinedBox):
 
         self.redraw()
 
+    def set_player_name(self):
+        self.this_client_player_name = self.player_name.text
+        self.comms_master.player_name = self.player_name.text
+
     def set_server_ip(self):
         self.comms_master.set_server_ip(self.server_ip.text)
 
@@ -279,11 +326,12 @@ class JoinMultiplayerGame(OutlinedBox):
         """
         mode = self.comms_master.mode
         if mode == "SINGLEPLAYER":
-            self.find_server.set_text("NOPE LOL")
+            self.find_server.set_text("Not Found. Try again?")
             self.is_connected.change_bg_color_to(gc.RED)
             self.is_connected.gray_out()
         elif mode == "MULTIPLAYER":
-            self.find_server.set_text("CONNECTED. Waiting for players...")
+            self.find_server.set_text("CONNECTED. Waiting ...")
+            self.find_server.disable()
             self.is_connected.change_bg_color_to(gc.GREEN)
             self.init_connection_indicators()
 
@@ -307,7 +355,7 @@ class JoinMultiplayerGame(OutlinedBox):
         self.p2_conn.un_highlight()
         self.p3_conn.un_highlight()
         self.p4_conn.un_highlight()
-        if self.settings.n_players == 3:
+        if self.comms_master.settings.n_players == 3:
             self.p4_conn.change_bg_color_to(gc.LIGHT_GRAY)
             self.p4_conn.gray_out()
         if self.comms_master.player_number >= 1:
@@ -331,24 +379,30 @@ class JoinMultiplayerGame(OutlinedBox):
 
     def display_other_player_connections(self):
         n_conn = self.comms_master.player_number
-        while n_conn < self.settings.n_players:
+        while n_conn < self.comms_master.settings.n_players:
             if len(self.comms_master.waiting_messages) > 0:
                 msg = self.comms_master.waiting_messages.popleft()
                 print(msg)
-                n_conn = self.parse_n_conn(msg)
+                n_conn, player_names = self.parse_connection_message(msg)
                 self.update_connection_indicators(n_conn)
 
         # Once all connections are in, tell the main thread to start the game
         self.game_menu.launcher.delayed_on_click_effects.append(
             self.start_multiplayer_game)
 
-    def parse_n_conn(self, msg):
+    def parse_connection_message(self, msg):
         """
         Given a server message while waiting for players, parse out the number
         of connected players
         """
-        return int(msg.split()[5][0])
+        tokens = msg.split()
+        n_conn = int(tokens[5][0])
+        player_names = tokens[len(tokens)-1].strip(']...').strip('[').split(',')
+        return n_conn, player_names
 
     def start_multiplayer_game(self):
         print("\nSTARTED NEW MULTIPLAYER GAME!")
-        self.game_menu.launcher.start_game(self.settings, log_to_load=None)
+
+        # Note: neither arg is needed in multiplayer mode. Everything comes from
+        #       the comms master, which is a shared obj
+        self.game_menu.launcher.start_game(settings=None, log_to_load=None)

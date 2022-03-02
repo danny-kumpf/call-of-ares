@@ -42,6 +42,8 @@ class CommsMaster:
         self.player_number = None
         self.is_loading = False
 
+        self.player_name = ""
+
         self.mode = "SINGLEPLAYER"
 
         self.waiting_messages = deque()
@@ -66,6 +68,7 @@ class CommsMaster:
             intro_msg = self.receive_message()
             self.parse_intro_message(intro_msg)
             self.mode = "MULTIPLAYER"
+            self.send_message(self.player_name)
         except (ConnectionRefusedError, socket.timeout):
             self.reset_socket()
             self.mode = "SINGLEPLAYER"
@@ -140,7 +143,9 @@ class CommsMaster:
         message = ''
         while message != self.GAME_START_MESSAGE:
             message = self.receive_message()
-            self.waiting_messages.append(message)
+            is_player_name_msg = self.parse_and_update_player_names(message)
+            if not is_player_name_msg:
+                self.waiting_messages.append(message)
 
     def parse_intro_message(self, intro_message):
         """
@@ -173,4 +178,20 @@ class CommsMaster:
 
     def set_server_ip(self, ip):
         self.SERVER = ip
+
+    def parse_and_update_player_names(self, msg):
+        tokens = msg.split()
+        is_player_name_msg = tokens[0] == "Players:"
+        if is_player_name_msg:
+            player_names = tokens[len(tokens)-1].strip(']...').strip('[').split(',')
+            if len(player_names) >= 1:
+                self.settings.p1_name = player_names[0]
+            if len(player_names) >= 2:
+                self.settings.p2_name = player_names[1]
+            if len(player_names) >= 3:
+                self.settings.p3_name = player_names[2]
+            if len(player_names) >= 4:
+                self.settings.p4_name = player_names[3]
+            self.game_log.settings = self.settings  # probably not necessary
+        return is_player_name_msg
 
