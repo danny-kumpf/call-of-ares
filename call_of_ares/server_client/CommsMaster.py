@@ -46,7 +46,8 @@ class CommsMaster:
 
         self.mode = "SINGLEPLAYER"
 
-        self.waiting_messages = deque()
+        self.n_connected = 0
+        self.is_re_connecting = False
 
     def link_with_game(self, game_master):
         self.master = game_master
@@ -61,18 +62,47 @@ class CommsMaster:
         if singleplayer:
             self.mode = "SINGLEPLAYER"
         try:
+            # Connect to the server socket
             self.client.settimeout(2)
             self.client.connect(self.ADDR)
             self.set_up_ConnectionResetError()
             self.client.settimeout(None)
+
+            # Receive and parse the intro message
             intro_msg = self.receive_message()
             self.parse_intro_message(intro_msg)
             self.mode = "MULTIPLAYER"
-            self.send_message(self.player_name)
+
+            if not self.is_re_connecting and not self.is_loading:
+                # Send our name to the server; receive all player names back
+                self.send_message(self.player_name)
+                all_players = self.receive_message()
+                self.parse_and_update_player_names(all_players)
+            elif not self.is_re_connecting and self.is_loading:
+                # Parse the n_connection message, but do nothing with names
+                pass
+            elif self.is_re_connecting:
+                # Everything in the settings object should be correct, so we
+                # don't need to receive any more messages
+                pass
+
         except (ConnectionRefusedError, socket.timeout):
             self.reset_socket()
             self.mode = "SINGLEPLAYER"
+
         return self.mode
+
+    def wait_for_players(self):
+        """
+        Wait for the GAME START signal from the server
+        :return:
+        """
+        message = ''
+        while message != self.GAME_START_MESSAGE:
+            message = self.receive_message()
+            is_name_msg = self.parse_and_update_player_names(message)
+            if not is_name_msg:
+                self.parse_and_update_n_connected(message)
 
     def receive_message(self):
         """
@@ -130,22 +160,8 @@ class CommsMaster:
         user input and log index. If it is, return it; otherwise, return None
         :return:
         """
-        message = self.receive_message().split(',')
-        # input_idx = int(message[0])  # not used atm
-        raw_input = message[1]
+        raw_input = self.receive_message()
         return raw_input
-
-    def wait_for_players(self):
-        """
-        Wait for the GAME START signal from the server
-        :return:
-        """
-        message = ''
-        while message != self.GAME_START_MESSAGE:
-            message = self.receive_message()
-            is_player_name_msg = self.parse_and_update_player_names(message)
-            if not is_player_name_msg:
-                self.waiting_messages.append(message)
 
     def parse_intro_message(self, intro_message):
         """
@@ -156,9 +172,12 @@ class CommsMaster:
         """
         split_msg = intro_message.split('|')
         self.player_number = int(split_msg[0])
-        self.game_log.set_from_string(split_msg[1])
+        self.n_connected = int(split_msg[1])
+        self.is_re_connecting = (split_msg[2] == 'True')
+        self.is_loading = (split_msg[3] == 'True')  # DOESNT WORK
+        self.game_log.set_from_string(split_msg[4])
         self.settings = self.game_log.settings
-        self.is_loading = len(self.game_log.flat_inputs) > 0
+        self.is_playback = len(self.game_log.flat_inputs) > 0
 
     def set_up_ConnectionResetError(self):
         """
@@ -181,9 +200,11 @@ class CommsMaster:
 
     def parse_and_update_player_names(self, msg):
         tokens = msg.split()
-        is_player_name_msg = tokens[0] == "Players:"
+        is_player_name_msg = (len(tokens) > 0 and tokens[0] == "Players:")
         if is_player_name_msg:
+            print("[SERVER]: %s" % msg)
             player_names = tokens[len(tokens)-1].strip(']...').strip('[').split(',')
+            self.n_connected = len(player_names)
             if len(player_names) >= 1:
                 self.settings.p1_name = player_names[0]
             if len(player_names) >= 2:
@@ -194,4 +215,12 @@ class CommsMaster:
                 self.settings.p4_name = player_names[3]
             self.game_log.settings = self.settings  # probably not necessary
         return is_player_name_msg
+
+    def parse_and_update_n_connected(self, msg):
+        tokens = msg.split()
+        is_n_conn_msg = (len(tokens) > 0 and tokens[0] == "N")
+        if is_n_conn_msg:
+            print("[SERVER]: %s" % msg)
+            self.n_connected = int(tokens[-1])
+        return is_n_conn_msg
 

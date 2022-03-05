@@ -42,13 +42,14 @@ class Server:
         print("[SEED no-load] %s" % self.settings.seed)
 
         self.input_log = GameLog(self.settings)
-        self.input_idx = -1
         time_str = self.settings.start_time.strftime('%Y_%m_%d_%H_%M_%S')
         self.save_name = os.path.join(self.SAVED_GAME_DIR,
                                       'game_log_%s.txt' % time_str)
 
         # This overwrites save_name, and settings if necessary
+        self.is_loading = False
         if args.load is not None:
+            self.is_loading = True
             self.load_game_log(args)
 
     def receive_message(self, client):
@@ -131,8 +132,7 @@ class Server:
                     self.input_log.set_round(rnd)
                     self.input_log.append_input(user_input)
 
-                    self.input_idx += 1
-                    self.send_all_except(self.get_log_message(), client)
+                    self.send_all_except(user_input, client)
                     self.save_game_log()
 
                 print(f'[RECV FROM {client_addr}] {msg}')
@@ -171,9 +171,9 @@ class Server:
                                       args=(client, client_addr))
             thread.start()
 
-            self.send_all('\n[SERVER] Waiting for players. Connected: %i/%i [%s]...'
-                          % (self.n_connected, self.settings.n_players,
-                             ','.join(self.player_names)))
+            # self.send_all('\n[SERVER] Waiting for players. Connected: %i/%i [%s]...'
+            #               % (self.n_connected, self.settings.n_players,
+            #                  ','.join(self.player_names)))
 
             print(f'[NEW THREAD] {client_addr} connected.')
             print('[N THREADS] %i' % (threading.active_count()))
@@ -218,9 +218,11 @@ class Server:
         else:
             # Re-connect after D/C
             self.player_numbers[client_addr] = self.dced_player
-        self.send_player_info(client, client_addr)
+        self.send_player_info(client, client_addr, re_connect)
 
-        if not re_connect:
+        if not re_connect and not self.is_loading:
+            # Standard case. Need to get the player name from the client,
+            # then send this info out to all clients.
             name = self.receive_message(client)
             i = 2
             while name in self.player_names:
@@ -229,6 +231,16 @@ class Server:
                 i += 1
             self.set_player_name(self.n_connected, name)
             self.send_all("Players: %s" % ','.join(self.player_names))
+        elif not re_connect and self.is_loading:
+            # If we're loading, then we don't need to futz with player names
+            # at all. But we still do need to tell all clients that someone new
+            # has connected
+            self.send_all_except("N Connected Players: %i" % self.n_connected, client)
+        elif re_connect:
+            # If we're re-connecting this client, we don't need any info from
+            # it, and we don't need to send anything. Settings has everything
+            # it needs.
+            pass
 
         print('[CONNECTED PLAYERS] %i' % self.n_connected)
 
@@ -260,7 +272,7 @@ class Server:
             if client is not excluded_client:
                 self.send_message(message, client)
 
-    def send_player_info(self, client, client_addr):
+    def send_player_info(self, client, client_addr, re_connect):
         """
         When a player first connects, send their client the info it needs
         :param client:
@@ -268,15 +280,14 @@ class Server:
         """
         print('[SENDING PLAYER INFO]')
 
-        # Always send these
         message_list = [str(self.player_numbers[client_addr]),
+                        str(self.n_connected),
+                        str(re_connect),
+                        str(self.is_loading),
                         str(self.input_log)]
 
         message = '|'.join(message_list)
         self.send_message(message, client)
-
-    def get_log_message(self):
-        return '%i,%s' % (self.input_idx, self.input_log.at(self.input_idx))
 
     def save_game_log(self):
         if not os.path.isdir(self.SAVED_GAME_DIR):
@@ -288,6 +299,12 @@ class Server:
         self.save_name = os.path.join(self.SAVED_GAME_DIR, file_name)
         self.input_log.read_from_file(self.save_name)
         self.settings = self.input_log.settings
+        self.player_names.clear()
+        self.player_names.append(self.settings.p1_name)
+        self.player_names.append(self.settings.p2_name)
+        self.player_names.append(self.settings.p3_name)
+        if self.settings.n_players > 3:
+            self.player_names.append(self.settings.p4_name)
 
     def set_player_name(self, player_n, name):
         if len(self.player_names) >= player_n:

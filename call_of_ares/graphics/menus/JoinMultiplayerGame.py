@@ -378,27 +378,16 @@ class JoinMultiplayerGame(OutlinedBox):
             self.p4_conn.change_bg_color_to(gc.GREEN)
 
     def display_other_player_connections(self):
-        n_conn = self.comms_master.player_number
+        n_conn = self.comms_master.n_connected
+        self.update_connection_indicators(n_conn)
         while n_conn < self.comms_master.settings.n_players:
-            if len(self.comms_master.waiting_messages) > 0:
-                msg = self.comms_master.waiting_messages.popleft()
-                print(msg)
-                n_conn, player_names = self.parse_connection_message(msg)
+            if self.comms_master.n_connected > n_conn:
+                n_conn = self.comms_master.n_connected
                 self.update_connection_indicators(n_conn)
 
         # Once all connections are in, tell the main thread to start the game
         self.game_menu.launcher.delayed_on_click_effects.append(
             self.start_multiplayer_game)
-
-    def parse_connection_message(self, msg):
-        """
-        Given a server message while waiting for players, parse out the number
-        of connected players
-        """
-        tokens = msg.split()
-        n_conn = int(tokens[5][0])
-        player_names = tokens[len(tokens)-1].strip(']...').strip('[').split(',')
-        return n_conn, player_names
 
     def start_multiplayer_game(self):
         print("\nSTARTED NEW MULTIPLAYER GAME!")

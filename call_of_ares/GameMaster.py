@@ -277,7 +277,7 @@ class GameMaster:
             self.game_log = self.comms_master.game_log
             self.settings = self.comms_master.settings
             self.player_number = self.comms_master.player_number
-            if self.comms_master.is_loading:
+            if self.comms_master.is_playback:
                 self.playback_mode = "PLAYBACK"
             else:
                 self.playback_mode = "LIVE"
