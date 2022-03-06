@@ -302,6 +302,9 @@ class JoinMultiplayerGame(OutlinedBox):
         self.find_server.set_text("Looking for server...")
         self.is_connected.change_bg_color_to(gc.YELLOW)
         self.is_connected.un_highlight()
+        self.back.disable()
+        self.player_name.disable()
+        self.server_ip.disable()
 
         # Create a thread for the call to connect to the server. We MUST create
         # a new thread here, because of the requirement that on_click functions
@@ -329,6 +332,9 @@ class JoinMultiplayerGame(OutlinedBox):
             self.find_server.set_text("Not Found. Try again?")
             self.is_connected.change_bg_color_to(gc.RED)
             self.is_connected.gray_out()
+            self.back.enable()
+            self.player_name.enable()
+            self.server_ip.enable()
         elif mode == "MULTIPLAYER":
             self.find_server.set_text("CONNECTED. Waiting ...")
             self.find_server.disable()

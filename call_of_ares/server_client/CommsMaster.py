@@ -28,7 +28,6 @@ class CommsMaster:
         self.FORMAT = 'utf-8'
         self.DISCONNECT_MESSAGE = '!DISCONNECT'
 
-        self.ADDR = (self.SERVER, self.PORT)
         self.GAME_START_MESSAGE = '\n[SERVER] All players connected! Starting game!'
 
         self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -58,13 +57,16 @@ class CommsMaster:
     def reset_socket(self):
         self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
+    def get_addr(self):
+        return self.SERVER, self.PORT
+
     def connect(self, singleplayer=False):
         if singleplayer:
             self.mode = "SINGLEPLAYER"
         try:
             # Connect to the server socket
             self.client.settimeout(2)
-            self.client.connect(self.ADDR)
+            self.client.connect(self.get_addr())
             self.set_up_ConnectionResetError()
             self.client.settimeout(None)
 
@@ -86,7 +88,7 @@ class CommsMaster:
                 # don't need to receive any more messages
                 pass
 
-        except (ConnectionRefusedError, socket.timeout):
+        except (ConnectionRefusedError, socket.timeout, socket.gaierror):
             self.reset_socket()
             self.mode = "SINGLEPLAYER"
 
