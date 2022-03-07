@@ -78,8 +78,8 @@ class CommsMaster:
             if not self.is_re_connecting and not self.is_loading:
                 # Send our name to the server; receive all player names back
                 self.send_message(self.player_name)
-                all_players = self.receive_message()
-                self.parse_and_update_player_names(all_players)
+                #all_players = self.receive_message()
+                #self.parse_and_update_player_names(all_players)
             elif not self.is_re_connecting and self.is_loading:
                 # Parse the n_connection message, but do nothing with names
                 pass
@@ -103,8 +103,14 @@ class CommsMaster:
         while message != self.GAME_START_MESSAGE:
             message = self.receive_message()
             is_name_msg = self.parse_and_update_player_names(message)
-            if not is_name_msg:
-                self.parse_and_update_n_connected(message)
+            if is_name_msg:
+                continue
+
+            is_n_conn_msg = self.parse_and_update_n_connected(message)
+            if is_n_conn_msg:
+                continue
+
+            is_player_num_msg = self.parse_and_update_player_number(message)
 
     def receive_message(self):
         """
@@ -129,11 +135,10 @@ class CommsMaster:
         :return:
         """
         message_str = '%s|%s|%s' % (
-            self.master.player_names[self.master.player_idx],
+            self.master.settings.player_names[self.master.player_idx],
             self.master.round,
             raw_user_input
         )
-        #print("[SENDING] %s" % message_str)
         self.send_message(message_str)
 
     def send_message(self, message):
@@ -206,15 +211,8 @@ class CommsMaster:
         if is_player_name_msg:
             print("[SERVER]: %s" % msg)
             player_names = tokens[len(tokens)-1].strip(']...').strip('[').split(',')
-            self.n_connected = len(player_names)
-            if len(player_names) >= 1:
-                self.settings.p1_name = player_names[0]
-            if len(player_names) >= 2:
-                self.settings.p2_name = player_names[1]
-            if len(player_names) >= 3:
-                self.settings.p3_name = player_names[2]
-            if len(player_names) >= 4:
-                self.settings.p4_name = player_names[3]
+            for (idx, name) in enumerate(player_names):
+                self.settings.player_names[idx] = name
             self.game_log.settings = self.settings  # probably not necessary
         return is_player_name_msg
 
@@ -226,3 +224,10 @@ class CommsMaster:
             self.n_connected = int(tokens[-1])
         return is_n_conn_msg
 
+    def parse_and_update_player_number(self, msg):
+        try:
+            num = int(msg)
+            self.player_number = num
+            return True
+        except:
+            return False

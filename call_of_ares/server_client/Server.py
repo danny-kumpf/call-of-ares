@@ -4,7 +4,7 @@ import socket
 import threading
 from datetime import datetime
 import os
-
+import random
 
 class Server:
     """
@@ -26,7 +26,7 @@ class Server:
         self.server.bind(self.ADDR)
 
         self.player_numbers = {}  # maps client address to player number
-        self.player_names = []  # name for each player number
+        self.client_names = {} # maps client address to player name
         self.currently_connected = set()  # set of client addresses
         self.n_connected = 0
         self.clients = []
@@ -34,7 +34,7 @@ class Server:
 
         # Game-related things
         self.settings = Settings()
-        self.settings.n_players = args.players
+        self.settings.set_n_players(args.players)
         self.settings.timer_on = (args.timer is not None)
         self.settings.sec_per_turn = (90 if args.timer is None else args.timer)
         self.settings.increment = args.increment
@@ -152,7 +152,8 @@ class Server:
         print('[LISTENING] Server is accepting new player connections'
               f' on {self.SERVER}')
         self.wait_for_players()
-        self.send_randomized_player_numbers()
+        if not self.is_loading:
+            self.send_randomized_player_numbers()
         self.send_player_names()
         self.send_all(self.GAME_START_MESSAGE)
 
@@ -187,7 +188,26 @@ class Server:
         clients (this decides who's player 1, 2, 3, etc)
         :return:
         """
-        pass
+        player_nums = [i for i in range(1, self.settings.n_players+1)]
+        random.shuffle(player_nums)
+        client_addrs = list(self.player_numbers.keys())
+
+        # Assign each client a random player number
+        for idx in range(self.settings.n_players):
+            num = player_nums[idx]
+            self.player_numbers[client_addrs[idx]] = num
+
+        # Ensure the order of names in the player list matches the player-num
+        # order of clients
+        for p_num in range(1, self.settings.n_players+1):
+            client_who_is_this_num = next(addr for addr in self.player_numbers
+                                          if self.player_numbers[addr] == p_num)
+            self.settings.player_names[p_num - 1] = self.client_names[client_who_is_this_num]
+
+        # Send the clients their player numbers
+        for idx in range(len(client_addrs)):
+            self.send_message(
+                str(self.player_numbers[client_addrs[idx]]), self.clients[idx])
 
     def send_player_names(self):
         """
@@ -196,7 +216,7 @@ class Server:
               intro msg for new clients, and part of the "new player connected"
               msg for existing clients?
         """
-        pass
+        self.send_all("Players: %s" % ','.join(self.settings.player_names))
 
     def restore_connection(self):
         print('[WAITING FOR D/C PLAYER]')
@@ -220,29 +240,35 @@ class Server:
             self.player_numbers[client_addr] = self.dced_player
         self.send_player_info(client, client_addr, re_connect)
 
-        if not re_connect and not self.is_loading:
-            # Standard case. Need to get the player name from the client,
-            # then send this info out to all clients.
-            name = self.receive_message(client)
-            i = 2
-            while name in self.player_names:
-                if not (name + str(i) in self.player_names):
-                    name += str(i)
-                i += 1
-            self.set_player_name(self.n_connected, name)
-            self.send_all("Players: %s" % ','.join(self.player_names))
-        elif not re_connect and self.is_loading:
-            # If we're loading, then we don't need to futz with player names
-            # at all. But we still do need to tell all clients that someone new
-            # has connected
+        if not re_connect:
+            if not self.is_loading:
+                # Standard case. Need to get the player name from the client,
+                # then send this info out to all clients.
+                name = self.receive_message(client)
+                name = self.make_name_unique(name)
+                self.set_player_name(self.n_connected, name, client_addr)
             self.send_all_except("N Connected Players: %i" % self.n_connected, client)
-        elif re_connect:
-            # If we're re-connecting this client, we don't need any info from
-            # it, and we don't need to send anything. Settings has everything
-            # it needs.
-            pass
+
+        # elif not re_connect and self.is_loading:
+        #     # If we're loading, then we don't need to futz with player names
+        #     # at all. But we still do need to tell all clients that someone new
+        #     # has connected
+        #     self.send_all_except("N Connected Players: %i" % self.n_connected, client)
+        # elif re_connect:
+        #     # If we're re-connecting this client, we don't need any info from
+        #     # it, and we don't need to send anything. Settings has everything
+        #     # it needs.
+        #     pass
 
         print('[CONNECTED PLAYERS] %i' % self.n_connected)
+
+    def make_name_unique(self, name):
+        i = 2
+        while name in self.settings.player_names:
+            if not (name + str(i) in self.settings.player_names):
+                name += str(i)
+            i += 1
+        return name
 
     def disconnect_player(self, client, client_addr):
         print('[DISCONNECT] Client has disconnected')
@@ -299,25 +325,8 @@ class Server:
         self.save_name = os.path.join(self.SAVED_GAME_DIR, file_name)
         self.input_log.read_from_file(self.save_name)
         self.settings = self.input_log.settings
-        self.player_names.clear()
-        self.player_names.append(self.settings.p1_name)
-        self.player_names.append(self.settings.p2_name)
-        self.player_names.append(self.settings.p3_name)
-        if self.settings.n_players > 3:
-            self.player_names.append(self.settings.p4_name)
 
-    def set_player_name(self, player_n, name):
-        if len(self.player_names) >= player_n:
-            self.player_names[player_n - 1] = name
-        else:
-            self.player_names.append(name)
-
-        if player_n == 1:
-            self.settings.p1_name = name
-        elif player_n == 2:
-            self.settings.p2_name = name
-        elif player_n == 3:
-            self.settings.p3_name = name
-        elif player_n == 4:
-            self.settings.p4_name = name
+    def set_player_name(self, player_n, name, client_addr):
+        self.client_names[client_addr] = name
+        self.settings.player_names[player_n - 1] = name
         self.input_log.settings = self.settings  # probably not necessary

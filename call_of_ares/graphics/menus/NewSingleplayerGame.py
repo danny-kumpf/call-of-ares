@@ -436,7 +436,7 @@ class NewSingleplayerGame(OutlinedBox):
 
     def set_three_player(self):
         self.set_3p_graphics()
-        self.settings.n_players = 3
+        self.settings.set_n_players(3)
 
     def set_3p_graphics(self):
         self.threep.change_bg_color_to(gc.GREEN)
@@ -445,7 +445,7 @@ class NewSingleplayerGame(OutlinedBox):
 
     def set_four_player(self):
         self.set_4p_graphics()
-        self.settings.n_players = 4
+        self.settings.set_n_players(4)
 
     def set_4p_graphics(self):
         self.threep.change_bg_color_to(gc.ORANGE)
@@ -503,16 +503,17 @@ class NewSingleplayerGame(OutlinedBox):
         self.settings.shop_incr = float(self.grace.text)
 
     def set_p1_name(self):
-        self.settings.p1_name = self.p1_name.text
+        self.settings.player_names[0] = self.p1_name.text
 
     def set_p2_name(self):
-        self.settings.p2_name = self.p2_name.text
+        self.settings.player_names[1] = self.p2_name.text
 
     def set_p3_name(self):
-        self.settings.p3_name = self.p3_name.text
+        self.settings.player_names[2] = self.p3_name.text
 
     def set_p4_name(self):
-        self.settings.p4_name = self.p4_name.text
+        # Note: assumes that this will never be called when n_players == 3
+        self.settings.player_names[3] = self.p4_name.text
 
     def start_singleplayer_game(self):
         print("STARTED NEW SP GAME!")
@@ -590,11 +591,11 @@ class NewSingleplayerGame(OutlinedBox):
         else:
             self.set_timer_off_graphics()
 
-        self.p1_name.set_text(settings.p1_name)
-        self.p2_name.set_text(settings.p2_name)
-        self.p3_name.set_text(settings.p3_name)
+        self.p1_name.set_text(settings.player_names[0])
+        self.p2_name.set_text(settings.player_names[1])
+        self.p3_name.set_text(settings.player_names[2])
         if settings.n_players == 4:
-            self.p4_name.set_text(settings.p4_name)
+            self.p4_name.set_text(settings.player_names[3])
         else:
             self.p4_name.set_text('')
         self.sec_p_turn.set_text(settings.sec_per_turn)

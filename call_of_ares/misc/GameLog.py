@@ -33,13 +33,13 @@ class GameLog:
         self.settings.start_time = datetime.strptime(
             lines[0][6:], "%Y-%m-%d %H:%M:%S.%f")
         self.settings.seed = float(lines[1].split()[-1])
-        self.settings.n_players = int(lines[2].split()[-1])
+        self.settings.set_n_players(int(lines[2].split()[-1]))
         players = lines[3].split()
-        self.settings.p1_name = players[1].strip(",")
-        self.settings.p2_name = players[2].strip(",")
-        self.settings.p3_name = players[3].strip(",")
+        self.settings.player_names[0] = players[1].strip(",")
+        self.settings.player_names[1] = players[2].strip(",")
+        self.settings.player_names[2] = players[3].strip(",")
         if self.settings.n_players > 3:
-            self.settings.p4_name = players[4].strip(",")
+            self.settings.player_names[3] = players[4].strip(",")
         timer_tokens = lines[4].split()
         self.settings.timer_on = not (timer_tokens[1] == "OFF")
         if self.settings.timer_on:
@@ -107,12 +107,7 @@ class GameLog:
         lines.append("Date: %s" % self.settings.start_time)
         lines.append("Seed: %s" % self.settings.seed)
         lines.append("N_Players: %i" % self.settings.n_players)
-        player_names = [self.settings.p1_name,
-                        self.settings.p2_name,
-                        self.settings.p3_name]
-        if self.settings.n_players > 3:
-            player_names.append(self.settings.p4_name)
-        lines.append("Players: %s" % ", ".join(player_names))
+        lines.append("Players: %s" % ", ".join(self.settings.player_names))
         if self.settings.timer_on:
             timer_str = (
                     "ON; Sec/Turn: %.2f; Increment: %.2f; Shop Increment: %.2f"
@@ -133,18 +128,3 @@ class GameLog:
                     lines.append("%s %s" % (plr, ",".join(self.inputs[rnd][plr])))
 
         return "\n".join(lines)
-
-
-if __name__ == "__main__":
-    log = GameLog()
-    log.settings.timer_on = True
-    log.settings.n_players = 4
-    log.settings.p1_name = "PLAYER_YO"
-    log.settings.sec_per_turn = 55.0
-    log.settings.shop_incr = 3.0
-    log.write_to_file("test_input_log.txt")
-
-    log2 = GameLog()
-    log2.read_from_file("test_input_log.txt")
-
-    assert(str(log) == str(log2))

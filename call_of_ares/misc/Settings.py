@@ -13,9 +13,13 @@ class Settings:
         self.sec_per_turn = 90.0
         self.increment = 3.0
         self.shop_incr = 10.0
-        self.p1_name = "Player1"
-        self.p2_name = "Player2"
-        self.p3_name = "Player3"
-        self.p4_name = "Player4"
+        self.player_names = ["Player1", "Player3", "Player3"]
         self.start_time = datetime.now()
         self.seed = self.start_time.timestamp()
+
+    def set_n_players(self, n):
+        self.n_players = n
+        if n == 3 and len(self.player_names) > 3:
+            self.player_names.pop(len(self.player_names) - 1)
+        elif n == 4 and len(self.player_names) < 4:
+            self.player_names.append("Player4")

@@ -134,12 +134,15 @@ class GameMaster:
         self.save_name = None
         self.player_number = None
         self.playback_mode = None
-        self.player_names = []
 
         # Set the Settings and GameLog objects, based on the inputs
         self.settings = Settings()
         self.game_log = GameLog(self.settings)
         self.set_settings_and_game_log(settings, log_to_load)
+
+        print("My player num: %i; Names: %s"
+              % (self.comms_master.player_number,
+                 ','.join(self.settings.player_names)))
 
         # Creat the Timer object, using the settings
         self.timer = Timer(self,
@@ -282,13 +285,6 @@ class GameMaster:
             else:
                 self.playback_mode = "LIVE"
 
-        # Also set the player names list
-        self.player_names.append(self.settings.p1_name)
-        self.player_names.append(self.settings.p2_name)
-        self.player_names.append(self.settings.p3_name)
-        if self.settings.n_players > 3:
-            self.player_names.append(self.settings.p4_name)
-
     def set_settings(self, settings):
         """
         Set self.settings, and maintain dependency that game log should have
@@ -386,7 +382,7 @@ class GameMaster:
 
     def add_all_players(self):
         for i in range(self.settings.n_players):
-            self.add_player(self.player_names[i])
+            self.add_player(self.settings.player_names[i])
 
     def draft_heroes(self):
         self.grm.start_hero_draft()  # switch from board to draft

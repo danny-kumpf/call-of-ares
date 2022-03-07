@@ -344,7 +344,7 @@ class JoinMultiplayerGame(OutlinedBox):
             # Now wait for the rest of the players to join, and update the
             # connection indicators any time someome does
             self.comms_thread = threading.Thread(
-                target=self.comms_master.wait_for_players,
+                target=self.wait_for_players_and_start,
                 args=(),
                 daemon=True
             )
@@ -356,6 +356,13 @@ class JoinMultiplayerGame(OutlinedBox):
             self.comms_thread.start()
             parse_msg_thread.start()
 
+    def wait_for_players_and_start(self):
+        self.comms_master.wait_for_players()
+
+        # Once all connections are in, tell the main thread to start the game
+        self.game_menu.launcher.delayed_on_click_effects.append(
+            self.start_multiplayer_game)
+
     def init_connection_indicators(self):
         self.p1_conn.un_highlight()
         self.p2_conn.un_highlight()
@@ -364,13 +371,13 @@ class JoinMultiplayerGame(OutlinedBox):
         if self.comms_master.settings.n_players == 3:
             self.p4_conn.change_bg_color_to(gc.LIGHT_GRAY)
             self.p4_conn.gray_out()
-        if self.comms_master.player_number >= 1:
+        if self.comms_master.n_connected >= 1:
             self.p1_conn.change_bg_color_to(gc.GREEN)
-        if self.comms_master.player_number >= 2:
+        if self.comms_master.n_connected >= 2:
             self.p2_conn.change_bg_color_to(gc.GREEN)
-        if self.comms_master.player_number >= 3:
+        if self.comms_master.n_connected >= 3:
             self.p3_conn.change_bg_color_to(gc.GREEN)
-        if self.comms_master.player_number >= 4:
+        if self.comms_master.n_connected >= 4:
             self.p4_conn.change_bg_color_to(gc.GREEN)
 
     def update_connection_indicators(self, n_conn):
@@ -390,10 +397,6 @@ class JoinMultiplayerGame(OutlinedBox):
             if self.comms_master.n_connected > n_conn:
                 n_conn = self.comms_master.n_connected
                 self.update_connection_indicators(n_conn)
-
-        # Once all connections are in, tell the main thread to start the game
-        self.game_menu.launcher.delayed_on_click_effects.append(
-            self.start_multiplayer_game)
 
     def start_multiplayer_game(self):
         print("\nSTARTED NEW MULTIPLAYER GAME!")
