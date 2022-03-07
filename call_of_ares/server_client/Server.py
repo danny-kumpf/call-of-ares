@@ -249,17 +249,6 @@ class Server:
                 self.set_player_name(self.n_connected, name, client_addr)
             self.send_all_except("N Connected Players: %i" % self.n_connected, client)
 
-        # elif not re_connect and self.is_loading:
-        #     # If we're loading, then we don't need to futz with player names
-        #     # at all. But we still do need to tell all clients that someone new
-        #     # has connected
-        #     self.send_all_except("N Connected Players: %i" % self.n_connected, client)
-        # elif re_connect:
-        #     # If we're re-connecting this client, we don't need any info from
-        #     # it, and we don't need to send anything. Settings has everything
-        #     # it needs.
-        #     pass
-
         print('[CONNECTED PLAYERS] %i' % self.n_connected)
 
     def make_name_unique(self, name):

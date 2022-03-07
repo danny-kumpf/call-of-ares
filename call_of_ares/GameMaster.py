@@ -140,9 +140,10 @@ class GameMaster:
         self.game_log = GameLog(self.settings)
         self.set_settings_and_game_log(settings, log_to_load)
 
-        print("My player num: %i; Names: %s"
-              % (self.comms_master.player_number,
-                 ','.join(self.settings.player_names)))
+        if self.mode == "MULTIPLAYER":
+            print("[MULTIPLAYER] This client is player %i; Player names: %s"
+                  % (self.comms_master.player_number,
+                     ','.join(self.settings.player_names)))
 
         # Creat the Timer object, using the settings
         self.timer = Timer(self,

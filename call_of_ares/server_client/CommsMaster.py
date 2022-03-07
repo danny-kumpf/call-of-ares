@@ -76,17 +76,8 @@ class CommsMaster:
             self.mode = "MULTIPLAYER"
 
             if not self.is_re_connecting and not self.is_loading:
-                # Send our name to the server; receive all player names back
+                # Send our name to the server
                 self.send_message(self.player_name)
-                #all_players = self.receive_message()
-                #self.parse_and_update_player_names(all_players)
-            elif not self.is_re_connecting and self.is_loading:
-                # Parse the n_connection message, but do nothing with names
-                pass
-            elif self.is_re_connecting:
-                # Everything in the settings object should be correct, so we
-                # don't need to receive any more messages
-                pass
 
         except (ConnectionRefusedError, socket.timeout, socket.gaierror):
             self.reset_socket()
