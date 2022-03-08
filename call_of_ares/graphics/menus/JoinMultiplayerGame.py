@@ -1,4 +1,5 @@
 import call_of_ares.graphics.graphics_constants as gc
+from call_of_ares.graphics.generic.BoxWithImage import BoxWithImage
 from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
 from call_of_ares.graphics.generic.BoxWithText import BoxWithText
 from call_of_ares.graphics.gui.Button import Button
@@ -11,7 +12,7 @@ import time
 import threading
 
 
-class JoinMultiplayerGame(OutlinedBox):
+class JoinMultiplayerGame(BoxWithImage):
     """
     Menu screen for setting up and starting a singleplayer game.
     - Title
@@ -20,7 +21,10 @@ class JoinMultiplayerGame(OutlinedBox):
         - Back
     """
     def __init__(self, game_menu):
-        super().__init__(size=gc.SCREEN_SIZE_PX, color=gc.WHITE, border_w=10,
+        img_path = os.path.join('graphics',
+                                'backgrounds',
+                                'the-knight-warrior-art.jpg')
+        super().__init__(size=gc.SCREEN_SIZE_PX, img_path=img_path, border_w=10,
                          border_clr=gc.BLACK)
         self.game_menu = game_menu
         self.comms_thread = None
@@ -250,7 +254,7 @@ class JoinMultiplayerGame(OutlinedBox):
         self.find_server = Button(
             game_menu=self.game_menu,
             size=find_server_sz,
-            bg_color=gc.GREEN,
+            bg_color=gc.ORANGE,
             text="Search for Server",
             text_clr=gc.BLACK,
             border_w=8,
@@ -265,7 +269,7 @@ class JoinMultiplayerGame(OutlinedBox):
         self.back = Button(
             game_menu=self.game_menu,
             size=back_sz,
-            bg_color=gc.GREEN,
+            bg_color=gc.ORANGE,
             text="Back",
             text_clr=gc.BLACK,
             border_w=8,
@@ -336,6 +340,7 @@ class JoinMultiplayerGame(OutlinedBox):
             self.player_name.enable()
             self.server_ip.enable()
         elif mode == "MULTIPLAYER":
+            self.find_server.change_bg_color_to(gc.GREEN)
             self.find_server.set_text("CONNECTED. Waiting ...")
             self.find_server.disable()
             self.is_connected.change_bg_color_to(gc.GREEN)
