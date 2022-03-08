@@ -38,6 +38,16 @@ if __name__ == '__main__':
         help='Grace period (in seconds) added to the clock upon entering the'
              ' dice shop, whether by choice or after a turn timeout. Default'
              ' 10.0. No effect if --timer arg is not specified.')
+    parser.add_argument(
+        '--randomize',
+        dest='randomize',
+        action='store_true')
+    parser.add_argument(
+        '--no-randomize',
+        dest='randomize',
+        action='store_false',
+        help='Include this arg to prevent randomization of player order.')
+    parser.set_defaults(randomize=True)
     args = parser.parse_args()
     parser.print_help()
 

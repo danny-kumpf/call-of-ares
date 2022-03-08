@@ -57,6 +57,9 @@ class Server:
             self.is_loading = True
             self.load_game_log(args)
 
+        # Whether or not to randomize the player order
+        self.randomize_order = args.randomize
+
     def n_connected(self):
         return len(self.clients)
 
@@ -65,7 +68,7 @@ class Server:
         print('[LISTENING] Server is accepting new player connections'
               f' on {self.SERVER}')
         self.wait_for_players()
-        if not self.is_loading:
+        if self.randomize_order and not self.is_loading:
             self.randomize_client_order()
         self.send_player_names()
         self.send_all(self.GAME_START_MESSAGE)
