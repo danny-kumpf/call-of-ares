@@ -25,7 +25,6 @@ class GroupOfGraphics:
         except KeyError:
             return None
 
-
     def find(self, graphic):
         try:
             return self.graphics.index(graphic)

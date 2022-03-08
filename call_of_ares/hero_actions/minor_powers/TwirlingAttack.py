@@ -11,12 +11,12 @@ class TwirlingAttack(MinorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
     def get_description(self):
-        required = ('%i' % self.required_roll[0] if self.master.N_PLAYERS == 3
+        required = ('%i' % self.required_roll[0] if self.master.settings.n_players == 3
                     else '%i/%i' % (self.required_roll[0], self.required_roll[1]))
         extra_desc = ('Required roll is %i for adjacent heroes and %i'
                       ' for non-adjacent heroes.' % (self.required_roll[0],
                                                      self.required_roll[1]))
-        extra_desc = '' if self.master.N_PLAYERS == 3 else extra_desc
+        extra_desc = '' if self.master.settings.n_players == 3 else extra_desc
         return ('(%s) %s\n'
                 ' Roll: %s\n'
                 'Range: 1-2 (NLR, LOS)\n'
@@ -58,7 +58,7 @@ class TwirlingAttack(MinorPower):
             # Hit for different values depending on range
             dist = self.master.board.cube_distance(self.hero.position, tile)
             required = (self.required_roll[1]
-                        if dist == 2 and self.master.N_PLAYERS == 4
+                        if dist == 2 and self.master.settings.n_players == 4
                         else self.required_roll[0])
 
             this_res = self.hero.attack.use(die,

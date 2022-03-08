@@ -24,6 +24,13 @@ class Crown:
         self.is_hidden = False
         self.link_graphic()
 
+    def get_description(self):
+        return (
+            "CROWN (%s)\n"
+            "POINTS: %i"
+            % (self.player.NAME, self.points)
+        )
+
     def link_graphic(self):
         sprite_path = os.path.join(
             'graphics',

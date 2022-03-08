@@ -1,0 +1,70 @@
+import call_of_ares.graphics.graphics_constants as gc
+from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
+from call_of_ares.graphics.generic.BoxWithText import BoxWithText
+from call_of_ares.graphics.gui.Button import Button
+import os
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
+import pygame
+
+
+class MainMenu(OutlinedBox):
+    """
+    Main menu screen for Call of Ares.
+    - Title
+    - Buttons for:
+        - "New Singpleplayer game"
+        - "Load Singleplayer Game"
+        - "Join Multiplayer Game"
+        - "Host Multiplayer Game (Coming Soon)"
+    """
+    def __init__(self, game_menu):
+        super().__init__(size=gc.SCREEN_SIZE_PX, color=gc.WHITE, border_w=10,
+                         border_clr=gc.BLACK)
+        self.game_menu = game_menu
+
+        title_sz = (1200, 120)
+        title = BoxWithText(
+            size=title_sz,
+            color=gc.LIGHT_GRAY,
+            text="Call of Ares",
+            text_clr=gc.BLACK,
+            text_sz=100,
+            border_w=10,
+            border_clr=gc.BLACK
+        )
+        title_rect = pygame.Rect(200, 100, title_sz[0], title_sz[1])
+        self.add_child('title', title, title_rect)
+
+        new_sp_sz = (700, 80)
+        new_sp = Button(
+            game_menu=self.game_menu,
+            size=new_sp_sz,
+            bg_color=gc.ORANGE,
+            text="Singleplayer",
+            text_clr=gc.BLACK,
+            border_w=8,
+            border_clr=gc.BLACK
+        )
+        new_sp.register_on_click_fn(self.game_menu.new_singleplayer_game)
+        new_sp_rect = pygame.Rect(450, 300, new_sp_sz[0], new_sp_sz[1])
+        self.add_child('new_sp', new_sp, new_sp_rect)
+
+        join_mp_sz = (700, 80)
+        join_mp = Button(
+            game_menu=self.game_menu,
+            size=new_sp_sz,
+            bg_color=gc.ORANGE,
+            text="Join Multiplayer Game",
+            text_clr=gc.BLACK,
+            border_w=8,
+            border_clr=gc.BLACK
+        )
+        join_mp.register_on_click_fn(self.game_menu.join_multiplayer_game)
+        join_mp_rect = pygame.Rect(
+            new_sp_rect[0],
+            new_sp_rect[1] + new_sp_rect[3] + 20,
+            join_mp_sz[0],
+            join_mp_sz[1])
+        self.add_child('join_mp', join_mp, join_mp_rect)
+
+        self.redraw()

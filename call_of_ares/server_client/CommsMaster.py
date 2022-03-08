@@ -1,14 +1,18 @@
+from call_of_ares.misc.Settings import Settings
+from call_of_ares.misc.GameLog import GameLog
 import socket
 import struct
+from collections import deque
 
 
 class CommsMaster:
     """
     This class handles all socket communication with the server.
     """
-
-    def __init__(self, master, ip=None):
-        self.master = master
+    def __init__(self, ip=None):
+        # GameMaster object starts out as None, gets set once the game is
+        # instantiated
+        self.master = None
 
         if ip is not None:
             self.SERVER = ip
@@ -24,36 +28,80 @@ class CommsMaster:
         self.FORMAT = 'utf-8'
         self.DISCONNECT_MESSAGE = '!DISCONNECT'
 
-        self.ADDR = (self.SERVER, self.PORT)
         self.GAME_START_MESSAGE = '\n[SERVER] All players connected! Starting game!'
 
         self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
         # Game options
-        self.turn_timer = None
-        self.increment = None
-        self.grace_period = None
-        self.n_players = None
+        self.settings = Settings()
+        self.game_log = GameLog(self.settings)
 
         # For loading from the server
         self.log_name = None
-        self.seed = None
-        self.input_log = None
         self.player_number = None
+        self.is_loading = False
+
+        self.player_name = ""
+
+        self.mode = "SINGLEPLAYER"
+
+        self.n_connected = 0
+        self.is_re_connecting = False
+
+    def link_with_game(self, game_master):
+        self.master = game_master
+
+    def unlink_from_game(self):
+        self.master = None
+
+    def reset_socket(self):
+        self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+    def get_addr(self):
+        return self.SERVER, self.PORT
 
     def connect(self, singleplayer=False):
         if singleplayer:
-            return 'SINGLEPLAYER'
+            self.mode = "SINGLEPLAYER"
         try:
+            # Connect to the server socket
             self.client.settimeout(2)
-            self.client.connect(self.ADDR)
+            self.client.connect(self.get_addr())
             self.set_up_ConnectionResetError()
             self.client.settimeout(None)
+
+            # Receive and parse the intro message
             intro_msg = self.receive_message()
             self.parse_intro_message(intro_msg)
-            return 'MULTIPLAYER'
-        except (ConnectionRefusedError, socket.timeout):
-            return 'SINGLEPLAYER'
+            self.mode = "MULTIPLAYER"
+
+            if not self.is_re_connecting and not self.is_loading:
+                # Send our name to the server
+                self.send_message(self.player_name)
+
+        except (ConnectionRefusedError, socket.timeout, socket.gaierror):
+            self.reset_socket()
+            self.mode = "SINGLEPLAYER"
+
+        return self.mode
+
+    def wait_for_players(self):
+        """
+        Wait for the GAME START signal from the server
+        :return:
+        """
+        message = ''
+        while message != self.GAME_START_MESSAGE:
+            message = self.receive_message()
+            is_name_msg = self.parse_and_update_player_names(message)
+            if is_name_msg:
+                continue
+
+            is_n_conn_msg = self.parse_and_update_n_connected(message)
+            if is_n_conn_msg:
+                continue
+
+            is_player_num_msg = self.parse_and_update_player_number(message)
 
     def receive_message(self):
         """
@@ -69,6 +117,20 @@ class CommsMaster:
         else:
             message = None
         return message
+
+    def send_game_input(self, raw_user_input):
+        """
+        Send the raw user input string, but also send the acting player's name
+        and the current round. These are required for the server to correctly
+        interpret the input.
+        :return:
+        """
+        message_str = '%s|%s|%s' % (
+            self.master.settings.player_names[self.master.player_idx],
+            self.master.round,
+            raw_user_input
+        )
+        self.send_message(message_str)
 
     def send_message(self, message):
         """
@@ -90,27 +152,14 @@ class CommsMaster:
         self.client.send(send_length)
         self.client.send(encoded_message)
 
-    def get_other_player_input(self, mutable):
+    def get_other_player_input(self):
         """
         Given a message from the server, figure out whether it's a valid
         user input and log index. If it is, return it; otherwise, return None
         :return:
         """
-        message = self.receive_message().split(',')
-        input_idx = int(message[0])
-        raw_input = message[1]
-        mutable[0] = raw_input
+        raw_input = self.receive_message()
         return raw_input
-
-    def wait_for_players(self):
-        """
-        Wait for the GAME START signal from the server
-        :return:
-        """
-        message = ''
-        while message != self.GAME_START_MESSAGE:
-            message = self.receive_message()
-            self.master.ui.display_server_message(message)
 
     def parse_intro_message(self, intro_message):
         """
@@ -121,15 +170,12 @@ class CommsMaster:
         """
         split_msg = intro_message.split('|')
         self.player_number = int(split_msg[0])
-        self.seed = float(split_msg[1])
-        self.n_players = int(split_msg[2])
-        self.turn_timer = None if split_msg[3] == 'None' else float(split_msg[3])
-        self.increment = float(split_msg[4])
-        self.grace_period = float(split_msg[5])
-
-        if len(split_msg) > 6:
-            # We were given an input log to load
-            self.input_log = split_msg[-1].split(',')
+        self.n_connected = int(split_msg[1])
+        self.is_re_connecting = (split_msg[2] == 'True')
+        self.is_loading = (split_msg[3] == 'True')  # DOESNT WORK
+        self.game_log.set_from_string(split_msg[4])
+        self.settings = self.game_log.settings
+        self.is_playback = len(self.game_log.flat_inputs) > 0
 
     def set_up_ConnectionResetError(self):
         """
@@ -147,3 +193,32 @@ class CommsMaster:
         self.client.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER,
                                struct.pack('ii', l_onoff, l_linger))
 
+    def set_server_ip(self, ip):
+        self.SERVER = ip
+
+    def parse_and_update_player_names(self, msg):
+        tokens = msg.split()
+        is_player_name_msg = (len(tokens) > 0 and tokens[0] == "Players:")
+        if is_player_name_msg:
+            print("[SERVER]: %s" % msg)
+            player_names = tokens[len(tokens)-1].strip(']...').strip('[').split(',')
+            for (idx, name) in enumerate(player_names):
+                self.settings.player_names[idx] = name
+            self.game_log.settings = self.settings  # probably not necessary
+        return is_player_name_msg
+
+    def parse_and_update_n_connected(self, msg):
+        tokens = msg.split()
+        is_n_conn_msg = (len(tokens) > 0 and tokens[0] == "N")
+        if is_n_conn_msg:
+            print("[SERVER]: %s" % msg)
+            self.n_connected = int(tokens[-1])
+        return is_n_conn_msg
+
+    def parse_and_update_player_number(self, msg):
+        try:
+            num = int(msg)
+            self.player_number = num
+            return True
+        except:
+            return False

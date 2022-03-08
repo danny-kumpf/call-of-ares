@@ -1,7 +1,8 @@
 import call_of_ares.graphics.conversions as conv
 from call_of_ares.graphics.conversions import Coordinate
 from call_of_ares.abstract.Hero import Hero
-from call_of_ares.graphics.Graphical import Graphical
+from call_of_ares.graphics.generic.Graphical import Graphical
+import call_of_ares.graphics.graphics_constants as gc
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -14,11 +15,13 @@ class BoardGraphic(Graphical):
     """
 
     def __init__(self, graphics_master, game_obj):
-        super().__init__(graphics_master, size=(829, 863), game_obj=game_obj)
-        self.BKGD_CLR = (255, 255, 255)  # gray
-        self.BORDER_CLR = (0, 0, 0)
-        self.RANGE_CLR = (0, 255, 255)
-        self.TARGET_CLR = (0, 255, 0)
+        super().__init__(size=(829, 863), game_obj=game_obj)
+        self.grm = graphics_master
+        self.master = graphics_master.master
+        self.BKGD_CLR = gc.WHITE
+        self.BORDER_CLR = gc.BLACK
+        self.RANGE_CLR = gc.CYAN
+        self.TARGET_CLR = gc.GREEN
         self.BORDER_WIDTH = 10
         self.BOARD_SPRITE_WIDTH = 65  # in pixels
         self.WALL_CLR = (20, 20, 20)  # slate gray
@@ -31,7 +34,7 @@ class BoardGraphic(Graphical):
         self.text_bg = pygame.Surface((80, 80))
         self.text_bg.fill(self.BKGD_CLR)
         self.last_timer_str = '00:00'
-        self.TICKER_THRESH = 5  # below this turn timer, play a tick
+        self.TICKER_THRESH = 10  # below this turn timer, play a tick
 
         self.image = pygame.Surface(self.size).convert()
 
@@ -75,8 +78,13 @@ class BoardGraphic(Graphical):
         for key in self.layers:
             self.highlighted_tiles[key] = []
 
-        # Maps each pixel to the object list at that pixel
-        self.create_pixel_map()
+        # The BoardGraphic was created before the Graphical heirarchy really
+        # became a thing, and so it's not exactly designed to work with the
+        # standard parent.redraw_child() framework. Our layers are configured
+        # differently from your typical Graphical object. But if we just set
+        # accepting_updates to false, then even if a child (ie, a board entity)
+        # changes its image, we won't ever re-draw it. This is kind of a hack.
+        self.accepting_updates = False
 
     def initialize_n_highlights(self):
         n_highlights = {}
@@ -86,6 +94,7 @@ class BoardGraphic(Graphical):
 
     def clear_entities(self, redraw=False):
         self.entity_layer.fill((0, 0, 0, 0))
+        self.children.clear(self)
         if redraw:
             self.redraw()
 
@@ -154,11 +163,6 @@ class BoardGraphic(Graphical):
         self.image.blit(self.overlay_layer, (0, 0))
         self.grm.redraw_board()
 
-    def get_clicked(self, coord, **kwargs):
-        return coord.hex
-        #return self.master.board.entities[coord.hex]
-        #return self.pixel_map[pos]
-
     def display_targets(self, targets):
         """
         :param targets:
@@ -167,8 +171,8 @@ class BoardGraphic(Graphical):
         """
         #self.clear_targets()
         for idx, target in enumerate(targets):
-            text_color = (0, 0, 0)
-            text_bg = (255, 255, 255)  # white
+            text_color = gc.BLACK
+            text_bg = gc.WHITE  # white
             text_surface = self.target_font.render("%i" % idx, True, text_color,
                                                    text_bg).convert()
             text_dims = text_surface.get_rect()[2:4]
@@ -223,7 +227,7 @@ class BoardGraphic(Graphical):
                 self.highlight_at('targets', t, color=color)
         self.redraw()
 
-    def highlight_at(self, layer_name, tile, color=(0, 255, 0), redraw=False):
+    def highlight_at(self, layer_name, tile, color=gc.GREEN, redraw=False):
         outer_bw = 7
         inner_bw = 3
         offset = (2 * self.n_highlights[tile]
@@ -233,7 +237,7 @@ class BoardGraphic(Graphical):
             onto_surf=self.layers[layer_name],
             center=center,
             outer_h=max(0, self.PPH-offset),
-            color=(0, 0, 0),
+            color=gc.BLACK,
             border_w=outer_bw)
         self.better_draw_hexagon(
             onto_surf=self.layers[layer_name],
@@ -286,7 +290,7 @@ class BoardGraphic(Graphical):
         :param entity: (BoardObjectGraphic)
         :param area:
             Passed as the third argument to screen.blit. If supplied:
-                area[0:1] is the upper left corner WITHIN self.image of the
+                area[0:1] is the upper left corner WITHIN entity.image of the
                           image subset that we're going to be blitting. Also,
                           we're going to offset the blitted x and y pos by
                           these two values
@@ -314,6 +318,17 @@ class BoardGraphic(Graphical):
             upper_left[1] += area[1]
         self.entity_layer.blit(image, tuple(upper_left), area)
 
+        # Only add to children if alpha is None; ie if the image is solid.
+        # We want to hover the thing BELOW the hero if the hero is on top
+        if alpha is None:
+            covered_rect = pygame.Rect(upper_left[0],
+                                       upper_left[1],
+                                       area[2],
+                                       area[3])
+            self.add_child('entity_%i' % self.children.n,
+                           entity,
+                           covered_rect)
+
     def get_upper_left(self, entity):
         return [Coordinate.from_hex(entity.game_obj.position).pgpix[0] - entity.size[0]/2,
                 Coordinate.from_hex(entity.game_obj.position).pgpix[1] - entity.size[1]/2]
@@ -327,7 +342,7 @@ class BoardGraphic(Graphical):
         if timer_str is not None and timer_str != self.last_timer_str:
             self.last_timer_str = timer_str
             text_surface = self.target_font.render(
-                timer_str, True, (0, 0, 0), self.BKGD_CLR).convert()
+                timer_str, True, gc.BLACK, self.BKGD_CLR).convert()
 
             # We draw the text background instead of clearing the layer so that
             # we don't mess up the outline; but maybe this should be different
@@ -336,7 +351,7 @@ class BoardGraphic(Graphical):
             self.redraw()
 
             if (self.master.is_our_turn
-                    and self.master.timer.get_remaining() < self.TICKER_THRESH
+                and self.master.timer.get_remaining() < self.TICKER_THRESH
             ):
                 self.master.grm.play_timer_tick()
 
@@ -345,7 +360,7 @@ class BoardGraphic(Graphical):
         #       take up the same amount of space, so they clear each other.
         pygame.draw.rect(
             self.overlay_layer,
-            self.grm.PLAYER_COLORS[self.master.player_idx],
+            gc.PLAYER_COLORS[self.master.player_idx],
             (0, 0, self.size[0], self.size[1]),
             self.BORDER_WIDTH
         )
@@ -372,21 +387,21 @@ class BoardGraphic(Graphical):
         # )
 
     def draw_board_tiles(self):
-        for tile in self.master.board.ARTIFACT_COORDS[self.master.N_PLAYERS]:
+        for tile in self.master.board.ARTIFACT_COORDS[self.master.settings.n_players]:
             self.draw_hexagon(tile, (200, 200, 200), 0)
 
-        for tile in self.master.board.MAJOR_ALTAR_COORDS[self.master.N_PLAYERS]:
+        for tile in self.master.board.MAJOR_ALTAR_COORDS[self.master.settings.n_players]:
             self.draw_hexagon(tile, (255, 255, 191), 0)
 
-        for tile in self.master.board.MINOR_ALTAR_COORDS[self.master.N_PLAYERS]:
+        for tile in self.master.board.MINOR_ALTAR_COORDS[self.master.settings.n_players]:
             self.draw_hexagon(tile, (255, 255, 191), 0)
 
-        for tile in self.master.board.STATUE_COORDS[self.master.N_PLAYERS]:
+        for tile in self.master.board.STATUE_COORDS[self.master.settings.n_players]:
             self.draw_hexagon(tile, (60, 60, 60), 0)
 
-        for idx, tile_pair in enumerate(self.master.board.START_ZONES[self.master.N_PLAYERS]):
+        for idx, tile_pair in enumerate(self.master.board.START_ZONES[self.master.settings.n_players]):
             for tile in tile_pair:
-                self.draw_hexagon(tile, self.grm.PLAYER_COLORS[idx], 0)
+                self.draw_hexagon(tile, gc.PLAYER_COLORS[idx], 0)
 
         for tile in self.master.board.tiles:
             self.draw_hexagon(tile, (150, 150, 150), 2)

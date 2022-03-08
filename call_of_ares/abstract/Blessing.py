@@ -24,7 +24,6 @@ class Blessing(Consumable):
         sprite_path = os.path.join(
             'graphics', 'consumables', file_name)
         self.graphic = BlessingGraphic(
-            self.master.grm,
             (65, 65),
             sprite_path,
             game_obj=self)

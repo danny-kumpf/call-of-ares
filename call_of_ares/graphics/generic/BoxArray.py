@@ -1,4 +1,4 @@
-from call_of_ares.graphics.OutlinedBox import OutlinedBox
+from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -10,10 +10,9 @@ class BoxArray(OutlinedBox):
     columns are configurable, as is space between items. When added, items are
     re-scaled to fit in their spot, with unchanged aspect ratio.
     """
-    def __init__(self, grm, size, dimensions, color, border_w=4,
+    def __init__(self, size, dimensions, color, border_w=4,
                  border_clr=(0, 0, 0), gap=10, game_obj=None):
         super().__init__(
-            grm,
             size,
             color,
             border_w=border_w,
@@ -73,14 +72,6 @@ class BoxArray(OutlinedBox):
         )
         self.n_added += 1
         self.redraw()
-
-    # def get_clicked(self, pos, **kwargs):
-    #     idx = self.which_rect_clicked(pos)
-    #     if idx < 0:
-    #         obj_list = []
-    #     else:
-    #         obj_list = [self.children.graphics[idx].game_obj]
-    #     return obj_list
 
     def scale_and_center(self, graphic, rect):
         """

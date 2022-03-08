@@ -1,4 +1,4 @@
-from call_of_ares.graphics.OutlinedBox import OutlinedBox
+from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -6,15 +6,12 @@ import pygame
 
 class TwoColorOutlinedBox(OutlinedBox):
     """
-    Outlined box that contains a grid array of objects. Number of rows and
-    columns are configurable, as is space between items. When added, items are
-    re-scaled to fit in their spot, with unchanged aspect ratio.
+    Outlined box with two different colors on its left and right halves
     """
-    def __init__(self, grm, size, left_color, right_color, border_w=4,
+    def __init__(self, size, left_color, right_color, border_w=4,
                  border_clr=(0, 0, 0), game_obj=None):
         self.RIGHT_BOX_BKGD_CLR = right_color
         super().__init__(
-            grm,
             size,
             left_color,
             border_w=border_w,

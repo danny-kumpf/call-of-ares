@@ -1,7 +1,8 @@
-from call_of_ares.graphics.Graphical import Graphical
-from call_of_ares.graphics.BoxWithText import BoxWithText
-from call_of_ares.graphics.BoxArray import BoxArray
-from call_of_ares.graphics.DicePurchaseIcon import DicePurchaseIcon
+from call_of_ares.graphics.generic.Graphical import Graphical
+from call_of_ares.graphics.generic.BoxWithText import BoxWithText
+from call_of_ares.graphics.generic.BoxArray import BoxArray
+from call_of_ares.graphics.MoneyGraphic import MoneyGraphic
+import call_of_ares.graphics.graphics_constants as gc
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -9,10 +10,9 @@ import pygame
 
 class StoreGraphic(Graphical):
     def __init__(self, graphics_master, size, player_idx):
-        super().__init__(
-            graphics_master,
-            size=size
-        )
+        super().__init__(size=size)
+        self.grm = graphics_master
+        self.master = graphics_master.master
         self.game_obj = None
         self.player_idx = player_idx
 
@@ -26,12 +26,11 @@ class StoreGraphic(Graphical):
         self.HEADER_TEXT_SZ = 28
         header_rect = pygame.Rect(0, 0, self.size[0],
                                   self.HEADER_TEXT_SZ+5+2*self.BORDER_WIDTH)
-        header = BoxWithText(self.grm,
-                             size=header_rect[2:],
+        header = BoxWithText(size=header_rect[2:],
                              color=STORE_HEADER_CLR,
                              text='STORE (ENDS TURN)',
                              text_sz=self.HEADER_TEXT_SZ,
-                             text_clr=self.WHITE,
+                             text_clr=gc.WHITE,
                              border_w=self.BORDER_WIDTH)
         self.add_child('header', header, header_rect)
 
@@ -42,7 +41,6 @@ class StoreGraphic(Graphical):
             self.size[1] - (header_rect[1] + header_rect[3] - self.BORDER_WIDTH)
         )
         dice_store = BoxArray(
-            self.grm,
             size=dice_store_rect[2:],
             dimensions=(4, 3),
             color=(150, 150, 150),
@@ -51,28 +49,11 @@ class StoreGraphic(Graphical):
         )
         self.add_child('dice_store', dice_store, dice_store_rect)
 
-        money = BoxWithText(
-            grm=graphics_master,
-            size=(60, 35),
-            color=(255, 216, 0),
-            text='0',
-            text_clr=(0, 0, 0),
-            text_sz=25
-        )
+        money = MoneyGraphic(self.master, self.player_idx)
         dice_store.add(money, 0, 0, name='money')
         self.n_icons_added = 1
 
         self.redraw()
-
-    def get_clicked(self, pos, **kwargs):
-        if len(self.master.player_list) > self.player_idx:
-            player = self.master.player_list[self.player_idx]
-            if player.in_purchase_phase:
-                return super().get_clicked(pos)
-            else:
-                return [self.game_obj]
-        else:
-            return []
 
     def add_purchase_icon(self, graphic):
         idx = self.n_icons_added % 4
@@ -90,7 +71,7 @@ class StoreGraphic(Graphical):
         if len(self.master.player_list) > self.player_idx:
             player = self.master.player_list[self.player_idx]
 
-            addl_str = (' (+%i)' % player.calculate_money()
+            addl_str = (' (+%i)' % player.calculate_income()
                         if not player.in_purchase_phase else '')
             money_str = '%i%s' % (player.money, addl_str)
             self.children['dice_store'][0].children['money'][0].set_text(

@@ -1,5 +1,5 @@
-from call_of_ares.graphics.GroupOfGraphics import GroupOfGraphics
-import copy
+from call_of_ares.graphics.generic.GroupOfGraphics import GroupOfGraphics
+import call_of_ares.graphics.graphics_constants as gc
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -10,9 +10,7 @@ class Graphical:
     Abstract base class for graphical objects. These objects have image and
     size members.
     """
-    def __init__(self, graphics_master, size, game_obj=None):
-        self.grm = graphics_master
-        self.master = graphics_master.master
+    def __init__(self, size, game_obj=None):
         self.size = size  # subclasses override
         self.image = pygame.Surface(size).convert_alpha()  # subclasses override
         self.image.fill((0, 0, 0, 0))
@@ -20,53 +18,38 @@ class Graphical:
         self.base_image.fill((0, 0, 0, 0))
         self.highlight_layer = pygame.Surface(size).convert_alpha()
         self.highlight_layer.fill((0, 0, 0, 0))
-        self.old_image = None
         self.parents = []
         self.children = GroupOfGraphics()
-        self.pixel_map = {}
         self.is_highlighted = False
         self.game_obj = game_obj
 
         # If False, we wont redraw children when they tell us to
         self.accepting_updates = True
 
-        # Constants
-        self.WHITE = (255, 255, 255)
-        self.BLACK = (0, 0, 0)
-        self.GREEN = (0, 255, 0)
-        self.ORANGE = (252, 116, 5)
-
-    def create_pixel_map(self):
-        for idx in range(self.size[0]):
-            for jdx in range(self.size[1]):
-                self.pixel_map[(idx, jdx)] = []
-
     def highlight(self, color=None, discard=False):
         """
         Display a highlighted border for this object's image
         :return:
         """
-        self.is_highlighted = True
-
         if color is None:
-            color = self.GREEN
+            color = gc.GREEN
 
         OW = 7
         IW = 3
         amt_in = int(OW/2)
 
-        # Draw the X. Black first, then colored
         if discard:
+            # Draw a corner-to-corner X. Black first, then colored
             pygame.draw.line(
                 self.highlight_layer,
-                (0, 0, 0),
+                gc.BLACK,
                 (0, 0),
                 (self.size[0], self.size[1]),
                 OW
             )
             pygame.draw.line(
                 self.highlight_layer,
-                (0, 0, 0),
+                gc.BLACK,
                 (self.size[0], 0),
                 (0, self.size[1]),
                 OW
@@ -89,7 +72,7 @@ class Graphical:
         # Draw the box outlines. Black first then colored.
         pygame.draw.rect(
             self.highlight_layer,
-            (0, 0, 0),
+            gc.BLACK,
             (0, 0, self.size[0], self.size[1]),
             (OW-1)*2+1
         )
@@ -100,6 +83,16 @@ class Graphical:
             IW
         )
 
+        self.image.blit(self.highlight_layer, (0, 0))
+        self.is_highlighted = True
+
+        for p in self.parents:
+            p.redraw_child(self)
+
+    def gray_out(self):
+        self.highlight_layer.fill(
+            (gc.LIGHT_GRAY[0], gc.LIGHT_GRAY[1], gc.LIGHT_GRAY[2], 180)
+        )
         self.image.blit(self.highlight_layer, (0, 0))
         self.is_highlighted = True
 
@@ -130,13 +123,13 @@ class Graphical:
 
     def remove_child(self, name, delete=False):
         """
-        Remove a child graphic, and optionally delete it entirely
+        Remove a child graphic
         :param name:
         :return:
         """
-        removed = self.children.remove(name)
-        if delete:
-            del removed
+        obj = self.children.remove(name)
+        if self in obj.parents:
+            obj.parents.remove(self)
 
     def redraw_child(self, graphic):
         """
@@ -187,22 +180,19 @@ class Graphical:
     def get_clicked(self, pos, **kwagrs):
         """
         Given the mouse position of a click (internal coordinates for the click
-        within this object's image), return the list of game objects that the
-        click was on.
+        within this object's image), return the list of Graphical objects whose
+        bounding box the click was within
         :param pos:
         :return:
         """
-        if self.children.n == 0:
-            return [] if self.game_obj is None else [self.game_obj]
-
+        obj_list = []
         idx = self.which_rect_clicked(pos)
-        if idx < 0:
-            obj_list = []
-        else:
+        if idx >= 0:
             inner_pos = (pos[0] - self.children.rects[idx][0],
                          pos[1] - self.children.rects[idx][1])
-            obj_list = self.children.graphics[idx].get_clicked(inner_pos,
-                                                               **kwagrs)
+            obj_list += self.children.graphics[idx].get_clicked(inner_pos,
+                                                                **kwagrs)
+        obj_list.append(self)
         return obj_list
 
     def blit(self, surface, position):
@@ -215,7 +205,6 @@ class Graphical:
         """
         self.base_image.blit(surface, position)
         self.image.blit(self.base_image, (0, 0))
-        #self.image = copy.copy(self.base_image).convert_alpha()
         if self.is_highlighted:
             self.image.blit(self.highlight_layer, (0, 0))
 

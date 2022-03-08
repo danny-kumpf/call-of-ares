@@ -4,6 +4,7 @@ import call_of_ares.graphics.conversions as conv
 import call_of_ares.misc.intersections as isc
 from call_of_ares.abstract.Hero import Hero
 import call_of_ares.misc.dijkstra as djikstra
+import call_of_ares.graphics.graphics_constants as gc
 import numpy as np
 import copy
 
@@ -16,9 +17,9 @@ class Board:
 
     def __init__(self, master):
         self.master = master
-        if self.master.N_PLAYERS == 4:
+        if self.master.settings.n_players == 4:
             self.tiles = self.construct_board(6)
-        elif self.master.N_PLAYERS == 3:
+        elif self.master.settings.n_players == 3:
             self.tiles = self.construct_board(5)  # 3p board is smaller
 
         self.START_ZONES = {
@@ -457,36 +458,36 @@ class Board:
     def add_static_entities(self):
         # Add the string '<color>_START_ZONE' to each start zone tile. This
         # prevents other players from moving into there
-        for idx in range(len(self.START_ZONES[self.master.N_PLAYERS])):
-            color = self.master.PLAYER_COLORS[idx]
-            for tile in self.START_ZONES[self.master.N_PLAYERS][idx]:
+        for idx in range(len(self.START_ZONES[self.master.settings.n_players])):
+            color = gc.PLAYER_COLOR_NAMES[idx]
+            for tile in self.START_ZONES[self.master.settings.n_players][idx]:
                 self.entities[tile].append('%s_START_ZONE' % color)
 
         # Add the string 'STATUE' to statue tiles. This prevents movement onto
         # statue tiles.
-        for tile in self.STATUE_COORDS[self.master.N_PLAYERS]:
+        for tile in self.STATUE_COORDS[self.master.settings.n_players]:
             self.entities[tile].append('STATUE')
 
     def add_all_artifacts(self):
         # Create artifacts and other entities
-        for tile in self.ARTIFACT_COORDS[self.master.N_PLAYERS]:
+        for tile in self.ARTIFACT_COORDS[self.master.settings.n_players]:
             self.add(tile, self.master.create_artifact(tile))
 
     def add_all_crowns(self):
-        for tile in self.STATUE_COORDS[self.master.N_PLAYERS]:
+        for tile in self.STATUE_COORDS[self.master.settings.n_players]:
             crowns = self.master.create_crowns(tile)
             for crown in crowns:
                 self.add(tile, crown)
 
     def add_all_altars(self):
-        for tile in self.MINOR_ALTAR_COORDS[self.master.N_PLAYERS]:
+        for tile in self.MINOR_ALTAR_COORDS[self.master.settings.n_players]:
             self.add(tile, self.master.create_minor_altar(tile))
 
-        for tile in self.MAJOR_ALTAR_COORDS[self.master.N_PLAYERS]:
+        for tile in self.MAJOR_ALTAR_COORDS[self.master.settings.n_players]:
             self.add(tile, self.master.create_major_altar(tile))
 
     def generate_cartesian_wall_segments(self):
-        for wall_pair in self.WALL_PAIRS[self.master.N_PLAYERS]:
+        for wall_pair in self.WALL_PAIRS[self.master.settings.n_players]:
             cartesian_segment = conv.wall_pair_to_wall_points(wall_pair)
             pt1 = conv.Coordinate.from_cpix(np.array([
                 cartesian_segment[0][0] * conv.Coordinate.PPH,
@@ -525,8 +526,8 @@ class Board:
                                        for idx in range(len(uv))])
             blocked = (possible_neighbor not in self.tiles
                        or has_obstruction(possible_neighbor, hero)
-                       or (tile, possible_neighbor) in self.WALL_PAIRS[self.master.N_PLAYERS]
-                       or (possible_neighbor, tile) in self.WALL_PAIRS[self.master.N_PLAYERS])
+                       or (tile, possible_neighbor) in self.WALL_PAIRS[self.master.settings.n_players]
+                       or (possible_neighbor, tile) in self.WALL_PAIRS[self.master.settings.n_players])
             if not blocked:
                 neighbors.add(possible_neighbor)
         return neighbors
