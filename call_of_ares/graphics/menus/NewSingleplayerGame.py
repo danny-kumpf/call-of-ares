@@ -1,5 +1,6 @@
 import call_of_ares.graphics.graphics_constants as gc
 from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
+from call_of_ares.graphics.generic.BoxWithImage import BoxWithImage
 from call_of_ares.graphics.generic.BoxWithText import BoxWithText
 from call_of_ares.graphics.gui.Button import Button
 from call_of_ares.graphics.gui.TextInputBox import TextInputBox
@@ -12,7 +13,7 @@ import pygame
 import subprocess
 
 
-class NewSingleplayerGame(OutlinedBox):
+class NewSingleplayerGame(BoxWithImage):
     """
     Menu screen for setting up and starting a singleplayer game.
     - Title
@@ -21,7 +22,10 @@ class NewSingleplayerGame(OutlinedBox):
         - Back
     """
     def __init__(self, game_menu):
-        super().__init__(size=gc.SCREEN_SIZE_PX, color=gc.WHITE, border_w=10,
+        img_path = os.path.join('graphics',
+                                'backgrounds',
+                                'the-knight-warrior-art.jpg')
+        super().__init__(size=gc.SCREEN_SIZE_PX, img_path=img_path, border_w=10,
                          border_clr=gc.BLACK)
         self.game_menu = game_menu
         self.settings = Settings()
@@ -403,7 +407,7 @@ class NewSingleplayerGame(OutlinedBox):
         self.start = Button(
             game_menu=self.game_menu,
             size=start_sz,
-            bg_color=gc.GREEN,
+            bg_color=gc.ORANGE,
             text="Start",
             text_clr=gc.BLACK,
             border_w=8,
@@ -418,7 +422,7 @@ class NewSingleplayerGame(OutlinedBox):
         self.back = Button(
             game_menu=self.game_menu,
             size=back_sz,
-            bg_color=gc.GREEN,
+            bg_color=gc.ORANGE,
             text="Back",
             text_clr=gc.BLACK,
             border_w=8,
