@@ -1,5 +1,4 @@
-from call_of_ares.graphics.OutlinedBox import OutlinedBox
-from call_of_ares.graphics.GroupOfGraphics import GroupOfGraphics
+from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -10,10 +9,9 @@ class BoxContainer(OutlinedBox):
     Outlined box that contains a single row or column of objects. Objects can be
     added or removed, and the box will arrange them nicely
     """
-    def __init__(self, grm, size, orientation, color, border_w=4,
+    def __init__(self, size, orientation, color, border_w=4,
                  border_clr=(0, 0, 0), gap=10, invisible=False, game_obj=None):
         super().__init__(
-            grm,
             size,
             color,
             border_w=border_w,
@@ -25,7 +23,6 @@ class BoxContainer(OutlinedBox):
         self.GAP = gap  # nominal gap between items
         self.contents = []
         self.contents_size = None
-        self.create_pixel_map()
         self.redraw()
 
     def add(self, graphic):
@@ -93,7 +90,6 @@ class BoxContainer(OutlinedBox):
             self.image = self.get_empty_image()
             if self.is_highlighted:
                 self.image.blit(self.highlight_layer, (0, 0))
-        self.create_pixel_map()  # clear
         for idx in range(self.children.n):
             self.draw_at(idx)
         for p in self.parents:
@@ -113,12 +109,6 @@ class BoxContainer(OutlinedBox):
         """
         rect = self.children.rects[idx]
         self.blit(self.children.graphics[idx].image, rect[0:2])
-        for i in range(rect[0], rect[0] + rect[2] + 1):
-            for j in range(rect[1], rect[1] + rect[3] + 1):
-                self.pixel_map[(i, j)] = [self.children.graphics[idx].game_obj]
-
-    def get_clicked(self, pos, **kwargs):
-        return self.pixel_map[pos]
 
     @staticmethod
     def get_top_lefts_x(outer_size, inner_size, n, buffer=0, nom_gap=0):

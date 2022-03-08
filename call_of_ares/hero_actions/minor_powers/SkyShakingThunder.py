@@ -12,12 +12,12 @@ class SkyShakingThunder(MinorPower):
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 
     def get_description(self):
-        required = ('%i' % self.required_roll[0] if self.master.N_PLAYERS == 3
+        required = ('%i' % self.required_roll[0] if self.master.settings.n_players == 3
                     else '%i/%i' % (self.required_roll[0], self.required_roll[1]))
         extra_desc = (' Required roll is %i for heroes on the target'
                       ' tile and %i for heroes adjacent to it.'
                       % (self.required_roll[0], self.required_roll[1]))
-        extra_desc = '' if self.master.N_PLAYERS == 3 else extra_desc
+        extra_desc = '' if self.master.settings.n_players == 3 else extra_desc
         return ('(%s) %s\n'
                 ' Roll: %s\n'
                 'Range: 0-3 (LR, LoS)\n'
@@ -82,7 +82,7 @@ class SkyShakingThunder(MinorPower):
             # Hit for different values depending on range from origin
             dist = self.master.board.cube_distance(origin_tile, tile)
             required = (self.required_roll[1]
-                        if dist == 1 and self.master.N_PLAYERS == 4
+                        if dist == 1 and self.master.settings.n_players == 4
                         else self.required_roll[0])
 
             this_res = self.hero.attack.use(

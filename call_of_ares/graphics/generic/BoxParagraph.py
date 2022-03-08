@@ -1,4 +1,4 @@
-from call_of_ares.graphics.OutlinedBox import OutlinedBox
+from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -6,12 +6,12 @@ import pygame
 
 class BoxParagraph(OutlinedBox):
     """
-    Outlined box that contains a single line of centered text
+    Outlined box that contains multiple lines of text. The object will auto-
+    resize the text such that it fits in the box
     """
-    def __init__(self, grm, size, color, text, text_sz, text_clr, border_w=4,
+    def __init__(self, size, color, text, text_sz, text_clr, border_w=4,
                  border_clr=(0, 0, 0), game_obj=None):
         super().__init__(
-            grm,
             size,
             color,
             border_w=border_w,
@@ -66,7 +66,6 @@ class BoxParagraph(OutlinedBox):
         scale = max(text_rect[2]/target_sz[0], text_rect[3]/target_sz[1])
         new_size = (int(text_rect[2]/scale), int(text_rect[3]/scale))
         return new_size
-
 
     def multiLineSurface(self, string: str, font: pygame.font.Font, rect: pygame.rect.Rect,
                          fontColour: tuple, BGColour: tuple, justification=0):

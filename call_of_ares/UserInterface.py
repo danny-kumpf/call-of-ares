@@ -21,7 +21,7 @@ except ImportError:
         SYS = 'WINDOWS'
     except ImportError:
         SYS = 'UNKNOWN'
-import pygame
+#import pygame
 import threading
 
 
@@ -96,73 +96,52 @@ class UserInterface:
         In live mode, get an input from the user. In playback mode, retrieve the
         next input from the stored list. In multiplayer, get the next input
         from the server or the user, depending on whose turn it is.
+        TODO: Modularize this
         :return:
         """
         if self.master.playback_mode == 'LIVE':
             # Update the info box for non-acting players
             if self.master.active_player is not None:
-                info_str = ('[Waiting for %s\'s input...]'
-                            % self.master.active_player.NAME)
-                for player_idx in range(self.master.N_PLAYERS):
-                    if player_idx != self.master.active_player.index:
-                        self.master.grm.update_info_box(None, None,
-                                                        override=info_str,
-                                                        for_player=player_idx)
+                self.update_non_acting_info_boxes()
 
-            if self.master.mode == 'SINGLEPLAYER':
-                # Handle the user input
+            if self.master.mode == "SINGLEPLAYER" or self.master.is_our_turn:
                 self.flush_input()
                 raw_input = self.input_with_timeout(
                     prompt_str, input_for).replace(',', '')
-                self.master.input_log.append(raw_input)
             else:
-                # MULTIPLAYER mode
-                if self.master.is_our_turn:
-                    self.flush_input()
-                    raw_input = self.input_with_timeout(
-                        prompt_str, input_for).replace(',', '')
-                    self.master.comms_master.send_message(raw_input)
-                else:
-                    player_str = (
-                        'other player' if self.master.active_player is None
-                        else self.master.active_player.NAME
-                    )
-                    print('[Waiting for %s\'s input...]' % player_str)
-                    # self.master.grm.update_info_box(None, None,
-                    #     override='[Waiting for %s\'s input...]' % player_str,
-                    #     for_player=(self.master.player_number - 1))
+                # Multiplayer AND not our turn
+                raw_input = self.wait_for_other_client_input()
 
-                    # Start a new thread, so that we can click around
-                    mutable = ['!NO_INPUT']
-                    other_input_thread = threading.Thread(
-                        target=self.master.comms_master.get_other_player_input,
-                        args=(mutable,),
-                        daemon=True
-                    )
-                    other_input_thread.start()
-                    while mutable[0] == '!NO_INPUT':
-                        for event in pygame.fastevent.get():
-                            if event.type == pygame.MOUSEBUTTONDOWN: #hasattr(event, 'pos'):
-                                self.master.grm.get_clicked(event.pos)
-                            elif event.type == pygame.MOUSEMOTION:
-                                self.master.grm.on_hover(event.pos)
-                    raw_input = mutable[0]
-                    other_input_thread.join()
-                self.master.input_log.append(raw_input)
+            # We always want to append the raw_input to the game log in LIVE
+            self.master.game_log.append_input(raw_input)
+
+            if self.master.mode == "MULTIPLAYER" and self.master.is_our_turn:
+                self.master.comms_master.send_game_input(raw_input)
 
         else:
             # We're in PLAYBACK mode
-            if self.master.input_idx < len(self.master.input_log):
-                raw_input = self.master.input_log[self.master.input_idx]
+            if self.master.input_idx < len(self.master.game_log.flat_inputs):
+                raw_input = self.master.game_log.at(self.master.input_idx)
                 print(prompt_str, raw_input)
                 self.master.input_idx += 1
             else:
                 # We've hit the end of the logged inputs.
                 self.master.timer.reset()  # clear any added increments
                 self.master.playback_mode = 'LIVE'
-                raw_input = self.get_raw_input(prompt_str)
-
+                raw_input = self.get_raw_input(prompt_str, input_for)
         return raw_input
+
+    def update_non_acting_info_boxes(self):
+        """
+        For non-acting players, give the info box a "waiting" message
+        """
+        info_str = ('[Waiting for %s\'s input...]'
+                    % self.master.active_player.NAME)
+        for player_idx in range(self.master.settings.n_players):
+            if player_idx != self.master.active_player.index:
+                self.master.grm.update_info_box(None, None,
+                                                override=info_str,
+                                                for_player=player_idx)
 
     def input_with_timeout(self, prompt_str, input_for=None):
         """
@@ -177,50 +156,22 @@ class UserInterface:
 
         sys.stdout.write('%s' % (prompt_str))
         sys.stdout.flush()
-        user_input = ''
+        keyboard_input = ''
         while True:
-            for event in pygame.fastevent.get():
-                if event.type == pygame.MOUSEMOTION:
-                    self.master.grm.on_hover(event.pos)
-                elif event.type == pygame.MOUSEBUTTONDOWN:
-                    obj_list = self.master.grm.get_clicked(event.pos)
+            # If the user has clicked anything, see if that is a valid input
+            # (we also do hoverable descriptions in here)
+            clicked_input = self.get_input_from_mouse_clicks(input_for)
+            if len(clicked_input) > 0:
+                user_input = clicked_input
+                break
 
-                    selectable = []
-                    for o in obj_list:
-                        if o in self.active_prompt_list:
-                            selectable.append(o)
-                            idx = self.active_prompt_list.index(o)
-                        elif isinstance(o, tuple):
-                            # It's a board coorddinate
-                            valid_pos = [a.position if hasattr(a, 'position') else None
-                                         for a in self.active_prompt_list]
-                            if o in valid_pos:
-                                selectable.append(o)
-                                idx = valid_pos.index(o)
-                    # selectable = [o for o in obj_list
-                    #               if o in self.active_prompt_list]
-                    if len(selectable) == 1:  # for now
-                        if isinstance(selectable[0], BackAction):
-                            input_for_item = '!BACK'
-                        else:
-                            #idx = self.active_prompt_list.index(selectable[0])
-                            input_for_item = input_for(idx, selectable[0])
-                        return '%s' % input_for_item
-
-            # Or, get inputs from the keyboard
+            # If the user is typing into the terminal, store their inputs so far
             if msvcrt.kbhit():
-                byte_arr = msvcrt.getch()  # no echo (getche); print manually
-                if ord(byte_arr) == 8:  # backspace key
-                    if len(user_input) > 0:
-                        print('\b \b', end='', flush=True)
-                        user_input = user_input[:-1]
-                elif ord(byte_arr) == 13:  # enter_key
-                    print('')  # needed to move to next line
+                keyboard_input, hit_enter = \
+                    self.append_and_print_char_from_keyboard(keyboard_input)
+                if hit_enter:
+                    user_input = keyboard_input
                     break
-                elif ord(byte_arr) >= 32:  # space_char
-                    new_chars = "".join(map(chr, byte_arr))
-                    user_input += new_chars
-                    print(new_chars, end='', flush=True)
 
             if self.master.timer.is_elapsed():
                 print("\n\n** TURN TIMEOUT **")
@@ -228,6 +179,67 @@ class UserInterface:
                 break
 
         return user_input
+
+    def get_input_from_mouse_clicks(self, input_for):
+        for event in self.master.generate_event():
+            # Note: event.type == pygame.MOUSEBUTTONDOWN here. These are the
+            #       only types of events that main.py posts to the fastevents
+
+            obj_list = self.master.grm.old_get_clicked(event.pos)
+
+            selectable = []
+            for o in obj_list:
+                if o in self.active_prompt_list:
+                    selectable.append(o)
+                    idx = self.active_prompt_list.index(o)
+                elif isinstance(o, tuple):
+                    # It's a board coorddinate
+                    valid_pos = [a.position if hasattr(a, 'position') else None
+                                 for a in self.active_prompt_list]
+                    if o in valid_pos:
+                        selectable.append(o)
+                        idx = valid_pos.index(o)
+
+            # Not sure if len could ever be > 1, but 1 as opposed to 0 means
+            # that there WAS a click on something selectable
+            if len(selectable) == 1:
+                if isinstance(selectable[0], BackAction):
+                    input_for_item = '!BACK'
+                else:
+                    input_for_item = input_for(idx, selectable[0])
+                return '%s' % input_for_item
+
+        return ''
+
+    def append_and_print_char_from_keyboard(self, input_so_far):
+        hit_enter = False
+        byte_arr = msvcrt.getch()  # no echo (getche); print manually
+        if ord(byte_arr) == 8:  # backspace key
+            if len(input_so_far) > 0:
+                print('\b \b', end='', flush=True)
+                input_so_far = input_so_far[:-1]
+        elif ord(byte_arr) == 13:  # enter_key
+            print('')  # needed to move to next line
+            hit_enter = True
+        elif ord(byte_arr) >= 32:  # space_char
+            new_chars = "".join(map(chr, byte_arr))
+            input_so_far += new_chars
+            print(new_chars, end='', flush=True)
+        return input_so_far, hit_enter
+
+    def wait_for_other_client_input(self):
+        """
+        This probably doesnt have to be its own function, now that hovers and
+        on-clicks don't have to be handled in a separate thread here.
+        :return:
+        """
+        player_str = (
+            'other player' if self.master.active_player is None
+            else self.master.active_player.NAME
+        )
+        print('[Waiting for %s\'s input...]' % player_str)
+        raw_input = self.master.comms_master.get_other_player_input()
+        return raw_input
 
     def begin_prompt(self, prompt_list, header_str=None, prompt_str=None,
                      cancel_effect=None, info=None, discard=False):
@@ -265,15 +277,18 @@ class UserInterface:
                 discard = discard and isinstance(item, Die)
                 item.graphic.highlight(discard=discard)
 
+        self.master.clear_events()
+
     def end_prompt(self):
         for item in self.active_prompt_list:
-            if hasattr(item, 'graphic') and not item.graphic is None:
+            if hasattr(item, 'graphic') and item.graphic is not None:
                 item.graphic.un_highlight()
         self.active_prompt_list = []
         player = self.master.active_player
         if player is not None:
             self.master.grm.reset_misc_actions(player)
         self.latest_info = None
+        self.master.clear_events()  # maybe only need to clear on begin_prompt
 
     def prompt_from_list(self, items, header_str, prompt_str, to_string=None,
                          input_for=None, cancel_effect=None, discard=False):
@@ -836,10 +851,10 @@ class UserInterface:
     def display_add_artifact(self, player, artifact):
         disp_str = artifact.NAME if artifact.is_hidden else artifact.text
         print('\n%s picked up: %s' % (player.NAME, disp_str))
-        if not artifact.is_hidden:
-            artifact.graphic.switch_to_unused()
         self.master.grm.add_artifact(player, artifact)
         self.master.grm.board.redraw_entities()  # remove artifact from board
+        if not artifact.is_hidden:
+            artifact.graphic.switch_to_unused()
 
     def display_no_targets(self, obj=None):
         if obj is not None:
@@ -1142,7 +1157,7 @@ class UserInterface:
 
     def display_money(self):
         player = self.master.player_list[self.master.player_idx]
-        addl_str = (' (+%i)' % player.calculate_money()
+        addl_str = (' (+%i)' % player.calculate_income()
                     if not player.in_purchase_phase else '')
         print('\nPlayer %s money: %i%s'
               % (player.NAME, player.money, addl_str))
@@ -1217,8 +1232,8 @@ class UserInterface:
         self.master.grm.update_dice_store(player)
         self.master.grm.update_money(player.index)
 
-    def display_heal_altar(self, hero, heal_altar):
-        self.master.grm.move_heal_altar(heal_altar, hero)
+    def display_attach_heal_altar(self, hero, heal_altar):
+        self.master.grm.move_heal_altar_to(heal_altar, hero)
         #hero.hero_card_graphic.add_heal_altar(heal_altar)
         #self.master.grm.remove_altar()
 

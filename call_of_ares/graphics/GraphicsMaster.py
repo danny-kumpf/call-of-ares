@@ -1,10 +1,13 @@
 from call_of_ares.graphics.LeftPanelGroup import LeftPanelGroup
-from call_of_ares.graphics.BoxParagraph import BoxParagraph
+from call_of_ares.graphics.generic.BoxParagraph import BoxParagraph
 from call_of_ares.graphics.BoardGraphic import BoardGraphic
 from call_of_ares.graphics.HeroDraftGraphic import HeroDraftGraphic
-from call_of_ares.graphics.Graphical import Graphical
+from call_of_ares.graphics.generic.Graphical import Graphical
 from call_of_ares.graphics.conversions import Coordinate
-import copy
+from call_of_ares.altars.HealAltar import HealAltar
+from call_of_ares.graphics.HeroCard import HeroCard
+from call_of_ares.graphics.StateManager import StateManager
+import call_of_ares.graphics.graphics_constants as gc
 import numpy as np
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
@@ -18,10 +21,8 @@ class GraphicsMaster(Graphical):
 
     def __init__(self, master):
         self.master = master
-        size = (1600, 863)
-        display = pygame.display.set_mode(size)
-        super().__init__(self, size=size)
-        self.image = display
+        size = gc.SCREEN_SIZE_PX
+        super().__init__(size=size)
 
         # Some constants
         self.BOARD_RECT = pygame.Rect(771, 0, 829, 863)  # in pixels
@@ -29,55 +30,22 @@ class GraphicsMaster(Graphical):
         self.BKGD_CLR = (255, 255, 255)  # white
         self.PPH = 71.5  # pixels per hex from flat to flat
         self.HOVER_BOX_SZ = (220, 150)
-        self.currently_hovered = None
-        self.showing_range_for = None
 
-        self.PLAYER_COLORS = (
-            (255, 0, 0),
-            (11, 102, 35),
-            (0, 0, 255),
-            (0, 0, 0)
-        )
-        self.DARK_PLAYER_COLORS = (
-            (120, 0, 0),
-            (5, 51, 17),
-            (0, 0, 120),
-            (40, 40, 40)
-        )
-        # self.LIGHT_PLAYER_COLORS = (
-        #     (255, 175, 175),
-        #     (193, 255, 196),
-        #     (178, 193, 255),
-        #     (150, 150, 150)
-        # )
-        self.LIGHT_PLAYER_COLORS = (
-            (150, 150, 150),
-            (150, 150, 150),
-            (150, 150, 150),
-            (150, 150, 150)
-        )
-        self.DICE_COLORS = {
-            'WHITE': (255, 255, 255),
-            'BLUE': (0, 25, 255),
-            'RED': (255, 0, 25),
-            'YELLOW': (255, 255, 0),
-            'GREEN': (0, 169, 51),
-            'PINK': (255, 135, 217)
-        }
-        self.range_colors = [
-            (0, 255, 255),
-            (255, 0, 255),
-            (255, 0, 0),
-            (255, 255, 0)
-        ]
+        # Targetable object whose range is currently highlighted on the board
+        self.showing_range_for = None
 
         self.save_idx = 0
 
+        # Add the right panel. It shows the board, except during the hero draft
+        # (draft graphics added later in add_hero_draft())
+        self.right_panel = StateManager(self.BOARD_RECT[2:])
         self.board = BoardGraphic(self, game_obj=self.master.board)
-        self.add_child('board', self.board, self.BOARD_RECT)
-        self.left_panel = LeftPanelGroup(self)
+        self.right_panel.add_state('board', self.board, switch_to=True)
+        self.add_child('right_panel', self.right_panel, self.BOARD_RECT)
+
+        # Add the left panel. It shows the player tableus
+        self.left_panel = LeftPanelGroup(self.LEFT_PANEL_RECT[2:], self)
         self.add_child('left_panel', self.left_panel, self.LEFT_PANEL_RECT)
-        self.right_panel_shows_board = True
 
         # Sounds
         self.hitmarker_sound = pygame.mixer.Sound(
@@ -104,7 +72,7 @@ class GraphicsMaster(Graphical):
 
         self.redraw()
 
-    def add_hero_draft(self):
+    def start_hero_draft(self):
         """
         I don't know exactly how to solve this. These lines require the
         draftable_heroes list in master to be compiled, but those heroes require
@@ -117,40 +85,15 @@ class GraphicsMaster(Graphical):
         :return:
         """
         hero_draft = HeroDraftGraphic(self)
-        self.add_child('hero_draft', hero_draft, self.BOARD_RECT)
-        self.right_panel_shows_board = False
-        self.redraw()
+        self.right_panel.add_state('draft', hero_draft, switch_to=True)
 
-    def remove_hero_draft(self):
-        self.children.remove('hero_draft')
-        self.right_panel_shows_board = True
-
-    def redraw(self):
-        """
-        Same as super()'s redraw, except that we have to display.update(), and
-        we don't need to worry about parents
-        :return:
-        """
-        for idx in range(self.children.n):
-            self.draw_at(idx)
-        if self.currently_hovered is not None:
-            self.image.blit(self.highlight_layer, (0, 0))
-        pygame.display.update()
-
-    def redraw_child(self, graphic):
-        """
-        Same as super()'s redraw_child, except that we have to display.update()
-        :return:
-        """
-        if self.accepting_updates:
-            idx = self.children.find(graphic)
-            if idx >= 0:
-                self.draw_at(idx)
-            pygame.display.update()
+    def end_hero_draft(self):
+        self.right_panel.switch_to_state('board')
 
     def redraw_board(self):
         self.blit(self.board.image, self.BOARD_RECT[0:2])
-        pygame.display.update()
+        for p in self.parents:
+            p.redraw_child(self)
 
     def add_hero_card(self, hero):
         idx = hero.player.index
@@ -178,7 +121,7 @@ class GraphicsMaster(Graphical):
             token.graphic.set_counter()
 
     def add_available_blessing(self, blessing):
-        for idx in range(self.master.N_PLAYERS):
+        for idx in range(self.master.settings.n_players):
             self.left_panel[idx].children['blessing_store'][0].add(
                 blessing.graphic)
 
@@ -200,7 +143,7 @@ class GraphicsMaster(Graphical):
             misc_graphics.remove(g)
 
     def remove_available_blessing(self, blessing):
-        for idx in range(self.master.N_PLAYERS):
+        for idx in range(self.master.settings.n_players):
             self.left_panel[idx].children['blessing_store'][0].remove(
                 blessing.graphic)
 
@@ -234,84 +177,69 @@ class GraphicsMaster(Graphical):
     def update_money(self, player_idx):
         self.left_panel[player_idx].children['store'][0].update_money()
 
-    def get_clicked(self, pos, is_hover=False, **kwargs):
+    def old_get_clicked(self, pos):
+        """
+        This was called "get_clicked" before those were standardized to do
+        something else.
+        TODO: Lots of spaghetti in here. Have to refactor. This function does
+              like five different things under different conditions.
+        If click on RIGHT PANEL:
+          If drafting, then return a len-1 list containing the Hero obj for the
+          hero card that was clicked (if click on empty space, [])
+          Otherwise, return a len-1 list of the coordinate that was clicked
+        If click on LEFT PANEL:
+          Return the list of game objects sitting under the click
+        """
         obj_list = []
 
         # Figure out which panel the click was on
         if self.BOARD_RECT.collidepoint(pos):
-            if not self.right_panel_shows_board:
+            if self.right_panel.state_name == 'draft':
                 # We're still drafting, so the baord isn't visible
                 inner_pos = (pos[0] - self.BOARD_RECT[0],
                              pos[1] - self.BOARD_RECT[1])
-                obj_list = self.children['hero_draft'][0].get_clicked(
-                    inner_pos, draft_selection=(not is_hover))
+                graphic_list = self.right_panel.active.get_clicked(inner_pos)
+                hc = next((g for g in graphic_list if isinstance(g, HeroCard)),
+                          None)
+                obj_list = [] if hc is None else [hc.hero]
+
             else:
                 coord = Coordinate.from_pgpix(
                     np.array([pos[0] - self.BOARD_RECT[0],
                               pos[1] - self.BOARD_RECT[1]])
                 )
-                #print(coord.hex)
                 obj_list = [coord.hex]
 
         elif self.LEFT_PANEL_RECT.collidepoint(pos):
             inner_pos = (pos[0] - self.LEFT_PANEL_RECT[0],
                          pos[1] - self.LEFT_PANEL_RECT[1])
-            obj_list = self.left_panel.active.get_clicked(inner_pos)
-            if len(obj_list) == 0 and not is_hover:
-                self.left_panel.increment_active_panel()
-            # else:
-            #     print('%s: %s' % (inner_pos,
-            #                       ', '.join([obj.NAME for obj in obj_list])))
+            graphic_list = self.left_panel.active.get_clicked(inner_pos)
+            obj_list = [g.game_obj for g in graphic_list
+                        if g.game_obj is not None]
         return obj_list
 
-    def on_hover(self, pos):
-        obj_list = self.get_clicked(pos, is_hover=True)
-        found_hoverable = False
-        for obj in obj_list:
-            if hasattr(obj, 'get_description'):
-                found_hoverable = True
-                if obj is not self.currently_hovered:
-                    self.clear_hover()
-                    text_box = BoxParagraph(
-                        self,
-                        size=self.HOVER_BOX_SZ,
-                        color=self.WHITE,
-                        text=obj.get_description(),
-                        text_sz=15,
-                        text_clr=self.BLACK
-                    )
-                    blit_pos = list(pos)
-                    if blit_pos[0] + self.HOVER_BOX_SZ[0] > self.LEFT_PANEL_RECT[2]:
-                        blit_pos[0] -= self.HOVER_BOX_SZ[0]
-                    if blit_pos[1] + self.HOVER_BOX_SZ[1] > self.LEFT_PANEL_RECT[3]:
-                        blit_pos[1] -= self.HOVER_BOX_SZ[1]
-                    self.highlight_layer.blit(text_box.image, tuple(blit_pos))
-                    self.currently_hovered = obj
-                    self.is_highlighted = True
+    def highlight_range_for(self, obj):
+        """
+        If obj is a targetable action, highlight the reachable tiles on the
+        board. Does NOT redraw/upate the canvas.
+        :param obj:
+            Object that we want to show range for. If this object is not
+            targetable, then no-op
+        :return:
+            Sets self.showing_range_for if this obj is targetable
+        """
+        # Range highlighting
+        if (hasattr(obj, 'get_target_info')
+                and (not hasattr(obj, 'is_hidden') or not obj.is_hidden)
+                and self.right_panel.state_name == 'board'
+        ):
+            ti_list = self.get_all_target_infos(obj)
+            for idx, ti in enumerate(ti_list):
+                self.master.ui.display_range(
+                    ti, color=gc.RANGE_COLORS[idx])
+                self.showing_range_for = obj
 
-                    # Range highlighting
-                    if (hasattr(obj, 'get_target_info')
-                        and (not hasattr(obj, 'is_hidden') or not obj.is_hidden)
-                        and self.right_panel_shows_board
-                    ):
-                        ti_list = self.get_all_target_infos(obj)
-                        for idx, ti in enumerate(ti_list):
-                            self.master.ui.display_range(
-                                ti, color=self.range_colors[idx])
-                            self.showing_range_for = obj
-
-                    self.redraw()  # TODO: why does this have to be after?
-
-        if not found_hoverable and self.currently_hovered is not None:
-            self.clear_hover()
-
-        return obj_list
-
-    def clear_hover(self):
-        self.currently_hovered = None
-        self.is_highlighted = False
-        self.highlight_layer.fill((0, 0, 0, 0))
-        self.redraw()
+    def clear_displayed_range(self):
         if self.showing_range_for is not None:
             self.board.clear_range(redraw=True)
             self.showing_range_for = None
@@ -321,6 +249,9 @@ class GraphicsMaster(Graphical):
         Some objects can return more than one target info depending on the
         argument for get_target_info. This function returns a list of all
         possible target infos that the object can produce.
+        TODO: This is a suspicious design choice, because it imposes a silent
+              requirement that all get_target_info functions must take either no
+              argument, or a single integer.
         :param obj:
         :return:
         """
@@ -349,7 +280,7 @@ class GraphicsMaster(Graphical):
         accepting updates
         :return:
         """
-        for idx in range(self.master.N_PLAYERS):
+        for idx in range(self.master.settings.n_players):
             self.left_panel[idx].children['blessing_store'][
                 0].accepting_updates = (idx == self.master.player_idx)
 
@@ -359,7 +290,7 @@ class GraphicsMaster(Graphical):
 
     def display_resolving(self, action):
         if action.graphic is not None:
-            action.graphic.highlight(self.ORANGE)
+            action.graphic.highlight(gc.ORANGE)
 
     def not_resolving(self, action):
         if action.graphic is not None:
@@ -386,22 +317,24 @@ class GraphicsMaster(Graphical):
         if idx is not None:
             self.left_panel[idx].children['info'][0].set_text(text)
 
-    def move_heal_altar(self, heal_altar, hero):
+    def move_heal_altar_to(self, heal_altar, hero):
         """
         Attach the heal altar to the hero. Move it out of the Consumables box.
         :param heal_altar:
         :param hero:
         :return:
         """
-        # this 'new_altar' stuff is a bit of a hack. Why can't we just move the
-        # old one, exactly? We want it to stay in used_altars I guess? But do
-        # we?
-        new_altar = heal_altar.__class__(self.master, tile=None)
-        new_altar.graphic.switch_to_unused()
-        hero.unused_heal_altars.append(new_altar)  # TODO: grm modifies game state
+        # Move the heal altar from Consumables onto the hero card
         idx = hero.player.index
         self.left_panel[idx].children['consumables'][0].remove(heal_altar.graphic)
-        hero.hero_card_graphic.add_heal_altar(new_altar.graphic)
+        hero.hero_card_graphic.add_heal_altar(heal_altar.graphic)
+
+        # Create a new (used) graphic to remain in consumables
+        # TODO: Is this dangerous because we don't have any other references
+        #       to this object?
+        new_altar = HealAltar(self.master, tile=None)
+        new_altar.graphic.switch_to_used()
+        self.left_panel[idx].children['consumables'][0].add(new_altar.graphic)
 
     # Sounds
     def play_hitmarker(self):

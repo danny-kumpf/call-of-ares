@@ -1,4 +1,4 @@
-from call_of_ares.graphics.OutlinedBox import OutlinedBox
+from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -6,12 +6,11 @@ import pygame
 
 class BoxWithImage(OutlinedBox):
     """
-    Outlined box that contains a single line of centered text
+    Outlined box that contains an image loaded from file
     """
-    def __init__(self, grm, size, img_path, border_w=4, border_clr=(0, 0, 0),
+    def __init__(self, size, img_path, border_w=4, border_clr=(0, 0, 0),
                  game_obj=None, color=(255, 255, 255)):
         super().__init__(
-            grm,
             size,
             color=color,  # will be totally covered, unless transparency
             border_w=border_w,
@@ -60,6 +59,3 @@ class BoxWithImage(OutlinedBox):
             real_size
         )
         return final_img
-
-    def get_clicked(self, pos, **kwargs):
-        return [self.game_obj]

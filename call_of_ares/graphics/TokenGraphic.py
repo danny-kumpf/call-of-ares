@@ -1,6 +1,6 @@
-from call_of_ares.graphics.Graphical import Graphical
-from call_of_ares.graphics.BoxWithText import BoxWithText
-from call_of_ares.graphics.BoxWithImage import BoxWithImage
+from call_of_ares.graphics.generic.Graphical import Graphical
+from call_of_ares.graphics.generic.BoxWithText import BoxWithText
+from call_of_ares.graphics.generic.BoxWithImage import BoxWithImage
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -8,12 +8,13 @@ import pygame
 
 class TokenGraphic(Graphical):
     """
-    Combination of a BoxWithText (representing the box header) and another
-    BoxWithText (representing the contents of the main box)
+    Collection of graphics representing a Token
     """
     def __init__(self, game_obj):
         size = (65, 65)
-        super().__init__(game_obj.master.grm, size)
+        super().__init__(size)
+        self.grm = game_obj.master.grm
+        self.master = game_obj.master
 
         self.game_obj = game_obj
         path = os.path.join('graphics',
@@ -24,8 +25,7 @@ class TokenGraphic(Graphical):
                                 0,
                                 self.size[0],
                                 self.size[1])
-        icon = BoxWithImage(self.grm,
-                            icon_rect[2:],
+        icon = BoxWithImage(icon_rect[2:],
                             img_path=path)
         self.add_child('icon', icon, icon_rect)
 
@@ -33,8 +33,7 @@ class TokenGraphic(Graphical):
                                    self.size[1]//2,
                                    self.size[0] - self.size[0]//2,
                                    self.size[1] - self.size[1]//2)
-        counter = BoxWithText(self.grm,
-                              counter_rect[2:],
+        counter = BoxWithText(counter_rect[2:],
                               color=(60, 60, 60),
                               text='%i' % game_obj.num_left,
                               text_sz=30,
@@ -45,6 +44,3 @@ class TokenGraphic(Graphical):
 
     def set_counter(self):
         self.children['counter'][0].set_text('%i' % self.game_obj.num_left)
-
-    def get_clicked(self, pos, **kwargs):
-        return [self.game_obj]
