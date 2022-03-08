@@ -13,7 +13,7 @@ class Settings:
         self.sec_per_turn = 90.0
         self.increment = 3.0
         self.shop_incr = 10.0
-        self.player_names = ["Player1", "Player3", "Player3"]
+        self.player_names = ["Player1", "Player2", "Player3"]
         self.start_time = datetime.now()
         self.seed = self.start_time.timestamp()
 

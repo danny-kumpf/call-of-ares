@@ -20,7 +20,7 @@ class GameLauncher(StateManager):
         display = pygame.display.set_mode(gc.SCREEN_SIZE_PX)
         super().__init__(gc.SCREEN_SIZE_PX)
         self.image = display
-        self.comms_master = CommsMaster(ip=None)  # TODO: non-default ip?
+        self.comms_master = CommsMaster(ip=None)
         self.menu = GameMenu(self)
         self.add_state("menu", self.menu)
         self.redraw()
