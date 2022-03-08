@@ -14,3 +14,5 @@ call_of_ares/game_logs
 call_of_ares/main.exe
 call_of_ares/ignore/*
 call_of_ares/past_distributions/*
+call_of_ares/build/*
+call_of_ares/*.spec

@@ -6,6 +6,15 @@ from datetime import datetime
 import os
 import random
 
+
+class Client:
+    def __init__(self, sockt, address, n=None, name=None):
+        self.address = address
+        self.socket = sockt
+        self.player_number = n
+        self.name = name
+
+
 class Server:
     """
     This class is the server that forwards other users' inputs to the clients
@@ -25,12 +34,8 @@ class Server:
         self.server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.server.bind(self.ADDR)
 
-        self.player_numbers = {}  # maps client address to player number
-        self.client_names = {} # maps client address to player name
-        self.currently_connected = set()  # set of client addresses
-        self.n_connected = 0
         self.clients = []
-        self.dced_player = None
+        self.dced_player_num = None
 
         # Game-related things
         self.settings = Settings()
@@ -41,7 +46,7 @@ class Server:
         self.settings.shop_incr = args.grace
         print("[SEED no-load] %s" % self.settings.seed)
 
-        self.input_log = GameLog(self.settings)
+        self.game_log = GameLog(self.settings)
         time_str = self.settings.start_time.strftime('%Y_%m_%d_%H_%M_%S')
         self.save_name = os.path.join(self.SAVED_GAME_DIR,
                                       'game_log_%s.txt' % time_str)
@@ -52,6 +57,126 @@ class Server:
             self.is_loading = True
             self.load_game_log(args)
 
+    def n_connected(self):
+        return len(self.clients)
+
+    def start(self):
+        self.server.listen()
+        print('[LISTENING] Server is accepting new player connections'
+              f' on {self.SERVER}')
+        self.wait_for_players()
+        if not self.is_loading:
+            self.randomize_client_order()
+        self.send_player_names()
+        self.send_all(self.GAME_START_MESSAGE)
+
+    def wait_for_players(self):
+        """
+        This is the initial function that waits for players at the start of
+        the game. It's only called by the main thread.
+        :return:
+        """
+        print('[WAITING FOR PLAYERS]')
+        while self.n_connected() < self.settings.n_players:
+            client_socket, client_addr = self.server.accept()
+            client = Client(client_socket, client_addr)
+            self.set_up_and_add_client(client)
+
+            thread = threading.Thread(target=self.start_player_thread_loop,
+                                      args=(client,))
+            thread.start()
+
+            # self.send_all('\n[SERVER] Waiting for players. Connected: %i/%i [%s]...'
+            #               % (self.n_connected(), self.settings.n_players,
+            #                  ','.join(self.player_names)))
+
+            print(f'[NEW THREAD] {client_addr} connected.')
+            print('[N THREADS] %i' % (threading.active_count()))
+
+        print('[ALL PLAYERS CONNECTED] Server is no longer accepting'
+              ' connections')
+
+    def set_up_and_add_client(self, client, re_connect=False):
+        self.clients.append(client)
+
+        # Set the client's player number
+        if not re_connect:
+            # First time connections
+            client.player_number = self.n_connected()
+        else:
+            # Re-connect after D/C
+            client.player_number = self.dced_player_num
+
+        # Give the client various info that it needs
+        self.send_player_info(client, re_connect)
+
+        # Set the client's name
+        if not re_connect and not self.is_loading:
+            # Standard case. Need to get the player name from the client
+            name = self.receive_message(client)
+            name = self.make_name_unique(name)
+            self.set_player_name(client, name)
+        else:
+            # re-connecting OR loading; set name from settings
+            client.name = self.settings.player_names[client.player_number - 1]
+
+        # Alert other clients that there's been a new connection
+        if not re_connect:
+            self.send_all_except(
+                "N Connected Players: %i" % self.n_connected(), client)
+
+        print('[CONNECTED PLAYERS] %i' % self.n_connected())
+
+    def start_player_thread_loop(self, client):
+        """
+        After this function is called, we asssume that every message from the
+        client will be a user input to the game (or the disconnect message).
+        This dependency is maintained by the client code, which only ever sends
+        user inputs to the server.
+        :param client:
+        :return:
+        """
+        connected = True
+        while connected:
+            msg = self.receive_message(client)
+            if msg is not None:
+                if msg == self.DISCONNECT_MESSAGE:
+                    connected = False
+                else:
+                    # The only thing the clients send to the server are inputs
+                    # from the user. Add them to the server's log and send them
+                    # out to all the other clients
+
+                    player_name, rnd, user_input = self.parse_game_message(msg)
+                    self.game_log.set_player(player_name)
+                    self.game_log.set_round(rnd)
+                    self.game_log.append_input(user_input)
+
+                    self.send_all_except(user_input, client)
+                    self.save_game_log()
+
+                print(f'[RECV FROM {client.address}] {msg}')
+
+        self.disconnect_player(client)
+
+    def randomize_client_order(self):
+        """
+        Randomize the order of players (ie, clients) and send this info out to
+        each client
+        :return:
+        """
+        random.shuffle(self.clients)
+        for (idx, client) in enumerate(self.clients):
+            client.player_number = idx + 1
+            self.settings.player_names[idx] = client.name
+            self.send_message(str(client.player_number), client)
+
+    def send_player_names(self):
+        """
+        Before starting the game, tell every client what each player's name is
+        """
+        self.send_all("Players: %s" % ','.join(self.settings.player_names))
+
     def receive_message(self, client):
         """
         Wait for a message from the client and return it. We assume that the
@@ -59,28 +184,28 @@ class Server:
         message is, and then the message itself.
         :return:
         """
-        header_msg = self.safe_recv(client, self.HEADER)
+        header_msg = self.safe_recv(client.socket, self.HEADER)
         if header_msg == self.DISCONNECT_MESSAGE:
             return header_msg
 
         if header_msg:
             msg_length = int(header_msg)
-            message = self.safe_recv(client, msg_length)
+            message = self.safe_recv(client.socket, msg_length)
         else:
             message = None
 
         return message
 
-    def safe_recv(self, client, length):
+    def safe_recv(self, client_socket, length):
         """
         Try to call the socket.recv function, but if the socket is disconnected,
         then just return the disconnect message instead
-        :param client:
+        :param client_socket:
         :param length:
         :return:
         """
         try:
-            msg = client.recv(length).decode(self.FORMAT)
+            msg = client_socket.recv(length).decode(self.FORMAT)
         except ConnectionResetError:
             print('*** CONNECTION RESET ERROR ENCOUNTERED ***')
             msg = self.DISCONNECT_MESSAGE
@@ -103,41 +228,8 @@ class Server:
         send_length += b' ' * (self.HEADER - len(send_length))
 
         # We are sending this message to a particular client
-        client.send(send_length)
-        client.send(encoded_message)
-
-    def start_player_thread_loop(self, client, client_addr):
-        """
-        After this function is called, we asssume that every message from the
-        client will be a user input to the game (or the disconnect message).
-        This dependency is maintained by the client code, which only ever sends
-        user inputs to the server.
-        :param client:
-        :param client_addr:
-        :return:
-        """
-        connected = True
-        while connected:
-            msg = self.receive_message(client)
-            if msg is not None:
-                if msg == self.DISCONNECT_MESSAGE:
-                    connected = False
-                else:
-                    # The only thing the clients send to the server are inputs
-                    # from the user. Add them to the server's log and send them
-                    # out to all the other clients
-
-                    player_name, rnd, user_input = self.parse_game_message(msg)
-                    self.input_log.set_player(player_name)
-                    self.input_log.set_round(rnd)
-                    self.input_log.append_input(user_input)
-
-                    self.send_all_except(user_input, client)
-                    self.save_game_log()
-
-                print(f'[RECV FROM {client_addr}] {msg}')
-
-        self.disconnect_player(client, client_addr)
+        client.socket.send(send_length)
+        client.socket.send(encoded_message)
 
     def parse_game_message(self, message):
         """
@@ -147,109 +239,26 @@ class Server:
         tokens = message.split("|")
         return tokens[0], int(tokens[1]), tokens[2]
 
-    def start(self):
-        self.server.listen()
-        print('[LISTENING] Server is accepting new player connections'
-              f' on {self.SERVER}')
-        self.wait_for_players()
-        if not self.is_loading:
-            self.send_randomized_player_numbers()
-        self.send_player_names()
-        self.send_all(self.GAME_START_MESSAGE)
-
-    def wait_for_players(self):
-        """
-        This is the initial function that waits for players at the start of
-        the game. It's only called by the main thread.
-        :return:
-        """
-        print('[WAITING FOR PLAYERS]')
-        while self.n_connected < self.settings.n_players:
-            client, client_addr = self.server.accept()
-            self.connect_player(client, client_addr)
-
-            thread = threading.Thread(target=self.start_player_thread_loop,
-                                      args=(client, client_addr))
-            thread.start()
-
-            # self.send_all('\n[SERVER] Waiting for players. Connected: %i/%i [%s]...'
-            #               % (self.n_connected, self.settings.n_players,
-            #                  ','.join(self.player_names)))
-
-            print(f'[NEW THREAD] {client_addr} connected.')
-            print('[N THREADS] %i' % (threading.active_count()))
-
-        print('[ALL PLAYERS CONNECTED] Server is no longer accepting'
-              ' connections')
-
-    def send_randomized_player_numbers(self):
-        """
-        Randomize the player numbers for each player and send them out to the
-        clients (this decides who's player 1, 2, 3, etc)
-        :return:
-        """
-        player_nums = [i for i in range(1, self.settings.n_players+1)]
-        random.shuffle(player_nums)
-        client_addrs = list(self.player_numbers.keys())
-
-        # Assign each client a random player number
-        for idx in range(self.settings.n_players):
-            num = player_nums[idx]
-            self.player_numbers[client_addrs[idx]] = num
-
-        # Ensure the order of names in the player list matches the player-num
-        # order of clients
-        for p_num in range(1, self.settings.n_players+1):
-            client_who_is_this_num = next(addr for addr in self.player_numbers
-                                          if self.player_numbers[addr] == p_num)
-            self.settings.player_names[p_num - 1] = self.client_names[client_who_is_this_num]
-
-        # Send the clients their player numbers
-        for idx in range(len(client_addrs)):
-            self.send_message(
-                str(self.player_numbers[client_addrs[idx]]), self.clients[idx])
-
-    def send_player_names(self):
-        """
-        Before starting the game, tell every client what each player's name is
-        TODO: maybe do this when the clients connect, instead? As part of the
-              intro msg for new clients, and part of the "new player connected"
-              msg for existing clients?
-        """
-        self.send_all("Players: %s" % ','.join(self.settings.player_names))
+    def disconnect_player(self, client):
+        print('[DISCONNECT] Client has disconnected')
+        if self.dced_player_num is not None:
+            raise Exception('Cant handle more than one D/C at a time')
+        self.dced_player_num = client.player_number
+        client.socket.close()
+        self.clients.remove(client)
+        self.restore_connection()
 
     def restore_connection(self):
         print('[WAITING FOR D/C PLAYER]')
-        while self.dced_player is not None:
-            client, client_addr = self.server.accept()
+        while self.dced_player_num is not None:
+            client_socket, client_addr = self.server.accept()
+            client = Client(client_socket, client_addr)
 
             # We just kinda assume this is the same player who DC'ed for now
-            self.connect_player(client, client_addr, re_connect=True)
+            self.set_up_and_add_client(client, re_connect=True)
             self.send_message(self.GAME_START_MESSAGE, client)
-            self.dced_player = None
-            self.start_player_thread_loop(client, client_addr)
-
-    def connect_player(self, client, client_addr, re_connect=False):
-        self.n_connected += 1
-        self.clients.append(client)
-        if not re_connect:
-            # First time connections
-            self.player_numbers[client_addr] = self.n_connected
-        else:
-            # Re-connect after D/C
-            self.player_numbers[client_addr] = self.dced_player
-        self.send_player_info(client, client_addr, re_connect)
-
-        if not re_connect:
-            if not self.is_loading:
-                # Standard case. Need to get the player name from the client,
-                # then send this info out to all clients.
-                name = self.receive_message(client)
-                name = self.make_name_unique(name)
-                self.set_player_name(self.n_connected, name, client_addr)
-            self.send_all_except("N Connected Players: %i" % self.n_connected, client)
-
-        print('[CONNECTED PLAYERS] %i' % self.n_connected)
+            self.dced_player_num = None
+            self.start_player_thread_loop(client)
 
     def make_name_unique(self, name):
         i = 2
@@ -258,16 +267,6 @@ class Server:
                 name += str(i)
             i += 1
         return name
-
-    def disconnect_player(self, client, client_addr):
-        print('[DISCONNECT] Client has disconnected')
-        if self.dced_player is not None:
-            raise Exception('Cant handle more than one D/C at a time')
-        self.dced_player = self.player_numbers[client_addr]
-        self.n_connected -= 1
-        client.close()
-        self.clients.remove(client)
-        self.restore_connection()
 
     def send_all(self, message):
         """
@@ -287,7 +286,7 @@ class Server:
             if client is not excluded_client:
                 self.send_message(message, client)
 
-    def send_player_info(self, client, client_addr, re_connect):
+    def send_player_info(self, client, re_connect):
         """
         When a player first connects, send their client the info it needs
         :param client:
@@ -295,11 +294,11 @@ class Server:
         """
         print('[SENDING PLAYER INFO]')
 
-        message_list = [str(self.player_numbers[client_addr]),
-                        str(self.n_connected),
+        message_list = [str(client.player_number),
+                        str(self.n_connected()),
                         str(re_connect),
                         str(self.is_loading),
-                        str(self.input_log)]
+                        str(self.game_log)]
 
         message = '|'.join(message_list)
         self.send_message(message, client)
@@ -307,15 +306,15 @@ class Server:
     def save_game_log(self):
         if not os.path.isdir(self.SAVED_GAME_DIR):
             os.mkdir(self.SAVED_GAME_DIR)
-        self.input_log.write_to_file(self.save_name)
+        self.game_log.write_to_file(self.save_name)
 
     def load_game_log(self, args):
         file_name = args.load if '.txt' in args.load else '%s.txt' % args.load
         self.save_name = os.path.join(self.SAVED_GAME_DIR, file_name)
-        self.input_log.read_from_file(self.save_name)
-        self.settings = self.input_log.settings
+        self.game_log.read_from_file(self.save_name)
+        self.settings = self.game_log.settings
 
-    def set_player_name(self, player_n, name, client_addr):
-        self.client_names[client_addr] = name
-        self.settings.player_names[player_n - 1] = name
-        self.input_log.settings = self.settings  # probably not necessary
+    def set_player_name(self, client, name):
+        client.name = name
+        self.settings.player_names[client.player_number - 1] = name
+        self.game_log.settings = self.settings  # probably not necessary

@@ -34,7 +34,7 @@ class BoardGraphic(Graphical):
         self.text_bg = pygame.Surface((80, 80))
         self.text_bg.fill(self.BKGD_CLR)
         self.last_timer_str = '00:00'
-        self.TICKER_THRESH = 5  # below this turn timer, play a tick
+        self.TICKER_THRESH = 10  # below this turn timer, play a tick
 
         self.image = pygame.Surface(self.size).convert()
 

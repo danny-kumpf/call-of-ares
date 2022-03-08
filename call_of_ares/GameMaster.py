@@ -128,7 +128,7 @@ class GameMaster:
 
         # Handle members used for game logging and save/load
         self.SAVED_GAME_DIR = 'game_logs'
-        self.input_idx = 0  # used in playback mode. index into input_log.
+        self.input_idx = 0  # used in playback mode. index into game_log.
 
         # Set these defaults. set_playback_mode changes them.
         self.save_name = None
