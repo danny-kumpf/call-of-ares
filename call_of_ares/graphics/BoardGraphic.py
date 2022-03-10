@@ -2,6 +2,7 @@ import call_of_ares.graphics.conversions as conv
 from call_of_ares.graphics.conversions import Coordinate
 from call_of_ares.abstract.Hero import Hero
 from call_of_ares.graphics.generic.Graphical import Graphical
+from call_of_ares.graphics.gui.LabeledCheckbox import LabeledCheckbox
 import call_of_ares.graphics.graphics_constants as gc
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
@@ -45,6 +46,21 @@ class BoardGraphic(Graphical):
         self.BASE_IMAGE.fill(self.BKGD_CLR)
         self.draw_board_tiles()  # onto base image
 
+        # Create a "Minor rewards only" checkbox
+        checkbox_sz = (250, 25)
+        self.checkbox = LabeledCheckbox(
+            size=checkbox_sz,
+            label="Always Take MINOR Rewards"
+        )
+        self.checkbox.register_on_click_fn(self.master.switch_only_minors)
+        self.checkbox_rect = pygame.Rect(
+            self.BORDER_WIDTH + 5,
+            self.size[1] - self.BORDER_WIDTH - checkbox_sz[1] - 5,
+            checkbox_sz[0],
+            checkbox_sz[1])
+        self.add_child('checkbox', self.checkbox, self.checkbox_rect)
+        self.BASE_IMAGE.blit(self.checkbox.image, self.checkbox_rect)
+
         # Construct the other layers
         self.entity_layer = pygame.Surface(self.size).convert_alpha()
         self.entity_layer.fill((0, 0, 0, 0))  # fully transparent
@@ -84,7 +100,17 @@ class BoardGraphic(Graphical):
         # differently from your typical Graphical object. But if we just set
         # accepting_updates to false, then even if a child (ie, a board entity)
         # changes its image, we won't ever re-draw it. This is kind of a hack.
-        self.accepting_updates = False
+        #self.accepting_updates = False
+
+    # def print_nonsense(self):
+    #     print("ayyy pushed the checkbox")
+
+    def redraw_child(self, graphic):
+        if isinstance(graphic, LabeledCheckbox):
+            self.BASE_IMAGE.blit(self.checkbox.image, self.checkbox_rect)
+            self.redraw()
+            for p in self.parents:
+                p.redraw_child(self)
 
     def initialize_n_highlights(self):
         n_highlights = {}
@@ -95,6 +121,7 @@ class BoardGraphic(Graphical):
     def clear_entities(self, redraw=False):
         self.entity_layer.fill((0, 0, 0, 0))
         self.children.clear(self)
+        self.add_child('checkbox', self.checkbox, self.checkbox_rect)  # TODO
         if redraw:
             self.redraw()
 

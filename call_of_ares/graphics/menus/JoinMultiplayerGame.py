@@ -74,7 +74,6 @@ class JoinMultiplayerGame(BoxWithImage):
 
         player_name_sz = (360, 80)
         self.player_name = TextInputBox(
-            game_menu=self.game_menu,
             size=player_name_sz,
             bg_color=gc.ORANGE,
             default="Anonymous",
@@ -114,7 +113,6 @@ class JoinMultiplayerGame(BoxWithImage):
 
         server_ip_sz = (360, 80)
         self.server_ip = TextInputBox(
-            game_menu=self.game_menu,
             size=server_ip_sz,
             bg_color=gc.ORANGE,
             default="96.248.86.254",
@@ -252,7 +250,6 @@ class JoinMultiplayerGame(BoxWithImage):
         # Start
         find_server_sz = (700, 80)
         self.find_server = Button(
-            game_menu=self.game_menu,
             size=find_server_sz,
             bg_color=gc.ORANGE,
             text="Search for Server",
@@ -267,7 +264,6 @@ class JoinMultiplayerGame(BoxWithImage):
 
         back_sz = (100, 80)
         self.back = Button(
-            game_menu=self.game_menu,
             size=back_sz,
             bg_color=gc.ORANGE,
             text="Back",
@@ -304,6 +300,7 @@ class JoinMultiplayerGame(BoxWithImage):
 
     def look_for_server(self):
         self.find_server.set_text("Looking for server...")
+        self.find_server.disable()
         self.is_connected.change_bg_color_to(gc.YELLOW)
         self.is_connected.un_highlight()
         self.back.disable()
@@ -322,6 +319,7 @@ class JoinMultiplayerGame(BoxWithImage):
 
     def comms_connect(self):
         self.comms_master.connect()
+        self.find_server.enable()
         self.game_menu.launcher.delayed_on_click_effects.append(
             self.finish_connecting)
 

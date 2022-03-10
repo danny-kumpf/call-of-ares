@@ -705,3 +705,17 @@ class GameMaster:
 
     def clear_events(self):
         self.event_queue.clear()
+
+    def switch_only_minors(self):
+        """
+        In singleplayer, control the "Always take minors" checkbox for all
+        players. In Multiplayer, only controls this option for the player whose
+        client this is. TODO: make it per player in SP too?
+        :return:
+        """
+        if self.mode == "SINGLEPLAYER":
+            for p in self.player_list:
+                p.only_minors = not p.only_minors
+        else:
+            my_player = self.player_list[self.player_number - 1]
+            my_player.only_minors = not my_player.only_minors

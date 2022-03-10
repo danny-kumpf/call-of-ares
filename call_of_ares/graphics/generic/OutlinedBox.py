@@ -11,8 +11,6 @@ class OutlinedBox(Graphical):
     def __init__(self, size, color, border_w=3, border_clr=(0, 0, 0),
                  game_obj=None, invisible=False):
         """
-
-        :param grm:
         :param size:
         :param color:
         :param border_w:

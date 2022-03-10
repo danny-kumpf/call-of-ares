@@ -2,6 +2,7 @@ import call_of_ares.graphics.graphics_constants as gc
 from call_of_ares.graphics.generic.BoxWithImage import BoxWithImage
 from call_of_ares.graphics.generic.BoxWithText import BoxWithText
 from call_of_ares.graphics.gui.Button import Button
+from call_of_ares.graphics.gui.LabeledCheckbox import LabeledCheckbox
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 import pygame
@@ -46,7 +47,6 @@ class MainMenu(BoxWithImage):
 
         new_sp_sz = (700, 80)
         new_sp = Button(
-            game_menu=self.game_menu,
             size=new_sp_sz,
             bg_color=gc.ORANGE,
             text="Singleplayer",
@@ -60,7 +60,6 @@ class MainMenu(BoxWithImage):
 
         join_mp_sz = (700, 80)
         join_mp = Button(
-            game_menu=self.game_menu,
             size=new_sp_sz,
             bg_color=gc.ORANGE,
             text="Multiplayer",
@@ -76,4 +75,21 @@ class MainMenu(BoxWithImage):
             join_mp_sz[1])
         self.add_child('join_mp', join_mp, join_mp_rect)
 
+        checkbox_test_sz = (250, 80)
+        checkbox_test = LabeledCheckbox(
+            size=checkbox_test_sz,
+            label="TEST",
+            border_w=8
+        )
+        checkbox_test.register_on_click_fn(self.print_nonsense)
+        checkbox_test_rect = pygame.Rect(
+            join_mp_rect[0] + join_mp_rect[2] + 50,
+            join_mp_rect[1],
+            checkbox_test_sz[0],
+            checkbox_test_sz[1])
+        self.add_child('checkbox_test', checkbox_test, checkbox_test_rect)
+
         self.redraw()
+
+    def print_nonsense(self):
+        print("nonsense")

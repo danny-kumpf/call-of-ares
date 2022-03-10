@@ -71,7 +71,6 @@ class NewSingleplayerGame(BoxWithImage):
 
         threep_sz = (100, 80)
         self.threep = Button(
-            game_menu=self.game_menu,
             size=threep_sz,
             bg_color=gc.GREEN,
             text="3",
@@ -81,7 +80,6 @@ class NewSingleplayerGame(BoxWithImage):
         )
         fourp_sz = (100, 80)
         self.fourp = Button(
-            game_menu=self.game_menu,
             size=fourp_sz,
             bg_color=gc.ORANGE,
             text="4",
@@ -126,7 +124,6 @@ class NewSingleplayerGame(BoxWithImage):
 
         timer_on_sz = (100, 80)
         self.timer_on = Button(
-            game_menu=self.game_menu,
             size=timer_on_sz,
             bg_color=gc.ORANGE,
             text="On",
@@ -136,7 +133,6 @@ class NewSingleplayerGame(BoxWithImage):
         )
         timer_off_sz = (100, 80)
         self.timer_off = Button(
-            game_menu=self.game_menu,
             size=timer_off_sz,
             bg_color=gc.GREEN,
             text="Off",
@@ -183,7 +179,6 @@ class NewSingleplayerGame(BoxWithImage):
 
         sec_p_turn_sz = (100, 80)
         self.sec_p_turn = TextInputBox(
-            game_menu=self.game_menu,
             size=sec_p_turn_sz,
             bg_color=gc.ORANGE,
             default="90",
@@ -221,7 +216,6 @@ class NewSingleplayerGame(BoxWithImage):
 
         incr_sz = (100, 80)
         self.incr = TextInputBox(
-            game_menu=self.game_menu,
             size=incr_sz,
             bg_color=gc.ORANGE,
             default="3",
@@ -259,7 +253,6 @@ class NewSingleplayerGame(BoxWithImage):
 
         grace_sz = (100, 80)
         self.grace = TextInputBox(
-            game_menu=self.game_menu,
             size=grace_sz,
             bg_color=gc.ORANGE,
             default="10",
@@ -297,7 +290,6 @@ class NewSingleplayerGame(BoxWithImage):
 
         p1_name_sz = (700, 80)
         self.p1_name = TextInputBox(
-            game_menu=self.game_menu,
             size=p1_name_sz,
             bg_color=gc.ORANGE,
             default="Player1",
@@ -316,7 +308,6 @@ class NewSingleplayerGame(BoxWithImage):
 
         p2_name_sz = (700, 80)
         self.p2_name = TextInputBox(
-            game_menu=self.game_menu,
             size=p2_name_sz,
             bg_color=gc.ORANGE,
             default="Player2",
@@ -335,7 +326,6 @@ class NewSingleplayerGame(BoxWithImage):
 
         p3_name_sz = (700, 80)
         self.p3_name = TextInputBox(
-            game_menu=self.game_menu,
             size=p3_name_sz,
             bg_color=gc.ORANGE,
             default="Player3",
@@ -354,7 +344,6 @@ class NewSingleplayerGame(BoxWithImage):
 
         p4_name_sz = (700, 80)
         self.p4_name = TextInputBox(
-            game_menu=self.game_menu,
             size=p4_name_sz,
             bg_color=gc.ORANGE,
             default="Player4",
@@ -375,7 +364,6 @@ class NewSingleplayerGame(BoxWithImage):
         # New Game vs Load
         new_game_sz = (325, 80)
         self.new_game = Button(
-            game_menu=self.game_menu,
             size=new_game_sz,
             bg_color=gc.GREEN,
             text="New Game",
@@ -390,7 +378,6 @@ class NewSingleplayerGame(BoxWithImage):
         # Load
         load_sz = (325, 80)
         self.load = Button(
-            game_menu=self.game_menu,
             size=load_sz,
             bg_color=gc.ORANGE,
             text="Load Game",
@@ -405,7 +392,6 @@ class NewSingleplayerGame(BoxWithImage):
         # Start
         start_sz = (700, 80)
         self.start = Button(
-            game_menu=self.game_menu,
             size=start_sz,
             bg_color=gc.ORANGE,
             text="Start",
@@ -420,7 +406,6 @@ class NewSingleplayerGame(BoxWithImage):
         # Back
         back_sz = (100, 80)
         self.back = Button(
-            game_menu=self.game_menu,
             size=back_sz,
             bg_color=gc.ORANGE,
             text="Back",
