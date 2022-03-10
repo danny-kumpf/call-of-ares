@@ -94,18 +94,15 @@ class BoardGraphic(Graphical):
         for key in self.layers:
             self.highlighted_tiles[key] = []
 
-        # The BoardGraphic was created before the Graphical heirarchy really
-        # became a thing, and so it's not exactly designed to work with the
-        # standard parent.redraw_child() framework. Our layers are configured
-        # differently from your typical Graphical object. But if we just set
-        # accepting_updates to false, then even if a child (ie, a board entity)
-        # changes its image, we won't ever re-draw it. This is kind of a hack.
-        #self.accepting_updates = False
-
-    # def print_nonsense(self):
-    #     print("ayyy pushed the checkbox")
-
     def redraw_child(self, graphic):
+        """
+        The BoardGraphic was created before the Graphical heirarchy really
+        became a thing, and so it's not exactly designed to work with the
+        standard parent.redraw_child() framework. Our layers are configured
+        differently from your typical Graphical object. The minors checkbox
+        child is the only one we actually want to accept updates from and
+        redraw when it calls parent.redraw_child(self)
+        """
         if isinstance(graphic, LabeledCheckbox):
             self.BASE_IMAGE.blit(self.checkbox.image, self.checkbox_rect)
             self.redraw()

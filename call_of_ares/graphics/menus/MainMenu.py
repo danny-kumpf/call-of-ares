@@ -75,20 +75,6 @@ class MainMenu(BoxWithImage):
             join_mp_sz[1])
         self.add_child('join_mp', join_mp, join_mp_rect)
 
-        checkbox_test_sz = (250, 80)
-        checkbox_test = LabeledCheckbox(
-            size=checkbox_test_sz,
-            label="TEST",
-            border_w=8
-        )
-        checkbox_test.register_on_click_fn(self.print_nonsense)
-        checkbox_test_rect = pygame.Rect(
-            join_mp_rect[0] + join_mp_rect[2] + 50,
-            join_mp_rect[1],
-            checkbox_test_sz[0],
-            checkbox_test_sz[1])
-        self.add_child('checkbox_test', checkbox_test, checkbox_test_rect)
-
         self.redraw()
 
     def print_nonsense(self):
