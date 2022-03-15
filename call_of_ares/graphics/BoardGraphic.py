@@ -1,5 +1,5 @@
 import call_of_ares.graphics.conversions as conv
-from call_of_ares.graphics.conversions import Coordinate
+from call_of_ares.misc.Coordinate import Coordinate
 from call_of_ares.abstract.Hero import Hero
 from call_of_ares.graphics.generic.Graphical import Graphical
 from call_of_ares.graphics.gui.LabeledCheckbox import LabeledCheckbox

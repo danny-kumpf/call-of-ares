@@ -142,25 +142,35 @@ class Server:
         connected = True
         while connected:
             msg = self.receive_message(client)
-            if msg is not None:
-                if msg == self.DISCONNECT_MESSAGE:
-                    connected = False
-                else:
-                    # The only thing the clients send to the server are inputs
-                    # from the user. Add them to the server's log and send them
-                    # out to all the other clients
+            if msg is None:
+                continue
 
-                    player_name, rnd, user_input = self.parse_game_message(msg)
-                    self.game_log.set_player(player_name)
-                    self.game_log.set_round(rnd)
-                    self.game_log.append_input(user_input)
+            if msg == self.DISCONNECT_MESSAGE:
+                connected = False
+            else:
+                # The only thing the clients send to the server are inputs
+                # from the user. Add them to the server's log and send them
+                # out to all the other clients
 
-                    self.send_all_except(user_input, client)
-                    self.save_game_log()
+                player_name, rnd, user_input = self.parse_game_message(msg)
+                self.game_log.set_player(player_name)
+                self.game_log.set_round(rnd)
+                self.game_log.append_input(user_input)
+
+                self.send_all_except(user_input, client)
+                self.save_game_log()
 
                 print(f'[RECV FROM {client.address}] {msg}')
 
         self.disconnect_player(client)
+
+    def determine_message_type(self, message):
+        """
+        Determine what type of message is coming from the client.
+        :param message:
+        :return:
+        """
+        pass
 
     def randomize_client_order(self):
         """

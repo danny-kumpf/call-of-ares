@@ -48,6 +48,12 @@ class CommsMaster:
         self.n_connected = 0
         self.is_re_connecting = False
 
+        self.on_receive_functions = {
+            "GAME_INPUT": self.handle_game_input,
+            "MINORS_CHECKBOX": self.handle_minors_checkbox,
+        }
+        self.game_input_queue = deque()
+
     def link_with_game(self, game_master):
         self.master = game_master
 
@@ -102,6 +108,34 @@ class CommsMaster:
                 continue
 
             is_player_num_msg = self.parse_and_update_player_number(message)
+
+    def listen_and_parse(self):
+        """
+        Start an infinite loop that listens to the server and parses messages.
+        This function hangs forever, so it's intended to be run in its own
+        thread.
+        """
+        while True:  # TODO?
+            msg = self.receive_message()
+            self.handle_message(msg)
+
+    def handle_message(self, message):
+        """
+        Given a server message, either:
+        - Take some action that the message is telling us to do
+        - Post the message to the "game inputs" queue
+        """
+        self.on_receive_functions[message.type](msg)
+
+    def handle_game_input(self, msg):
+        self.game_input_queue.append(msg.content)
+
+    def handle_minors_checkbox(self, msg):
+        """
+        Switch the only_minors flag for the player indicated in the message
+        """
+        player = self.master.players[msg.content]
+        player.only_minors = not player.only_minors
 
     def receive_message(self):
         """

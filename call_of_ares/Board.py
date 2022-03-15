@@ -1,6 +1,5 @@
-from call_of_ares.misc.TargetingInfo import TargetingInfo
-from call_of_ares.misc.Crown import Crown
 import call_of_ares.graphics.conversions as conv
+from call_of_ares.misc.Coordinate import Coordinate
 import call_of_ares.misc.intersections as isc
 from call_of_ares.abstract.Hero import Hero
 import call_of_ares.misc.dijkstra as djikstra
@@ -252,8 +251,8 @@ class Board:
             for idx in range(len(walls_with_endpts)):
                 wall = copy.copy(walls_with_endpts[idx])
                 walls_with_endpts[idx] = (
-                    conv.Coordinate.from_cpix(R.dot(r + wall[0].cpix)),
-                    conv.Coordinate.from_cpix(R.dot(r + wall[1].cpix)),
+                    Coordinate.from_cpix(R.dot(r + wall[0].cpix)),
+                    Coordinate.from_cpix(R.dot(r + wall[1].cpix)),
                 )
 
             # For each pair of walls, see if that pair blocks LoS. They block
@@ -345,7 +344,7 @@ class Board:
         # short-circuited away
         los_condition = (True if not rules.los
                          else self.has_los(origin_coord,
-                                           conv.Coordinate.from_hex(tile)))
+                                           Coordinate.from_hex(tile)))
         if not los_condition:
             return False, target
 
@@ -364,7 +363,7 @@ class Board:
             tiles = self.tiles
 
         if rules.los:
-            origin_coord = conv.Coordinate.from_hex(rules.position)
+            origin_coord = Coordinate.from_hex(rules.position)
         else:
             origin_coord = None
 
@@ -489,13 +488,13 @@ class Board:
     def generate_cartesian_wall_segments(self):
         for wall_pair in self.WALL_PAIRS[self.master.settings.n_players]:
             cartesian_segment = conv.wall_pair_to_wall_points(wall_pair)
-            pt1 = conv.Coordinate.from_cpix(np.array([
-                cartesian_segment[0][0] * conv.Coordinate.PPH,
-                cartesian_segment[0][1] * conv.Coordinate.PPH,
+            pt1 = Coordinate.from_cpix(np.array([
+                cartesian_segment[0][0] * Coordinate.PPH,
+                cartesian_segment[0][1] * Coordinate.PPH,
             ]))
-            pt2 = conv.Coordinate.from_cpix(np.array([
-                cartesian_segment[1][0] * conv.Coordinate.PPH,
-                cartesian_segment[1][1] * conv.Coordinate.PPH,
+            pt2 = Coordinate.from_cpix(np.array([
+                cartesian_segment[1][0] * Coordinate.PPH,
+                cartesian_segment[1][1] * Coordinate.PPH,
             ]))
             self.WALL_SEGMENTS.append((pt1, pt2))
 
