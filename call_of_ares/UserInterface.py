@@ -238,7 +238,7 @@ class UserInterface:
             else self.master.active_player.NAME
         )
         print('[Waiting for %s\'s input...]' % player_str)
-        raw_input = self.master.comms_master.get_other_player_input()
+        raw_input = self.master.comms_master.get_next_other_player_input()
         return raw_input
 
     def begin_prompt(self, prompt_list, header_str=None, prompt_str=None,

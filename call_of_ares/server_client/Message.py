@@ -1,8 +1,19 @@
-class Message:  # TODO: currently unused
-    VALID_TYPES = ["GAME_INPUT", "MINORS_ONLY",
-                   "PLAYER_NUMBER", "PLAYER_NAMES", "SETTINGS"]
+class Message:
+    """
+    Class to represent a message that is passed between the server and client.
+    The message has a type, which is picked from the class's VALID_TYPES, and
+    a "content", which is the string representation of the message itself.
+    Each message type is expected to have a certain format for its content, but
+    this expectation is not really documented anywhere.
+    """
+
+    VALID_TYPES = ["GAME_INPUT", "MINORS_CHECKBOX", "PLAYER_NUMBER",
+                   "PLAYER_NAMES", "GAME_START", "CLIENT_NAME",
+                   "FIRST_TIME_CONNECT", "DISCONNECT", "NONE", "N_CONNECTED"]
 
     def __init__(self, type="NONE", content=""):
+        if type not in self.VALID_TYPES:
+            raise TypeError("Message type not valid: %s" % type)
         self.type = type
         self.content = content
 
@@ -14,10 +25,8 @@ class Message:  # TODO: currently unused
         tokens = string.split("|")
         if len(tokens) == 0:
             return cls()
-        if tokens[0] not in Message.VALID_TYPES:
-            return cls()
         msg_type = tokens.pop(0)
-        msg_contents = tokens
+        msg_contents = "|".join(tokens)
         return cls(msg_type, msg_contents)
 
     def __eq__(self, other):

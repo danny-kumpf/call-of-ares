@@ -719,4 +719,4 @@ class GameMaster:
         else:
             my_player = self.player_list[self.player_number - 1]
             my_player.only_minors = not my_player.only_minors
-            #self.comms_master.send_
+            self.comms_master.send_only_minors_update(my_player.NAME)

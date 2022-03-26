@@ -16,3 +16,4 @@ call_of_ares/ignore/*
 call_of_ares/past_distributions/*
 call_of_ares/build/*
 call_of_ares/*.spec
+call_of_ares/protobuf/*

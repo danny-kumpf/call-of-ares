@@ -32,8 +32,8 @@ if __name__ == "__main__":
 
         # TODO(?) I don't know why, but having this sleep in here *speeds up*
         #         the game execution by a SIGNIFICANT factor. Like 10x. As far
-        #         as I can tell, the value in the sleep can be anything.
-        time.sleep(0.001)
+        #         as I can tell, the value in the sleep can be anything small.
+        time.sleep(0.01)
 
         for event in pygame.fastevent.get():
             if event.type == pygame.QUIT:

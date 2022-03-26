@@ -41,6 +41,8 @@ class GameLauncher(StateManager):
             os.path.join('graphics', 'sounds', '565127__unfa__ui-accept.flac'))
 
     def start_game(self, settings, log_to_load):
+        print('\n[THREADS] Entering GameLauncher::start_game. N threads: %i'
+              % (threading.active_count()))
         self.game = GameMaster(settings, log_to_load, self.comms_master)
         self.add_state('game', self.game.grm)
         self.switch_to_state('game')
@@ -49,6 +51,7 @@ class GameLauncher(StateManager):
                                             args=(),
                                             daemon=True)
         self.game_thread.start()
+        print('\n[THREADS] Started game_thread. N threads: %i' % (threading.active_count()))
         self.play_start_game_sound()
         pygame.mixer.music.stop()
 
