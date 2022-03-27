@@ -4,6 +4,7 @@ from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
 from call_of_ares.graphics.generic.BoxWithText import BoxWithText
 from call_of_ares.graphics.gui.Button import Button
 from call_of_ares.graphics.gui.TextInputBox import TextInputBox
+import call_of_ares.misc.slugify as slugify
 from call_of_ares.server_client.CommsMaster import CommsMaster
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
@@ -282,8 +283,10 @@ class JoinMultiplayerGame(BoxWithImage):
         self.redraw()
 
     def set_player_name(self):
-        self.this_client_player_name = self.player_name.text
-        self.comms_master.player_name = self.player_name.text
+        name = slugify.slugify(self.player_name.text)
+        self.player_name.set_text(name)
+        self.this_client_player_name = name
+        self.comms_master.player_name = name
 
     def set_server_ip(self):
         self.comms_master.set_server_ip(self.server_ip.text)

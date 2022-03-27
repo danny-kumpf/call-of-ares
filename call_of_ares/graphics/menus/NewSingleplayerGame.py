@@ -6,6 +6,7 @@ from call_of_ares.graphics.gui.Button import Button
 from call_of_ares.graphics.gui.TextInputBox import TextInputBox
 from call_of_ares.misc.Settings import Settings
 from call_of_ares.misc.GameLog import GameLog
+import call_of_ares.misc.slugify as slugify
 import tkinter.filedialog
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
@@ -492,17 +493,25 @@ class NewSingleplayerGame(BoxWithImage):
         self.settings.shop_incr = float(self.grace.text)
 
     def set_p1_name(self):
-        self.settings.player_names[0] = self.p1_name.text
+        name = slugify.slugify(self.p1_name.text)
+        self.p1_name.set_text(name)
+        self.settings.player_names[0] = name
 
     def set_p2_name(self):
-        self.settings.player_names[1] = self.p2_name.text
+        name = slugify.slugify(self.p2_name.text)
+        self.p2_name.set_text(name)
+        self.settings.player_names[1] = name
 
     def set_p3_name(self):
-        self.settings.player_names[2] = self.p3_name.text
+        name = slugify.slugify(self.p3_name.text)
+        self.p3_name.set_text(name)
+        self.settings.player_names[2] = name
 
     def set_p4_name(self):
         # Note: assumes that this will never be called when n_players == 3
-        self.settings.player_names[3] = self.p4_name.text
+        name = slugify.slugify(self.p4_name.text)
+        self.p4_name.set_text(name)
+        self.settings.player_names[3] = name
 
     def start_singleplayer_game(self):
         print("STARTED NEW SP GAME!")
