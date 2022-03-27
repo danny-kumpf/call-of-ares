@@ -1,8 +1,10 @@
 from call_of_ares.misc.Settings import Settings
 from call_of_ares.misc.GameLog import GameLog
+from call_of_ares.server_client.Message import Message
 import socket
 import struct
 from collections import deque
+import time
 
 
 class CommsMaster:
@@ -26,7 +28,7 @@ class CommsMaster:
         self.HEADER = 64
         self.PORT = 62714
         self.FORMAT = 'utf-8'
-        self.DISCONNECT_MESSAGE = '!DISCONNECT'
+        self.DISCONNECT_MESSAGE = Message("DISCONNECT", "Client disconnected")
 
         self.GAME_START_MESSAGE = '\n[SERVER] All players connected! Starting game!'
 
@@ -47,6 +49,20 @@ class CommsMaster:
 
         self.n_connected = 0
         self.is_re_connecting = False
+        self.got_start_signal = False
+
+        # These functions are called when their respective message type is
+        # received from the server. This list can grow. On-recv functions must
+        # not hang; they will hold up the message listener if they do.
+        self.on_receive_functions = {
+            "GAME_INPUT": self.handle_game_input,
+            "MINORS_CHECKBOX": self.handle_minors_checkbox,
+            "PLAYER_NAMES": self.parse_and_update_player_names,
+            "PLAYER_NUMBER": self.parse_and_update_player_number,
+            "N_CONNECTED": self.parse_and_update_n_connected,
+            "GAME_START": self.handle_start_game
+        }
+        self.game_input_queue = deque()
 
     def link_with_game(self, game_master):
         self.master = game_master
@@ -77,7 +93,7 @@ class CommsMaster:
 
             if not self.is_re_connecting and not self.is_loading:
                 # Send our name to the server
-                self.send_message(self.player_name)
+                self.send_message(Message("CLIENT_NAME", self.player_name))
 
         except (ConnectionRefusedError, socket.timeout, socket.gaierror):
             self.reset_socket()
@@ -85,23 +101,48 @@ class CommsMaster:
 
         return self.mode
 
-    def wait_for_players(self):
+    def listen(self):
         """
-        Wait for the GAME START signal from the server
-        :return:
+        Start an infinite loop that listens to the server and parses messages.
+        This function hangs forever, so it's intended to be run in its own
+        thread. When we receive a message, call the corresponding on-receive
+        function for that message type.
         """
-        message = ''
-        while message != self.GAME_START_MESSAGE:
-            message = self.receive_message()
-            is_name_msg = self.parse_and_update_player_names(message)
-            if is_name_msg:
-                continue
+        while True:
+            msg = self.receive_message()  # releases GIL while waiting
+            self.handle_message(msg)
 
-            is_n_conn_msg = self.parse_and_update_n_connected(message)
-            if is_n_conn_msg:
-                continue
+    def handle_message(self, message):
+        """
+        Given a server message, call whatever function we've designated should
+        be called when we receive this type of message. (Some types do not
+        require any function to be called)
+        """
+        if message.type in self.on_receive_functions:
+            self.on_receive_functions[message.type](message)
 
-            is_player_num_msg = self.parse_and_update_player_number(message)
+    def handle_game_input(self, msg):
+        tokens = msg.content.split("|")
+        sending_player = tokens[0]
+        #print("my name: %s, sending player: %s" % (self.player_name, sending_player))
+        if sending_player != self.player_name:
+            self.game_input_queue.append(tokens[2])
+
+    def handle_minors_checkbox(self, msg):
+        """
+        Switch the only_minors flag for the player indicated in the message,
+        as long as we were not the one who sent it (if we were, then our
+        only_minors has already been handled locally)
+        """
+        tokens = msg.content.split("|")
+        sending_player_name = tokens[0]
+        if sending_player_name != self.player_name:
+            player = self.master.players[sending_player_name]
+            player.only_minors = not player.only_minors
+            self.master.game_log.append_input(msg.serialize())
+
+    def handle_start_game(self, msg):
+        self.got_start_signal = True
 
     def receive_message(self):
         """
@@ -115,8 +156,9 @@ class CommsMaster:
             msg_length = int(msg_length)
             message = self.client.recv(msg_length).decode(self.FORMAT)
         else:
-            message = None
-        return message
+            message = ""
+        print("[COMMS] Received: %s" % message)
+        return Message.from_string(message)
 
     def send_game_input(self, raw_user_input):
         """
@@ -130,7 +172,7 @@ class CommsMaster:
             self.master.round,
             raw_user_input
         )
-        self.send_message(message_str)
+        self.send_message(Message("GAME_INPUT", message_str))
 
     def send_message(self, message):
         """
@@ -140,7 +182,8 @@ class CommsMaster:
         :param message:
         :return:
         """
-        encoded_message = message.encode(self.FORMAT)
+        print("[COMMS] Sending: %s" % message.serialize())
+        encoded_message = message.serialize().encode(self.FORMAT)
         msg_length = len(encoded_message)
         send_length = str(msg_length).encode(self.FORMAT)
 
@@ -152,14 +195,14 @@ class CommsMaster:
         self.client.send(send_length)
         self.client.send(encoded_message)
 
-    def get_other_player_input(self):
+    def get_next_other_player_input(self):
         """
-        Given a message from the server, figure out whether it's a valid
-        user input and log index. If it is, return it; otherwise, return None
+        Wait for the gaem_input_queue to be non-emtpy, and pop its leftmost
         :return:
         """
-        raw_input = self.receive_message()
-        return raw_input
+        while len(self.game_input_queue) == 0:
+            time.sleep(0.1)
+        return self.game_input_queue.popleft()
 
     def parse_intro_message(self, intro_message):
         """
@@ -168,14 +211,16 @@ class CommsMaster:
         :param intro_message:
         :return:
         """
-        split_msg = intro_message.split('|')
+        split_msg = intro_message.content.split('|')
         self.player_number = int(split_msg[0])
         self.n_connected = int(split_msg[1])
         self.is_re_connecting = (split_msg[2] == 'True')
-        self.is_loading = (split_msg[3] == 'True')  # DOESNT WORK
-        self.game_log.set_from_string(split_msg[4])
+        self.is_loading = (split_msg[3] == 'True')
+        self.game_log.set_from_string("|".join(split_msg[4:]))  # TODO hacky
         self.settings = self.game_log.settings
         self.is_playback = len(self.game_log.flat_inputs) > 0
+        if self.is_re_connecting or self.is_loading:
+            self.player_name = self.settings.player_names[self.player_number - 1]
 
     def set_up_ConnectionResetError(self):
         """
@@ -197,28 +242,32 @@ class CommsMaster:
         self.SERVER = ip
 
     def parse_and_update_player_names(self, msg):
-        tokens = msg.split()
+        tokens = msg.content.split()
         is_player_name_msg = (len(tokens) > 0 and tokens[0] == "Players:")
         if is_player_name_msg:
-            print("[SERVER]: %s" % msg)
+            print("[SERVER]: %s" % msg.serialize())
             player_names = tokens[len(tokens)-1].strip(']...').strip('[').split(',')
             for (idx, name) in enumerate(player_names):
                 self.settings.player_names[idx] = name
             self.game_log.settings = self.settings  # probably not necessary
+            self.player_name = self.settings.player_names[self.player_number - 1]
         return is_player_name_msg
 
     def parse_and_update_n_connected(self, msg):
-        tokens = msg.split()
+        tokens = msg.content.split()
         is_n_conn_msg = (len(tokens) > 0 and tokens[0] == "N")
         if is_n_conn_msg:
-            print("[SERVER]: %s" % msg)
+            print("[SERVER]: %s" % msg.serialize())
             self.n_connected = int(tokens[-1])
         return is_n_conn_msg
 
     def parse_and_update_player_number(self, msg):
         try:
-            num = int(msg)
+            num = int(msg.content)
             self.player_number = num
             return True
         except:
             return False
+
+    def send_only_minors_update(self, player_and_round):
+        self.send_message(Message("MINORS_CHECKBOX", player_and_round))

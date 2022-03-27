@@ -8,6 +8,7 @@ from call_of_ares.abstract.Altar import Altar
 from call_of_ares.abstract.Blessing import Blessing
 from call_of_ares.abstract.Die import Die
 from call_of_ares.misc.TargetingInfo import TargetingInfo
+from call_of_ares.server_client.Message import Message
 import random
 import copy
 import time
@@ -96,7 +97,6 @@ class UserInterface:
         In live mode, get an input from the user. In playback mode, retrieve the
         next input from the stored list. In multiplayer, get the next input
         from the server or the user, depending on whose turn it is.
-        TODO: Modularize this
         :return:
         """
         if self.master.playback_mode == 'LIVE':
@@ -120,6 +120,7 @@ class UserInterface:
 
         else:
             # We're in PLAYBACK mode
+            self.advance_input_idx_to_next_game_input()
             if self.master.input_idx < len(self.master.game_log.flat_inputs):
                 raw_input = self.master.game_log.at(self.master.input_idx)
                 print(prompt_str, raw_input)
@@ -130,6 +131,22 @@ class UserInterface:
                 self.master.playback_mode = 'LIVE'
                 raw_input = self.get_raw_input(prompt_str, input_for)
         return raw_input
+
+    def advance_input_idx_to_next_game_input(self):
+        """
+        The game_log contains both GAME_INPUTS and game-affecting server
+        messages (only one of these that exists right now is MINORS_CHECKBOX).
+        Advance the input index until we hit the next GAME_INPUT, and handle
+        and server messages that we pass over on the way.
+        :return:
+        """
+        while (
+            len(self.master.game_log.flat_inputs) > self.master.input_idx
+            and "MINORS_CHECKBOX" in self.master.game_log.at(self.master.input_idx)
+        ):
+            self.master.playback_switch_only_minors(Message.from_string(
+                self.master.game_log.at(self.master.input_idx)))
+            self.master.input_idx += 1
 
     def update_non_acting_info_boxes(self):
         """
@@ -238,7 +255,7 @@ class UserInterface:
             else self.master.active_player.NAME
         )
         print('[Waiting for %s\'s input...]' % player_str)
-        raw_input = self.master.comms_master.get_other_player_input()
+        raw_input = self.master.comms_master.get_next_other_player_input()
         return raw_input
 
     def begin_prompt(self, prompt_list, header_str=None, prompt_str=None,

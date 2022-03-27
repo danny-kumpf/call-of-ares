@@ -1,5 +1,6 @@
 from call_of_ares.misc.GameLog import GameLog
 from call_of_ares.misc.Settings import Settings
+from call_of_ares.server_client.Message import Message
 import socket
 import threading
 from datetime import datetime
@@ -26,9 +27,10 @@ class Server:
         self.HEADER = 64
         self.PORT = 62714
         self.FORMAT = 'utf-8'
-        self.DISCONNECT_MESSAGE = '!DISCONNECT'
+        self.DISCONNECT_MESSAGE = Message("DISCONNECT", "Client disconnected")
         self.ADDR = (self.SERVER, self.PORT)
-        self.GAME_START_MESSAGE = '\n[SERVER] All players connected! Starting game!'
+        self.GAME_START_MESSAGE = Message(
+            "GAME_START", "All players connected! Starting game!")
         self.SAVED_GAME_DIR = 'server_game_logs'
 
         self.server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -59,6 +61,11 @@ class Server:
 
         # Whether or not to randomize the player order
         self.randomize_order = args.randomize
+
+        self.on_receive_functions = {
+            "GAME_INPUT": self.handle_game_input,
+            "MINORS_CHECKBOX": self.handle_minors_checkbox,
+        }
 
     def n_connected(self):
         return len(self.clients)
@@ -116,8 +123,8 @@ class Server:
         # Set the client's name
         if not re_connect and not self.is_loading:
             # Standard case. Need to get the player name from the client
-            name = self.receive_message(client)
-            name = self.make_name_unique(name)
+            name_msg = self.receive_message(client)
+            name = self.make_name_unique(name_msg.content)
             self.set_player_name(client, name)
         else:
             # re-connecting OR loading; set name from settings
@@ -126,7 +133,7 @@ class Server:
         # Alert other clients that there's been a new connection
         if not re_connect:
             self.send_all_except(
-                "N Connected Players: %i" % self.n_connected(), client)
+                Message("N_CONNECTED", str(self.n_connected())), client)
 
         print('[CONNECTED PLAYERS] %i' % self.n_connected())
 
@@ -142,25 +149,52 @@ class Server:
         connected = True
         while connected:
             msg = self.receive_message(client)
-            if msg is not None:
-                if msg == self.DISCONNECT_MESSAGE:
-                    connected = False
-                else:
-                    # The only thing the clients send to the server are inputs
-                    # from the user. Add them to the server's log and send them
-                    # out to all the other clients
+            if msg is None:
+                continue
 
-                    player_name, rnd, user_input = self.parse_game_message(msg)
-                    self.game_log.set_player(player_name)
-                    self.game_log.set_round(rnd)
-                    self.game_log.append_input(user_input)
+            if msg == self.DISCONNECT_MESSAGE:
+                connected = False
+            else:
+                # The only thing the clients send to the server are inputs
+                # from the user. Add them to the server's log and send them
+                # out to all the other clients
+                self.handle_message(msg)
 
-                    self.send_all_except(user_input, client)
-                    self.save_game_log()
-
-                print(f'[RECV FROM {client.address}] {msg}')
+                print(f'[RECV FROM {client.address}] {msg.serialize()}')
 
         self.disconnect_player(client)
+
+    def handle_message(self, message):
+        """
+        Given a client message, call whatever function we've designated should
+        be called when we receive this type of message. (Some types do not
+        require any function to be called)
+        """
+        if message.type in self.on_receive_functions:
+            self.on_receive_functions[message.type](message)
+
+    def handle_game_input(self, message):
+        player_name, rnd, user_input = self.parse_game_message(message)
+        self.game_log.set_player(player_name)
+        self.game_log.set_round(rnd)
+        self.game_log.append_input(user_input)
+        self.save_game_log()
+        self.send_all(message)
+
+    def handle_minors_checkbox(self, message):
+        """
+        Just forward the message to all clients to inform them that one of the
+        players has checked their "Always take MINOR rewards" box. Also append
+        to the game log.
+        """
+        tokens = message.content.split("|")
+        name = tokens[0]
+        rnd = int(tokens[1])
+        self.game_log.set_player(name)
+        self.game_log.set_round(rnd)
+        self.game_log.append_input(message.serialize())
+        self.save_game_log()
+        self.send_all(message)
 
     def randomize_client_order(self):
         """
@@ -172,13 +206,17 @@ class Server:
         for (idx, client) in enumerate(self.clients):
             client.player_number = idx + 1
             self.settings.player_names[idx] = client.name
-            self.send_message(str(client.player_number), client)
+            self.send_message(
+                Message("PLAYER_NUMBER", str(client.player_number)), client)
 
     def send_player_names(self):
         """
         Before starting the game, tell every client what each player's name is
         """
-        self.send_all("Players: %s" % ','.join(self.settings.player_names))
+        self.send_all(
+            Message("PLAYER_NAMES",
+                    "Players: %s" % ','.join(self.settings.player_names))
+        )
 
     def receive_message(self, client):
         """
@@ -188,16 +226,16 @@ class Server:
         :return:
         """
         header_msg = self.safe_recv(client.socket, self.HEADER)
-        if header_msg == self.DISCONNECT_MESSAGE:
-            return header_msg
+        if header_msg == self.DISCONNECT_MESSAGE.content:
+            return self.DISCONNECT_MESSAGE
 
         if header_msg:
             msg_length = int(header_msg)
-            message = self.safe_recv(client.socket, msg_length)
+            serialized_msg = self.safe_recv(client.socket, msg_length)
         else:
-            message = None
+            serialized_msg = ""
 
-        return message
+        return Message.from_string(serialized_msg)
 
     def safe_recv(self, client_socket, length):
         """
@@ -211,7 +249,7 @@ class Server:
             msg = client_socket.recv(length).decode(self.FORMAT)
         except ConnectionResetError:
             print('*** CONNECTION RESET ERROR ENCOUNTERED ***')
-            msg = self.DISCONNECT_MESSAGE
+            msg = self.DISCONNECT_MESSAGE.content
         return msg
 
     def send_message(self, message, client):
@@ -223,7 +261,7 @@ class Server:
         :param client:
         :return:
         """
-        encoded_message = message.encode(self.FORMAT)
+        encoded_message = message.serialize().encode(self.FORMAT)
         msg_length = len(encoded_message)
         send_length = str(msg_length).encode(self.FORMAT)
 
@@ -234,12 +272,12 @@ class Server:
         client.socket.send(send_length)
         client.socket.send(encoded_message)
 
-    def parse_game_message(self, message):
+    def parse_game_message(self, msg):
         """
         Return the player name, round, and raw user input parsed from the
         message
         """
-        tokens = message.split("|")
+        tokens = msg.content.split("|")
         return tokens[0], int(tokens[1]), tokens[2]
 
     def disconnect_player(self, client):
@@ -297,14 +335,15 @@ class Server:
         """
         print('[SENDING PLAYER INFO]')
 
+        # NOTE: game log may contain "|" chars, so it MUST go last on this list
         message_list = [str(client.player_number),
                         str(self.n_connected()),
                         str(re_connect),
                         str(self.is_loading),
                         str(self.game_log)]
 
-        message = '|'.join(message_list)
-        self.send_message(message, client)
+        self.send_message(
+            Message("FIRST_TIME_CONNECT", '|'.join(message_list)), client)
 
     def save_game_log(self):
         if not os.path.isdir(self.SAVED_GAME_DIR):

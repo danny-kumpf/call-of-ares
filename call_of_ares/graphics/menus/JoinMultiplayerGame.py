@@ -4,6 +4,7 @@ from call_of_ares.graphics.generic.OutlinedBox import OutlinedBox
 from call_of_ares.graphics.generic.BoxWithText import BoxWithText
 from call_of_ares.graphics.gui.Button import Button
 from call_of_ares.graphics.gui.TextInputBox import TextInputBox
+import call_of_ares.misc.slugify as slugify
 from call_of_ares.server_client.CommsMaster import CommsMaster
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
@@ -74,7 +75,6 @@ class JoinMultiplayerGame(BoxWithImage):
 
         player_name_sz = (360, 80)
         self.player_name = TextInputBox(
-            game_menu=self.game_menu,
             size=player_name_sz,
             bg_color=gc.ORANGE,
             default="Anonymous",
@@ -114,7 +114,6 @@ class JoinMultiplayerGame(BoxWithImage):
 
         server_ip_sz = (360, 80)
         self.server_ip = TextInputBox(
-            game_menu=self.game_menu,
             size=server_ip_sz,
             bg_color=gc.ORANGE,
             default="96.248.86.254",
@@ -252,7 +251,6 @@ class JoinMultiplayerGame(BoxWithImage):
         # Start
         find_server_sz = (700, 80)
         self.find_server = Button(
-            game_menu=self.game_menu,
             size=find_server_sz,
             bg_color=gc.ORANGE,
             text="Search for Server",
@@ -267,7 +265,6 @@ class JoinMultiplayerGame(BoxWithImage):
 
         back_sz = (100, 80)
         self.back = Button(
-            game_menu=self.game_menu,
             size=back_sz,
             bg_color=gc.ORANGE,
             text="Back",
@@ -286,8 +283,10 @@ class JoinMultiplayerGame(BoxWithImage):
         self.redraw()
 
     def set_player_name(self):
-        self.this_client_player_name = self.player_name.text
-        self.comms_master.player_name = self.player_name.text
+        name = slugify.slugify(self.player_name.text)
+        self.player_name.set_text(name)
+        self.this_client_player_name = name
+        self.comms_master.player_name = name
 
     def set_server_ip(self):
         self.comms_master.set_server_ip(self.server_ip.text)
@@ -304,6 +303,7 @@ class JoinMultiplayerGame(BoxWithImage):
 
     def look_for_server(self):
         self.find_server.set_text("Looking for server...")
+        self.find_server.disable()
         self.is_connected.change_bg_color_to(gc.YELLOW)
         self.is_connected.un_highlight()
         self.back.disable()
@@ -322,6 +322,7 @@ class JoinMultiplayerGame(BoxWithImage):
 
     def comms_connect(self):
         self.comms_master.connect()
+        self.find_server.enable()
         self.game_menu.launcher.delayed_on_click_effects.append(
             self.finish_connecting)
 
@@ -346,23 +347,43 @@ class JoinMultiplayerGame(BoxWithImage):
             self.is_connected.change_bg_color_to(gc.GREEN)
             self.init_connection_indicators()
 
-            # Now wait for the rest of the players to join, and update the
-            # connection indicators any time someome does
+            # Start the main comms message listener loop. This thread never dies
             self.comms_thread = threading.Thread(
-                target=self.wait_for_players_and_start,
-                args=(),
-                daemon=True
-            )
-            parse_msg_thread = threading.Thread(
-                target=self.display_other_player_connections,
+                target=self.comms_master.listen,
                 args=(),
                 daemon=True
             )
             self.comms_thread.start()
-            parse_msg_thread.start()
+            print('\n[THREADS] Started comms_thread. N threads: %i'
+                  % (threading.active_count()))
 
-    def wait_for_players_and_start(self):
-        self.comms_master.wait_for_players()
+            # In a new thread, poll the comms master and update our connection
+            # indicator graphics each time a player connects
+            update_indicators_thread = threading.Thread(
+                target=self.display_other_player_connections,
+                args=(),
+                daemon=True
+            )
+            update_indicators_thread.start()
+            print('\n[THREADS] Started update_indicators_thread. N threads: %i'
+                  % (threading.active_count()))
+
+            # In another new thread, poll the comms master and tell the main
+            # thread to start the server as soon as the comms master receives
+            # the game-start signal
+            wait_for_start_thread = threading.Thread(
+                target=self.wait_for_start_signal,
+                args=(),
+                daemon=True
+            )
+            wait_for_start_thread.start()
+            print('\n[THREADS] Started wait_for_start_thread. N threads: %i'
+                  % (threading.active_count()))
+
+    def wait_for_start_signal(self):
+        interval_sec = 0.1  # check 10 times per second
+        while not self.comms_master.got_start_signal:
+            time.sleep(interval_sec)
 
         # Once all connections are in, tell the main thread to start the game
         self.game_menu.launcher.delayed_on_click_effects.append(
@@ -396,12 +417,20 @@ class JoinMultiplayerGame(BoxWithImage):
             self.p4_conn.change_bg_color_to(gc.GREEN)
 
     def display_other_player_connections(self):
+        """
+        Periodically read self.comms_master.n_connected, and update the
+        connection indicators whenever a new player connects. Thread terminates
+        when all players have connected.
+        :return:
+        """
         n_conn = self.comms_master.n_connected
         self.update_connection_indicators(n_conn)
         while n_conn < self.comms_master.settings.n_players:
             if self.comms_master.n_connected > n_conn:
                 n_conn = self.comms_master.n_connected
                 self.update_connection_indicators(n_conn)
+            else:
+                time.sleep(0.1)  # release GIL
 
     def start_multiplayer_game(self):
         print("\nSTARTED NEW MULTIPLAYER GAME!")

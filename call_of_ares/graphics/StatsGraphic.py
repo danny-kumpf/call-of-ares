@@ -40,6 +40,9 @@ class StatsGraphic(LabeledBoxArray):
             border_w=bw,
             border_clr=self.children['array'][0].BOX_BKG_CLR
         )
+        rnd_num.add_hoverable_description(
+            "ROUND NUMBER\n\n"
+        )
         self.add(rnd_num, 0, 0, 'rnd')
 
         N_label = BoxWithText(
@@ -51,6 +54,12 @@ class StatsGraphic(LabeledBoxArray):
             border_w=bw,
             border_clr=gc.BLACK
         )
+        N_label.add_hoverable_description(
+            "NUMBER (ESTIMATED VICTORY POINTS)\n\n"
+            "This column shows the number of each item that this player has,"
+            " and how many VICTORY POINTS the items collectively are expected"
+            " to be worth"
+        )
         self.add(N_label, 1, 0)
 
         vp_icon = BoxWithText(
@@ -61,6 +70,11 @@ class StatsGraphic(LabeledBoxArray):
             text_clr=gc.BLACK,
             border_w=bw
         )
+        vp_icon.add_hoverable_description(
+            "VICTORY POINTS\n\n"
+            "The winner is the player with the most VICTORY POINTS at the end"
+            " of the game. The value shown here is the estimated total number"
+            " of VICTORY POINTS for this player")
         self.add(vp_icon, 0, 1)
 
         vp_stat = BoxWithText(
@@ -80,6 +94,17 @@ class StatsGraphic(LabeledBoxArray):
             text_sz=text_sz,
             text_clr=gc.BLACK,
             border_w=bw
+        )
+        crown_str = ("1st" if self.master.N_CROWNS_BEFORE_VT == 1
+                     else "2nd" if self.master.N_CROWNS_BEFORE_VT == 2
+                     else "3rd" if self.master.N_CROWNS_BEFORE_VT == 3
+                     else "%ith" % self.master.N_CROWNS_BEFORE_VT)
+        crown_icon.add_hoverable_description(
+            "CROWN\n\n"
+            "CROWNs are picked up from the board. Each CROWN is worth a"
+            " certain number of victory points, based on that CROWN's position"
+            " on the board. Each additional CROWN after your %s"
+            " also awards 1 VICTORY TOKEN." % crown_str
         )
         self.add(crown_icon, 0, 2)
 
@@ -101,6 +126,12 @@ class StatsGraphic(LabeledBoxArray):
             text_clr=gc.BLACK,
             border_w=bw
         )
+        maj_reaward.add_hoverable_description(
+            "MAJOR REWARDS\n\n"
+            "MAJOR REWARDS are worth 4 or 5 victory points. They are earned"
+            " by trading in 4 HIT TOKENS. Each MAJOR REWARD also awards the "
+            " player one VICTORY TOKEN."
+        )
         self.add(maj_reaward, 0, 3)
 
         maj_reaward_stat = BoxWithText(
@@ -120,6 +151,12 @@ class StatsGraphic(LabeledBoxArray):
             text_sz=text_sz,
             text_clr=gc.BLACK,
             border_w=bw
+        )
+        min_reward.add_hoverable_description(
+            "MINOR REWARDS\n\n"
+            "MINOR REWARDS are worth 2 or 3 victory points. They are awarded "
+            " for successful hits on enemy heroes (if a BLESSING is not taken"
+            " instead), and for picking up MINOR ALTARS."
         )
         self.add(min_reward, 0, 4)
 
@@ -141,6 +178,12 @@ class StatsGraphic(LabeledBoxArray):
             text_clr=gc.BLACK,
             border_w=bw
         )
+        stashed.add_hoverable_description(
+            "HIT TOKENS\n\n"
+            "HIT TOKENS are worth 1 victory point. They are awarded for each"
+            " successful hit on an enemy hero. When 4 HIT TOKENS have"
+            " accumulated, they are automatically traded in for a MAJOR REWARD"
+        )
         self.add(stashed, 0, 5)
 
         stashed_stat = BoxWithText(
@@ -161,6 +204,11 @@ class StatsGraphic(LabeledBoxArray):
             text_clr=gc.BLACK,
             border_w=bw
         )
+        death_tokens.add_hoverable_description(
+            "DEATH TOKENS\n\n"
+            "DEATH TOKENS are worth -2 points. One DEATH TOKEN is received each"
+            " time one of a player's heroes is killed."
+        )
         self.add(death_tokens, 0, 6)
 
         death_tokens_stat = BoxWithText(
@@ -180,6 +228,14 @@ class StatsGraphic(LabeledBoxArray):
             text_sz=text_sz,
             text_clr=gc.BLACK,
             border_w=bw
+        )
+        victory_tokens.add_hoverable_description(
+            "VICTORY TOKENS\n\n"
+            "VICTORY TOKENS are not worth any VICTORY POINTS; they are used to"
+            " end the game. If any player has at least %i victory tokens at the"
+            " start of a new round, the game ends. VICTORY TOKENS are awarded "
+            " for each MAJOR REWARD, and for each CROWN after your %s."
+            % (self.master.VICTORY_TOKENS_TO_END, crown_str)
         )
         self.add(victory_tokens, 0, 7)
 

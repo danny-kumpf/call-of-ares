@@ -53,6 +53,7 @@ from call_of_ares.server_client.CommsMaster import CommsMaster
 from call_of_ares.misc.Timer import Timer
 from call_of_ares.misc.GameLog import GameLog
 from call_of_ares.misc.Settings import Settings
+from call_of_ares.server_client.Message import Message
 import call_of_ares.graphics.graphics_constants as gc
 import random
 from datetime import datetime
@@ -705,3 +706,41 @@ class GameMaster:
 
     def clear_events(self):
         self.event_queue.clear()
+
+    def switch_only_minors(self):
+        """
+        In singleplayer, control the "Always take minors" checkbox for all
+        players. In Multiplayer, only controls this option for the player whose
+        client this is, and sends out a message to the server.
+        TODO: make it per player in SP too?
+        :return:
+        """
+        if self.mode == "SINGLEPLAYER":
+            for p in self.player_list:
+                p.only_minors = not p.only_minors
+            message_str = "%s|%s" % ("all", self.round)
+        else:
+            my_player = self.player_list[self.player_number - 1]
+            my_player.only_minors = not my_player.only_minors
+            message_str = "%s|%s" % (my_player.NAME, self.round)
+            self.comms_master.send_only_minors_update(message_str)
+        self.game_log.append_input(
+            Message("MINORS_CHECKBOX", message_str).serialize())
+
+    def playback_switch_only_minors(self, message):
+        """
+        Switch the only_minors checkbox in playback mode, given the message
+        from the input log.
+        :param message:
+        :return:
+        """
+        if self.mode == "MULTIPLAYER":
+            player_name = message.content.split("|")[0]
+            player = self.players[player_name]
+            player.only_minors = not player.only_minors
+            if player is self.player_list[self.player_number - 1]:
+                self.grm.board.checkbox.checkbox.switch_state()
+        else:
+            for p in self.player_list:
+                p.only_minors = not p.only_minors
+            self.grm.board.checkbox.checkbox.switch_state()
