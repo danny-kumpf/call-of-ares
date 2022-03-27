@@ -101,26 +101,6 @@ class CommsMaster:
 
         return self.mode
 
-    # def wait_for_players(self):
-    #     """
-    #     Wait for the GAME START signal from the server. Handle all messages that
-    #     come in while we wait.
-    #     :return:
-    #     """
-    #     message = Message()
-    #     while message.type != "GAME_START":
-    #         message = self.receive_message()
-    #         self.handle_message(message)
-    #         # is_name_msg = self.parse_and_update_player_names(message)
-    #         # if is_name_msg:
-    #         #     continue
-    #         #
-    #         # is_n_conn_msg = self.parse_and_update_n_connected(message)
-    #         # if is_n_conn_msg:
-    #         #     continue
-    #         #
-    #         # is_player_num_msg = self.parse_and_update_player_number(message)
-
     def listen(self):
         """
         Start an infinite loop that listens to the server and parses messages.
@@ -144,7 +124,7 @@ class CommsMaster:
     def handle_game_input(self, msg):
         tokens = msg.content.split("|")
         sending_player = tokens[0]
-        print("my name: %s, sending player: %s" % (self.player_name, sending_player))
+        #print("my name: %s, sending player: %s" % (self.player_name, sending_player))
         if sending_player != self.player_name:
             self.game_input_queue.append(tokens[2])
 
@@ -154,10 +134,12 @@ class CommsMaster:
         as long as we were not the one who sent it (if we were, then our
         only_minors has already been handled locally)
         """
-        sending_player = msg.content
-        if sending_player != self.player_name:
-            player = self.master.players[msg.content]
+        tokens = msg.content.split("|")
+        sending_player_name = tokens[0]
+        if sending_player_name != self.player_name:
+            player = self.master.players[sending_player_name]
             player.only_minors = not player.only_minors
+            self.master.game_log.append_input(msg.serialize())
 
     def handle_start_game(self, msg):
         self.got_start_signal = True
@@ -233,10 +215,12 @@ class CommsMaster:
         self.player_number = int(split_msg[0])
         self.n_connected = int(split_msg[1])
         self.is_re_connecting = (split_msg[2] == 'True')
-        self.is_loading = (split_msg[3] == 'True')  # DOESNT WORK
-        self.game_log.set_from_string(split_msg[4])
+        self.is_loading = (split_msg[3] == 'True')
+        self.game_log.set_from_string("|".join(split_msg[4:]))  # TODO hacky
         self.settings = self.game_log.settings
         self.is_playback = len(self.game_log.flat_inputs) > 0
+        if self.is_re_connecting or self.is_loading:
+            self.player_name = self.settings.player_names[self.player_number - 1]
 
     def set_up_ConnectionResetError(self):
         """
@@ -285,5 +269,5 @@ class CommsMaster:
         except:
             return False
 
-    def send_only_minors_update(self, player_name):
-        self.send_message(Message("MINORS_CHECKBOX", player_name))
+    def send_only_minors_update(self, player_and_round):
+        self.send_message(Message("MINORS_CHECKBOX", player_and_round))
