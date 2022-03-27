@@ -58,6 +58,11 @@ class BoardGraphic(Graphical):
             self.size[1] - self.BORDER_WIDTH - checkbox_sz[1] - 5,
             checkbox_sz[0],
             checkbox_sz[1])
+        self.checkbox.add_hoverable_description(
+            "If this box is green, you will not be prompted to choose a reward"
+            " after a successful hit. You will automatically be given a MINOR"
+            " REWARD."
+        )
         self.add_child('checkbox', self.checkbox, self.checkbox_rect)
         self.BASE_IMAGE.blit(self.checkbox.image, self.checkbox_rect)
 

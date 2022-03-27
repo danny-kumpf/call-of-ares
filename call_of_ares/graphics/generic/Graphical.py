@@ -213,3 +213,10 @@ class Graphical:
         x = (outer_size[0] - inner_size[0])/2
         y = (outer_size[1] - inner_size[1])/2
         return x, y
+
+    def add_hoverable_description(self, description):
+        """
+        Set the get_description function to return the given string description.
+        The get_description member is what defines a hoverable item.
+        """
+        self.get_description = lambda : description

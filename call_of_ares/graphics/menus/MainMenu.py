@@ -76,6 +76,3 @@ class MainMenu(BoxWithImage):
         self.add_child('join_mp', join_mp, join_mp_rect)
 
         self.redraw()
-
-    def print_nonsense(self):
-        print("nonsense")
