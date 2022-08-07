@@ -1,4 +1,5 @@
 import random
+import copy
 from call_of_ares.misc.Reward import Reward
 from call_of_ares.dice.WhiteDie import WhiteDie
 from call_of_ares.dice.BlueDie import BlueDie
@@ -271,6 +272,21 @@ class Player:
                 just_drawn.append(die)
         self.ui.display_dice_draw(self, just_drawn)
         return just_drawn
+
+    def draw_starting_dice(self):
+        """
+        Specific function to draw hardcoded starting dice
+        """
+        self.refresh_bag()
+        to_draw = copy.copy(self.master.starting_dice[self.index])
+        while len(to_draw) > 0:
+            die = next((d for d in self.dice_bag if d.NAME in to_draw), None)
+            if die is not None:
+                self.move_die_to(die, 'READY')
+                to_draw.remove(die.NAME)
+            else:
+                print("AAAAAAAH")
+                break
 
     def enter_purchase_phase(self):
         # Use any spend blessings automatically. Dont iterate through

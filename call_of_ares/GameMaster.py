@@ -49,6 +49,7 @@ from call_of_ares.heroes.Egyptian import Egyptian
 from call_of_ares.heroes.Samurai import Samurai
 from call_of_ares.heroes.Centurion import Centurion
 from call_of_ares.heroes.Mongol import Mongol
+from call_of_ares.tokens.MovementToken import MovementToken
 from call_of_ares.server_client.CommsMaster import CommsMaster
 from call_of_ares.misc.Timer import Timer
 from call_of_ares.misc.GameLog import GameLog
@@ -259,6 +260,13 @@ class GameMaster:
         # during prompts. ui.begin_prompt clears it.
         self.event_queue = deque()
 
+        self.starting_dice = [
+            ["BLUE", "WHITE", "WHITE", "WHITE"],
+            ["BLUE", "RED", "WHITE", "WHITE"],
+            ["BLUE", "RED", "WHITE", "WHITE"],
+            ["BLUE", "RED", "WHITE", "WHITE"]
+        ]
+
     def set_settings_and_game_log(self, settings, log_to_load):
         """
         Use the input arguments, and maybe the comms master, to set
@@ -362,7 +370,14 @@ class GameMaster:
 
             # Have every player draw their first set of dice
             for player in self.player_list:
-                player.draw_dice(4)
+                #player.draw_dice(4)
+                player.draw_starting_dice()
+
+                # Give player 1 some bonuses
+                if player == self.player_list[0]:
+                    player.money += 2
+                    player.add_token(MovementToken, 1)
+                    self.grm.update_money(0)
 
             # Get the first player
             self.player_idx = self.settings.n_players - 1  # so that it wraps around
