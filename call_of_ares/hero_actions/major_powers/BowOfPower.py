@@ -15,7 +15,8 @@ class BowOfPower(MajorPower):
         range_str = '/'.join(['-'.join([str(r) for r in rng]) for rng in self.range])
         return ('(%s) %s\n'
                 ' Roll: %s\n'
-                'Range: %s \n       (NLR, LOS)\n'
+                'Range: %s \n'
+                '       (NLR)\n'
                 '\n'
                 'Up to four times, perform an ATTACK.'
                 % (self.hero.NAME, self.NAME, required_str, range_str))
@@ -27,7 +28,7 @@ class BowOfPower(MajorPower):
                              self.range[i],
                              self.hero.attack.target_validity,
                              linear=False,
-                             los=True,
+                             los=False,
                              wrap=False)
 
     def _use(self, die):

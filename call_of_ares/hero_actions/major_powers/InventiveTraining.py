@@ -17,7 +17,7 @@ class InventiveTraining(MajorPower):
                 'Used this turn: %i\n'
                 '\n'
                 'Draw %i dice, and then move one of them to your SPENT pool.'
-                ' You may use this power up to twice per turn.'
+                ' You may not use this power more than twice per turn.'
                 % (self.hero.NAME, self.NAME, self.required_roll,
                    self.uses_this_turn, self.N_DICE))
 

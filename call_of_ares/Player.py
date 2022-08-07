@@ -138,33 +138,28 @@ class Player:
         # from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
         # from call_of_ares.artifacts.SprintOneHero import SprintOneHero
         # from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellowGreenPink
+        # from call_of_ares.blessings.DiceModifiersWithChoices import ModifyWhiteRedOrBlue
         # from call_of_ares.altars.UpgradeAltar import UpgradeAltar
         # from call_of_ares.altars.HealAltar import HealAltar
         # from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
-        # altr = UpgradeAltar(self.master, None)
-        # altr.set_player(self)
-        # self.altars.append(altr)
-        # afct = SprintOneHero(self.master)
-        # afct.set_player(self)
-        # self.artifacts.append(afct)
-        # for i in range(10):
-        #     self.artifacts.append(afct)
-        # # blsg = ModifyYellowGreenPink(self.master)
-        # # blsg.set_player(self)
-        # # self.blessings.append(blsg)
-        # # blsg = ModifyYellowGreenPink(self.master)
-        # # blsg.set_player(self)
-        # # self.blessings.append(blsg)
-        # # self.blessings.append(blsg)
-        # # self.blessings.append(blsg)
-        # # self.blessings.append(blsg)
-        # # self.blessings.append(blsg)
-        # # self.blessings.append(blsg)
         #
-        # self.add_token(MovementToken, 9)
-        # self.add_token(DieRollPlusOneToken, 9)
-        # self.add_token(CycleDieToken, 9)
-        # self.add_token(RerollToken, 9)
+        # self.add_altar(UpgradeAltar(self.master, None))
+        # for i in range(5):
+        #     self.add_artifact(SprintOneHero(self.master))
+        #
+        # self.add_blessing(ModifyYellowGreenPink(self.master), testing=True)
+        # self.add_blessing(ModifyYellowGreenPink(self.master), testing=True)
+        # self.add_blessing(ModifyYellowGreenPink(self.master), testing=True)
+        # self.add_blessing(ModifyYellowGreenPink(self.master), testing=True)
+        # self.add_blessing(ModifyWhiteRedOrBlue(self.master), testing=True)
+        # self.add_blessing(ModifyWhiteRedOrBlue(self.master), testing=True)
+        # self.add_blessing(ModifyWhiteRedOrBlue(self.master), testing=True)
+        # self.add_blessing(ModifyWhiteRedOrBlue(self.master), testing=True)
+        #
+        # self.add_token(MovementToken, 99)
+        # self.add_token(DieRollPlusOneToken, 99)
+        # self.add_token(CycleDieToken, 99)
+        # self.add_token(RerollToken, 99)
         #
         # # from call_of_ares.dice.YellowDie import YellowDie
         # from call_of_ares.dice.GreenDie import GreenDie
@@ -178,7 +173,7 @@ class Player:
         # #
         # # #self.victory_tokens = 5
         # # #self.successful_hits = 3
-        # # # ----------------------------------------------------------------------
+        # # ----------------------------------------------------------------------
 
     def get_actions(self):
         """
@@ -377,13 +372,14 @@ class Player:
         self.remove_die(rmv_die)
         self.add_die(die_to_add, loc)
 
-    def add_blessing(self, blessing):
+    def add_blessing(self, blessing, testing=False):
         blessing.set_player(self)
         self.blessings.append(blessing)
-        self.master.available_blessings.remove(blessing)  # messy
-        self.master.grm.remove_available_blessing(blessing)
         self.ui.display_add_blessing(self, blessing)
-        self.master.refresh_blessings()
+        if not testing:
+            self.master.available_blessings.remove(blessing)  # messy
+            self.master.grm.remove_available_blessing(blessing)
+            self.master.refresh_blessings()
 
     def add_minor_reward(self, reward):
         if not self.master.items_are_hidden_for(self):

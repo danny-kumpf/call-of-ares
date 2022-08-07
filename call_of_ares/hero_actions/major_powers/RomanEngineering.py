@@ -10,13 +10,16 @@ class RomanEngineering(MajorPower):
         self.NAME = 'ROMAN ENGINEERING'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.choices = []
+        self.uses_this_turn = 0
+        self.MAX_USES_PER_TURN = 2
 
     def get_description(self):
         return ('(%s) %s\n'
+                'Used this turn: %i\n'
                 '\n'
                 'Subtract 2 from the die roll. Up to that many times, upgrade'
-                ' any non-YELLOW die.'
-                % (self.hero.NAME, self.NAME))
+                ' any die. You may not use this power more than twice per turn.'
+                % (self.hero.NAME, self.NAME, self.uses_this_turn))
 
     def _use(self, die):
         roll, unused = die.perform_roll(self.roll_type, allow_fail=False)
@@ -72,6 +75,12 @@ class RomanEngineering(MajorPower):
             else:
                 break
 
+        # only consider it a usage if we upgraded at least one die
+        if result > 0:
+            self.uses_this_turn += 1
+            if self.uses_this_turn >= self.MAX_USES_PER_TURN:
+                self.is_restricted = True
+
         # We have to do this here, since the new die is NOT within its use()
         # method, and therefore will not be naturally consumed
         if consume_after is not None:
@@ -100,7 +109,7 @@ class RomanEngineering(MajorPower):
         """
         # ug_actions = self.get_ug_actions(die)  # this is empty for pinks
         # return False in [a.is_restricted for a in ug_actions]
-        return die.NAME not in ['YELLOW', 'PINK']
+        return die.NAME not in ['PINK']
 
     def create_choices(self, upgrade_actions):
         choices = []
