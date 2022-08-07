@@ -254,12 +254,7 @@ class CommsMaster:
         return is_player_name_msg
 
     def parse_and_update_n_connected(self, msg):
-        tokens = msg.content.split()
-        is_n_conn_msg = (len(tokens) > 0 and tokens[0] == "N")
-        if is_n_conn_msg:
-            print("[SERVER]: %s" % msg.serialize())
-            self.n_connected = int(tokens[-1])
-        return is_n_conn_msg
+        self.n_connected = int(msg.content)
 
     def parse_and_update_player_number(self, msg):
         try:
