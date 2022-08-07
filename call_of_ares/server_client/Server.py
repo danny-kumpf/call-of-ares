@@ -183,15 +183,15 @@ class Server:
 
     def handle_minors_checkbox(self, message):
         """
-        Just forward the message to all clients to inform them that one of the
+        Forward the message to all clients to inform them that one of the
         players has checked their "Always take MINOR rewards" box. Also append
         to the game log.
         """
         tokens = message.content.split("|")
         name = tokens[0]
         rnd = int(tokens[1])
-        self.game_log.set_player(name)
-        self.game_log.set_round(rnd)
+        self.game_log.set_player(name) # WRONG
+        self.game_log.set_round(rnd)   # WRONG
         self.game_log.append_input(message.serialize())
         self.save_game_log()
         self.send_all(message)

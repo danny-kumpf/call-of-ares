@@ -87,6 +87,37 @@ class AnyDieAsSearch(TransmuterBlessing):
         return ['SEARCH_ARTIFACT', 'SEARCH_CROWN']
 
 
+# TODO
+class AnyDieAsMinorOrAltar(TransmuterBlessing):
+    def __init__(self, player):
+        super().__init__(player)
+        self.text = self.get_text()
+        self.link_graphic('blessing_any_die_as_minor.png')
+        self.COST = 2
+
+    def get_valid_dice(self):
+        return None  # any die
+
+    def get_valid_roll_types(self):
+        return ['MINOR_POWER', 'SEARCH_ALTAR']
+
+
+# TODO
+class AnyDieAsAnyAction(TransmuterBlessing):
+    def __init__(self, player):
+        super().__init__(player)
+        self.text = self.get_text()
+        self.link_graphic('blessing_any_die_as_any_action.png')
+        self.COST = 5
+
+    def get_valid_dice(self):
+        return None  # any die
+
+    def get_valid_roll_types(self):
+        return ['MOVE', 'ATTACK', 'SEARCH_ARTIFACT', 'SEARCH_CROWN',
+                'MINOR_POWER', 'SEARCH_ALTAR', 'MAJOR_POWER']
+
+
 class AnyDieAsAttackOrSearch(TransmuterBlessing):
     def __init__(self, player):
         super().__init__(player)
