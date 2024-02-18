@@ -53,6 +53,10 @@ class LeftPanelGraphic(OutlinedBox):
                                     box_clr=gc.LIGHT_PLAYER_COLORS[player_idx],
                                     border_w=self.CONTAINER_BW,
                                     border_clr=gc.BLACK)
+        ready.add_hoverable_description(
+            "READY POOL\n\n"
+            "The READY POOL contains dice that are available to use this turn."
+        )
         self.add_child('ready', ready, ready_rect)
 
         used_rect = pygame.Rect(self.DICE_X+1*(self.DICE_W + self.DICE_GAP),
@@ -68,6 +72,12 @@ class LeftPanelGraphic(OutlinedBox):
                                    box_clr=gc.LIGHT_PLAYER_COLORS[player_idx],
                                    border_w=self.CONTAINER_BW,
                                    border_clr=gc.BLACK)
+        used.add_hoverable_description(
+            "USED POOL\n\n"
+            "The USED POOL contains dice that have been used this turn."
+            " These dice will be moved into the SPENT POOL at the end of the"
+            " turn."
+        )
         self.add_child('used', used, used_rect)
 
         spent_rect = pygame.Rect(self.DICE_X+2*(self.DICE_W + self.DICE_GAP),
@@ -83,6 +93,12 @@ class LeftPanelGraphic(OutlinedBox):
                                     box_clr=gc.LIGHT_PLAYER_COLORS[player_idx],
                                     border_w=self.CONTAINER_BW,
                                     border_clr=gc.BLACK)
+        spent.add_hoverable_description(
+            "SPENT POOL\n\n"
+            "The SPENT POOL contains dice that have been used on previous"
+            " turns. These dice will be shuffled back into the bag when the"
+            " player tries to draw from an empty bag."
+        )
         self.add_child('spent', spent, spent_rect)
 
         bag_rect = pygame.Rect(self.DICE_X+3*(self.DICE_W + self.DICE_GAP),
@@ -98,6 +114,11 @@ class LeftPanelGraphic(OutlinedBox):
                                   box_clr=gc.LIGHT_PLAYER_COLORS[player_idx],
                                   border_w=self.CONTAINER_BW,
                                   border_clr=gc.BLACK)
+        bag.add_hoverable_description(
+            "DICE BAG\n\n"
+            "Each time the player draws a die, one die is selected at random"
+            " from the DICE BAG and placed into the player's READY POOL."
+        )
         self.add_child('bag', bag, bag_rect)
 
         # Set up the consumables containers
@@ -111,6 +132,10 @@ class LeftPanelGraphic(OutlinedBox):
                                           box_clr=gc.LIGHT_PLAYER_COLORS[player_idx],
                                           border_w=self.CONTAINER_BW,
                                           border_clr=gc.BLACK)
+        consumables.add_hoverable_description(
+            "CONSUMABLES\n\n"
+            "Each CONSUMABLE is a one-time-use item."
+        )
         self.add_child('consumables', consumables, consumables_rect)
 
         tokens_rect = pygame.Rect(self.DICE_X, 357, 350, 110)
@@ -123,6 +148,11 @@ class LeftPanelGraphic(OutlinedBox):
                                  box_clr=gc.LIGHT_PLAYER_COLORS[player_idx],
                                  border_w=self.CONTAINER_BW,
                                  border_clr=gc.BLACK)
+        tokens.add_hoverable_description(
+            "TOKENS\n\n"
+            "Each TOKEN is a one-time-use item. Players may store any number of"
+            " each TOKEN type."
+        )
         self.add_child('tokens', tokens, tokens_rect)
 
         blessings_rect = pygame.Rect(self.BORDER_WIDTH+self.GAP, 480, 370, 110)
@@ -135,6 +165,10 @@ class LeftPanelGraphic(OutlinedBox):
                                         box_clr=gc.LIGHT_PLAYER_COLORS[player_idx],
                                         border_w=self.CONTAINER_BW,
                                         border_clr=gc.BLACK)
+        blessings.add_hoverable_description(
+            "BLESSINGS\n\n"
+            "Each BLESSING may be used once per turn."
+        )
         self.add_child('blessings', blessings, blessings_rect)
 
         misc_top = blessings_rect[1] + blessings_rect[3] + self.GAP
@@ -210,6 +244,12 @@ class LeftPanelGraphic(OutlinedBox):
                                       color=(150, 150, 150),
                                       border_w=self.CONTAINER_BW,
                                       border_clr=(0, 0, 0))
+        blessing_store.add_hoverable_description(
+            "AVAILABLE BLESSINGS\n\n"
+            "These BLESSINGS are available for any player to take as a reward"
+            " for a successful hit. BLESSINGS will be refreshed from the"
+            " BLESSING deck when they are taken."
+        )
         self.add_child('blessing_store', blessing_store, blessing_store_rect)
 
         self.hero_cards = []

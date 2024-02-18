@@ -14,7 +14,7 @@ class PurchaseDice(Action):
         super().__init__(player)
         self.NAME = 'ENTER_PURCHASE_PHASE'
         self.PHASE = 'PLAYER_ACTION'
-        self.text = 'Purchase Dice (ends turn)'
+        self.text = 'Purchase Dice (ends action phase)'
         self.link_graphic()
         self.allow_cancel = True
 

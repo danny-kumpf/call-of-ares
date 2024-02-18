@@ -587,9 +587,9 @@ class UserInterface:
 
     def prompt_confirm_permanent_effect(self, action):
         self.master.grm.play_cancel()
-        info_str = 'This action has permanent consequences and requires confirmation'
+        info_str = ''
         header_str = 'Your choices'
-        prompt_str = 'Proceed with %s?' % action.text
+        prompt_str = 'Confirm %s?' % action.text
         print('\n%s' % info_str)
         print('    0: No, bring me back to the previous selection\n'
               '      (any other selection defaults to "No")')

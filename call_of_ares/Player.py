@@ -21,6 +21,7 @@ from call_of_ares.misc.DicePurchasing import RedIntoYellow
 from call_of_ares.misc.DicePurchasing import YellowIntoGreen
 from call_of_ares.misc.DicePurchasing import GreenIntoPink
 from call_of_ares.blessings.GainMoney import GainMoney
+from call_of_ares.blessings.TransmuterBlessing import AnyDieAsMove
 from call_of_ares.misc.BackAction import BackAction
 from call_of_ares.misc.PopUpAction import PopUpAction
 from call_of_ares.misc.TargetingInfo import TargetingInfo
@@ -104,6 +105,7 @@ class Player:
         self.artifacts = []
         self.used_artifacts = []
         self.blessings = []
+        self.add_blessing(AnyDieAsMove(self.master))
         self.used_blessings = []
 
         self.altars = []
@@ -129,7 +131,6 @@ class Player:
         # Player bools
         self.is_turn = False
         self.blessing_this_turn = False
-        self.used_wild_move = False
         self.in_purchase_phase = False
         self.only_minors = False
 
@@ -364,10 +365,7 @@ class Player:
     def add_blessing(self, blessing):
         blessing.set_player(self)
         self.blessings.append(blessing)
-        self.master.available_blessings.remove(blessing)  # messy
-        self.master.grm.remove_available_blessing(blessing)
         self.ui.display_add_blessing(self, blessing)
-        self.master.refresh_blessings()
 
     def add_minor_reward(self, reward):
         if not self.master.items_are_hidden_for(self):
@@ -448,9 +446,9 @@ class Player:
             if isinstance(reward, Reward):
                 self.add_minor_reward(reward)
             else:
-                # NOTE: Adding one blessing per turn restrictino for now.
+                # NOTE: Adding one blessing per turn restriction for now.
                 self.blessing_this_turn = True
-                self.add_blessing(reward)
+                self.master.draw_blessing_from_supply(self, reward)
 
     def add_successful_hit(self):
         self.successful_hits += 1
@@ -523,7 +521,6 @@ class Player:
             fn()
 
         # Reset turn-based info
-        self.used_wild_move = False
         self.is_turn = True
         self.blessing_this_turn = False
 

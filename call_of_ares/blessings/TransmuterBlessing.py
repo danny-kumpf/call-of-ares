@@ -61,6 +61,19 @@ class TransmuterBlessing(Blessing):
         pass
 
 
+class AnyDieAsMove(TransmuterBlessing):
+    def __init__(self, player):
+        super().__init__(player)
+        self.text = self.get_text()
+        self.link_graphic('blessing_any_die_as_move.png')
+
+    def get_valid_dice(self):
+        return None  # any die
+
+    def get_valid_roll_types(self):
+        return ['MOVE']
+
+
 class AnyDieAsAttack(TransmuterBlessing):
     def __init__(self, player):
         super().__init__(player)
@@ -133,7 +146,7 @@ class YellowAsWild(TransmuterBlessing):
         super().__init__(player)
         self.text = self.get_text()
         self.link_graphic('blessing_yellow_as_wild.png')
-        self.COST = 4
+        self.COST = 3
 
     def get_valid_dice(self):
         return ['YELLOW']

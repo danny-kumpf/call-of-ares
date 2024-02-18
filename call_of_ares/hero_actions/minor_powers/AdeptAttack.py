@@ -18,9 +18,9 @@ class AdeptAttack(MinorPower):
                 ' Roll: %i\n'
                 'Range: 1 (NLR, LoS)\n'
                 '\n'
-                'ATTACK an enemy hero within range. Then, gain 2 DIE ROLL PLUS'
-                ' ONE Tokens. You may use this ability when there are no heroes'
-                ' within range.'
+                'ATTACK an enemy hero. Then, regardless of the result, gain 2'
+                ' DIE ROLL PLUS ONE Tokens. You may use this ability when there'
+                ' are no heroes  within range.'
                 % (self.hero.NAME, self.NAME, self.required_roll))
 
     def get_target_info(self):
