@@ -25,12 +25,6 @@ class Move(DiceAction):
         :return:
         """
         if die is not None:
-            if die.NAME != 'WHITE':
-                validated_input = self.ui.prompt_confirm_permanent_effect(self)
-                if validated_input != 1:
-                    # User cancelled
-                    return -1
-
             roll, success = die.perform_roll(self.roll_type)
             max_move = self.hero.MOVES[min(roll, 6) - 1]
             if success == 0:
