@@ -168,9 +168,9 @@ class Player:
         #
         # # from call_of_ares.dice.YellowDie import YellowDie
         # from call_of_ares.dice.GreenDie import GreenDie
-        from call_of_ares.dice.PinkDie import PinkDie
-        for i in range(6):
-            self.add_die(PinkDie(self.master))
+        # from call_of_ares.dice.PinkDie import PinkDie
+        # for i in range(6):
+        #     self.add_die(PinkDie(self.master))
         # # # for i in range(4):
         # # #     self.add_die(BlueDie(self.master))
         # # for i in range(6):

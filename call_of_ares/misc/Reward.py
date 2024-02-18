@@ -16,6 +16,3 @@ class Reward:
         elif self.type == 'MAJOR':
             self.points = 4 + amount
         self.is_hidden = True
-
-    def get_description(self):
-        return f"Take a {self.type} reward"
