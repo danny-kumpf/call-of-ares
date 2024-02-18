@@ -9,7 +9,7 @@ class HolySmite(MajorPower):
         self.NAME = 'HOLY SMITE'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.N_ATTACKS = 3
-        self.BLESSING_LIMIT = 7
+        self.BLESSING_LIMIT = 8
 
     def get_description(self):
         n_blessings = (0 if self.player is None
@@ -37,7 +37,7 @@ class HolySmite(MajorPower):
 
     def _use(self, die):
         """
-        Range 1 triple attack. If you have >=7 blessings, you may flip over
+        Range 1 triple attack. If you have >=8 blessings, you may flip over
         unused blessings in between attacks to move one space each.
         :param die:
         :return:

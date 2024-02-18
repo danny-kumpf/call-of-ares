@@ -1,6 +1,7 @@
 from call_of_ares.UserInterface import UserInterface
 from call_of_ares.Player import Player
 from call_of_ares.Board import Board
+from call_of_ares.abstract.Blessing import Blessing
 from call_of_ares.artifacts.GainMixedTokens import PlusOneAndMovement
 from call_of_ares.artifacts.GainMixedTokens import PlusOneAndCycle
 from call_of_ares.artifacts.GainMixedTokens import RerollAndMovement
@@ -542,6 +543,12 @@ class GameMaster:
             self.refresh_blessings()
             self.blessing_deck.append(blessing)
 
+    def draw_blessing_from_supply(self, player, blessing):
+        player.add_blessing(blessing)
+        self.available_blessings.remove(blessing)
+        self.grm.remove_available_blessing(blessing)
+        self.refresh_blessings()
+
     def get_action(self, player, validity_fn, cancel_effect=None, actions=None):
         """
         When an action needs the user to select another action to use, call this
@@ -631,8 +638,25 @@ class GameMaster:
     def action_validity(self, action):
         return (action.PHASE == 'PLAYER_ACTION'
                 and not action.is_restricted
-                and (not hasattr(action, 'get_cost')
-                     or action.get_cost() <= self.active_player.money))
+                and self.check_cost(action, self.active_player))
+
+    def check_cost(self, action, player):
+        """
+        Return true if the player can use this action, given its cost
+        :param action:
+        :return:
+        """
+        if not hasattr(action, 'get_cost'):
+            return True
+
+        if action.get_cost() <= player.money:
+            return True
+
+        # Here, the action has a cost and the cost is too high
+        if issubclass(type(action), Blessing):
+            return True  # allow debt for blessings
+
+        return False
 
     def transform_actions(self, action_list):
         """

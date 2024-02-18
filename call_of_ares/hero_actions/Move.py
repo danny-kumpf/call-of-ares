@@ -25,12 +25,6 @@ class Move(DiceAction):
         :return:
         """
         if die is not None:
-            if die.NAME != 'WHITE':
-                validated_input = self.ui.prompt_confirm_permanent_effect(self)
-                if validated_input != 1:
-                    # User cancelled
-                    return -1
-
             roll, success = die.perform_roll(self.roll_type)
             max_move = self.hero.MOVES[min(roll, 6) - 1]
             if success == 0:
@@ -57,12 +51,6 @@ class Move(DiceAction):
             self.master.board.remove(origin, self.hero)
             self.master.board.add(destination, self.hero)
             self.ui.display_move(self.hero, origin, destination)
-            if (  # TODO: This logic is subject to future bugs.
-                die is not None
-                and self.roll_type not in die.BASE_VALID_ROLL_TYPES
-                and self.roll_type in die.get_valid_roll_types()
-            ):
-                self.player.used_wild_move = True
             result = 1
         return result
 

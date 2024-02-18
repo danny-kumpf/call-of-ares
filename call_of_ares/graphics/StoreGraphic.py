@@ -28,7 +28,7 @@ class StoreGraphic(Graphical):
                                   self.HEADER_TEXT_SZ+5+2*self.BORDER_WIDTH)
         header = BoxWithText(size=header_rect[2:],
                              color=STORE_HEADER_CLR,
-                             text='STORE (ENDS TURN)',
+                             text='STORE (ENDS ACTION PHASE)',
                              text_sz=self.HEADER_TEXT_SZ,
                              text_clr=gc.WHITE,
                              border_w=self.BORDER_WIDTH)
