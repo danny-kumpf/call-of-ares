@@ -44,7 +44,7 @@ class BlessingAndArtifactAltar(Altar):
             if validated_input is None:  # turn timed out
                 validated_input = 0
             blessing = self.master.available_blessings[validated_input]
-            self.player.add_blessing(blessing)
+            self.master.draw_blessing_from_supply(self.player, blessing)
 
             self.consume()
 

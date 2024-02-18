@@ -61,6 +61,19 @@ class TransmuterBlessing(Blessing):
         pass
 
 
+class AnyDieAsMove(TransmuterBlessing):
+    def __init__(self, player):
+        super().__init__(player)
+        self.text = self.get_text()
+        self.link_graphic('blessing_any_die_as_move.png')
+
+    def get_valid_dice(self):
+        return None  # any die
+
+    def get_valid_roll_types(self):
+        return ['MOVE']
+
+
 class AnyDieAsAttack(TransmuterBlessing):
     def __init__(self, player):
         super().__init__(player)

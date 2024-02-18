@@ -57,12 +57,6 @@ class Move(DiceAction):
             self.master.board.remove(origin, self.hero)
             self.master.board.add(destination, self.hero)
             self.ui.display_move(self.hero, origin, destination)
-            if (  # TODO: This logic is subject to future bugs.
-                die is not None
-                and self.roll_type not in die.BASE_VALID_ROLL_TYPES
-                and self.roll_type in die.get_valid_roll_types()
-            ):
-                self.player.used_wild_move = True
             result = 1
         return result
 

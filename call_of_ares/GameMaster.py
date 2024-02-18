@@ -542,6 +542,12 @@ class GameMaster:
             self.refresh_blessings()
             self.blessing_deck.append(blessing)
 
+    def draw_blessing_from_supply(self, player, blessing):
+        player.add_blessing(blessing)
+        self.available_blessings.remove(blessing)
+        self.grm.remove_available_blessing(blessing)
+        self.refresh_blessings()
+
     def get_action(self, player, validity_fn, cancel_effect=None, actions=None):
         """
         When an action needs the user to select another action to use, call this
