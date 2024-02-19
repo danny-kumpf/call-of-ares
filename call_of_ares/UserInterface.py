@@ -274,7 +274,7 @@ class UserInterface:
         if header_str is not None and prompt_str is not None:
             self.master.grm.update_info_box(header_str, prompt_str, info)
 
-        self.active_prompt_list = copy.copy(prompt_list)
+        self.active_prompt_list = list(copy.copy(prompt_list))
         for item in self.active_prompt_list:
             if isinstance(item, PopUpAction):
                 self.master.grm.add_misc_action(item)
