@@ -5,7 +5,7 @@ from call_of_ares.misc.TargetingInfo import TargetingInfo
 class HolySmite(MajorPower):
     def __init__(self, hero):
         super().__init__(hero)
-        self.required_roll = 4
+        self.required_roll = [3, 3, 4]
         self.NAME = 'HOLY SMITE'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.N_ATTACKS = 3
@@ -23,8 +23,8 @@ class HolySmite(MajorPower):
                 'Three times, perform an ATTACK. If you have %i or more'
                 ' BLESSINGS, then: Before each attack, you may use any'
                 ' of your BLESSINGS to move the %s one tile each.'
-                % (self.hero.NAME, self.NAME, self.required_roll,
-                   self.required_roll, self.required_roll, n_blessings,
+                % (self.hero.NAME, self.NAME, self.required_roll[0],
+                   self.required_roll[1], self.required_roll[2], n_blessings,
                    self.BLESSING_LIMIT, self.BLESSING_LIMIT, self.hero.NAME))
 
     def get_target_info(self):
@@ -59,7 +59,7 @@ class HolySmite(MajorPower):
             target_info = self.get_target_info()
             this_res = self.hero.attack.use(die,
                                             target_info=target_info,
-                                            required_roll=self.required_roll,
+                                            required_roll=self.required_roll[i],
                                             roll_type=self.roll_type,
                                             cancel_effect=cancel_effect)
             if this_res >= 0:

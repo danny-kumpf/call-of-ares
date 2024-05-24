@@ -15,7 +15,7 @@ class StandUnited(MinorPower):
                 'Range: 1 (LoS)\n'
                 '\n'
                 'ATTACK an enemy hero. Then, regardless of the result, select'
-                ' an adjacent allied hero and use this die for that  hero\'s'
+                ' an adjacent allied hero and use this die for that hero\'s'
                 ' minor power'
                 % (self.hero.NAME, self.NAME, self.required_roll))
 
