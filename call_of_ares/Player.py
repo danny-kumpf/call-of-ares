@@ -134,51 +134,51 @@ class Player:
         self.in_purchase_phase = False
         self.only_minors = False
 
-        # # ----------------------------- TESTING --------------------------------
-        # from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
-        # from call_of_ares.artifacts.SprintOneHero import SprintOneHero
-        # from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellowGreenPink
-        # from call_of_ares.altars.UpgradeAltar import UpgradeAltar
-        # from call_of_ares.altars.HealAltar import HealAltar
-        # from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
-        # altr = UpgradeAltar(self.master, None)
-        # altr.set_player(self)
-        # self.altars.append(altr)
-        # afct = SprintOneHero(self.master)
-        # afct.set_player(self)
-        # self.artifacts.append(afct)
-        # for i in range(10):
-        #     self.artifacts.append(afct)
-        # # blsg = ModifyYellowGreenPink(self.master)
-        # # blsg.set_player(self)
-        # # self.blessings.append(blsg)
-        # # blsg = ModifyYellowGreenPink(self.master)
-        # # blsg.set_player(self)
-        # # self.blessings.append(blsg)
-        # # self.blessings.append(blsg)
-        # # self.blessings.append(blsg)
-        # # self.blessings.append(blsg)
-        # # self.blessings.append(blsg)
-        # # self.blessings.append(blsg)
-        #
-        # self.add_token(MovementToken, 9)
-        # self.add_token(DieRollPlusOneToken, 9)
-        # self.add_token(CycleDieToken, 9)
-        # self.add_token(RerollToken, 9)
-        #
-        # # from call_of_ares.dice.YellowDie import YellowDie
-        # from call_of_ares.dice.GreenDie import GreenDie
-        # from call_of_ares.dice.PinkDie import PinkDie
+        # ----------------------------- TESTING --------------------------------
+        from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
+        from call_of_ares.artifacts.SprintOneHero import SprintOneHero
+        from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellowGreenPink
+        from call_of_ares.altars.UpgradeAltar import UpgradeAltar
+        from call_of_ares.altars.HealAltar import HealAltar
+        from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
+        altr = UpgradeAltar(self.master, None)
+        altr.set_player(self)
+        self.altars.append(altr)
+        afct = SprintOneHero(self.master)
+        afct.set_player(self)
+        self.artifacts.append(afct)
+        for i in range(10):
+            self.artifacts.append(afct)
+        # blsg = ModifyYellowGreenPink(self.master)
+        # blsg.set_player(self)
+        # self.blessings.append(blsg)
+        # blsg = ModifyYellowGreenPink(self.master)
+        # blsg.set_player(self)
+        # self.blessings.append(blsg)
+        # self.blessings.append(blsg)
+        # self.blessings.append(blsg)
+        # self.blessings.append(blsg)
+        # self.blessings.append(blsg)
+        # self.blessings.append(blsg)
+
+        self.add_token(MovementToken, 9)
+        self.add_token(DieRollPlusOneToken, 9)
+        self.add_token(CycleDieToken, 9)
+        self.add_token(RerollToken, 9)
+
+        # from call_of_ares.dice.YellowDie import YellowDie
+        from call_of_ares.dice.GreenDie import GreenDie
+        from call_of_ares.dice.PinkDie import PinkDie
+        for i in range(6):
+            self.add_die(PinkDie(self.master))
+        # # for i in range(4):
+        # #     self.add_die(BlueDie(self.master))
         # for i in range(6):
-        #     self.add_die(PinkDie(self.master))
-        # # # for i in range(4):
-        # # #     self.add_die(BlueDie(self.master))
-        # # for i in range(6):
-        # #     self.add_die(GreenDie(self.master))
-        # #
-        # # #self.victory_tokens = 5
-        # # #self.successful_hits = 3
-        # # # ----------------------------------------------------------------------
+        #     self.add_die(GreenDie(self.master))
+        #
+        # #self.victory_tokens = 5
+        # #self.successful_hits = 3
+        # # ----------------------------------------------------------------------
 
     def get_actions(self):
         """

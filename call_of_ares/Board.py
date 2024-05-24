@@ -586,6 +586,13 @@ class Board:
 
     @staticmethod
     def cube_distance(a, b):
+        """
+        Minimum traversal distance between hex "cube" coordinates a and b,
+        assuming no obstacles
+        :param a:
+        :param b:
+        :return:
+        """
         a2 = -(a[0] + a[1])
         b2 = -(b[0] + b[1])
         return max(abs(a[0] - b[0]), abs(a[1] - b[1]), abs(a2 - b2))

@@ -1295,6 +1295,11 @@ class UserInterface:
                                              color=color)
         return tiles  # can maybe use this later for better efficiency
 
+    def display_stand_united(self):
+        info_str = '\nChoose an adjacent allied hero and use their MINOR POWER'
+        self.latest_info = 'STAND UNITED%s' % info_str
+        print(info_str)
+
     def clear_displayed_range(self):
         self.master.grm.board.clear_range(redraw=True)
 
