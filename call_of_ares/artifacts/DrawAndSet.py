@@ -8,8 +8,8 @@ class DrawAndSet(Artifact):
         self.text = 'Artifact: Draw a die. Set a die to any value.'
         self.PHASE = 'PLAYER_ACTION'
         self.link_graphic(
-            os.path.join(self.GRAPHIC_DIR, 'flipper_unused.png'),
-            os.path.join(self.GRAPHIC_DIR, 'flipper_used.png'))
+            os.path.join(self.GRAPHIC_DIR, 'artifact_draw_and_set.png'),
+            os.path.join(self.GRAPHIC_DIR, 'artifact_draw_and_set_used.png'))
 
     def get_description(self):
         if self.is_hidden:

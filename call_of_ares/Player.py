@@ -136,18 +136,36 @@ class Player:
 
         # ----------------------------- TESTING --------------------------------
         from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
+        from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
+        from call_of_ares.blessings.MoveOne import MoveOne
+        from call_of_ares.blessings.CycleDie import CycleDie
         from call_of_ares.artifacts.SprintOneHero import SprintOneHero
+        from call_of_ares.artifacts.DrawAndSet import DrawAndSet
+        from call_of_ares.artifacts.GainCycleTokens import GainCycleTokens
+        from call_of_ares.artifacts.GainMixedTokens import RerollAndPlusOne
+        from call_of_ares.artifacts.GainMixedTokens import RerollAndMovement
+        from call_of_ares.artifacts.GainMixedTokens import PlusOneAndMovement
+        from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
         from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellowGreenPink
         from call_of_ares.altars.UpgradeAltar import UpgradeAltar
         from call_of_ares.altars.HealAltar import HealAltar
-        from call_of_ares.artifacts.DrawAndSet import DrawAndSet
         altr = UpgradeAltar(self.master, None)
         altr.set_player(self)
         self.altars.append(altr)
-        for i in range(5):
+        for i in range(2):
             self.add_artifact(SprintOneHero(self.master))
         for i in range(2):
             self.add_artifact(DrawAndSet(self.master))
+        for i in range(1):
+            self.add_artifact(GainCycleTokens(self.master))
+        self.add_artifact(PlusOneAndMovement(self.master))
+        self.add_artifact(RerollAndPlusOne(self.master))
+        self.add_artifact(RerollAndMovement(self.master))
+        self.add_artifact(GainMoneyArtifact(self.master))
+
+        self.add_blessing(CycleDie(self.master))
+        self.add_blessing(MoveOne(self.master))
+        self.add_blessing(UpgradeDiscount(self.master))
         # blsg = ModifyYellowGreenPink(self.master)
         # blsg.set_player(self)
         # self.blessings.append(blsg)
