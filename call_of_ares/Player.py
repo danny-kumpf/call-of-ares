@@ -146,6 +146,7 @@ class Player:
         from call_of_ares.artifacts.GainMixedTokens import RerollAndMovement
         from call_of_ares.artifacts.GainMixedTokens import PlusOneAndMovement
         from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
+        from call_of_ares.artifacts.RainOfFire import RainOfFireArtifact
         from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellowGreenPink
         from call_of_ares.altars.UpgradeAltar import UpgradeAltar
         from call_of_ares.altars.HealAltar import HealAltar
@@ -162,6 +163,7 @@ class Player:
         self.add_artifact(RerollAndPlusOne(self.master))
         self.add_artifact(RerollAndMovement(self.master))
         self.add_artifact(GainMoneyArtifact(self.master))
+        self.add_artifact(RainOfFireArtifact(self.master))
 
         self.add_blessing(CycleDie(self.master))
         self.add_blessing(MoveOne(self.master))

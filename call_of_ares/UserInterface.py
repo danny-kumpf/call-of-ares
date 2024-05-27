@@ -979,10 +979,10 @@ class UserInterface:
         print('\nSelect an artifact to collect. Any other selection postpones'
               ' this collection')
 
-    def display_gift_of_the_nile(self, i):
-        print('\nGIFT OF THE NILE: Up to two times, move a hero one space'
-              ' (%i of 2)' % (i+1))
-        self.latest_info = 'GIFT OF THE NILE: Move (%i/2)' % (i+1)
+    def display_gift_of_the_nile(self, i, max_moves):
+        print('\nGIFT OF THE NILE: Up to three times, move a hero one space'
+              ' (%i of %i)' % (i+1, max_moves))
+        self.latest_info = 'GIFT OF THE NILE: Move (%i/%i)' % (i+1, max_moves)
 
     def display_fortitude_text(self):
         print('\nChoose one die, and set it to any value')
@@ -1228,6 +1228,10 @@ class UserInterface:
 
     def display_adept_attack(self):
         print('\nADEPT ATTACK: Re-use an artifact you\'ve used this game')
+
+    def display_pillage(self, i, n_searches):
+        self.latest_info = 'PILLAGE (%i/%i)' % (i+1, n_searches)
+        print('\nPILLAGE: SEARCH ARTIFACT (%i/%i)' % (i+1, n_searches))
 
     def display_gain_money(self, n, player):
         print('\nPlayer %s gained $%i!' % (player.NAME, n))
