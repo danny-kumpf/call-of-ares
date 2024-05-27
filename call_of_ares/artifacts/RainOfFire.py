@@ -56,8 +56,8 @@ class RainOfFireArtifact(Artifact):
 class RainOfFire(Action):
     def __init__(self, master):
         super().__init__(None, master=master)
-        self.required_roll = 5
-        self.N_HITS = 3
+        self.required_roll = 5 if self.master.settings.n_players == 3 else 6
+        self.N_HITS = 2 * (self.master.settings.n_players - 1)
         self.NAME = 'RAIN OF FIRE'
         self.text = 'Use %s' % (self.NAME)
         self.roll_type = 'MINOR_POWER'
@@ -83,7 +83,7 @@ class RainOfFire(Action):
 
     def _use(self, die):
         self.already_targeted = []
-        atk = self.player.heroes[0].attack
+        atk = self.player.heroes[0].attack  # grab any attack action
         result = 0
         for i in range(self.N_HITS):
             self.ui.display_rain_of_fire(i, self.N_HITS)

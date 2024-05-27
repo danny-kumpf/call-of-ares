@@ -68,6 +68,9 @@ class GraphicsMaster(Graphical):
         self.timer_tick_sound = pygame.mixer.Sound(
             os.path.join('graphics', 'sounds',
                          '268108__nenadsimic__button-tick.wav'))
+        self.warning_30s_sound = pygame.mixer.Sound(
+            os.path.join('graphics', 'sounds',
+                         '30s_warning_sound.wav'))
 
         self.redraw()
 
@@ -368,3 +371,6 @@ class GraphicsMaster(Graphical):
 
     def play_timer_tick(self):
         pygame.mixer.Sound.play(self.timer_tick_sound)
+
+    def play_30s_warning(self):
+        pygame.mixer.Sound.play(self.warning_30s_sound)

@@ -98,9 +98,12 @@ class ValiantCharge(MajorPower):
         if validated_input is None:  # turn timeout
             return False
         else:
+            # Create a new instance of that artifact and use it
             to_use = artifacts[validated_input].__class__(self.master)
             to_use.set_player(self.player)
             to_use.use()
+
+
             return True
 
     def artifact_owner_validity(self, entities):
