@@ -18,12 +18,9 @@ class RomanEngineering(MajorPower):
         self.die_type_map = {
             1: WhiteDie.WhiteDie, 2: BlueDie.BlueDie, 3: RedDie.RedDie,
             4: YellowDie.YellowDie, 5: GreenDie.GreenDie, 6: GreenDie.GreenDie}
-        self.uses_this_turn = 0
-        self.MAX_USES_PER_TURN = 1
 
     def get_description(self):
         return ('(%s) %s\n'
-                'Used this turn: %i\n'
                 '\n'
                 'Draw a die. Then gain a new die to your READY POOL according'
                 ' to your roll:\n'
@@ -31,7 +28,7 @@ class RomanEngineering(MajorPower):
                 '4=YELLOW, 5=GREEN, 6=GREEN\n'
                 'You may not use the gained die to use ROMAN ENGINEERING this'
                 ' turn.'
-                % (self.hero.NAME, self.NAME, self.uses_this_turn))
+                % (self.hero.NAME, self.NAME))
 
     def _use(self, die):
         drawn = self.player.draw_dice(1)
@@ -39,9 +36,6 @@ class RomanEngineering(MajorPower):
             drawn[0].set_is_drawn(True)
         roll, result = die.perform_roll(self.roll_type, allow_fail=True)
         if result == 1:  # success
-            self.uses_this_turn += 1
-            # if self.uses_this_turn >= self.MAX_USES_PER_TURN:
-            #     self.is_restricted = True
             new_die = self.die_type_map[roll](self.master)
 
             # Restrict this die to not be usable for ROMAN_ENGINEERING
