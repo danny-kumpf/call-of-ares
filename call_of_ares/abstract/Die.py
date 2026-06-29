@@ -105,26 +105,28 @@ class Die(Consumable):
         """
         # If this die isn't in any of the player's pools, then it's slated
         # for garbage collection and we can just do nothing.
-        if self in self.player.get_valid_dice(lambda x: True):
-            self.is_set = False
-            self.set_value(None)
-            self.modifier = self.BASE_MODIFIER
+        if not self in self.player.get_valid_dice(lambda x: True):
+            return
 
-            # If we were given a temporary dice action restriction function
-            # (which  only the Celt does right now), clear it.
-            if hasattr(self, 'temp_dice_action_restriction'):
-                del self.temp_dice_action_restriction
-            self.temp_roll_type_restriction = {}  # only CELT does this too
+        self.is_set = False
+        self.set_value(None)
+        self.modifier = self.BASE_MODIFIER
 
-            if result in [0, 1]:  # succes
-                mv_to = 'USED'
-            elif result == -1:
-                # When we consume for -1, we're going into spent pool. We can
-                # only remove "spend_for" and "drawn" modifications here
-                self.set_is_drawn(False)
-                self.spend_for = None
-                mv_to = 'SPENT'
-            self.player.move_die_to(self, mv_to)
+        # If we were given a temporary dice action restriction function
+        # (Celt and Centurion as of now), then clear it.
+        if hasattr(self, 'temp_dice_action_restriction'):
+            del self.temp_dice_action_restriction
+        self.temp_roll_type_restriction = {}  # only CELT does this too
+
+        if result in [0, 1]:  # succes
+            mv_to = 'USED'
+        elif result == -1:
+            # When we consume for -1, we're going into spent pool. We can
+            # only remove "spend_for" and "drawn" modifications here
+            self.set_is_drawn(False)
+            self.spend_for = None
+            mv_to = 'SPENT'
+        self.player.move_die_to(self, mv_to)
 
     def perform_roll(self, roll_type, required_roll=None, allow_fail=None,
                      allow_mods=None, is_hit=True):

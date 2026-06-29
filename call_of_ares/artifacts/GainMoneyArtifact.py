@@ -6,10 +6,10 @@ class GainMoneyArtifact(Artifact):
     def __init__(self, player):
         super().__init__(player)
         self.PHASE = 'PLAYER_ACTION'
-        self.MONEY = 4
+        self.MONEY = 5
         self.text = 'Artifact: Gain $%i' % self.MONEY
         self.link_graphic(
-            os.path.join(self.GRAPHIC_DIR, 'gain_money_unused.png'),
+            os.path.join(self.GRAPHIC_DIR, 'gain_money_unused.png'), # TODO
             os.path.join(self.GRAPHIC_DIR, 'gain_money_used.png'))
 
     def get_description(self):

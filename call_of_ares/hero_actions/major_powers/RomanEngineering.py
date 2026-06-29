@@ -16,30 +16,52 @@ class RomanEngineering(MajorPower):
         self.NAME = 'ROMAN ENGINEERING'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.die_type_map = {
-            1: WhiteDie.WhiteDie, 2: BlueDie.BlueDie, 3: RedDie.RedDie,
+            1: BlueDie.BlueDie, 2: RedDie.RedDie, 3: YellowDie.YellowDie,
             4: YellowDie.YellowDie, 5: GreenDie.GreenDie, 6: PinkDie.PinkDie}
-        self.uses_this_turn = 0
-        self.MAX_USES_PER_TURN = 1
+
+        self.die_type_map_no_green = {
+            1: BlueDie.BlueDie, 2: RedDie.RedDie, 3: YellowDie.YellowDie,
+            4: YellowDie.YellowDie, 5: YellowDie.YellowDie, 6: YellowDie.YellowDie}
 
     def get_description(self):
+        # TODO: this isn't coding what I mean; brittle if the maps change.
+        disp_str = ('1=BLUE,  2=RED,  3=YELLOW,\n'
+                    '4=YELLOW, 5=YELLOW*, 6=YELLOW*\n')
+        if self.player is None or self.player.victory_tokens > 0:
+            disp_str = ('1=BLUE,  2=RED,  3=YELLOW,\n'
+                      '4=YELLOW, 5=GREEN, 6=PINK\n')
         return ('(%s) %s\n'
-                'Used this turn: %i\n'
                 '\n'
-                'Draw a die. Then gain a new die to your READY POOL according'
+                'Gain a new die to your READY POOL according'
                 ' to your roll:\n'
-                '1=WHITE,  2=BLUE,  3=RED,\n'
-                '4=YELLOW, 5=GREEN, 6=PINK\n'
-                'You may not use this power more than once per turn.'
-                % (self.hero.NAME, self.NAME, self.uses_this_turn))
+                '%s'
+                'You may not use the gained die to use ROMAN ENGINEERING this'
+                ' turn.\n'
+                '*Victory Token restriction to gain GREEN dice still'
+                ' applies.'
+                % (self.hero.NAME, self.NAME, disp_str))
 
     def _use(self, die):
-        drawn = self.player.draw_dice(1)
-        if len(drawn) > 0:
-            drawn[0].set_is_drawn(True)
         roll, result = die.perform_roll(self.roll_type, allow_fail=True)
         if result == 1:  # success
-            self.uses_this_turn += 1
-            if self.uses_this_turn >= self.MAX_USES_PER_TURN:
-                self.is_restricted = True
-            self.player.add_die(self.die_type_map[roll](self.master), 'READY')
+            map_to_use = (self.die_type_map
+                          if self.player.victory_tokens > 0
+                          else self.die_type_map_no_green)
+            new_die = map_to_use[roll](self.master)
+
+            # Restrict this die to not be usable for ROMAN_ENGINEERING
+            new_die.temp_dice_action_restriction = is_roman_engineering
+
+            self.player.add_die(new_die, 'READY')
+
         return result
+
+
+def is_roman_engineering(action):
+    """
+    This function tells you whether an action is restricted. Restrict the die to
+    not be usable for RomanEngineering
+    :param action:
+    :return:
+    """
+    return isinstance(action, RomanEngineering)

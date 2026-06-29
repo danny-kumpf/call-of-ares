@@ -12,7 +12,7 @@ class Atlatl(MinorPower):
     def get_description(self):
         return ('(%s) %s\n'
                 ' Roll: %i/%i\n'
-                'Range: 2-5 (LR, LOS)\n'
+                'Range: 2-6 (LR, LOS)\n'
                 '\n'
                 'Twice, perform an ATTACK.'
                 % (self.hero.NAME, self.NAME, self.required_roll[0],
@@ -20,7 +20,7 @@ class Atlatl(MinorPower):
 
     def get_target_info(self):
         return TargetingInfo(self.hero.position,
-                             [2, 3, 4, 5],
+                             [2, 3, 4, 5, 6],
                              self.hero.attack.target_validity,
                              linear=True,
                              los=True,

@@ -136,19 +136,38 @@ class Player:
 
         # # ----------------------------- TESTING --------------------------------
         # from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
+        # from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
+        # from call_of_ares.blessings.MoveOne import MoveOne
+        # from call_of_ares.blessings.CycleDie import CycleDie
         # from call_of_ares.artifacts.SprintOneHero import SprintOneHero
+        # from call_of_ares.artifacts.DrawAndSet import DrawAndSet
+        # from call_of_ares.artifacts.GainCycleTokens import GainCycleTokens
+        # from call_of_ares.artifacts.GainMixedTokens import RerollAndPlusOne
+        # from call_of_ares.artifacts.GainMixedTokens import RerollAndMovement
+        # from call_of_ares.artifacts.GainMixedTokens import PlusOneAndMovement
+        # from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
+        # from call_of_ares.artifacts.RainOfFire import RainOfFireArtifact
         # from call_of_ares.blessings.DiceModifiersWithChoices import ModifyYellowGreenPink
         # from call_of_ares.altars.UpgradeAltar import UpgradeAltar
         # from call_of_ares.altars.HealAltar import HealAltar
-        # from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
         # altr = UpgradeAltar(self.master, None)
         # altr.set_player(self)
         # self.altars.append(altr)
-        # afct = SprintOneHero(self.master)
-        # afct.set_player(self)
-        # self.artifacts.append(afct)
-        # for i in range(10):
-        #     self.artifacts.append(afct)
+        # for i in range(2):
+        #     self.add_artifact(SprintOneHero(self.master))
+        # for i in range(2):
+        #     self.add_artifact(DrawAndSet(self.master))
+        # for i in range(1):
+        #     self.add_artifact(GainCycleTokens(self.master))
+        # self.add_artifact(PlusOneAndMovement(self.master))
+        # self.add_artifact(RerollAndPlusOne(self.master))
+        # self.add_artifact(RerollAndMovement(self.master))
+        # self.add_artifact(GainMoneyArtifact(self.master))
+        # self.add_artifact(RainOfFireArtifact(self.master))
+
+        # self.add_blessing(CycleDie(self.master))
+        # self.add_blessing(MoveOne(self.master))
+        # self.add_blessing(UpgradeDiscount(self.master))
         # # blsg = ModifyYellowGreenPink(self.master)
         # # blsg.set_player(self)
         # # self.blessings.append(blsg)
@@ -160,12 +179,12 @@ class Player:
         # # self.blessings.append(blsg)
         # # self.blessings.append(blsg)
         # # self.blessings.append(blsg)
-        #
+
         # self.add_token(MovementToken, 9)
         # self.add_token(DieRollPlusOneToken, 9)
         # self.add_token(CycleDieToken, 9)
         # self.add_token(RerollToken, 9)
-        #
+
         # # from call_of_ares.dice.YellowDie import YellowDie
         # from call_of_ares.dice.GreenDie import GreenDie
         # from call_of_ares.dice.PinkDie import PinkDie
@@ -178,7 +197,7 @@ class Player:
         # #
         # # #self.victory_tokens = 5
         # # #self.successful_hits = 3
-        # # # ----------------------------------------------------------------------
+        # # ----------------------------------------------------------------------
 
     def get_actions(self):
         """
