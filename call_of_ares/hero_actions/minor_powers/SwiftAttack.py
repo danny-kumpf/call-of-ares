@@ -42,7 +42,7 @@ class SwiftAttack(MinorPower):
 
             has_hit = False
             for i in range(self.n_moves):
-                self.ui.display_swift_attack(i, has_hit)
+                self.ui.display_swift_attack(i, self.n_moves, has_hit)
                 this_res = self.hero.move.use(max_move=1, cancel_effect='END')
                 if this_res == 0:
                     # User cancelled the move. Attack is finished.

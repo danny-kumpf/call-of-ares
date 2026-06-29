@@ -964,9 +964,9 @@ class UserInterface:
             print('\nVALIANT CHARGE (>=%i): Three times, HIT or COPY'
                   % required[2])
 
-    def display_swift_attack(self, i, has_hit):
-        self.latest_info = ('SWIFT ATTACK: Move %i of 3. Hit used? %s'
-                            % (i+1, has_hit))
+    def display_swift_attack(self, i, max_moves, has_hit):
+        self.latest_info = ('SWIFT ATTACK: Move %i of %i. Hit used? %s'
+                            % (i+1, max_moves, has_hit))
         print('\n%s' % self.latest_info)
 
     def display_hero_to_hit(self):
