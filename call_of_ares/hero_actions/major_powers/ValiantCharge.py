@@ -103,7 +103,6 @@ class ValiantCharge(MajorPower):
             to_use.set_player(self.player)
             to_use.use()
 
-
             return True
 
     def artifact_owner_validity(self, entities):

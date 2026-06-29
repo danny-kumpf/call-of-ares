@@ -1,0 +1,28 @@
+[project]
+name = "call-of-ares"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Danny Kumpf", email = "dskumpf@gmail.com" }
+]
+
+# This is the last version confirmed to work. Pinning for now.
+requires-python = "==3.9.1"
+
+# I tried the latest (pygame 2.6.1), and it didn't work (graphics were
+# messed up). Pinning to last known working version for now.
+dependencies = [
+    "numpy==1.20.1",
+    "pygame==2.0.1",
+]
+
+[project.scripts]
+call-of-ares = "call_of_ares:main"
+
+[build-system]
+requires = ["uv_build>=0.11.16,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""

@@ -164,7 +164,7 @@ class Player:
         # self.add_artifact(RerollAndMovement(self.master))
         # self.add_artifact(GainMoneyArtifact(self.master))
         # self.add_artifact(RainOfFireArtifact(self.master))
-        #
+
         # self.add_blessing(CycleDie(self.master))
         # self.add_blessing(MoveOne(self.master))
         # self.add_blessing(UpgradeDiscount(self.master))
@@ -179,12 +179,12 @@ class Player:
         # # self.blessings.append(blsg)
         # # self.blessings.append(blsg)
         # # self.blessings.append(blsg)
-        #
+
         # self.add_token(MovementToken, 9)
         # self.add_token(DieRollPlusOneToken, 9)
         # self.add_token(CycleDieToken, 9)
         # self.add_token(RerollToken, 9)
-        #
+
         # # from call_of_ares.dice.YellowDie import YellowDie
         # from call_of_ares.dice.GreenDie import GreenDie
         # from call_of_ares.dice.PinkDie import PinkDie
