@@ -6,11 +6,14 @@ from call_of_ares.artifacts.GainMixedTokens import PlusOneAndMovement
 from call_of_ares.artifacts.GainMixedTokens import PlusOneAndCycle
 from call_of_ares.artifacts.GainMixedTokens import RerollAndMovement
 from call_of_ares.artifacts.GainMixedTokens import RerollAndCycle
+from call_of_ares.artifacts.GainMixedTokens import RerollAndPlusOne
+from call_of_ares.artifacts.GainCycleTokens import GainCycleTokens
 from call_of_ares.artifacts.GainMoneyArtifact import GainMoneyArtifact
 from call_of_ares.artifacts.Flipper import Flipper
 from call_of_ares.artifacts.RainOfFire import RainOfFireArtifact
 from call_of_ares.artifacts.SprintOneHero import SprintOneHero
 from call_of_ares.artifacts.AnyDieAsYellow import AnyDieAsYellow
+from call_of_ares.artifacts.DrawAndSet import DrawAndSet
 from call_of_ares.blessings.AddOneAnyRoll import AddOneAnyRoll
 from call_of_ares.blessings.CycleDie import CycleDie
 from call_of_ares.blessings.GainMoney import GainMoney
@@ -19,6 +22,7 @@ from call_of_ares.blessings.DiceModifiersWithChoices import ModifyMajorMinorPowe
 from call_of_ares.blessings.DiceModifiersWithChoices import ModifyWhiteRedOrBlue
 from call_of_ares.blessings.DiceModifiersWithChoices import ModifyMoveSearchOrAttack
 from call_of_ares.blessings.DicePurchaseDiscount import DicePurchaseDiscount
+from call_of_ares.blessings.UpgradeDiscount import UpgradeDiscount
 from call_of_ares.blessings.RerollAnyDie import RerollAnyDie
 from call_of_ares.blessings.MoveOne import MoveOne
 from call_of_ares.blessings.TransmuterBlessing import AnyDieAsAttack
@@ -195,45 +199,47 @@ class GameMaster:
 
         # Add artifacts to the board
         self.artifact_deck = (
-            [PlusOneAndMovement(self) for i in range(5)]
-            + [PlusOneAndCycle(self) for i in range(5)]
-            + [RerollAndMovement(self) for i in range(5)]
-            + [RerollAndCycle(self) for i in range(5)]
-            + [Flipper(self) for i in range(7)]
-            + [RainOfFireArtifact(self) for i in range(3)]
+            [PlusOneAndMovement(self) for i in range(4)]
+            + [RerollAndMovement(self) for i in range(4)]
+            + [RerollAndPlusOne(self) for i in range(4)]
+            + [GainCycleTokens(self) for i in range(4)]
+            + [Flipper(self) for i in range(4)]
+            + [RainOfFireArtifact(self) for i in range(4)]
             + [GainMoneyArtifact(self) for i in range(4)]
-            + [SprintOneHero(self) for i in range(3)]
-            + [AnyDieAsYellow(self) for i in range(3)]
+            + [SprintOneHero(self) for i in range(4)]
+            + [AnyDieAsYellow(self) for i in range(4)]
+            + [DrawAndSet(self) for i in range(4)]
         )
         if self.settings.n_players == 4:
             self.artifact_deck = (self.artifact_deck
                                   + [PlusOneAndMovement(self) for i in range(1)]
-                                  + [PlusOneAndCycle(self) for i in range(1)]
                                   + [RerollAndMovement(self) for i in range(1)]
-                                  + [RerollAndCycle(self) for i in range(1)]
+                                  + [RerollAndPlusOne(self) for i in range(1)]
+                                  + [GainCycleTokens(self) for i in range(1)]
                                   + [Flipper(self) for i in range(1)]
                                   + [RainOfFireArtifact(self) for i in range(1)]
                                   + [GainMoneyArtifact(self) for i in range(1)]
-                                  + [SprintOneHero(self) for i in range(1)])
+                                  + [DrawAndSet(self) for i in range(1)])
         self.board.add_all_artifacts()
 
         # Compile the blessing deck and display available blessings
         self.blessing_deck = (
-                [AddOneAnyRoll(self) for i in range(2)]
-                + [RerollAnyDie(self) for i in range(2)]
+                [AddOneAnyRoll(self) for i in range(3)]
+                + [RerollAnyDie(self) for i in range(3)]
                 + [ModifyYellowGreenPink(self) for i in range(2)]
                 + [ModifyMajorMinorPowerRoll(self) for i in range(2)]
-                + [ModifyWhiteRedOrBlue(self) for i in range(2)]
-                + [ModifyMoveSearchOrAttack(self) for i in range(2)]
-                + [DicePurchaseDiscount(self) for i in range(2)]
+                + [ModifyWhiteRedOrBlue(self) for i in range(1)]
+                + [ModifyMoveSearchOrAttack(self) for i in range(1)]
+                + [DicePurchaseDiscount(self) for i in range(1)]
+                + [UpgradeDiscount(self) for i in range(1)]
                 + [GainMoney(self) for i in range(2)]
-                + [CycleDie(self) for i in range(2)]
-                + [MoveOne(self) for i in range(2)]
+                + [CycleDie(self) for i in range(3)]
+                + [MoveOne(self) for i in range(3)]
                 + [AnyDieAsAttack(self) for i in range(1)]
                 + [AnyDieAsSearch(self) for i in range(1)]
                 + [RedAsYellow(self) for i in range(1)]
                 + [BlueAsYellow(self) for i in range(1)]
-                + [YellowAsWild(self) for i in range(2)]
+                + [YellowAsWild(self) for i in range(1)]
         )
         self.available_blessings = []
 

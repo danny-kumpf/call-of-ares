@@ -8,15 +8,16 @@ class SwiftAttack(MinorPower):
         self.required_roll = 3
         self.NAME = 'SWIFT ATTACK'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
+        self.n_moves = 5
 
     def get_description(self):
         return ('(%s) %s\n'
                 ' Roll: %i\n'
                 'Range: 1 (NLR, LoS)\n'
                 '\n'
-                'Move up to 3 spaces. Once in between moves, you may HIT an'
+                'Move up to %i spaces. Once in between moves, you may HIT an'
                 ' enemy hero within range.'
-                % (self.hero.NAME, self.NAME, self.required_roll))
+                % (self.hero.NAME, self.NAME, self.required_roll, self.n_moves))
 
     def get_target_info(self):
         return TargetingInfo(self.hero.position,
@@ -37,11 +38,11 @@ class SwiftAttack(MinorPower):
                                         self.required_roll,
                                         is_hit=False)
         if result:
-            # Move 3, hit one hero on the way
+            # Move n_moves, hit one hero on the way
 
             has_hit = False
-            for i in range(3):
-                self.ui.display_swift_attack(i, has_hit)
+            for i in range(self.n_moves):
+                self.ui.display_swift_attack(i, self.n_moves, has_hit)
                 this_res = self.hero.move.use(max_move=1, cancel_effect='END')
                 if this_res == 0:
                     # User cancelled the move. Attack is finished.

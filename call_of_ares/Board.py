@@ -452,7 +452,8 @@ class Board:
         :param entity:
         :return:
         """
-        self.entities[tile].remove(entity)
+        if tile in self.entities and entity in self.entities[tile]:
+            self.entities[tile].remove(entity)
 
     def add_static_entities(self):
         # Add the string '<color>_START_ZONE' to each start zone tile. This

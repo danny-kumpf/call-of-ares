@@ -5,7 +5,7 @@ from call_of_ares.abstract.MinorPower import MinorPower
 class StandUnited(MinorPower):
     def __init__(self, hero):
         super().__init__(hero)
-        self.required_roll = 2
+        self.required_roll = 4
         self.NAME = 'STAND UNITED'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
 

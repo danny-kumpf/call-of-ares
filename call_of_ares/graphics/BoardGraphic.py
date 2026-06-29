@@ -35,7 +35,8 @@ class BoardGraphic(Graphical):
         self.text_bg = pygame.Surface((80, 80))
         self.text_bg.fill(self.BKGD_CLR)
         self.last_timer_str = '00:00'
-        self.TICKER_THRESH = 10  # below this turn timer, play a tick
+        self.TICKER_THRESH = 10  # below this turn timer, play a tick every sec
+        self.WARNING_THRESH = [20, 30]  # at these times, play a warning sound
 
         self.image = pygame.Surface(self.size).convert()
 
@@ -379,10 +380,19 @@ class BoardGraphic(Graphical):
             self.overlay_layer.blit(text_surface, (10, 10))
             self.redraw()
 
-            if (self.master.is_our_turn
-                and self.master.timer.get_remaining() < self.TICKER_THRESH
-            ):
-                self.master.grm.play_timer_tick()
+            self.handle_warning_sounds()
+
+    def handle_warning_sounds(self):
+        if not self.master.is_our_turn:
+            return
+
+        t_remaining = self.master.timer.get_remaining()
+        if any(thresh - 0.5 < t_remaining < thresh + 0.5
+               for thresh in self.WARNING_THRESH):
+            self.master.grm.play_30s_warning()
+
+        if t_remaining < self.TICKER_THRESH:
+            self.master.grm.play_timer_tick()
 
     def draw_active_player_outline(self):
         # Note: don't really need to clear the layer first; all the outlines

@@ -29,17 +29,23 @@ class SearchArtifact(DiceAction):
                              los=True,
                              wrap=False)
 
-    def _use(self, die):
+    def _use(self, die, cancel_effect=None, required_roll=None, roll_type=None):
         target_info = self.get_target_info()
         self.ui.display_range(target_info, targeting=True)
         tile, artifact = self.master.get_target(target_info,
-                                                cancel_effect=None)
+                                                cancel_effect=cancel_effect)
+
         if artifact is None:
             # User cancelled this search
             result = -1
         else:
-            roll, result = die.perform_roll(self.roll_type,
-                                            self.hero.BLUE,
+            if required_roll is None:
+                required_roll = self.hero.BLUE
+            if roll_type is None:
+                roll_type = self.roll_type
+
+            roll, result = die.perform_roll(roll_type,
+                                            required_roll,
                                             is_hit=False)
             if result == 1:
                 self.player.add_artifact(artifact)

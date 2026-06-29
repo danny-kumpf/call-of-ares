@@ -8,34 +8,41 @@ from call_of_ares.tokens.DieRollPlusOneToken import DieRollPlusOneToken
 class Pillage(MinorPower):
     def __init__(self, hero):
         super().__init__(hero)
-        self.required_roll = 3
+        self.required_roll = [3, 3]
         self.NAME = 'PILLAGE'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
-        self.N_MONEY = 3
-        self.N_RR = 1
-        self.N_DRP1 = 1
-        self.N_MV = 1
-        self.N_CYC = 1
 
     def get_description(self):
         return ('(%s) %s\n'
-                'Roll: %i\n'
+                'Roll: %i/%i\n'
                 '\n'
-                'Gain $%i, %i REROLL Token, %i DIE ROLL PLUS ONE Token, %i'
-                ' CYCLE DIE Token, and %i MOVEMENT Token.'
-                % (self.hero.NAME, self.NAME, self.required_roll, self.N_MONEY,
-                   self.N_RR, self.N_DRP1, self.N_CYC, self.N_MV))
+                'Twice, use this die to SEARCH ARTIFACT.'
+                % (self.hero.NAME, self.NAME,
+                   self.required_roll[0], self.required_roll[1]))
 
     def _use(self, die):
-        roll, result = die.perform_roll(self.roll_type,
-                                        self.required_roll,
-                                        is_hit=False)
-        if result:
-            self.player.add_token(MovementToken, self.N_MV)
-            self.player.add_token(CycleDieToken, self.N_CYC)
-            self.player.add_token(RerollToken, self.N_RR)
-            self.player.add_token(DieRollPlusOneToken, self.N_DRP1)
-            self.player.money += self.N_MONEY
-            self.ui.display_gain_money(self.N_MONEY, self.player)
+        result = 0
+        for i in range(len(self.required_roll)):
+            self.ui.display_pillage(i, len(self.required_roll))
+
+            cancel_effect = None if i == 0 else 'END'
+            this_res = self.hero.search_artifact.use(
+                die,
+                required_roll=self.required_roll[i],
+                roll_type=self.roll_type,
+                cancel_effect=cancel_effect)
+            if this_res >= 0:
+                result = int(result or this_res)
+            elif i == 0:
+                # first attack was canceled
+                result = -1
+                break
+            else:
+                # if the second roll is cancelled (-1), we need to just return
+                # whatever the result of the first roll was. So, no-op.
+                pass
 
         return result
+
+    def get_target_info(self):
+        return self.hero.search_artifact.get_target_info()
