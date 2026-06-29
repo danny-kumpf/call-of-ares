@@ -16,23 +16,23 @@ class RomanEngineering(MajorPower):
         self.NAME = 'ROMAN ENGINEERING'
         self.text = '%s: Use %s' % (self.hero.NAME, self.NAME)
         self.die_type_map = {
-            1: WhiteDie.WhiteDie, 2: BlueDie.BlueDie, 3: RedDie.RedDie,
-            4: YellowDie.YellowDie, 5: GreenDie.GreenDie, 6: GreenDie.GreenDie}
+            1: BlueDie.BlueDie, 2: RedDie.RedDie, 3: YellowDie.YellowDie,
+            4: YellowDie.YellowDie, 5: GreenDie.GreenDie, 6: PinkDie.PinkDie}
 
         self.die_type_map_no_green = {
-            1: WhiteDie.WhiteDie, 2: BlueDie.BlueDie, 3: RedDie.RedDie,
+            1: BlueDie.BlueDie, 2: RedDie.RedDie, 3: YellowDie.YellowDie,
             4: YellowDie.YellowDie, 5: YellowDie.YellowDie, 6: YellowDie.YellowDie}
 
     def get_description(self):
         # TODO: this isn't coding what I mean; brittle if the maps change.
-        disp_str = ('1=WHITE,  2=BLUE,  3=RED,\n'
+        disp_str = ('1=BLUE,  2=RED,  3=YELLOW,\n'
                     '4=YELLOW, 5=YELLOW*, 6=YELLOW*\n')
         if self.player is None or self.player.victory_tokens > 0:
-            disp_str = ('1=WHITE,  2=BLUE,  3=RED,\n'
-                      '4=YELLOW, 5=GREEN, 6=GREEN\n')
+            disp_str = ('1=BLUE,  2=RED,  3=YELLOW,\n'
+                      '4=YELLOW, 5=GREEN, 6=PINK\n')
         return ('(%s) %s\n'
                 '\n'
-                'Draw a die. Then gain a new die to your READY POOL according'
+                'Gain a new die to your READY POOL according'
                 ' to your roll:\n'
                 '%s'
                 'You may not use the gained die to use ROMAN ENGINEERING this'
@@ -42,9 +42,6 @@ class RomanEngineering(MajorPower):
                 % (self.hero.NAME, self.NAME, disp_str))
 
     def _use(self, die):
-        drawn = self.player.draw_dice(1)
-        if len(drawn) > 0:
-            drawn[0].set_is_drawn(True)
         roll, result = die.perform_roll(self.roll_type, allow_fail=True)
         if result == 1:  # success
             map_to_use = (self.die_type_map
@@ -63,8 +60,8 @@ class RomanEngineering(MajorPower):
 def is_roman_engineering(action):
     """
     This function tells you whether an action is restricted. Restrict the die to
-    not be usable for ROMAN_ENGINEERING
+    not be usable for RomanEngineering
     :param action:
     :return:
     """
-    return action.NAME == "ROMAN ENGINEERING"
+    return isinstance(action, RomanEngineering)
